@@ -37,3 +37,18 @@ fresh listings; the layout, minimal interface headers and artifact inventory
 remain unchanged. Disk placements and live behavior were not verified by this
 member-only refresh. Per-export framework pins in exports.json distinguish it
 from the earlier launch-batch provenance for other titles.
+
+## FOFT HUD and glyph refresh
+
+The FOFT exports were freshly regenerated from the reviewed authored facts at
+framework commit [4502627739895960a8f07b08dd87e7d5a4e7bb5b](https://github.com/rmtew/amiga-reversing2/commit/4502627739895960a8f07b08dd87e7d5a4e7bb5b).
+This pass connects mode, escape and encounter glyph selectors, retained comparison
+words, decimal labels and the masked/four-phase CPU glyph drawing paths. The member inputs were
+actual rebuilt, hash-matched prior exports; no disk or ROM was fetched or used.
+Normal scoped Restore and deterministic regeneration reproduced native and vasm
+member bytes, including the shared music-9 owner slice. All 37 FOFT INCBINs are
+unchanged. Only the existing SDK INCLUDE normalization above was applied to the
+fresh listings; the layout, minimal interface headers and artifact inventory
+remain unchanged. Disk placements and live behavior were not verified by this
+member-only refresh. Per-export framework pins in exports.json distinguish it
+from the earlier launch-batch provenance for other titles.

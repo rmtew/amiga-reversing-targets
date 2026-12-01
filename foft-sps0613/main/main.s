@@ -1530,6 +1530,31 @@ ApproachControlStageRecord_SIZEOF EQU __RS
 ApproachStateAddressCell_stateAddress RS.L 1
 ApproachStateAddressCell_SIZEOF EQU __RS
 
+; STRUCT HudIndicatorComparisonRecord
+    RSRESET
+HudIndicatorComparisonRecord_modeSnapshotWord RS.W 1
+HudIndicatorComparisonRecord_encounterSnapshotWord RS.W 1
+HudIndicatorComparisonRecord_escapeComparisonWord RS.W 1
+HudIndicatorComparisonRecord_SIZEOF EQU __RS
+
+; STRUCT EncounterIndicatorStateRecord
+    RSRESET
+EncounterIndicatorStateRecord_categorySummaryWord RS.W 1
+EncounterIndicatorStateRecord_sharedGlyphIndex RS.W 1
+EncounterIndicatorStateRecord_SIZEOF EQU __RS
+
+; STRUCT NumericGlyphLabel8
+    RSRESET
+NumericGlyphLabel8_prefixGlyphOffset0 RS.W 1
+NumericGlyphLabel8_prefixGlyphOffset1 RS.W 1
+NumericGlyphLabel8_prefixGlyphOffset2 RS.W 1
+NumericGlyphLabel8_prefixGlyphOffset3 RS.W 1
+NumericGlyphLabel8_prefixGlyphOffset4 RS.W 1
+NumericGlyphLabel8_hundredsGlyphOffset RS.W 1
+NumericGlyphLabel8_tensGlyphOffset RS.W 1
+NumericGlyphLabel8_unitsGlyphOffset RS.W 1
+NumericGlyphLabel8_SIZEOF EQU __RS
+
 ADKF_CLRALL	EQU	$7FFF
 INTF_CLRALL	EQU	$7FFF
 _ciaa	EQU	$BFE001
@@ -1710,7 +1735,7 @@ MainFlightFrameLoop:
 	move.l counterIrq1000.l,abs_0_000016FE.l
 	clr.l counterIrq1000.l
 	jsr WaitIrqAndPresentDrawBuffer.l
-	tst.w abs_0_0000D2DA.l
+	tst.w encounterIndicatorWords.l
 	bne.b abs_0_00000AE6
 	tst.w abs_0_0000B3DC.l
 	beq.w abs_0_00000AEC
@@ -1725,7 +1750,7 @@ abs_0_00000AE6:
 abs_0_00000AEC:
 	btst.b #4,abs_0_0004E37C.l
 	beq.b abs_0_00000AFE
-	move.w #$3,abs_0_0000D2DA.l
+	move.w #$3,encounterIndicatorWords.l
 abs_0_00000AFE:
 	tst.w gHartleyOrientationInputEnabled.l
 	bne.w abs_0_00000B74
@@ -2295,7 +2320,7 @@ abs_0_00001474:
 	tst.w gLostShipDistressPresent.l
 	bne.w abs_0_000014CC
 abs_0_00001490:
-	tst.w abs_0_0000D2DA.l
+	tst.w encounterIndicatorWords.l
 	beq.b abs_0_000014CC
 	tst.w abs_0_0000B41C.l
 	beq.b abs_0_000014AA
@@ -2635,13 +2660,13 @@ DrawReferenceBodyCueAndTimedMessage:
 	adda.l gDrawBankByteOffset.l,a0
 	lea.l $0FC0(a0),a0
 	move.w gFlightTranslationStep.l,d0
-	lea.l abs_0_00001BB8(pc),a6
+	lea.l speedNonnegativeGlyphOffsets(pc),a6
 	tst.w d0
 	bpl.b .draw_status_marker
 	neg.w d0
-	lea.l abs_0_00001BC8(pc),a6
+	lea.l speedNegativeGlyphOffsets(pc),a6
 .draw_status_marker:
-	jsr abs_0_0001AA0E.l
+	jsr FormatThreeDigitsAndOrEightGlyphs.l
 	move.w gReferenceBodyView2.l,d0
 	bmi.w .draw_timed_message
 	move.w d0,gProjectionInputZ.l
@@ -2669,8 +2694,8 @@ DrawReferenceBodyCueAndTimedMessage:
 	add.w d2,d2
 	move.w referenceCueGlyphsByRegionBits(pc,d2.w),gMaskedGlyphIndex.l
 	move.w gMaskedGlyphIndex.l,gApproachCueCode.l
-	move.w #$28,gMaskedGlyphX.l
-	move.w #$64,gMaskedGlyphY.l
+	move.w #$28,gMaskedGlyphIndex_x.l
+	move.w #$64,gMaskedGlyphIndex_y.l
 	jsr DrawMaskedGlyph16x16.l
 .draw_timed_message:
 	jsr UpdateSystemStatusOrContactDisplay.l
@@ -2713,10 +2738,24 @@ abs_0_00001B88:
 abs_0_00001BA0:
 	dc.w $007D,$0078,$0041,$00B4,$0041,$0032,$006E,$0032
 	dc.w $0050,$0046,$0041,$00B4
-abs_0_00001BB8:
-	dc.w $008C,$007D,$0041,$00B4,$00B4,$0000,$0000,$0000
-abs_0_00001BC8:
-	dc.w $008C,$007D,$0041,$00B9,$00B4,$0000,$0000,$0000
+speedNonnegativeGlyphOffsets:
+	dc.w $008C	; prefixGlyphOffset0
+	dc.w $007D	; prefixGlyphOffset1
+	dc.w $0041	; prefixGlyphOffset2
+	dc.w $00B4	; prefixGlyphOffset3
+	dc.w $00B4	; prefixGlyphOffset4
+	dc.w $0000	; hundredsGlyphOffset
+	dc.w $0000	; tensGlyphOffset
+	dc.w $0000	; unitsGlyphOffset
+speedNegativeGlyphOffsets:
+	dc.w $008C	; prefixGlyphOffset0
+	dc.w $007D	; prefixGlyphOffset1
+	dc.w $0041	; prefixGlyphOffset2
+	dc.w $00B9	; prefixGlyphOffset3
+	dc.w $00B4	; prefixGlyphOffset4
+	dc.w $0000	; hundredsGlyphOffset
+	dc.w $0000	; tensGlyphOffset
+	dc.w $0000	; unitsGlyphOffset
 	dc.w $0000,$0000,$0000
 abs_0_00001BDE:
 	dc.w $0000
@@ -6129,19 +6168,19 @@ gFlightTranslationSkipWord:
 	dc.w $0000
 gViewTurnInputSuppressed:
 	dc.w $0000
-abs_0_0000C220:
-	dc.w $FFFF
-abs_0_0000C222:
-	dc.w $FFFF
-abs_0_0000C224:
-	dc.w $FFFF
+hudIndicatorComparisonWords:
+	dc.w $FFFF	; modeSnapshotWord
+hudIndicatorComparisonWords_encounterSnapshotWord:
+	dc.w $FFFF	; encounterSnapshotWord
+hudIndicatorComparisonWords_escapeComparisonWord:
+	dc.w $FFFF	; escapeComparisonWord
 gLastCourseIndicatorLockState:
 	dc.w $FFFF
     ; Preserve registers around shared state and overlay work. Orientation mode skips the first state/refill section; changed indicators may draw both banks with paired selector toggles.
 UpdateViewStateAndDrawOverlays:
 	movem.l d0-d7/a0-a6,-(a7)
 	tst.w gHartleyOrientationInputEnabled.l
-	bne.w abs_0_0000C652
+	bne.w UpdateHudIndicatorGlyphs
 	jsr UpdateShipConditionAndPendingDamage.l
 	jsr UpdateSpritesForShieldClass.l
 	btst.b #2,abs_0_0004E37C.l
@@ -6420,7 +6459,7 @@ abs_0_0000C60A:
     ; The nonzero $4E712 gate rebuilds view terms/actions/records and contact state before indicator drawing. This helper is not a pure pixel overlay or a presentation call.
 MaybeRebuildObjectsForOverlay:
 	tst.w abs_0_0004E712.l
-	beq.b abs_0_0000C652
+	beq.b UpdateHudIndicatorGlyphs
 	jsr RotateClampAndBuildBodyViewBasis.l
 	jsr abs_0_00014DE4.l
 	jsr BuildBodyViewSignedScaleTable.l
@@ -6429,41 +6468,42 @@ MaybeRebuildObjectsForOverlay:
 	jsr TransformAndCullObjectViewRecords.l
 	move.w d7,gViewObjectCount.l
 	jsr UpdateFlightTranslationAndTurnInputs.l
-abs_0_0000C652:
-	move.w abs_0_0000C220(pc),d0
+    ; The snapshot compares a full WORD. Following BTST.B operations test its high BYTE: WORD bits 11, 12 and 10. They are not low-WORD flag masks.
+UpdateHudIndicatorGlyphs:
+	move.w hudIndicatorComparisonWords(pc),d0
 	cmp.w abs_0_0004E37C.l,d0
-	beq.w abs_0_0000C744
-	move.w #$7C,gMaskedGlyphX.l
-	clr.w gMaskedGlyphY.l
+	beq.w CacheModeAndUpdateEscapeIndicator
+	move.w #$7C,gMaskedGlyphIndex_x.l
+	clr.w gMaskedGlyphIndex_y.l
 	btst.b #3,abs_0_0004E37C.l
 	beq.w abs_0_0000C71C
 	btst.b #4,abs_0_0004E37C.l
 	bne.b abs_0_0000C6F2
 	btst.b #2,abs_0_0004E37C.l
-	beq.w abs_0_0000C6BC
+	beq.w AdvanceModeIndicatorGlyphPair
 	move.w #$95,gMaskedGlyphIndex.l
 	jsr DrawMaskedGlyph16x16.l
 	eori.l #32768,gDrawBankByteOffset.l
 	jsr DrawMaskedGlyph16x16.l
 	eori.l #32768,gDrawBankByteOffset.l
-	bra.w abs_0_0000C744
-abs_0_0000C6BC:
-	move.w abs_0_0000D2DC(pc),d0
+	bra.w CacheModeAndUpdateEscapeIndicator
+AdvanceModeIndicatorGlyphPair:
+	move.w encounterIndicatorWords_sharedGlyphIndex(pc),d0
 	eori.w #2,d0
-	move.w d0,abs_0_0000D2DC.l
+	move.w d0,encounterIndicatorWords_sharedGlyphIndex.l
 	move.w d0,gMaskedGlyphIndex.l
 	jsr DrawMaskedGlyph16x16.l
 	eori.l #32768,gDrawBankByteOffset.l
 	jsr DrawMaskedGlyph16x16.l
 	eori.l #32768,gDrawBankByteOffset.l
-	bra.b abs_0_0000C744
+	bra.b CacheModeAndUpdateEscapeIndicator
 abs_0_0000C6F2:
 	move.w #$97,gMaskedGlyphIndex.l
 	jsr DrawMaskedGlyph16x16.l
 	eori.l #32768,gDrawBankByteOffset.l
 	jsr DrawMaskedGlyph16x16.l
 	eori.l #32768,gDrawBankByteOffset.l
-	bra.b abs_0_0000C744
+	bra.b CacheModeAndUpdateEscapeIndicator
 abs_0_0000C71C:
 	move.w #$9B,gMaskedGlyphIndex.l
 	jsr DrawMaskedGlyph16x16.l
@@ -6471,77 +6511,79 @@ abs_0_0000C71C:
 	jsr DrawMaskedGlyph16x16.l
 	eori.l #32768,gDrawBankByteOffset.l
     ; Cache the mode WORD after its changed-glyph branch. Escape/status indicators follow, then the course-lock glyph. Paired toggles restore the selector locally, not across arbitrary callees.
-abs_0_0000C744:
-	move.w abs_0_0004E37C.l,abs_0_0000C220.l
-	move.w #$B4,gMaskedGlyphX.l
-	clr.w gMaskedGlyphY.l
+CacheModeAndUpdateEscapeIndicator:
+	move.w abs_0_0004E37C.l,hudIndicatorComparisonWords.l
+	move.w #$B4,gMaskedGlyphIndex_x.l
+	clr.w gMaskedGlyphIndex_y.l
 	move.w gEscapePodState.l,d0
-	cmp.w abs_0_0000C224.l,d0
-	beq.w abs_0_0000C7D4
+    ; Compare the escape state with the retained WORD at cache +4. This routine does not store the escape state back there; do not infer a changed-only cache lifecycle.
+	cmp.w hudIndicatorComparisonWords_escapeComparisonWord.l,d0
+	beq.w UpdateEncounterCategoryIndicator
 	cmpi.w #4,gEscapePodState.l
-	beq.b abs_0_0000C78C
+	beq.b AdvanceEscapeIndicatorGlyphPair
 	cmp.w #$1,d0
 	beq.b abs_0_0000C7A2
 	cmp.w #$2,d0
 	beq.b abs_0_0000C7AC
 	move.w #$9B,gMaskedGlyphIndex.l
-	bra.b abs_0_0000C7B4
-abs_0_0000C78C:
-	move.w abs_0_0000D2DC(pc),d0
+	bra.b DrawEscapeIndicatorBothBanks
+AdvanceEscapeIndicatorGlyphPair:
+	move.w encounterIndicatorWords_sharedGlyphIndex(pc),d0
 	eori.w #2,d0
-	move.w d0,abs_0_0000D2DC.l
+	move.w d0,encounterIndicatorWords_sharedGlyphIndex.l
 	move.w d0,gMaskedGlyphIndex.l
-	bra.b abs_0_0000C7B4
+	bra.b DrawEscapeIndicatorBothBanks
 abs_0_0000C7A2:
 	move.w #$95,gMaskedGlyphIndex.l
-	bra.b abs_0_0000C7B4
+	bra.b DrawEscapeIndicatorBothBanks
 abs_0_0000C7AC:
 	move.w #$97,gMaskedGlyphIndex.l
-abs_0_0000C7B4:
+DrawEscapeIndicatorBothBanks:
 	jsr DrawMaskedGlyph16x16.l
 	eori.l #32768,gDrawBankByteOffset.l
 	jsr DrawMaskedGlyph16x16.l
 	eori.l #32768,gDrawBankByteOffset.l
-abs_0_0000C7D4:
-	move.w abs_0_0000D2DA(pc),d0
-	cmp.w abs_0_0000C222.l,d0
+UpdateEncounterCategoryIndicator:
+	move.w encounterIndicatorWords(pc),d0
+	cmp.w hudIndicatorComparisonWords_encounterSnapshotWord.l,d0
 	beq.w UpdateCourseLockIndicator
 	add.w d0,d0
-	move.w #$25,gMaskedGlyphX.l
-	move.w #$FFFD,gMaskedGlyphY.l
-	lea.l abs_0_0000C8AE(pc),a0
+	move.w #$25,gMaskedGlyphIndex_x.l
+	move.w #$FFFD,gMaskedGlyphIndex_y.l
+	lea.l encounterIndicatorGlyphIndices(pc),a0
+    ; Read one of four source-bounded glyph WORDs using twice the mutable encounter summary. Direct setters use 0..3; competing aliases and a global index bound remain open.
 	move.w $0(a0,d0.w),gMaskedGlyphIndex.l
 	jsr DrawMaskedGlyph16x16.l
 	eori.l #32768,gDrawBankByteOffset.l
 	jsr DrawMaskedGlyph16x16.l
 	eori.l #32768,gDrawBankByteOffset.l
-	move.w #$FD,gMaskedGlyphX.l
+	move.w #$FD,gMaskedGlyphIndex_x.l
 	jsr DrawMaskedGlyph16x16.l
 	eori.l #32768,gDrawBankByteOffset.l
 	jsr DrawMaskedGlyph16x16.l
 	eori.l #32768,gDrawBankByteOffset.l
 	addi.w #2,gMaskedGlyphIndex.l
-	move.w #$10A,gMaskedGlyphX.l
+	move.w #$10A,gMaskedGlyphIndex_x.l
 	jsr DrawMaskedGlyph16x16.l
 	eori.l #32768,gDrawBankByteOffset.l
 	jsr DrawMaskedGlyph16x16.l
 	eori.l #32768,gDrawBankByteOffset.l
-	move.w #$32,gMaskedGlyphX.l
+	move.w #$32,gMaskedGlyphIndex_x.l
 	jsr DrawMaskedGlyph16x16.l
 	eori.l #32768,gDrawBankByteOffset.l
 	jsr DrawMaskedGlyph16x16.l
 	eori.l #32768,gDrawBankByteOffset.l
-	move.w abs_0_0000D2DA.l,abs_0_0000C222.l
+	move.w encounterIndicatorWords.l,hudIndicatorComparisonWords_encounterSnapshotWord.l
 	bra.w UpdateCourseLockIndicator
-abs_0_0000C8AE:
+encounterIndicatorGlyphIndices:
 	dc.w $00AB,$00B5,$00A7,$00AF
     ; Redraw is keyed only by the cached course-lock WORD. Glyph $41 is unlocked; locked selects $B9 or, during countdown/effect, $B3. Draws both buffers and restores the buffer offset.
 UpdateCourseLockIndicator:
 	move.w gCourseLocked.l,d0
 	cmp.w gLastCourseIndicatorLockState.l,d0
 	beq.w .cache_lock_state
-	move.w #$2B,gMaskedGlyphX.l
-	move.w #$81,gMaskedGlyphY.l
+	move.w #$2B,gMaskedGlyphIndex_x.l
+	move.w #$81,gMaskedGlyphIndex_y.l
 	move.w #$41,gMaskedGlyphIndex.l
 	tst.w gCourseLocked.l
 	beq.w .draw_both_buffers
@@ -6794,7 +6836,7 @@ abs_0_0000CC06:
 	lea.l BasePlaneBuffer.l,a0
 	adda.l gDrawBankByteOffset.l,a0
 	lea.l $1C32(a0),a0
-	jsr abs_0_0001AA0E.l
+	jsr FormatThreeDigitsAndOrEightGlyphs.l
 	jsr UpdateNearbyObjectActions.l
     ; Reload retained instrument row count after zoom text and nearby actions. Rows were prepared earlier; state/model/category readers below can see later state. No same-frame freshness theorem.
 	lea.l contactInstrumentViewRecords.l,a6
@@ -6952,7 +6994,14 @@ gContactInstrumentScaleShift:
 	dc.w $000F
 	dc.w $0000
 contactInstrumentZoomGlyphOffsets:
-	dc.w $00AF,$0078,$0078,$006E,$00B4,$0000,$0000,$0000
+	dc.w $00AF	; prefixGlyphOffset0
+	dc.w $0078	; prefixGlyphOffset1
+	dc.w $0078	; prefixGlyphOffset2
+	dc.w $006E	; prefixGlyphOffset3
+	dc.w $00B4	; prefixGlyphOffset4
+	dc.w $0000	; hundredsGlyphOffset
+	dc.w $0000	; tensGlyphOffset
+	dc.w $0000	; unitsGlyphOffset
     ; For each slot, write low8(153-offset) to only the first byte of its separate sprite data, then install that data address. Initial POS low byte and CTL bytes are untouched here.
 UpdateSprite6And7:
 	moveq.l #93,d0
@@ -7080,10 +7129,10 @@ bitsPlanePixelMask:
 	dc.b $00	; opaque_data
 	dc.b $00,$00,$06,$FF,$FF,$00,$04,$FF,$FF,$00,$02,$FF,$FF,$00,$00,$FF	; opaque_data
 	dc.b $FF
-abs_0_0000D2DA:
-	dc.w $0000
-abs_0_0000D2DC:
-	dc.w $0099
+encounterIndicatorWords:
+	dc.w $0000	; categorySummaryWord
+encounterIndicatorWords_sharedGlyphIndex:
+	dc.w $0099	; sharedGlyphIndex
 gContactInstrumentStateByteOffset:
 	dc.w $0000
 gContactInstrumentFlashMaskWord:
@@ -13104,13 +13153,13 @@ ResetGameStateFromTemplate:
 	clr.w gMissileTargetSelectedWord.l
 	clr.w gMissileLaunchActiveWord.l
 	clr.w type6DeploymentState.l
-	move.w #$3,abs_0_0000D2DA.l
+	move.w #$3,encounterIndicatorWords.l
 	move.w #$2,gEscapePodState.l
 	clr.w gPendingSystemDamageAmount.l
 	clr.w abs_0_0004E724.l
 	clr.w gGalaxyMapRequested.l
 	clr.w abs_0_0004E716.l
-	move.w #$FFFF,abs_0_0000C220.l
+	move.w #$FFFF,hudIndicatorComparisonWords.l
 	lea.l viewObjectRecords.l,a0
 	move.w gViewObjectCount.l,d7
 	jsr UpdateViewStateAndDrawOverlays.l
@@ -18119,7 +18168,8 @@ dataShipFlapper2:
 	dc.w $0010,$0003,$000A,$0028,$0032,$000A,$0004,$003C
 	dc.w $0050,$005A,$0046,$0010,$0004,$0046,$005A,$0050
 	dc.w $003C
-abs_0_0001AA0E:
+    ; Four WORD divisors produce five retained decimal WORDs; map only hundreds, tens and units through the five-times table into glyph cells +10/+12/+14. Preserve signed finite-WORD behavior.
+FormatThreeDigitsAndOrEightGlyphs:
 	moveq.l #0,d3
 	lea.l tableDigitsBase10(pc),a1
 	lea.l bufferDigitsBase10(pc),a2
@@ -18140,6 +18190,7 @@ abs_0_0001AA1A:
     ; Remainder is the last digit.
 	move.w d0,$0(a2,d3.w)
     ; Skip 10000,1000. Limit to nnn?
+    ; Discard ten-thousands and thousands; only the final three retained WORDs feed the glyph lookup. This path does not suppress leading zeroes.
 	addq.w #4,a2
 	lea.l tableFiveTimes(pc),a3
 	move.w (a2),d1
@@ -18154,7 +18205,8 @@ abs_0_0001AA1A:
 	add.w d1,d1
 	move.w $0(a3,d1.w),d1
 	move.w d1,$000E(a6)
-abs_0_0001AA66:
+    ; Consume eight glyph WORDs: two groups of four phases, each five rows over four planes. Font base resets for each group; OR pixels into existing words without clearing them.
+OrEightFiveRowGlyphs:
 	moveq.l #1,d0
 abs_0_0001AA68:
 	moveq.l #3,d3
@@ -18185,25 +18237,25 @@ abs_0_0001AA76:
 	dbf.w d2,abs_0_0001AA76
     ; Return to start line.
 	lea.l -$00C8(a0),a0
+    ; Move to the next shifted font phase by subtracting 380 bytes. Four phases are used, not three; two outer groups place eight glyphs across two destination words.
 	lea.l -$017C(a1),a1
     ; ?? There are two tables but three iterations?
+    ; Four phases are consumed in each of two outer groups. The next group resets the font base; the final decremented phase pointer is not dereferenced again.
 	dbf.w d3,abs_0_0001AA70
     ; Offset next pass by 16 pixels.
 	addq.w #2,a0
 	dbf.w d0,abs_0_0001AA68
 	rts
 tableDigitsBase10:
-	dc.w $2710
-	dc.w $03E8
-	dc.w $0064
-	dc.w $000A
+	dc.w $2710,$03E8,$0064,$000A
 	dc.w $0001
 	dc.w $0000
 tableFiveTimes:
 	dc.w $0000,$0005,$000A,$000F,$0014,$0019,$001E,$0023
 	dc.w $0028,$002D,$0032,$0037,$003C,$0041,$0046
 bufferDigitsBase10:
-	dcb.w $A,$0000
+	dc.w $0000,$0000,$0000,$0000,$0000
+	dc.w $0000,$0000,$0000,$0000,$0000
 DrawFixedProjectedPoints:
 	lea.l fixedProjectedPointInputs(pc),a6
 	lea.l BasePlaneBuffer.l,a4
@@ -19077,29 +19129,30 @@ fiveRowNumberSignOffset:
 fiveRowNumberDigitOffsets:
 	dc.w $0000,$0000,$0000,$0000,$0000
 gMaskedGlyphIndex:
-	dc.w $0000
-gMaskedGlyphX:
-	dc.w $0000
-gMaskedGlyphY:
-	dc.w $0000
-    ; Draws sixteen rows over four bitplanes. Index selects a 128-byte entry; the preceding 128-byte entry supplies AND masks. X chooses aligned or shifted drawing; no atlas extent is inferred.
+	dc.w $0000	; glyphIndex
+gMaskedGlyphIndex_x:
+	dc.w $0000	; x
+gMaskedGlyphIndex_y:
+	dc.w $0000	; y
+    ; Read sixteen rows across four planes from an image slot and its preceding 128-byte mask. Address calculations wrap as WORDs; no clipping or global coordinate/index bound is proved.
 DrawMaskedGlyph16x16:
 	movem.l d0-d7/a0-a3,-(a7)
 	lea.l BasePlaneBuffer.l,a0
 	adda.l gDrawBankByteOffset.l,a0
-	move.w gMaskedGlyphY(pc),d0
+	move.w gMaskedGlyphIndex_y(pc),d0
 	asl.w #3,d0
 	move.w d0,d1
 	asl.w #2,d0
 	add.w d1,d0
 	adda.w d0,a0
 	lea.l maybeTextGfx.l,a1
+    ; Glyph index uses ASL.W by seven and ADDA.W, so the atlas displacement is signed after WORD wrapping. The preceding 128-byte slot is the AND mask, not a second image plane.
 	move.w gMaskedGlyphIndex(pc),d0
 	asl.w #7,d0
 	adda.w d0,a1
 	movea.l a1,a2
 	suba.w #$80,a2
-	move.w gMaskedGlyphX(pc),d0
+	move.w gMaskedGlyphIndex_x(pc),d0
 	move.w d0,d1
 	andi.w #15,d0
 	beq.w .aligned
@@ -19110,6 +19163,7 @@ DrawMaskedGlyph16x16:
 	adda.w d1,a0
 	moveq.l #15,d2
 	lea.l (a0),a3
+    ; For each of sixteen rows, four plane WORDs are split across two destination WORDs. Mask shifting fills vacated bits with ones; pixel shifting fills with zeroes. There is no clip here.
 .shifted_row:
 	moveq.l #3,d1
 .shifted_plane:
@@ -19141,6 +19195,7 @@ DrawMaskedGlyph16x16:
 	dbf.w d2,.shifted_row
 	movem.l (a7)+,d0-d7/a0-a3
 	rts
+    ; Aligned path consumes sixteen rows of four plane WORDs from image and preceding mask slots. Destination plane spacing is 8192 and row stride forty; no global coordinate bound is proved.
 .aligned:
 	asr.w #4,d1
 	asl.w #1,d1
@@ -19729,8 +19784,8 @@ abs_0_0001C8C2:
 	tst.w (a6)
 	beq.b abs_0_0001C8E0
 	move.w (a6)+,gMaskedGlyphIndex.l
-	move.w (a6)+,gMaskedGlyphX.l
-	move.w (a6)+,gMaskedGlyphY.l
+	move.w (a6)+,gMaskedGlyphIndex_x.l
+	move.w (a6)+,gMaskedGlyphIndex_y.l
 	jsr DrawMaskedGlyph16x16.l
 	bra.b abs_0_0001C8C2
 abs_0_0001C8E0:
@@ -19739,8 +19794,8 @@ abs_0_0001C8E6:
 	tst.w (a6)
 	beq.b abs_0_0001C904
 	move.w (a6)+,gMaskedGlyphIndex.l
-	move.w (a6)+,gMaskedGlyphX.l
-	move.w (a6)+,gMaskedGlyphY.l
+	move.w (a6)+,gMaskedGlyphIndex_x.l
+	move.w (a6)+,gMaskedGlyphIndex_y.l
 	jsr DrawMaskedGlyph16x16.l
 	bra.b abs_0_0001C8E6
 abs_0_0001C904:
@@ -19749,8 +19804,8 @@ abs_0_0001C90A:
 	tst.w (a6)
 	beq.b abs_0_0001C928
 	move.w (a6)+,gMaskedGlyphIndex.l
-	move.w (a6)+,gMaskedGlyphX.l
-	move.w (a6)+,gMaskedGlyphY.l
+	move.w (a6)+,gMaskedGlyphIndex_x.l
+	move.w (a6)+,gMaskedGlyphIndex_y.l
 	jsr DrawMaskedGlyph16x16.l
 	bra.b abs_0_0001C90A
 abs_0_0001C928:
@@ -19759,8 +19814,8 @@ abs_0_0001C92E:
 	tst.w (a6)
 	beq.w abs_0_0001C94E
 	move.w (a6)+,gMaskedGlyphIndex.l
-	move.w (a6)+,gMaskedGlyphX.l
-	move.w (a6)+,gMaskedGlyphY.l
+	move.w (a6)+,gMaskedGlyphIndex_x.l
+	move.w (a6)+,gMaskedGlyphIndex_y.l
 	jsr DrawMaskedGlyph16x16.l
 	bra.b abs_0_0001C92E
 abs_0_0001C94E:
@@ -20055,7 +20110,7 @@ abs_0_0001CCC4:
 	moveq.l #5,d6
 	lea.l fiveRowNumberDigitOffsets.l,a5
 	jsr DrawFiveRowGlyphRun.l
-	move.w abs_0_0000D2DA.l,d0
+	move.w encounterIndicatorWords.l,d0
 	asl.w #2,d0
 	lea.l BasePlaneBuffer.l,a5
 	adda.l gDrawBankByteOffset.l,a5
@@ -20758,8 +20813,8 @@ abs_0_0001D6A2:
 DrawSystemStatusDescriptor:
 	movem.l d0-d7/a0-a6,-(a7)
 	movem.l d0/a0-a1,-(a7)
-	move.w (a1)+,gMaskedGlyphX.l
-	move.w (a1),gMaskedGlyphY.l
+	move.w (a1)+,gMaskedGlyphIndex_x.l
+	move.w (a1),gMaskedGlyphIndex_y.l
 	move.w (a0),gMaskedGlyphIndex.l
 	tst.w gMaskedGlyphIndex.l
 	beq.w abs_0_0001D71E
@@ -20779,8 +20834,8 @@ DrawSystemStatusDescriptor:
 	lea.l $0002(a0),a0
 	lea.l $0004(a1),a1
 abs_0_0001D700:
-	move.w (a1)+,gMaskedGlyphX.l
-	move.w (a1),gMaskedGlyphY.l
+	move.w (a1)+,gMaskedGlyphIndex_x.l
+	move.w (a1),gMaskedGlyphIndex_y.l
 	move.w (a0),gMaskedGlyphIndex.l
 	jsr DrawMaskedGlyph16x16.l
 	movem.l (a7)+,d0-d7/a0-a6
@@ -20799,16 +20854,16 @@ abs_0_0001D728:
 	adda.w #$18,a1
 abs_0_0001D73E:
 	move.w (a1)+,gMaskedGlyphIndex.l
-	move.w (a1)+,gMaskedGlyphX.l
-	move.w (a1)+,gMaskedGlyphY.l
+	move.w (a1)+,gMaskedGlyphIndex_x.l
+	move.w (a1)+,gMaskedGlyphIndex_y.l
 	move.w d0,-(a7)
 	move.l a1,-(a7)
 	jsr DrawMaskedGlyph16x16.l
 	movea.l (a7)+,a1
 	move.w (a7)+,d0
 	move.w (a1)+,gMaskedGlyphIndex.l
-	move.w (a1)+,gMaskedGlyphX.l
-	move.w (a1)+,gMaskedGlyphY.l
+	move.w (a1)+,gMaskedGlyphIndex_x.l
+	move.w (a1)+,gMaskedGlyphIndex_y.l
 	move.w d0,-(a7)
 	move.l a1,-(a7)
 	jsr DrawMaskedGlyph16x16.l
@@ -20817,8 +20872,8 @@ abs_0_0001D73E:
 	cmp.w #$A,d0
 	ble.w abs_0_0001D7C6
 	move.w (a1)+,gMaskedGlyphIndex.l
-	move.w (a1)+,gMaskedGlyphX.l
-	move.w (a1)+,gMaskedGlyphY.l
+	move.w (a1)+,gMaskedGlyphIndex_x.l
+	move.w (a1)+,gMaskedGlyphIndex_y.l
 	move.w d0,-(a7)
 	move.l a1,-(a7)
 	jsr DrawMaskedGlyph16x16.l
@@ -20827,8 +20882,8 @@ abs_0_0001D73E:
 	cmp.w #$32,d0
 	ble.w abs_0_0001D7C6
 	move.w (a1)+,gMaskedGlyphIndex.l
-	move.w (a1)+,gMaskedGlyphX.l
-	move.w (a1)+,gMaskedGlyphY.l
+	move.w (a1)+,gMaskedGlyphIndex_x.l
+	move.w (a1)+,gMaskedGlyphIndex_y.l
 	jsr DrawMaskedGlyph16x16.l
 abs_0_0001D7C6:
 	bra.w abs_0_0001D71E
@@ -21132,18 +21187,18 @@ abs_0_0001DB7E:
 	rts
     ; Save the last projected XY minus (8,8) as marker top-left before glyph visibility tests. The connection reader adds (8,8) back; no visible-glyph condition is inferred for the line.
 abs_0_0001DBB6:
-	move.w gProjectionScreenX.l,gMaskedGlyphX.l
-	move.w gProjectionScreenY.l,gMaskedGlyphY.l
-	subq.w #8,gMaskedGlyphY.l
-	subq.w #8,gMaskedGlyphX.l
-	move.w gMaskedGlyphY.l,gGalaxyMapReferenceMarkerY.l
-	move.w gMaskedGlyphX.l,gGalaxyMapReferenceMarkerX.l
-	move.w gMaskedGlyphY.l,d0
+	move.w gProjectionScreenX.l,gMaskedGlyphIndex_x.l
+	move.w gProjectionScreenY.l,gMaskedGlyphIndex_y.l
+	subq.w #8,gMaskedGlyphIndex_y.l
+	subq.w #8,gMaskedGlyphIndex_x.l
+	move.w gMaskedGlyphIndex_y.l,gGalaxyMapReferenceMarkerY.l
+	move.w gMaskedGlyphIndex_x.l,gGalaxyMapReferenceMarkerX.l
+	move.w gMaskedGlyphIndex_y.l,d0
 	cmp.w #$75,d0
 	bgt.b abs_0_0001DC1C
 	cmp.w #$12,d0
 	ble.b abs_0_0001DC1C
-	move.w gMaskedGlyphX.l,d0
+	move.w gMaskedGlyphIndex_x.l,d0
 	cmp.w #$24,d0
 	ble.b abs_0_0001DC1C
 	cmp.w #$11B,d0
@@ -21151,8 +21206,8 @@ abs_0_0001DBB6:
 	move.w #$83,gMaskedGlyphIndex.l
 	jsr DrawMaskedGlyph16x16.l
 abs_0_0001DC1C:
-	move.w gGalaxyMapCursorX(pc),gMaskedGlyphX.l
-	move.w gGalaxyMapCursorY(pc),gMaskedGlyphY.l
+	move.w gGalaxyMapCursorX(pc),gMaskedGlyphIndex_x.l
+	move.w gGalaxyMapCursorY(pc),gMaskedGlyphIndex_y.l
 	move.w #$85,gMaskedGlyphIndex.l
 	jsr DrawMaskedGlyph16x16.l
 	lea.l galaxyMapProjectedSystemPoints(pc),a6
@@ -21723,8 +21778,8 @@ SelectSystemDetailAngleSlot:
 	rol.l #1,d1
 	addi.w #213,d0
 	addi.w #51,d1
-	move.w d0,gMaskedGlyphX.l
-	move.w d1,gMaskedGlyphY.l
+	move.w d0,gMaskedGlyphIndex_x.l
+	move.w d1,gMaskedGlyphIndex_y.l
 	move.w (a2)+,d2
 	andi.w #7,d2
 	add.w d2,d2
@@ -21746,8 +21801,8 @@ abs_0_0001E8FC:
 abs_0_0001E922:
 	dbf.w d7,DrawSystemDetailBodySeeds
 	move.w #$93,gMaskedGlyphIndex.l
-	move.w #$D4,gMaskedGlyphX.l
-	move.w #$34,gMaskedGlyphY.l
+	move.w #$D4,gMaskedGlyphIndex_x.l
+	move.w #$34,gMaskedGlyphIndex_y.l
 	jsr DrawMaskedGlyph16x16.l
 	lea.l panelGlyphDisplayRecords(pc),a3
     ; Ten-byte literal descriptors advance A3 before the glyph call. The callee preserves A3 directly; source-memory continuation still requires intact descriptors and a disjoint draw footprint.
@@ -22314,8 +22369,8 @@ abs_0_0001F2CE:
 	jsr ProjectViewCoordinateRecords.l
 	move.w gProjectionScreenX.l,d0
 	move.w gProjectionScreenY.l,d1
-	move.w d0,gMaskedGlyphX.l
-	move.w d1,gMaskedGlyphY.l
+	move.w d0,gMaskedGlyphIndex_x.l
+	move.w d1,gMaskedGlyphIndex_y.l
 	cmp.w #$1A,d0
 	ble.w abs_0_0001F37C
 	cmp.w #$122,d0
@@ -34256,7 +34311,7 @@ abs_0_00029EF8:
 	moveq.l #3,d0
 abs_0_00029F3A:
 	move.w d0,d5
-	move.w #$2,abs_0_0000D2DA.l
+	move.w #$2,encounterIndicatorWords.l
 	move.w d5,-(a7)
 	subq.w #1,d5
     ; Mask random value to 0..31, double to a WORD byte offset, compare with the stored offset limit and replace an excessive offset with zero before reading the model-order table.
@@ -34318,16 +34373,16 @@ abs_0_00029F60:
 	clr.w $000C(a0)
 	clr.l $0000(a2)
 	clr.w $0004(a2)
-	tst.w abs_0_0000D2DA.l
+	tst.w encounterIndicatorWords.l
 	beq.b abs_0_0002A052
 	cmpi.w #7,$000E(a0)
 	bne.b abs_0_0002A044
-	move.w #$1,abs_0_0000D2DA.l
+	move.w #$1,encounterIndicatorWords.l
 	bra.w abs_0_0002A052
 abs_0_0002A044:
 	tst.w $000E(a0)
 	bne.b abs_0_0002A052
-	move.w #$1,abs_0_0000D2DA.l
+	move.w #$1,encounterIndicatorWords.l
 abs_0_0002A052:
 	lea.l $000A(a2),a2
 	lea.l $0014(a0),a0
@@ -34485,7 +34540,7 @@ PopulateLostShipSearchEncounter:
 ApplyMissionEncounterTypeFilter:
 	tst.w gMissionEncounterOverride.l
 	beq.w PopulateConvoyEncounterRecords
-	move.w #$0,abs_0_0000D2DA.l
+	move.w #$0,encounterIndicatorWords.l
 	move.w gCurrentSystemIndex.l,d0
 	cmp.w gMissionCheckSystemIndex.l,d0
 	bne.w PopulateConvoyEncounterRecords
@@ -34675,7 +34730,7 @@ PopulateMeteoriteMissionRecords:
 abs_0_0002A622:
 	nop
 abs_0_0002A624:
-	tst.w abs_0_0000D2DA.l
+	tst.w encounterIndicatorWords.l
 	bne.b abs_0_0002A65C
 	btst.b #4,abs_0_0004E37E.l
 	bne.b abs_0_0002A65C
@@ -34693,7 +34748,7 @@ abs_0_0002A65C:
     ; Save D0-D3/A0-A4: thirty-six bytes, including caller A3. The separate stacked WORD tracks accepted count; the temporary model-minus-two cursor is not an A3 return contract.
 BuildPackedObjectViewRecords:
 	movem.l d0-d3/a0-a4,-(a7)
-	move.w #$2,abs_0_0000D2DA.l
+	move.w #$2,encounterIndicatorWords.l
 	bclr.b #3,abs_0_0004E37C.l
 	lea.l objectStateStorage.l,a0
     ; Twelve-byte rows type only this 768-byte source prefix. Live counts, the 16*count backup/restore spans and RAM aliases keep separate contracts; this is not a global allocation/count bound.
@@ -34819,13 +34874,13 @@ abs_0_0002A81C:
 BuildPackedObjectViewRecords\.accept_view:
 	tst.w $000E(a0)
 	bne.b BuildPackedObjectViewRecords\.update_status
-	clr.w abs_0_0000D2DA.l
+	clr.w encounterIndicatorWords.l
 BuildPackedObjectViewRecords\.update_status:
-	tst.w abs_0_0000D2DA.l
+	tst.w encounterIndicatorWords.l
 	beq.b BuildPackedObjectViewRecords\.check_reference_model
 	cmpi.w #7,$000E(a0)
 	bne.b BuildPackedObjectViewRecords\.check_reference_model
-	move.w #$1,abs_0_0000D2DA.l
+	move.w #$1,encounterIndicatorWords.l
 BuildPackedObjectViewRecords\.check_reference_model:
 	move.l $0010(a0),d0
 	cmp.l #$26D7C,d0
@@ -34924,7 +34979,7 @@ AppendTriggeredObjectPair:
 abs_0_0002AA16:
 	btst.b #4,abs_0_0004E37C.l
 	beq.b abs_0_0002AA28
-	move.w #$3,abs_0_0000D2DA.l
+	move.w #$3,encounterIndicatorWords.l
 abs_0_0002AA28:
 	movem.l (a7)+,d0-d3/a0-a4
 	rts
@@ -37193,7 +37248,7 @@ DrawSelectedSystemStatus:
 	lea.l BasePlaneBuffer.l,a0
 	adda.l gDrawBankByteOffset.l,a0
 	lea.l $12E0(a0),a0
-	jsr abs_0_0001AA0E.l
+	jsr FormatThreeDigitsAndOrEightGlyphs.l
 	movea.l (a7)+,a1
 	movea.l #$0,a0
 	movea.w (a1),a0
@@ -37220,14 +37275,70 @@ systemStatusOutputSelectors:
 	dc.w $07E2
 	dc.w $0008
 systemStatusParameterRows:
-	dc.w $006E,$008C,$0069,$00B4,$00B4,$0000,$0000,$0000
-	dc.w $0069,$008C,$0087,$00B4,$00B4,$00B4,$0000,$0000
-	dc.w $007D,$0069,$0032,$00B4,$00B4,$0000,$0000,$0000
-	dc.w $0050,$0032,$0096,$00B4,$00B4,$0000,$0000,$0000
-	dc.w $008C,$0032,$0073,$0041,$00B4,$0000,$0000,$0000
-	dc.w $004B,$0096,$008C,$00B4,$00B4,$0000,$0000,$0000
-	dc.w $0041,$0087,$0078,$00B4,$00B4,$0000,$0000,$0000
-	dc.w $0037,$0078,$006E,$0037,$00B4,$00B4,$0000,$0000
+	dc.w $006E	; prefixGlyphOffset0
+	dc.w $008C	; prefixGlyphOffset1
+	dc.w $0069	; prefixGlyphOffset2
+	dc.w $00B4	; prefixGlyphOffset3
+	dc.w $00B4	; prefixGlyphOffset4
+	dc.w $0000	; hundredsGlyphOffset
+	dc.w $0000	; tensGlyphOffset
+	dc.w $0000	; unitsGlyphOffset
+	dc.w $0069	; prefixGlyphOffset0
+	dc.w $008C	; prefixGlyphOffset1
+	dc.w $0087	; prefixGlyphOffset2
+	dc.w $00B4	; prefixGlyphOffset3
+	dc.w $00B4	; prefixGlyphOffset4
+	dc.w $00B4	; hundredsGlyphOffset
+	dc.w $0000	; tensGlyphOffset
+	dc.w $0000	; unitsGlyphOffset
+	dc.w $007D	; prefixGlyphOffset0
+	dc.w $0069	; prefixGlyphOffset1
+	dc.w $0032	; prefixGlyphOffset2
+	dc.w $00B4	; prefixGlyphOffset3
+	dc.w $00B4	; prefixGlyphOffset4
+	dc.w $0000	; hundredsGlyphOffset
+	dc.w $0000	; tensGlyphOffset
+	dc.w $0000	; unitsGlyphOffset
+	dc.w $0050	; prefixGlyphOffset0
+	dc.w $0032	; prefixGlyphOffset1
+	dc.w $0096	; prefixGlyphOffset2
+	dc.w $00B4	; prefixGlyphOffset3
+	dc.w $00B4	; prefixGlyphOffset4
+	dc.w $0000	; hundredsGlyphOffset
+	dc.w $0000	; tensGlyphOffset
+	dc.w $0000	; unitsGlyphOffset
+	dc.w $008C	; prefixGlyphOffset0
+	dc.w $0032	; prefixGlyphOffset1
+	dc.w $0073	; prefixGlyphOffset2
+	dc.w $0041	; prefixGlyphOffset3
+	dc.w $00B4	; prefixGlyphOffset4
+	dc.w $0000	; hundredsGlyphOffset
+	dc.w $0000	; tensGlyphOffset
+	dc.w $0000	; unitsGlyphOffset
+	dc.w $004B	; prefixGlyphOffset0
+	dc.w $0096	; prefixGlyphOffset1
+	dc.w $008C	; prefixGlyphOffset2
+	dc.w $00B4	; prefixGlyphOffset3
+	dc.w $00B4	; prefixGlyphOffset4
+	dc.w $0000	; hundredsGlyphOffset
+	dc.w $0000	; tensGlyphOffset
+	dc.w $0000	; unitsGlyphOffset
+	dc.w $0041	; prefixGlyphOffset0
+	dc.w $0087	; prefixGlyphOffset1
+	dc.w $0078	; prefixGlyphOffset2
+	dc.w $00B4	; prefixGlyphOffset3
+	dc.w $00B4	; prefixGlyphOffset4
+	dc.w $0000	; hundredsGlyphOffset
+	dc.w $0000	; tensGlyphOffset
+	dc.w $0000	; unitsGlyphOffset
+	dc.w $0037	; prefixGlyphOffset0
+	dc.w $0078	; prefixGlyphOffset1
+	dc.w $006E	; prefixGlyphOffset2
+	dc.w $0037	; prefixGlyphOffset3
+	dc.w $00B4	; prefixGlyphOffset4
+	dc.w $00B4	; hundredsGlyphOffset
+	dc.w $0000	; tensGlyphOffset
+	dc.w $0000	; unitsGlyphOffset
     ; Tests the low selection bits, using fixed type 1 for the first branch or the stored secondary/tertiary type. Nonnegative selected types dispatch through the original activation table.
 DispatchSelectedSystemActivation:
 	movem.l d0-d7/a0-a6,-(a7)
@@ -37385,8 +37496,8 @@ TryFireLaserAtProjectedObject:
 	add.w d0,d0
 	addi.w #49,d0
 	move.w d0,gMaskedGlyphIndex.l
-	move.w #$98,gMaskedGlyphX.l
-	move.w #$38,gMaskedGlyphY.l
+	move.w #$98,gMaskedGlyphIndex_x.l
+	move.w #$38,gMaskedGlyphIndex_y.l
 	jsr DrawMaskedGlyph16x16.l
     ; Copy each four-pair screen quad into the shared polygon input and rasterize with style 14. Reset both first vertices to (160,64), then subtract four from laser charge and clamp.
 .draw_beam_quads:
@@ -37668,8 +37779,8 @@ abs_0_0002DC88:
 	add.w d0,d0
 	addi.w #49,d0
 	move.w d0,gMaskedGlyphIndex.l
-	move.w #$98,gMaskedGlyphX.l
-	move.w #$38,gMaskedGlyphY.l
+	move.w #$98,gMaskedGlyphIndex_x.l
+	move.w #$38,gMaskedGlyphIndex_y.l
 	jsr DrawMaskedGlyph16x16.l
 abs_0_0002DCC2:
 	clr.w abs_0_00001BDE.l
@@ -37950,11 +38061,11 @@ ProjectSelectedMissileTargetView:
 	cmp.w #$55,d0
 	bgt.w abs_0_0002E0F2
 	st.b abs_0_00001C08.l
-	lea.l tableDrawOffsets2(pc),a6
+	lea.l missileShootGlyphOffsets(pc),a6
 	lea.l BasePlaneBuffer.l,a0
 	adda.l gDrawBankByteOffset.l,a0
 	lea.l $1142(a0),a0
-	jsr abs_0_0001AA66.l
+	jsr OrEightFiveRowGlyphs.l
 abs_0_0002E0F2:
 	tst.w gProjectionInputZ.l
 	bpl.w CheckAndDrawMissileTargetReticle
@@ -38000,11 +38111,11 @@ CheckAndDrawMissileTargetReticle:
 	subi.w #16,d2
 	addi.w #16,d1
 	jsr DrawClippedLineOnFourPlanes.l
-	lea.l tableDrawOffsets1(pc),a6
+	lea.l missileLockOnGlyphOffsets(pc),a6
 	lea.l BasePlaneBuffer.l,a0
 	adda.l gDrawBankByteOffset.l,a0
 	lea.l $0FB2(a0),a0
-	jsr abs_0_0001AA66.l
+	jsr OrEightFiveRowGlyphs.l
 abs_0_0002E1C4:
 	rts
 abs_0_0002E1C6:
@@ -38077,24 +38188,10 @@ AdvanceMissileTargetCandidate:
 abs_0_0002E2A6:
 	clr.w gMissileTargetSelectedWord.l
 	rts
-tableDrawOffsets1:
-	dc.w $0069
-	dc.w $0078
-	dc.w $003C
-	dc.w $0064
-	dc.w $00B4
-	dc.w $00B4
-	dc.w $0078
-	dc.w $0073
-tableDrawOffsets2:
-	dc.w $00B4
-	dc.w $008C
-	dc.w $0055
-	dc.w $0078
-	dc.w $0078
-	dc.w $0091
-	dc.w $00B4
-	dc.w $00B4
+missileLockOnGlyphOffsets:
+	dc.w $0069,$0078,$003C,$0064,$00B4,$00B4,$0078,$0073
+missileShootGlyphOffsets:
+	dc.w $00B4,$008C,$0055,$0078,$0078,$0091,$00B4,$00B4
     ; Laser recharge reloads its countdown from 5-grade, increments charge and caps it at 100. This establishes static arithmetic, not a measured update or hardware rate.
 abs_0_0002E2CE:
 	subq.w #1,gLaserRechargeCountdown.l
@@ -38250,8 +38347,8 @@ abs_0_0002E4A6:
 	add.w d0,d0
 	addi.w #49,d0
 	move.w d0,gMaskedGlyphIndex.l
-	move.w #$98,gMaskedGlyphX.l
-	move.w #$38,gMaskedGlyphY.l
+	move.w #$98,gMaskedGlyphIndex_x.l
+	move.w #$38,gMaskedGlyphIndex_y.l
 	jsr DrawMaskedGlyph16x16.l
 UpdatePlasmaChargeAndEffect\.return:
 	rts
@@ -51758,8 +51855,8 @@ HartleyControlViewIteration:
 	move.w #$31,gSceneryOverlayGlyphCode.l
 .draw_cycle_glyph:
 	move.w gSceneryOverlayGlyphCode.l,gMaskedGlyphIndex.l
-	move.w #$98,gMaskedGlyphX.l
-	move.w #$38,gMaskedGlyphY.l
+	move.w #$98,gMaskedGlyphIndex_x.l
+	move.w #$38,gMaskedGlyphIndex_y.l
 	jsr DrawMaskedGlyph16x16.l
     ; Clear the complete WORD only after glyph drawing returns. The glyph request, pending damage and near-point state are distinct fields outside the 3200-byte restoration window.
 	clr.w gSceneryOverlayGlyphPending.l
@@ -52284,8 +52381,8 @@ DrawHartleyInstrumentsAndSceneryCue:
 	bpl.w .draw_direction_glyph
 	move.w #$CF,gMaskedGlyphIndex.l
 .draw_direction_glyph:
-	move.w #$28,gMaskedGlyphX.l
-	move.w #$64,gMaskedGlyphY.l
+	move.w #$28,gMaskedGlyphIndex_x.l
+	move.w #$64,gMaskedGlyphIndex_y.l
 	jsr DrawMaskedGlyph16x16.l
     ; Compare slot-7 offset with its Hartley draw cache. A change updates that cache then calls the shared helper, which writes BOTH sprite headers and pointer slots.
 .check_sprite7_offset:
@@ -53423,8 +53520,8 @@ DrawSceneryRowsAndConnectionMarker:
 	blt.w .restore_marker_regs
 	cmp.w #$116,d1
 	bgt.w .restore_marker_regs
-	move.w d1,gMaskedGlyphX.l
-	move.w d0,gMaskedGlyphY.l
+	move.w d1,gMaskedGlyphIndex_x.l
+	move.w d0,gMaskedGlyphIndex_y.l
 	move.w #$DF,gMaskedGlyphIndex.l
     ; Near-point state is outside the restored work window. Its WORD selects DF versus E1 here; this is separate from the callback overlay latch consumed later in the enclosing control iteration.
 	tst.w gConnectionNearPointFlag.l

@@ -11,7 +11,7 @@
       "size": 489472,
       "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
       "qualification": "exact decoded program/member payload; not whole-media or emulator boot",
-      "source_framework_commit": "737fb436500f3a64acfaee414ca0b2b6a0eb2ecd"
+      "source_framework_commit": "4502627739895960a8f07b08dd87e7d5a4e7bb5b"
     },
     {
       "id": "foft-boot",
@@ -22,7 +22,7 @@
       "size": 4000,
       "sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
       "qualification": "exact decoded program/member payload; not whole-media or emulator boot",
-      "source_framework_commit": "737fb436500f3a64acfaee414ca0b2b6a0eb2ecd"
+      "source_framework_commit": "4502627739895960a8f07b08dd87e7d5a4e7bb5b"
     },
     {
       "id": "foft-music-5",
@@ -33,7 +33,7 @@
       "size": 29578,
       "sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
       "qualification": "exact decoded program/member payload; not whole-media or emulator boot",
-      "source_framework_commit": "737fb436500f3a64acfaee414ca0b2b6a0eb2ecd"
+      "source_framework_commit": "4502627739895960a8f07b08dd87e7d5a4e7bb5b"
     },
     {
       "id": "conqueror",
@@ -86,8 +86,8 @@
     {
       "path": "PROVENANCE.md",
       "kind": "provenance_and_notices",
-      "size": 4773,
-      "sha256": "463d41a56091dc07fdbe70a8e8f52d8f5ae1a61b63dc59cae52858afce41082c"
+      "size": 5826,
+      "sha256": "52639f1d052240f7ac930f901ef0d38e1728530e9e0d42b2c717256ed2cca3d0"
     },
     {
       "path": "README.md",
@@ -338,8 +338,8 @@
     {
       "path": "foft-sps0613/main/main.s",
       "kind": "generated_disassembly_source",
-      "size": 2131159,
-      "sha256": "21bbc997364e70f07e2dceb3641405c5118c35b74adfb3fdb2e1e2c1051bbde9"
+      "size": 2137704,
+      "sha256": "a94f1b24cfcc9fb469850ca01d0f880506d8f12551e1a07107eceb1a6784b027"
     },
     {
       "path": "foft-sps0613/main/platform/amiga-export-symbols.i",
