@@ -22,3 +22,18 @@ Each advertised output assembles with only this checkout, Python's standard libr
 ## Pandora absolute export
 
 Pandora (1988 Firebird) Amiga was added from the original private project's fixed-address raw BK gameplay export at source commit `195df0fb85f6bba5cf3033b912f869cef75766dc`. It is not the abandoned relocation variant. The original extracted program independently hashes to `70480017cbedb4ed1d28c0bb190917720b8d2780914c37622b0df92c070aee8f` (376,832 bytes), matching the earlier tracked `docs/validation/pandora-typed-media-incbin.json` exact round-trip receipt. The latest listing was freshly assembled and independently compared byte for byte with that pinned program. It adds one listing, 126 required INCBIN spans (295492 bytes), one minimal resolved interface constants header and build documentation. The payload and disk image are not tracked. Only SDK INCLUDE directives were replaced; all other listing lines, annotations and asset bytes are preserved. The same Amiga 2.04 Includes V37.4 interface notices above are retained in the generated header. Together these exports now comprise six listings, two wrappers, 165 INCBINs and seven payload builds. Earlier launch-batch counts above describe that initial batch.
+
+## FOFT approach-control refresh
+
+The FOFT exports were freshly regenerated from the reviewed authored facts at
+framework commit [737fb436500f3a64acfaee414ca0b2b6a0eb2ecd](https://github.com/rmtew/amiga-reversing2/commit/737fb436500f3a64acfaee414ca0b2b6a0eb2ecd).
+This pass connects the retained reference, finite-WORD view/control stages and
+counted glyph messages to the existing overlay return. The member inputs were
+actual rebuilt, hash-matched prior exports; no disk or ROM was fetched or used.
+Normal scoped Restore and deterministic regeneration reproduced native and vasm
+member bytes, including the shared music-9 owner slice. All 37 FOFT INCBINs are
+unchanged. Only the existing SDK INCLUDE normalization above was applied to the
+fresh listings; the layout, minimal interface headers and artifact inventory
+remain unchanged. Disk placements and live behavior were not verified by this
+member-only refresh. Per-export framework pins in exports.json distinguish it
+from the earlier launch-batch provenance for other titles.

@@ -1511,6 +1511,25 @@ FlightTranslationInputRecord_increaseRequest RS.W 1
 FlightTranslationInputRecord_decreaseRequest RS.W 1
 FlightTranslationInputRecord_SIZEOF EQU __RS
 
+; STRUCT ApproachControlStageRecord
+    RSRESET
+ApproachControlStageRecord_initialPitchWord RS.W 1
+ApproachControlStageRecord_depthTestWord RS.W 1
+ApproachControlStageRecord_initialRollWord RS.W 1
+    RS.B 2
+ApproachControlStageRecord_repeatPitchWord RS.W 1
+ApproachControlStageRecord_finalPitchWord RS.W 1
+ApproachControlStageRecord_finalRollWord RS.W 1
+    RS.B 8
+ApproachControlStageRecord_terminalPitchWord RS.W 1
+ApproachControlStageRecord_settleGateWord RS.W 1
+ApproachControlStageRecord_SIZEOF EQU __RS
+
+; STRUCT ApproachStateAddressCell
+    RSRESET
+ApproachStateAddressCell_stateAddress RS.L 1
+ApproachStateAddressCell_SIZEOF EQU __RS
+
 ADKF_CLRALL	EQU	$7FFF
 INTF_CLRALL	EQU	$7FFF
 _ciaa	EQU	$BFE001
@@ -1715,7 +1734,7 @@ abs_0_00000AFE:
 	bne.b abs_0_00000B74
 	btst.b #2,abs_0_0004E37C.l
 	beq.b abs_0_00000B30
-	clr.w abs_0_0000D5EE.l
+	clr.w approachControlStageWords.l
 	bclr.b #2,abs_0_0004E37C.l
 	bra.w abs_0_00000B74
 abs_0_00000B30:
@@ -5135,7 +5154,7 @@ abs_0_00006894:
 RunPanelInwardShift:
 	jsr GenerateStandardMarketState.l
 	bclr.b #2,abs_0_0004E37C.l
-	clr.w abs_0_0000D5EE.l
+	clr.w approachControlStageWords.l
 	jsr ClearViewRectangleFourPlanes.l
 	eori.l #32768,gDrawBankByteOffset.l
 	jsr ClearViewRectangleFourPlanes.l
@@ -6126,11 +6145,12 @@ UpdateViewStateAndDrawOverlays:
 	jsr UpdateShipConditionAndPendingDamage.l
 	jsr UpdateSpritesForShieldClass.l
 	btst.b #2,abs_0_0004E37C.l
-	beq.w abs_0_0000C61A
+	beq.w MaybeRebuildObjectsForOverlay
 	clr.w gViewPitchIncrement.l
 	clr.w gViewRollIncrement.l
 	moveq.l #14,d1
-	movea.l abs_0_0000E6E4.l,a0
+    ; Read the retained ObjectState-shaped reference. Current receiver and ownership are conditional; the following coarse/local differences wrap as WORDs before matrix products.
+	movea.l approachReferenceStateCell.l,a0
 	move.w $0006(a0),d0
 	sub.w gBodyViewOrigin0.l,d0
 	asl.w d1,d0
@@ -6152,10 +6172,10 @@ UpdateViewStateAndDrawOverlays:
 	move.w (a7)+,d1
 	move.w (a7)+,d0
 	addi.w #400,d2
-	tst.w abs_0_0000D5EE.l
+	tst.w approachControlStageWords.l
 	beq.b abs_0_0000C2C0
-	tst.w abs_0_0000D6F6.l
-	beq.b abs_0_0000C2CC
+	tst.w gApproachDepthTestWord.l
+	beq.b TransformApproachRelativeComponents
 abs_0_0000C2C0:
 	move.w #$FE0C,d3
 	tst.w d0
@@ -6163,7 +6183,8 @@ abs_0_0000C2C0:
 	neg.w d3
 abs_0_0000C2CA:
 	add.w d3,d0
-abs_0_0000C2CC:
+    ; Reduce each signed product by fifteen bits before WORD additions and store three view components. Coarse/local differences and the 400/500 offsets were already computed with WORD arithmetic.
+TransformApproachRelativeComponents:
 	move.w d0,d3
 	muls.w bodyViewBasisWords.l,d3
 	swap.w d3
@@ -6178,7 +6199,7 @@ abs_0_0000C2CC:
 	swap.w d4
 	rol.l #1,d4
 	add.w d4,d3
-	move.w d3,abs_0_0000D6F0.l
+	move.w d3,approachViewComponentWords.l
 	move.w d0,d3
 	muls.w bodyViewBasisWords_m10.l,d3
 	swap.w d3
@@ -6193,7 +6214,7 @@ abs_0_0000C2CC:
 	swap.w d4
 	rol.l #1,d4
 	add.w d4,d3
-	move.w d3,abs_0_0000D6F2.l
+	move.w d3,approachViewComponentWords_component1.l
 	move.w d0,d3
 	muls.w bodyViewBasisWords_m20.l,d3
 	swap.w d3
@@ -6208,16 +6229,17 @@ abs_0_0000C2CC:
 	swap.w d4
 	rol.l #1,d4
 	add.w d4,d3
-	move.w d3,abs_0_0000D6F4.l
-	tst.w abs_0_0000D5EE.l
-	bne.w abs_0_0000C3C8
-	clr.l abs_0_0000D5F0.l
-	clr.l abs_0_0000D5F4.l
-	clr.l abs_0_0000D5F8.l
-	clr.l abs_0_0000D5FC.l
+	move.w d3,approachViewComponentWords_component2.l
+    ; When initial pitch is zero, clear the next 24 stage bytes and depth-test WORD on every entry. Seven stage latches use high-BYTE sets and full-WORD tests; gap roles remain unknown.
+	tst.w approachControlStageWords.l
+	bne.w ApproachCheckInitialRoll
+	clr.l approachControlStageWords_depthTestWord.l
+	clr.l approachControlStageWords_gap_6.l
+	clr.l approachControlStageWords_finalPitchWord.l
+	clr.l approachControlStageWords_gap_E.l
 	clr.l abs_0_0000D600.l
-	clr.l abs_0_0000D604.l
-	clr.w abs_0_0000D6F6.l
+	clr.l approachControlStageWords_terminalPitchWord.l
+	clr.w gApproachDepthTestWord.l
 	cmpi.w #20,gFlightTranslationStep.l
 	beq.b abs_0_0000C3A8
 	blt.w abs_0_0000C3A2
@@ -6226,107 +6248,110 @@ abs_0_0000C2CC:
 abs_0_0000C3A2:
 	addq.w #1,gFlightTranslationStep.l
 abs_0_0000C3A8:
-	lea.l abs_0_0000D6F0.l,a0
-	move.w $0004(a0),d6
+	lea.l approachViewComponentWords.l,a0
+	move.w FlightComponentWords3_component2(a0),d6
 	addq.w #2,a0
-	bsr.w abs_0_0000D662
+	bsr.w SeekPitchWithinWordTolerance
 	tst.w d0
-	bne.w abs_0_0000C61A
-	st.b abs_0_0000D5EE.l
-	bra.w abs_0_0000C61A
-abs_0_0000C3C8:
-	tst.w abs_0_0000D5F2.l
-	bne.w abs_0_0000C3F0
-	lea.l abs_0_0000D6F0.l,a0
-	move.w $0004(a0),d6
-	bsr.w abs_0_0000D6AA
+	bne.w MaybeRebuildObjectsForOverlay
+	st.b approachControlStageWords.l
+	bra.w MaybeRebuildObjectsForOverlay
+ApproachCheckInitialRoll:
+	tst.w approachControlStageWords_initialRollWord.l
+	bne.w ApproachCheckRepeatPitch
+	lea.l approachViewComponentWords.l,a0
+	move.w FlightComponentWords3_component2(a0),d6
+	bsr.w SeekRollWithinWordTolerance
 	tst.w d0
-	bne.w abs_0_0000C61A
-	st.b abs_0_0000D5F2.l
-	bra.w abs_0_0000C61A
-abs_0_0000C3F0:
-	tst.w abs_0_0000D5F6.l
-	bne.w abs_0_0000C41A
-	lea.l abs_0_0000D6F0.l,a0
-	move.w $0004(a0),d6
+	bne.w MaybeRebuildObjectsForOverlay
+	st.b approachControlStageWords_initialRollWord.l
+	bra.w MaybeRebuildObjectsForOverlay
+ApproachCheckRepeatPitch:
+	tst.w approachControlStageWords_repeatPitchWord.l
+	bne.w ApproachCheckDepthWindow
+	lea.l approachViewComponentWords.l,a0
+	move.w FlightComponentWords3_component2(a0),d6
 	addq.w #2,a0
-	bsr.w abs_0_0000D662
+	bsr.w SeekPitchWithinWordTolerance
 	tst.w d0
-	bne.w abs_0_0000C61A
-	st.b abs_0_0000D5F6.l
-	bra.w abs_0_0000C61A
-abs_0_0000C41A:
-	tst.w abs_0_0000D5F0.l
-	bne.w abs_0_0000C452
+	bne.w MaybeRebuildObjectsForOverlay
+	st.b approachControlStageWords_repeatPitchWord.l
+	bra.w MaybeRebuildObjectsForOverlay
+    ; Depth test uses NEG.W followed by signed comparison with 50. The 8000 WORD survives negation and passes this source test; no reachability or visible defect is established.
+ApproachCheckDepthWindow:
+	tst.w approachControlStageWords_depthTestWord.l
+	bne.w ApproachFinalAlignment
 	move.w #$14,gFlightTranslationStep.l
-	lea.l abs_0_0000D6F0.l,a0
-	move.w $0004(a0),d0
+	lea.l approachViewComponentWords.l,a0
+	move.w FlightComponentWords3_component2(a0),d0
 	bpl.b abs_0_0000C43A
 	neg.w d0
 abs_0_0000C43A:
 	cmp.w #$32,d0
-	bgt.w abs_0_0000C61A
-	st.b abs_0_0000D6F6.l
-	st.b abs_0_0000D5F0.l
-	bra.w abs_0_0000C61A
-abs_0_0000C452:
+	bgt.w MaybeRebuildObjectsForOverlay
+	st.b gApproachDepthTestWord.l
+	st.b approachControlStageWords_depthTestWord.l
+	bra.w MaybeRebuildObjectsForOverlay
+    ; The original 4E712 gate suppresses only the FINAL APPROACH glyph draw here; both paths continue to the later pitch/roll stages. Keep display gating separate from stage progress.
+ApproachFinalAlignment:
 	tst.w abs_0_0004E712.l
-	bne.b abs_0_0000C48A
-	lea.l abs_0_0000C46E(pc),a5
+	bne.b ApproachCheckFinalPitch
+	lea.l glyphFinalApproachOffsets(pc),a5
 	moveq.l #14,d6
 	moveq.l #33,d5
 	moveq.l #34,d4
 	jsr DrawFiveRowGlyphRun.l
-	bra.w abs_0_0000C48A
-abs_0_0000C46E:
+	bra.w ApproachCheckFinalPitch
+glyphFinalApproachOffsets:
 	dc.w $004B,$005A,$0073,$0032,$0069,$00B4,$0032,$007D
 	dc.w $007D,$0087,$0078,$0032,$003C,$0055
-abs_0_0000C48A:
-	tst.w abs_0_0000D5F8.l
-	bne.w abs_0_0000C4BA
+ApproachCheckFinalPitch:
+	tst.w approachControlStageWords_finalPitchWord.l
+	bne.w ApproachCheckFinalRoll
 	clr.w gFlightTranslationStep.l
-	lea.l abs_0_0000D6F0.l,a0
-	move.w $0004(a0),d6
+	lea.l approachViewComponentWords.l,a0
+	move.w FlightComponentWords3_component2(a0),d6
 	addq.w #2,a0
-	bsr.w abs_0_0000D662
+	bsr.w SeekPitchWithinWordTolerance
 	tst.w d0
-	bne.w abs_0_0000C61A
-	st.b abs_0_0000D5F8.l
-	bra.w abs_0_0000C61A
-abs_0_0000C4BA:
-	tst.w abs_0_0000D5FA.l
-	bne.w abs_0_0000C4E2
-	lea.l abs_0_0000D6F0.l,a0
-	move.w $0004(a0),d6
-	bsr.w abs_0_0000D6AA
+	bne.w MaybeRebuildObjectsForOverlay
+	st.b approachControlStageWords_finalPitchWord.l
+	bra.w MaybeRebuildObjectsForOverlay
+ApproachCheckFinalRoll:
+	tst.w approachControlStageWords_finalRollWord.l
+	bne.w ApproachCheckTerminalPitch
+	lea.l approachViewComponentWords.l,a0
+	move.w FlightComponentWords3_component2(a0),d6
+	bsr.w SeekRollWithinWordTolerance
 	tst.w d0
-	bne.w abs_0_0000C61A
-	st.b abs_0_0000D5FA.l
-	bra.w abs_0_0000C61A
-abs_0_0000C4E2:
-	tst.w abs_0_0000D604.l
-	bne.w abs_0_0000C512
+	bne.w MaybeRebuildObjectsForOverlay
+	st.b approachControlStageWords_finalRollWord.l
+	bra.w MaybeRebuildObjectsForOverlay
+ApproachCheckTerminalPitch:
+	tst.w approachControlStageWords_terminalPitchWord.l
+	bne.w ApproachSettleLocalPosition
 	clr.w gFlightTranslationStep.l
-	lea.l abs_0_0000D6F0.l,a0
-	move.w $0004(a0),d6
+	lea.l approachViewComponentWords.l,a0
+	move.w FlightComponentWords3_component2(a0),d6
 	addq.w #2,a0
-	bsr.w abs_0_0000D662
+	bsr.w SeekPitchWithinWordTolerance
 	tst.w d0
-	bne.w abs_0_0000C61A
-	st.b abs_0_0000D604.l
-	bra.w abs_0_0000C61A
-abs_0_0000C512:
-	tst.w abs_0_0000D606.l
-	bne.w abs_0_0000C61A
+	bne.w MaybeRebuildObjectsForOverlay
+	st.b approachControlStageWords_terminalPitchWord.l
+	bra.w MaybeRebuildObjectsForOverlay
+    ; A nonzero settle gate skips this phase. Otherwise converge local position toward 160/0/320; later acceptance compares against 160/10/320. Preserve both original tests and WORD arithmetic.
+ApproachSettleLocalPosition:
+	tst.w approachControlStageWords_settleGateWord.l
+	bne.w MaybeRebuildObjectsForOverlay
 	tst.w abs_0_0004E712.l
 	bne.b abs_0_0000C556
-	lea.l abs_0_0000C538(pc),a5
+	lea.l glyphTractorBeamOnOffsets(pc),a5
 	moveq.l #15,d6
 	moveq.l #33,d5
 	moveq.l #43,d4
 	jsr DrawFiveRowGlyphRun.l
 	bra.w abs_0_0000C556
-abs_0_0000C538:
+glyphTractorBeamOnOffsets:
 	dc.w $0091,$0087,$0032,$003C,$0091,$0078,$0087,$00B4
 	dc.w $0037,$0046,$0032,$006E,$00B4,$0078,$0073
 abs_0_0000C556:
@@ -6370,30 +6395,30 @@ abs_0_0000C5C6:
 	add.w d1,flightLocalPositionWords_position2.l
 abs_0_0000C5CC:
 	move.w flightLocalPositionWords.l,d0
-	bmi.w abs_0_0000C61A
+	bmi.w MaybeRebuildObjectsForOverlay
 	subi.w #160,d0
 	bpl.b abs_0_0000C5DE
 	neg.w d0
 abs_0_0000C5DE:
 	cmp.w #$14,d0
-	bgt.w abs_0_0000C61A
+	bgt.w MaybeRebuildObjectsForOverlay
 	move.w flightLocalPositionWords_position1.l,d0
 	subi.w #10,d0
 	bpl.b abs_0_0000C5F4
 	neg.w d0
 abs_0_0000C5F4:
 	cmp.w #$14,d0
-	bgt.w abs_0_0000C61A
+	bgt.w MaybeRebuildObjectsForOverlay
 	move.w flightLocalPositionWords_position2.l,d0
 	subi.w #320,d0
 	bpl.b abs_0_0000C60A
 	neg.w d0
 abs_0_0000C60A:
 	cmp.w #$14,d0
-	bgt.w abs_0_0000C61A
+	bgt.w MaybeRebuildObjectsForOverlay
 	bset.b #5,abs_0_0004E37C.l
     ; The nonzero $4E712 gate rebuilds view terms/actions/records and contact state before indicator drawing. This helper is not a pure pixel overlay or a presentation call.
-abs_0_0000C61A:
+MaybeRebuildObjectsForOverlay:
 	tst.w abs_0_0004E712.l
 	beq.b abs_0_0000C652
 	jsr RotateClampAndBuildBodyViewBasis.l
@@ -7455,30 +7480,30 @@ contactInstrumentViewRecords_gap_2FA_63:
 contactInstrumentViewRecords_gap_306_64:
 	dc.l $00000000	; typed data block gap
 	dc.w $0000	; stateByteOffset
-abs_0_0000D5EE:
-	dc.w $0000
-abs_0_0000D5F0:
-	dc.w $0000
-abs_0_0000D5F2:
-	dc.w $0000
-abs_0_0000D5F4:
-	dc.w $0000
-abs_0_0000D5F6:
-	dc.w $0000
-abs_0_0000D5F8:
-	dc.w $0000
-abs_0_0000D5FA:
-	dc.w $0000
-abs_0_0000D5FC:
+approachControlStageWords:
+	dc.w $0000	; initialPitchWord
+approachControlStageWords_depthTestWord:
+	dc.w $0000	; depthTestWord
+approachControlStageWords_initialRollWord:
+	dc.w $0000	; initialRollWord
+approachControlStageWords_gap_6:
+	dc.w $0000	; typed data block gap
+approachControlStageWords_repeatPitchWord:
+	dc.w $0000	; repeatPitchWord
+approachControlStageWords_finalPitchWord:
+	dc.w $0000	; finalPitchWord
+approachControlStageWords_finalRollWord:
+	dc.w $0000	; finalRollWord
+approachControlStageWords_gap_E:
 	dc.w $0000
 	dc.w $0000
 abs_0_0000D600:
 	dc.w $0000
 	dc.w $0000
-abs_0_0000D604:
-	dc.w $0000
-abs_0_0000D606:
-	dc.w $0000
+approachControlStageWords_terminalPitchWord:
+	dc.w $0000	; terminalPitchWord
+approachControlStageWords_settleGateWord:
+	dc.w $0000	; settleGateWord
     ; Copy 71 rows, each with four leading bytes into planes 2/3 then six eight-byte groups across four planes. Consume 3692 bytes, destination stride forty; bank selector validity is separate.
 CopyContactInstrumentBackdrop:
 	lea.l BasePlaneBuffer.l,a0
@@ -7506,7 +7531,8 @@ abs_0_0000D632:
 	lea.l $001C(a0),a0
 	dbf.w d7,abs_0_0000D620
 	rts
-abs_0_0000D662:
+    ; A0 addresses a component WORD and D6 supplies depth. Set pitch to signed 1, then clear it and D0.W on tolerance success. Failure sets only D0 low BYTE to FF; input bounds remain conditional.
+SeekPitchWithinWordTolerance:
 	st.b d0
 	move.w #$1,gViewPitchIncrement.l
 	tst.w d6
@@ -7518,7 +7544,7 @@ abs_0_0000D672:
 	bgt.b abs_0_0000D67C
 	moveq.l #25,d6
 abs_0_0000D67C:
-	move.w (a0),d1
+	move.w (a0),d1	; operand 1: FlightComponentWords3_component1 at (a0)
 	tst.w d1
 	bpl.b abs_0_0000D68A
 	neg.w d1
@@ -7535,7 +7561,8 @@ abs_0_0000D690:
 	dc.w $002D
 	dc.b "Seek Pitch",$00
 	dc.b $00	; opaque_data
-abs_0_0000D6AA:
+    ; Roll uses the same WORD tolerance/status contract as pitch, with the original negate order. NEG.W keeps 8000 negative; signed comparisons differ from unrestricted absolute values.
+SeekRollWithinWordTolerance:
 	st.b d0
 	move.w #$1,gViewRollIncrement.l
 	tst.w d6
@@ -7547,7 +7574,7 @@ abs_0_0000D6BA:
 	bgt.b abs_0_0000D6C4
 	moveq.l #25,d6
 abs_0_0000D6C4:
-	move.w (a0),d1
+	move.w (a0),d1	; operand 1: FlightComponentWords3_component0 at (a0)
 	tst.w d1
 	bpl.b abs_0_0000D6D2
 	neg.w gViewRollIncrement.l
@@ -7563,13 +7590,13 @@ abs_0_0000D6D8:
 	dc.w $0014
 	dc.w $002D
 	dc.b "Seek Roll",$00
-abs_0_0000D6F0:
-	dc.w $0000
-abs_0_0000D6F2:
-	dc.w $0000
-abs_0_0000D6F4:
-	dc.w $0000
-abs_0_0000D6F6:
+approachViewComponentWords:
+	dc.w $0000	; component0
+approachViewComponentWords_component1:
+	dc.w $0000	; component1
+approachViewComponentWords_component2:
+	dc.w $0000	; component2
+gApproachDepthTestWord:
 	dc.w $0000
 dataGraphics_d6f8:
 	INCBIN "assets/dataGraphics_d6f8.bin"
@@ -7696,8 +7723,8 @@ TransformAndCullObjectViewRecords:
 	subq.w #1,d7
 	bne.b .check_reference_model
 	rts
-abs_0_0000E6E4:
-	dc.l $00000000
+approachReferenceStateCell:
+	dc.l $00000000	; stateAddress
     ; For positive count, back up four LONGs per count, repeatedly select greatest signed depth at stride 12 and draw. Restore using the current global view count; equality is not assumed here.
 DrawDepthOrderedObjectViews:
 	tst.w d7
@@ -34862,7 +34889,8 @@ AppendTriggeredObjectPair:
 	clr.w $0004(a2)
 	clr.w $0008(a2)
 	clr.w $0006(a2)
-	move.l a0,abs_0_0000E6E4.l
+    ; Retain the first paired category-12 state address after its model and state writes. Later count/index validity, competing writers and lifetime are not established by this store.
+	move.l a0,approachReferenceStateCell.l
 	bset.b #0,abs_0_0004F304.l
 	addq.w #1,gObjectStateCount.l
 	lea.l $0014(a0),a0
