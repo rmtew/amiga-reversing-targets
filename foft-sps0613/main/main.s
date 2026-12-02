@@ -1555,6 +1555,32 @@ NumericGlyphLabel8_tensGlyphOffset RS.W 1
 NumericGlyphLabel8_unitsGlyphOffset RS.W 1
 NumericGlyphLabel8_SIZEOF EQU __RS
 
+; STRUCT ScreenQuadRecord
+    RSRESET
+ScreenQuadRecord_x0 RS.W 1
+ScreenQuadRecord_y0 RS.W 1
+ScreenQuadRecord_x1 RS.W 1
+ScreenQuadRecord_y1 RS.W 1
+ScreenQuadRecord_x2 RS.W 1
+ScreenQuadRecord_y2 RS.W 1
+ScreenQuadRecord_x3 RS.W 1
+ScreenQuadRecord_y3 RS.W 1
+ScreenQuadRecord_SIZEOF EQU __RS
+
+; STRUCT SceneryKindWindowRow
+    RSRESET
+SceneryKindWindowRow_selector0 RS.W 1
+SceneryKindWindowRow_selector1 RS.W 1
+SceneryKindWindowRow_selector2 RS.W 1
+SceneryKindWindowRow_selector3 RS.W 1
+SceneryKindWindowRow_SIZEOF EQU __RS
+
+; STRUCT InstalledDriveRecord
+    RSRESET
+InstalledDriveRecord_gradeWord RS.W 1
+InstalledDriveRecord_damageWord RS.W 1
+InstalledDriveRecord_SIZEOF EQU __RS
+
 ADKF_CLRALL	EQU	$7FFF
 INTF_CLRALL	EQU	$7FFF
 _ciaa	EQU	$BFE001
@@ -5444,25 +5470,25 @@ abs_0_00006D48:
 	st.b abs_0_0004F310.l
 	moveq.l #11,d0
 	jsr PlaySoundN.l
-    ; Select the first nonzero of six system WORDs, then compute derived state. A nonzero $3ADEA clears that flag and returns early; the other path rebuilds the flight view and encounters.
-abs_0_00006E98:
+    ; Select first nonzero of the first five drive grades, else the sixth. Rebuild derived limits without damage scaling; the retained flag selects early return versus flight-view rebuild.
+RefreshDriveStateAndOptionalFlightView:
 	moveq.l #1,d0
-	move.w abs_0_0004E2FC.l,d1
+	move.w driveInstallationSlots.l,d1
 	bne.w abs_0_00006EDC
 	addq.w #1,d0
-	move.w abs_0_0004E300.l,d1
+	move.w driveInstallationSlots_gradeWord_1.l,d1
 	bne.w abs_0_00006EDC
 	addq.w #1,d0
-	move.w abs_0_0004E304.l,d1
+	move.w driveInstallationSlots_gradeWord_2.l,d1
 	bne.w abs_0_00006EDC
 	addq.w #1,d0
-	move.w abs_0_0004E308.l,d1
+	move.w driveInstallationSlots_gradeWord_3.l,d1
 	bne.w abs_0_00006EDC
 	addq.w #1,d0
-	move.w abs_0_0004E30C.l,d1
+	move.w driveInstallationSlots_gradeWord_4.l,d1
 	bne.w abs_0_00006EDC
 	addq.w #1,d0
-	move.w abs_0_0004E310.l,d1
+	move.w driveInstallationSlots_gradeWord_5.l,d1
 abs_0_00006EDC:
 	move.w d0,d2
 	mulu.w d1,d2
@@ -5470,12 +5496,12 @@ abs_0_00006EDC:
 	add.w d2,d2
 	addi.w #64,d2
 	add.w d2,d2
-	move.w d2,abs_0_0004E704.l
+	move.w d2,gDriveTranslationLimit.l
 	add.w d0,d1
-	move.w d1,abs_0_0004E332.l
+	move.w d1,gDriveTurnStep.l
 	lsr.w #2,d2
 	addi.w #40,d2
-	move.w d2,abs_0_0004E69A.l
+	move.w d2,gDriveCourseRange.l
 	tst.w abs_0_0003ADEA.l
 	beq.b abs_0_00006F14
 	clr.w abs_0_0003ADEA.l
@@ -5861,16 +5887,16 @@ abs_0_0000BDD4:
 	beq.w abs_0_0000BE1E
 	move.w flightTranslationInputState.l,d0
 	addq.w #1,d0
-	cmp.w abs_0_0004E332.l,d0
+	cmp.w gDriveTurnStep.l,d0
 	ble.w abs_0_0000BDF6
-	move.w abs_0_0004E332.l,d0
+	move.w gDriveTurnStep.l,d0
 abs_0_0000BDF6:
 	move.w d0,flightTranslationInputState.l
 	move.w gFlightTranslationStep.l,d1
 	add.w d0,d1
-	cmp.w abs_0_0004E704.l,d1
+	cmp.w gDriveTranslationLimit.l,d1
 	ble.w abs_0_0000BE14
-	move.w abs_0_0004E704.l,d1
+	move.w gDriveTranslationLimit.l,d1
 abs_0_0000BE14:
 	move.w d1,gFlightTranslationStep.l
 	bra.w abs_0_0000BE44
@@ -5878,9 +5904,9 @@ abs_0_0000BE1E:
 	addq.w #1,flightTranslationInputState.l
 	addq.w #1,gFlightTranslationStep.l
 	move.w gFlightTranslationStep.l,d0
-	cmp.w abs_0_0004E704.l,d0
+	cmp.w gDriveTranslationLimit.l,d0
 	ble.w abs_0_0000BE44
-	move.w abs_0_0004E704.l,gFlightTranslationStep.l
+	move.w gDriveTranslationLimit.l,gFlightTranslationStep.l
 abs_0_0000BE44:
 	tst.w flightTranslationInputState_decreaseRequest.l
 	bne.w abs_0_0000BE58
@@ -5891,18 +5917,18 @@ abs_0_0000BE58:
 	beq.w abs_0_0000BEA8
 	move.w flightTranslationInputState_decreaseRamp.l,d0
 	addq.w #1,d0
-	cmp.w abs_0_0004E332.l,d0
+	cmp.w gDriveTurnStep.l,d0
 	ble.w abs_0_0000BE7A
-	move.w abs_0_0004E332.l,d0
+	move.w gDriveTurnStep.l,d0
 abs_0_0000BE7A:
 	move.w d0,flightTranslationInputState_decreaseRamp.l
 	move.w gFlightTranslationStep.l,d1
 	sub.w d0,d1
-	move.w abs_0_0004E704.l,d0
+	move.w gDriveTranslationLimit.l,d0
 	neg.w d0
 	cmp.w d0,d1
 	bge.w abs_0_0000BE9E
-	move.w abs_0_0004E704.l,d1
+	move.w gDriveTranslationLimit.l,d1
 	neg.w d1
 abs_0_0000BE9E:
 	move.w d1,gFlightTranslationStep.l
@@ -5912,9 +5938,9 @@ abs_0_0000BEA8:
 	subq.w #1,gFlightTranslationStep.l
 	move.w gFlightTranslationStep.l,d0
 	neg.w d0
-	cmp.w abs_0_0004E704.l,d0
+	cmp.w gDriveTranslationLimit.l,d0
 	ble.w abs_0_0000BED6
-	move.w abs_0_0004E704.l,gFlightTranslationStep.l
+	move.w gDriveTranslationLimit.l,gFlightTranslationStep.l
 	neg.w gFlightTranslationStep.l
 abs_0_0000BED6:
 	clr.w flightTranslationInputState_increaseRequest.l
@@ -6024,7 +6050,7 @@ abs_0_0000C05E:
 	btst #2,d3
 	bne.b abs_0_0000C0F6
 	move.w #$7,d0
-	sub.w abs_0_0004E332.l,d0
+	sub.w gDriveTurnStep.l,d0
 	bgt.b abs_0_0000C08A
 	moveq.l #1,d0
 abs_0_0000C08A:
@@ -6046,7 +6072,7 @@ abs_0_0000C0C0:
 	subq.w #1,gRollInputRepeatCountdown.l
 	bne.w abs_0_0000C12A
 	moveq.l #7,d0
-	sub.w abs_0_0004E332.l,d0
+	sub.w gDriveTurnStep.l,d0
 	bgt.b abs_0_0000C0D6
 	moveq.l #1,d0
 abs_0_0000C0D6:
@@ -6060,7 +6086,7 @@ abs_0_0000C0F6:
 	subq.w #1,gRollInputRepeatCountdown.l
 	bne.w abs_0_0000C12A
 	moveq.l #7,d0
-	sub.w abs_0_0004E332.l,d0
+	sub.w gDriveTurnStep.l,d0
 	bgt.b abs_0_0000C10C
 	moveq.l #1,d0
 abs_0_0000C10C:
@@ -6075,7 +6101,7 @@ abs_0_0000C12A:
 	btst #1,d3
 	bne.b abs_0_0000C17C
 	moveq.l #7,d0
-	sub.w abs_0_0004E332.l,d0
+	sub.w gDriveTurnStep.l,d0
 	bgt.b abs_0_0000C144
 	moveq.l #1,d0
 abs_0_0000C144:
@@ -6097,7 +6123,7 @@ abs_0_0000C17C:
 	subq.w #1,gPitchInputRepeatCountdown.l
 	bne.w abs_0_0000C1E8
 	moveq.l #7,d0
-	sub.w abs_0_0004E332.l,d0
+	sub.w gDriveTurnStep.l,d0
 	bgt.b abs_0_0000C192
 	moveq.l #1,d0
 abs_0_0000C192:
@@ -6111,7 +6137,7 @@ abs_0_0000C1B4:
 	subq.w #1,gPitchInputRepeatCountdown.l
 	bne.w abs_0_0000C1E8
 	moveq.l #7,d0
-	sub.w abs_0_0004E332.l,d0
+	sub.w gDriveTurnStep.l,d0
 	bgt.b abs_0_0000C1CA
 	moveq.l #1,d0
 abs_0_0000C1CA:
@@ -6461,7 +6487,7 @@ MaybeRebuildObjectsForOverlay:
 	tst.w abs_0_0004E712.l
 	beq.b UpdateHudIndicatorGlyphs
 	jsr RotateClampAndBuildBodyViewBasis.l
-	jsr abs_0_00014DE4.l
+	jsr ReturnOnlyViewStage.l
 	jsr BuildBodyViewSignedScaleTable.l
 	jsr DispatchObjectStateActions.l
 	jsr BuildPackedObjectViewRecords.l
@@ -9314,7 +9340,8 @@ sharedSpawnOrientationWords_orientation1:
 sharedSpawnOrientationWords_orientation0:
 	dc.w $0000	; orientation0
 	dc.w $0000,$0000,$0000,$0000,$0000,$0000
-abs_0_0000FCFE:
+    ; Clear six off-diagonal WORDs and set three diagonal WORDs to $3FFF, then tail to the doubled basis builder. This is not an exact unit identity or an angle reset.
+ResetAxisAlignedViewWords:
 	moveq.l #0,d0
 	move.w d0,viewOrientationWords_m01.l
 	move.w d0,viewOrientationWords_m02.l
@@ -13319,7 +13346,7 @@ UpdateSpritesForShieldClass:
 	rts
 gShieldSpriteRefillCountdown:
 	dc.w $0000
-abs_0_00014DE4:
+ReturnOnlyViewStage:
 	rts
 flightLocalPositionWords:
 	dc.w $FF9C	; position0
@@ -19845,7 +19872,7 @@ abs_0_0001C98E:
 	clr.w abs_0_0004E724.l
 	rts
 abs_0_0001C99E:
-	jsr abs_0_0001D5B8.l
+	jsr ClearRepairPanelFieldPixels.l
 	moveq.l #26,d4
 	moveq.l #37,d5
 	move.w abs_0_0001D56A(pc),d0
@@ -19918,62 +19945,62 @@ abs_0_0001CA7E:
 abs_0_0001CA9A:
 	cmp.w #$7A,d4
 	bge.w abs_0_0001CBF4
-	tst.w abs_0_0004E2FC.l
+	tst.w driveInstallationSlots.l
 	beq.w abs_0_0001CABE
 	lea.l abs_0_0001D420(pc),a5
 	moveq.l #16,d7
 	moveq.l #9,d6
-	lea.l abs_0_0004E2FE.l,a6
+	lea.l driveInstallationSlots_damageWord_0.l,a6
 	bsr.w DrawAndEditSystemRepairRow
 abs_0_0001CABE:
 	cmp.w #$7A,d4
 	bge.w abs_0_0001CBF4
-	tst.w abs_0_0004E300.l
+	tst.w driveInstallationSlots_gradeWord_1.l
 	beq.w abs_0_0001CAE2
 	lea.l abs_0_0001D432(pc),a5
 	moveq.l #18,d7
 	moveq.l #12,d6
-	lea.l abs_0_0004E302.l,a6
+	lea.l driveInstallationSlots_damageWord_1.l,a6
 	bsr.w DrawAndEditSystemRepairRow
 abs_0_0001CAE2:
 	cmp.w #$7A,d4
 	bge.w abs_0_0001CBF4
-	tst.w abs_0_0004E304.l
+	tst.w driveInstallationSlots_gradeWord_2.l
 	beq.w abs_0_0001CB06
 	lea.l abs_0_0001D44A(pc),a5
 	moveq.l #20,d7
 	moveq.l #12,d6
-	lea.l abs_0_0004E306.l,a6
+	lea.l driveInstallationSlots_damageWord_2.l,a6
 	bsr.w DrawAndEditSystemRepairRow
 abs_0_0001CB06:
 	cmp.w #$7A,d4
 	bge.w abs_0_0001CBF4
-	tst.w abs_0_0004E310.l
+	tst.w driveInstallationSlots_gradeWord_5.l
 	beq.w abs_0_0001CB2A
 	lea.l abs_0_0001D462(pc),a5
 	moveq.l #12,d6
 	moveq.l #22,d7
-	lea.l abs_0_0004E312.l,a6
+	lea.l driveInstallationSlots_damageWord_5.l,a6
 	bsr.w DrawAndEditSystemRepairRow
 abs_0_0001CB2A:
 	cmp.w #$7A,d4
 	bge.w abs_0_0001CBF4
-	tst.w abs_0_0004E308.l
+	tst.w driveInstallationSlots_gradeWord_3.l
 	beq.w abs_0_0001CB4E
 	lea.l abs_0_0001D47A(pc),a5
 	moveq.l #13,d6
 	moveq.l #24,d7
-	lea.l abs_0_0004E30A.l,a6
+	lea.l driveInstallationSlots_damageWord_3.l,a6
 	bsr.w DrawAndEditSystemRepairRow
 abs_0_0001CB4E:
 	cmp.w #$7A,d4
 	bge.w abs_0_0001CBF4
-	tst.w abs_0_0004E30C.l
+	tst.w driveInstallationSlots_gradeWord_4.l
 	beq.w abs_0_0001CB72
 	lea.l abs_0_0001D494(pc),a5
 	moveq.l #10,d6
 	moveq.l #26,d7
-	lea.l abs_0_0004E30E.l,a6
+	lea.l driveInstallationSlots_damageWord_4.l,a6
 	bsr.w DrawAndEditSystemRepairRow
 abs_0_0001CB72:
 	cmp.w #$7A,d4
@@ -20049,26 +20076,26 @@ abs_0_0001CC4A:
 	move.w d1,d3
 	move.w #$C3,d2
 	move.w d1,-(a7)
-	jsr abs_0_0001D8CC.l
+	jsr SetHorizontalFourPlaneSpan.l
 	move.w (a7)+,d1
 	move.w d1,d3
 	addq.w #7,d3
 	move.w #$94,d0
 	move.w d0,d2
 	move.w d3,-(a7)
-	jsr abs_0_0001D918.l
+	jsr SetVerticalFourPlaneSpan.l
 	move.w (a7)+,d1
 	move.w #$94,d0
 	move.w d1,d3
 	move.w #$C3,d2
 	move.w d1,-(a7)
-	jsr abs_0_0001D8CC.l
+	jsr SetHorizontalFourPlaneSpan.l
 	move.w (a7)+,d1
 	move.w d1,d3
 	subq.w #7,d3
 	move.w #$C3,d0
 	move.w d0,d2
-	jsr abs_0_0001D918.l
+	jsr SetVerticalFourPlaneSpan.l
 abs_0_0001CCB2:
 	lea.l bufferKeyboardState.l,a0
 	tst.w $0038(a0)
@@ -20247,22 +20274,22 @@ systemStatusBindings:
 	dc.l abs_0_0004E2F4	; stateWordAddress
 	dc.l systemStatusGlyphOptions8	; glyphDescriptorAddress
 	dc.l systemStatusCoordinates8	; coordinateAddress
-	dc.l abs_0_0004E2FE	; stateWordAddress
+	dc.l driveInstallationSlots_damageWord_0	; stateWordAddress
 	dc.l systemStatusGlyphOptions9	; glyphDescriptorAddress
 	dc.l systemStatusCoordinates9	; coordinateAddress
-	dc.l abs_0_0004E302	; stateWordAddress
+	dc.l driveInstallationSlots_damageWord_1	; stateWordAddress
 	dc.l systemStatusGlyphOptions10	; glyphDescriptorAddress
 	dc.l systemStatusCoordinates10	; coordinateAddress
-	dc.l abs_0_0004E306	; stateWordAddress
+	dc.l driveInstallationSlots_damageWord_2	; stateWordAddress
 	dc.l systemStatusGlyphOptions11	; glyphDescriptorAddress
 	dc.l systemStatusCoordinates11	; coordinateAddress
-	dc.l abs_0_0004E312	; stateWordAddress
+	dc.l driveInstallationSlots_damageWord_5	; stateWordAddress
 	dc.l systemStatusGlyphOptions12	; glyphDescriptorAddress
 	dc.l systemStatusCoordinates12	; coordinateAddress
-	dc.l abs_0_0004E30A	; stateWordAddress
+	dc.l driveInstallationSlots_damageWord_3	; stateWordAddress
 	dc.l systemStatusGlyphOptions13	; glyphDescriptorAddress
 	dc.l systemStatusCoordinates13	; coordinateAddress
-	dc.l abs_0_0004E30E	; stateWordAddress
+	dc.l driveInstallationSlots_damageWord_4	; stateWordAddress
 	dc.l systemStatusGlyphOptions14	; glyphDescriptorAddress
 	dc.l systemStatusCoordinates14	; coordinateAddress
 	dc.l abs_0_0004E316	; stateWordAddress
@@ -20726,12 +20753,12 @@ systemRepairTargets:
 	dc.l abs_0_0004E2E8
 	dc.l abs_0_0004E2EE
 	dc.l abs_0_0004E2F4
-	dc.l abs_0_0004E2FE
-	dc.l abs_0_0004E302
-	dc.l abs_0_0004E306
-	dc.l abs_0_0004E312
-	dc.l abs_0_0004E30A
-	dc.l abs_0_0004E30E
+	dc.l driveInstallationSlots_damageWord_0
+	dc.l driveInstallationSlots_damageWord_1
+	dc.l driveInstallationSlots_damageWord_2
+	dc.l driveInstallationSlots_damageWord_5
+	dc.l driveInstallationSlots_damageWord_3
+	dc.l driveInstallationSlots_damageWord_4
 	dc.l abs_0_0004E316
 	dc.l abs_0_0004E31C
 	dc.l abs_0_0004E320
@@ -20744,7 +20771,8 @@ abs_0_0001D56A:
 	dc.w $CA7E,$0001,$CA9A,$0001,$CABE,$0001,$CAE2,$0001
 	dc.w $CB06,$0001,$CB2A,$0001,$CB4E,$0001,$CB72,$0001
 	dc.w $CB8C,$0001,$CBA6,$0004,$E322,$0001,$CBDA
-abs_0_0001D5B8:
+    ; Clear selected fields over 96 rows and four planes; preserve holes at bytes 7/10/13/17 and the opposite nibbles at 0/6. This is not a whole rectangle clear. A0 is not restored.
+ClearRepairPanelFieldPixels:
 	lea.l BasePlaneBuffer.l,a0
 	adda.l gDrawBankByteOffset.l,a0
 	lea.l $03FA(a0),a0
@@ -20983,7 +21011,8 @@ abs_0_0001D8C4:
 	move.w (a7)+,d4
 	addq.w #6,d4
 	rts
-abs_0_0001D8CC:
+    ; Order signed X endpoints and set all four planes for a nonzero end-exclusive span. No clipping; the body-first WORD counter does not give an empty zero-length span.
+SetHorizontalFourPlaneSpan:
 	move.l a0,-(a7)
 	lea.l BasePlaneBuffer.l,a0
 	adda.l gDrawBankByteOffset.l,a0
@@ -21016,7 +21045,8 @@ abs_0_0001D910:
 	bne.b abs_0_0001D8F8
 	movea.l (a7)+,a0
 	rts
-abs_0_0001D918:
+    ; Order signed Y endpoints and set one bit across four planes while advancing forty bytes. Nonzero spans are end exclusive; no clipping or universal stack/receiver proof.
+SetVerticalFourPlaneSpan:
 	move.l a0,-(a7)
 	lea.l BasePlaneBuffer.l,a0
 	adda.l gDrawBankByteOffset.l,a0
@@ -21488,7 +21518,7 @@ abs_0_0001E080:
 abs_0_0001E09A:
 	tst.w $0044(a0)
 	bne.w GalaxyMapCheckCloseKey
-	cmpi.w #100,abs_0_0004E69A.l
+	cmpi.w #100,gDriveCourseRange.l
 	bge.w abs_0_0001E0BA
 	move.w #$64,gGalaxyMapDriveWarningCountdown.l
 	bra.w GalaxyMapCheckCloseKey
@@ -21580,7 +21610,7 @@ GalaxyMapCheckCourseLockKey:
 	tst.w $0038(a0)
 	bne.b abs_0_0001E29A
 	move.w gGalaxyMapSelectedRange(pc),d0
-	cmp.w abs_0_0004E69A.l,d0
+	cmp.w gDriveCourseRange.l,d0
 	bgt.b abs_0_0001E29A
 	cmp.w playerVarFuel.l,d0
 	bgt.b abs_0_0001E29A
@@ -36329,7 +36359,7 @@ abs_0_0002BCC6:
 TitleExpandingRoundFrame:
 	jsr ClearViewRectangleFourPlanes.l
 	jsr RotateClampAndBuildBodyViewBasis.l
-	jsr abs_0_00014DE4.l
+	jsr ReturnOnlyViewStage.l
 	jsr BuildBodyViewSignedScaleTable.l
 	jsr DrawFixedProjectedPoints.l
 	lea.l gRoundPrimitiveX.l,a0
@@ -36431,7 +36461,7 @@ TitleExpandingRoundFrame:
 TitleRoundObjectFrame:
 	jsr ClearViewRectangleFourPlanes.l
 	jsr RotateClampAndBuildBodyViewBasis.l
-	jsr abs_0_00014DE4.l
+	jsr ReturnOnlyViewStage.l
 	jsr BuildBodyViewSignedScaleTable.l
 	jsr DrawFixedProjectedPoints.l
     ; Reuse current round scratch before object actions and packed-object drawing. The expansion/contraction entries reset shared Y before drawing; this phase does not.
@@ -36566,7 +36596,7 @@ abs_0_0002C21A:
 TitleContractingRoundFrame:
 	jsr ClearViewRectangleFourPlanes.l
 	jsr RotateClampAndBuildBodyViewBasis.l
-	jsr abs_0_00014DE4.l
+	jsr ReturnOnlyViewStage.l
 	jsr BuildBodyViewSignedScaleTable.l
 	jsr DrawFixedProjectedPoints.l
 	lea.l gRoundPrimitiveX.l,a0
@@ -36626,7 +36656,7 @@ abs_0_0002C320:
 abs_0_0002C352:
 	jsr ClearViewRectangleFourPlanes.l
 	jsr RotateClampAndBuildBodyViewBasis.l
-	jsr abs_0_00014DE4.l
+	jsr ReturnOnlyViewStage.l
 	jsr BuildBodyViewSignedScaleTable.l
 	lea.l BasePlaneBuffer.l,a0
 	adda.l gDrawBankByteOffset.l,a0
@@ -37499,27 +37529,27 @@ TryFireLaserAtProjectedObject:
 	move.w #$98,gMaskedGlyphIndex_x.l
 	move.w #$38,gMaskedGlyphIndex_y.l
 	jsr DrawMaskedGlyph16x16.l
-    ; Copy each four-pair screen quad into the shared polygon input and rasterize with style 14. Reset both first vertices to (160,64), then subtract four from laser charge and clamp.
+    ; Initialize both laser quad first points to (160,64), then copy four LONGs per quad to the shared screen-point receiver. Style 14 is installed before the first draw.
 .draw_beam_quads:
 	lea.l polygonScreenVertexPairs.l,a6
 	lea.l laserBeamScreenQuadA.l,a0
-	move.w #$A0,(a0)
+	move.w #$A0,(a0)	; operand 2: ScreenQuadRecord_x0 at (a0)
 	move.w #$A0,laserBeamScreenQuadB.l
-	move.w #$40,abs_0_0002D97C.l
-	move.w #$40,abs_0_0002D98C.l
-	move.l (a0)+,(a6)+	; operand 2: ScreenPointRecord_x at (a6)+
-	move.l (a0)+,(a6)+	; operand 2: ScreenPointRecord_x at (a6)+
-	move.l (a0)+,(a6)+	; operand 2: ScreenPointRecord_x at (a6)+
-	move.l (a0)+,(a6)+	; operand 2: ScreenPointRecord_x at (a6)+
+	move.w #$40,laserBeamScreenQuadA_y0.l
+	move.w #$40,laserBeamScreenQuadB_y0.l
+	move.l (a0)+,(a6)+	; operand 1: ScreenQuadRecord_x0 at (a0)+ | operand 2: ScreenPointRecord_x at (a6)+
+	move.l (a0)+,(a6)+	; operand 1: ScreenQuadRecord_x1 at (a0)+ | operand 2: ScreenPointRecord_x at (a6)+
+	move.l (a0)+,(a6)+	; operand 1: ScreenQuadRecord_x2 at (a0)+ | operand 2: ScreenPointRecord_x at (a6)+
+	move.l (a0)+,(a6)+	; operand 1: ScreenQuadRecord_x3 at (a0)+ | operand 2: ScreenPointRecord_x at (a6)+
 	moveq.l #4,d7
 	move.w #$E,gPolygonStyleWord.l
 	jsr RasterizeProjectedPolygon.l
 	lea.l polygonScreenVertexPairs.l,a6
 	lea.l laserBeamScreenQuadB.l,a0
-	move.l (a0)+,(a6)+	; operand 2: ScreenPointRecord_x at (a6)+
-	move.l (a0)+,(a6)+	; operand 2: ScreenPointRecord_x at (a6)+
-	move.l (a0)+,(a6)+	; operand 2: ScreenPointRecord_x at (a6)+
-	move.l (a0)+,(a6)+	; operand 2: ScreenPointRecord_x at (a6)+
+	move.l (a0)+,(a6)+	; operand 1: ScreenQuadRecord_x0 at (a0)+ | operand 2: ScreenPointRecord_x at (a6)+
+	move.l (a0)+,(a6)+	; operand 1: ScreenQuadRecord_x1 at (a0)+ | operand 2: ScreenPointRecord_x at (a6)+
+	move.l (a0)+,(a6)+	; operand 1: ScreenQuadRecord_x2 at (a0)+ | operand 2: ScreenPointRecord_x at (a6)+
+	move.l (a0)+,(a6)+	; operand 1: ScreenQuadRecord_x3 at (a0)+ | operand 2: ScreenPointRecord_x at (a6)+
 	moveq.l #4,d7
 	jsr RasterizeProjectedPolygon.l
 	subi.w #4,gLaserCharge.l
@@ -37536,14 +37566,26 @@ gWeaponHitGlyphPhase:
 	dc.w $0000
     ; First four screen-coordinate pairs copied by the laser draw path. Its first pair is overwritten before drawing; preserve the original initial values and interior Y label.
 laserBeamScreenQuadA:
-	dc.w $009E
-abs_0_0002D97C:
-	dc.w $0048,$001A,$0076,$001A,$0080,$0024,$0080
+	dc.w $009E	; x0
+laserBeamScreenQuadA_y0:
+	dc.w $0048	; y0
+	dc.w $001A	; x1
+	dc.w $0076	; y1
+	dc.w $001A	; x2
+	dc.w $0080	; y2
+	dc.w $0024	; x3
+	dc.w $0080	; y3
     ; Second four screen-coordinate pairs copied separately with the same polygon style. No color or outer/inner ownership is inferred from the two templates.
 laserBeamScreenQuadB:
-	dc.w $00A2
-abs_0_0002D98C:
-	dc.w $0048,$0126,$0076,$0126,$0080,$011C,$0080
+	dc.w $00A2	; x0
+laserBeamScreenQuadB_y0:
+	dc.w $0048	; y0
+	dc.w $0126	; x1
+	dc.w $0076	; y1
+	dc.w $0126	; x2
+	dc.w $0080	; y2
+	dc.w $011C	; x3
+	dc.w $0080	; y3
     ; Require nonzero stock/selection and zero launch-active, arm countdown 200, clear one live glyph, debit stock and append category-4 state/orientation. No live-count capacity test is added.
 TryLaunchSelectedMissile:
 	tst.w liveGameState.l
@@ -38231,6 +38273,7 @@ UpdatePlasmaChargeAndEffect:
 	rts
 .effect_active:
 	move.w gPlasmaEffectFrame.l,d0
+    ; Equality with eight terminates this local frame branch; it does not prove the mutable frame WORD is always in 0..7.
 	cmp.w #$8,d0
 	bne.b .draw_frame
 	clr.w flagPlasmaEffectActive.l
@@ -38239,6 +38282,7 @@ UpdatePlasmaChargeAndEffect:
 	lea.l polygonScreenVertexPairs.l,a6
 	move.w #$8,gPolygonStyleWord.l
 	moveq.l #4,d7
+    ; Two ABS32 data columns per initial row, stride eight. Save A5 across the first raster call and reload the second column; each pointee supplies four LONGs. No global frame bound.
 	lea.l plasmaEffectDrawRecordPairs.l,a5
 	asl.w #3,d0
 	adda.w d0,a5
@@ -38354,166 +38398,151 @@ UpdatePlasmaChargeAndEffect\.return:
 	rts
     ; Eight frame pairs of LONG pointers to 16-byte input records copied into the draw work area. Two BlitDrawA calls consume the selected pair; record fields remain unnamed.
 plasmaEffectDrawRecordPairs:
-	dc.l abs_0_0002E51C
-	dc.l abs_0_0002E59C
-	dc.l abs_0_0002E52C
-	dc.l abs_0_0002E5AC
-	dc.l abs_0_0002E53C
-	dc.l abs_0_0002E5BC
-	dc.l abs_0_0002E54C
-	dc.l abs_0_0002E5CC
-	dc.l abs_0_0002E55C
-	dc.l abs_0_0002E5DC
-	dc.l abs_0_0002E56C
-	dc.l abs_0_0002E5EC
-	dc.l abs_0_0002E57C
-	dc.l abs_0_0002E5FC
-	dc.l abs_0_0002E58C
-	dc.l abs_0_0002E60C
-abs_0_0002E51C:
-	dc.w $002A
-	dc.w $0071
-	dc.w $0019
-	dc.w $0078
-	dc.w $0020
-	dc.w $007F
-	dc.w $0030
-	dc.w $0077
-abs_0_0002E52C:
-	dc.w $003B
-	dc.w $006A
-	dc.w $002A
-	dc.w $0071
-	dc.w $0030
-	dc.w $0077
-	dc.w $0040
-	dc.w $006F
-abs_0_0002E53C:
-	dc.w $004B
-	dc.w $0063
-	dc.w $003B
-	dc.w $006A
-	dc.w $0040
-	dc.w $006F
-	dc.w $0050
-	dc.w $0067
-abs_0_0002E54C:
-	dc.w $005C
-	dc.w $005C
-	dc.w $004B
-	dc.w $0063
-	dc.w $0050
-	dc.w $0067
-	dc.w $0061
-	dc.w $005F
-abs_0_0002E55C:
-	dc.w $006D
-	dc.w $0055
-	dc.w $005C
-	dc.w $005C
-	dc.w $0061
-	dc.w $005F
-	dc.w $0071
-	dc.w $0057
-abs_0_0002E56C:
-	dc.w $007E
-	dc.w $004E
-	dc.w $006D
-	dc.w $0055
-	dc.w $0071
-	dc.w $0057
-	dc.w $0081
-	dc.w $004F
-abs_0_0002E57C:
-	dc.w $008F
-	dc.w $0047
-	dc.w $007E
-	dc.w $004E
-	dc.w $0081
-	dc.w $004F
-	dc.w $0091
-	dc.w $0047
-abs_0_0002E58C:
-	dc.w $00A0
-	dc.w $0040
-	dc.w $008F
-	dc.w $0047
-	dc.w $0091
-	dc.w $0047
-	dc.w $00A0
-	dc.w $0040
-abs_0_0002E59C:
-	dc.w $0116
-	dc.w $0077
-	dc.w $0120
-	dc.w $007F
-	dc.w $0127
-	dc.w $0078
-	dc.w $0110
-	dc.w $0071
-abs_0_0002E5AC:
-	dc.w $0100
-	dc.w $006F
-	dc.w $0116
-	dc.w $0077
-	dc.w $0110
-	dc.w $0071
-	dc.w $0105
-	dc.w $006A
-abs_0_0002E5BC:
-	dc.w $00F0
-	dc.w $0067
-	dc.w $0100
-	dc.w $006F
-	dc.w $0105
-	dc.w $006A
-	dc.w $00F5
-	dc.w $0063
-abs_0_0002E5CC:
-	dc.w $00DF
-	dc.w $005F
-	dc.w $00F0
-	dc.w $0067
-	dc.w $00F5
-	dc.w $0063
-	dc.w $00E4
-	dc.w $005C
-abs_0_0002E5DC:
-	dc.w $00CF
-	dc.w $0057
-	dc.w $00DF
-	dc.w $005F
-	dc.w $00E4
-	dc.w $005C
-	dc.w $00D3
-	dc.w $0055
-abs_0_0002E5EC:
-	dc.w $00BF
-	dc.w $004F
-	dc.w $00CF
-	dc.w $0057
-	dc.w $00D3
-	dc.w $0055
-	dc.w $00C2
-	dc.w $004E
-abs_0_0002E5FC:
-	dc.w $00AF
-	dc.w $0047
-	dc.w $00BF
-	dc.w $004F
-	dc.w $00C2
-	dc.w $004E
-	dc.w $00B1
-	dc.w $0047
-abs_0_0002E60C:
-	dc.w $00A0
-	dc.w $0040
-	dc.w $00AF
-	dc.w $0047
-	dc.w $00B1
-	dc.w $0047
-	dc.w $00A0
-	dc.w $0040
+	dc.l plasmaEffectScreenQuads
+	dc.l plasmaEffectScreenQuads+$80
+	dc.l plasmaEffectScreenQuads+$10
+	dc.l plasmaEffectScreenQuads+$90
+	dc.l plasmaEffectScreenQuads+$20
+	dc.l plasmaEffectScreenQuads+$A0
+	dc.l plasmaEffectScreenQuads+$30
+	dc.l plasmaEffectScreenQuads+$B0
+	dc.l plasmaEffectScreenQuads+$40
+	dc.l plasmaEffectScreenQuads+$C0
+	dc.l plasmaEffectScreenQuads+$50
+	dc.l plasmaEffectScreenQuads+$D0
+	dc.l plasmaEffectScreenQuads+$60
+	dc.l plasmaEffectScreenQuads+$E0
+	dc.l plasmaEffectScreenQuads+$70
+	dc.l plasmaEffectScreenQuads+$F0
+plasmaEffectScreenQuads:
+	dc.w $002A	; x0
+	dc.w $0071	; y0
+	dc.w $0019	; x1
+	dc.w $0078	; y1
+	dc.w $0020	; x2
+	dc.w $007F	; y2
+	dc.w $0030	; x3
+	dc.w $0077	; y3
+	dc.w $003B	; x0
+	dc.w $006A	; y0
+	dc.w $002A	; x1
+	dc.w $0071	; y1
+	dc.w $0030	; x2
+	dc.w $0077	; y2
+	dc.w $0040	; x3
+	dc.w $006F	; y3
+	dc.w $004B	; x0
+	dc.w $0063	; y0
+	dc.w $003B	; x1
+	dc.w $006A	; y1
+	dc.w $0040	; x2
+	dc.w $006F	; y2
+	dc.w $0050	; x3
+	dc.w $0067	; y3
+	dc.w $005C	; x0
+	dc.w $005C	; y0
+	dc.w $004B	; x1
+	dc.w $0063	; y1
+	dc.w $0050	; x2
+	dc.w $0067	; y2
+	dc.w $0061	; x3
+	dc.w $005F	; y3
+	dc.w $006D	; x0
+	dc.w $0055	; y0
+	dc.w $005C	; x1
+	dc.w $005C	; y1
+	dc.w $0061	; x2
+	dc.w $005F	; y2
+	dc.w $0071	; x3
+	dc.w $0057	; y3
+	dc.w $007E	; x0
+	dc.w $004E	; y0
+	dc.w $006D	; x1
+	dc.w $0055	; y1
+	dc.w $0071	; x2
+	dc.w $0057	; y2
+	dc.w $0081	; x3
+	dc.w $004F	; y3
+	dc.w $008F	; x0
+	dc.w $0047	; y0
+	dc.w $007E	; x1
+	dc.w $004E	; y1
+	dc.w $0081	; x2
+	dc.w $004F	; y2
+	dc.w $0091	; x3
+	dc.w $0047	; y3
+	dc.w $00A0	; x0
+	dc.w $0040	; y0
+	dc.w $008F	; x1
+	dc.w $0047	; y1
+	dc.w $0091	; x2
+	dc.w $0047	; y2
+	dc.w $00A0	; x3
+	dc.w $0040	; y3
+	dc.w $0116	; x0
+	dc.w $0077	; y0
+	dc.w $0120	; x1
+	dc.w $007F	; y1
+	dc.w $0127	; x2
+	dc.w $0078	; y2
+	dc.w $0110	; x3
+	dc.w $0071	; y3
+	dc.w $0100	; x0
+	dc.w $006F	; y0
+	dc.w $0116	; x1
+	dc.w $0077	; y1
+	dc.w $0110	; x2
+	dc.w $0071	; y2
+	dc.w $0105	; x3
+	dc.w $006A	; y3
+	dc.w $00F0	; x0
+	dc.w $0067	; y0
+	dc.w $0100	; x1
+	dc.w $006F	; y1
+	dc.w $0105	; x2
+	dc.w $006A	; y2
+	dc.w $00F5	; x3
+	dc.w $0063	; y3
+	dc.w $00DF	; x0
+	dc.w $005F	; y0
+	dc.w $00F0	; x1
+	dc.w $0067	; y1
+	dc.w $00F5	; x2
+	dc.w $0063	; y2
+	dc.w $00E4	; x3
+	dc.w $005C	; y3
+	dc.w $00CF	; x0
+	dc.w $0057	; y0
+	dc.w $00DF	; x1
+	dc.w $005F	; y1
+	dc.w $00E4	; x2
+	dc.w $005C	; y2
+	dc.w $00D3	; x3
+	dc.w $0055	; y3
+	dc.w $00BF	; x0
+	dc.w $004F	; y0
+	dc.w $00CF	; x1
+	dc.w $0057	; y1
+	dc.w $00D3	; x2
+	dc.w $0055	; y2
+	dc.w $00C2	; x3
+	dc.w $004E	; y3
+	dc.w $00AF	; x0
+	dc.w $0047	; y0
+	dc.w $00BF	; x1
+	dc.w $004F	; y1
+	dc.w $00C2	; x2
+	dc.w $004E	; y2
+	dc.w $00B1	; x3
+	dc.w $0047	; y3
+	dc.w $00A0	; x0
+	dc.w $0040	; y0
+	dc.w $00AF	; x1
+	dc.w $0047	; y1
+	dc.w $00B1	; x2
+	dc.w $0047	; y2
+	dc.w $00A0	; x3
+	dc.w $0040	; y3
 gPlasmaRechargeCountdown:
 	dc.w $0001
 abs_0_0002E61E:
@@ -39154,7 +39183,7 @@ gCurrentObjectViewLookupStatus:
     ; Update condition first. Double the pending WORD, apply one randomized system-damage selection, then clear it. Scenery 0/2, category-2 collision and object-action paths accumulate this WORD.
 UpdateShipConditionAndPendingDamage:
 	movem.l d0-d7/a0-a6,-(a7)
-	bsr.w abs_0_0002EF72
+	bsr.w UpdateDrivePerformanceAndServiceState
 	move.w gPendingSystemDamageAmount.l,d1
 	beq.w abs_0_0002EE52
 	add.w d1,d1
@@ -39176,7 +39205,7 @@ ApplyRandomSystemDamage:
 	movea.l $0(a0,d0.w),a0
 	cmpa.l #$2EF6E,a0
 	bne.w abs_0_0002EE9A
-	lea.l abs_0_0004E2FC.l,a0
+	lea.l driveInstallationSlots.l,a0
 abs_0_0002EE88:
 	tst.w (a0)
 	bne.w abs_0_0002EE92
@@ -39256,11 +39285,12 @@ installedDamageRecordPointers:
 	dc.l $0004E2EA
 abs_0_0002EF6E:
 	dc.l $00000000
-abs_0_0002EF72:
-	addq.w #1,abs_0_0002F092.l
-	andi.w #31,abs_0_0002F092.l
+    ; After AND 31, clear positive counter values. An uninterrupted local prefix leaves zero; intervening aliases/IRQ writes and visible fuel/cargo behavior are not proved here.
+UpdateDrivePerformanceAndServiceState:
+	addq.w #1,gDriveServicePhaseWord.l
+	andi.w #31,gDriveServicePhaseWord.l
 	ble.b abs_0_0002EF88
-	clr.w abs_0_0002F092.l
+	clr.w gDriveServicePhaseWord.l
 abs_0_0002EF88:
 	move.w abs_0_0004E326.l,d0
 	beq.w abs_0_0002EFB4
@@ -39269,7 +39299,7 @@ abs_0_0002EF88:
 	lsr.w #3,d0
 	tst.w d0
 	beq.w abs_0_0002EFB4
-	cmp.w abs_0_0002F092.l,d0
+	cmp.w gDriveServicePhaseWord.l,d0
 	bne.w abs_0_0002EFB4
 	subq.w #1,playerVarFuel.l
 abs_0_0002EFB4:
@@ -39280,7 +39310,7 @@ abs_0_0002EFB4:
 	lsr.w #3,d0
 	tst.w d0
 	beq.w abs_0_0002EFF4
-	cmp.w abs_0_0002F092.l,d0
+	cmp.w gDriveServicePhaseWord.l,d0
 	bne.w abs_0_0002EFF4
 	lea.l cargoQuantityStorage.l,a0
 	moveq.l #24,d7
@@ -39292,30 +39322,32 @@ abs_0_0002EFE4:
 	bra.w abs_0_0002EFF4
 abs_0_0002EFF2:
 	subq.w #1,(a0)
+    ; Select the first nonzero grade among the first five drive slots; otherwise use the sixth, including its zero grade. Read the adjacent damage WORD separately.
 abs_0_0002EFF4:
 	moveq.l #1,d0
-	move.w abs_0_0004E2FE.l,d3
-	move.w abs_0_0004E2FC.l,d1
+	move.w driveInstallationSlots_damageWord_0.l,d3
+	move.w driveInstallationSlots.l,d1
 	bne.w abs_0_0002F05C
 	addq.w #1,d0
-	move.w abs_0_0004E302.l,d3
-	move.w abs_0_0004E300.l,d1
+	move.w driveInstallationSlots_damageWord_1.l,d3
+	move.w driveInstallationSlots_gradeWord_1.l,d1
 	bne.w abs_0_0002F05C
 	addq.w #1,d0
-	move.w abs_0_0004E306.l,d3
-	move.w abs_0_0004E304.l,d1
+	move.w driveInstallationSlots_damageWord_2.l,d3
+	move.w driveInstallationSlots_gradeWord_2.l,d1
 	bne.w abs_0_0002F05C
 	addq.w #1,d0
-	move.w abs_0_0004E30A.l,d3
-	move.w abs_0_0004E308.l,d1
+	move.w driveInstallationSlots_damageWord_3.l,d3
+	move.w driveInstallationSlots_gradeWord_3.l,d1
 	bne.w abs_0_0002F05C
 	addq.w #1,d0
-	move.w abs_0_0004E30E.l,d3
-	move.w abs_0_0004E30C.l,d1
+	move.w driveInstallationSlots_damageWord_4.l,d3
+	move.w driveInstallationSlots_gradeWord_4.l,d1
 	bne.w abs_0_0002F05C
 	addq.w #1,d0
-	move.w abs_0_0004E312.l,d3
-	move.w abs_0_0004E310.l,d1
+	move.w driveInstallationSlots_damageWord_5.l,d3
+	move.w driveInstallationSlots_gradeWord_5.l,d1
+    ; Finite WORD grade/class arithmetic gives the base translation limit. This update applies (100-damage)/100 unsigned scaling; turn step uses grade+slot and range uses scaled limit.
 abs_0_0002F05C:
 	move.w d0,d2
 	mulu.w d1,d2
@@ -39327,14 +39359,14 @@ abs_0_0002F05C:
 	sub.w d3,d4
 	mulu.w d4,d2
 	divu.w #$64,d2
-	move.w d2,abs_0_0004E704.l
+	move.w d2,gDriveTranslationLimit.l
 	add.w d0,d1
-	move.w d1,abs_0_0004E332.l
+	move.w d1,gDriveTurnStep.l
 	lsr.w #2,d2
 	addi.w #40,d2
-	move.w d2,abs_0_0004E69A.l
+	move.w d2,gDriveCourseRange.l
 	rts
-abs_0_0002F092:
+gDriveServicePhaseWord:
 	dc.w $0000
     ; Snapshot of object count taken by the ordinary object-to-view producer; the nearby action pass uses it while separate live-count fields may change. No fixed allocation bound is inferred.
 gObjectActionPassCount:
@@ -39364,7 +39396,7 @@ RunShipLossTransition:
 	bne.b abs_0_0002F0E0
 	jsr RunHartleyPaletteTransition.l
 abs_0_0002F0E0:
-	jsr abs_0_0000FCFE.l
+	jsr ResetAxisAlignedViewWords.l
 	clr.w sprite7Offset.l
 	clr.w sprite6Offset.l
 	move.w #$1F,gLossViewIterationCountdown.l
@@ -41172,7 +41204,7 @@ abs_0_00030982:
 	bsr.w DisplayText1
 abs_0_00030994:
 	lea.l abs_0_00030CC0(pc),a0
-	lea.l abs_0_0004E2FC.l,a1
+	lea.l driveInstallationSlots.l,a1
 abs_0_0003099E:
 	tst.w (a1)
 	bne.b abs_0_000309A8
@@ -43691,7 +43723,7 @@ abs_0_0003368C:
 	beq.b abs_0_0003368C
 	lea.l bufferKeyboardState.l,a0
 	lea.l abs_0_0003383E(pc),a1
-	lea.l abs_0_0004E2FC.l,a5
+	lea.l driveInstallationSlots.l,a5
 	addq.w #4,a0
 	moveq.l #6,d7
 abs_0_000336AE:
@@ -43757,9 +43789,9 @@ abs_0_00033764:
 	move.l $0034(a0),d1
 	sub.l d0,d1
 	bmi.w abs_0_000337DA
-	cmpa.l #abs_0_0004E310,a5
+	cmpa.l #driveInstallationSlots_gradeWord_5,a5
 	bgt.w abs_0_00033812
-	lea.l abs_0_0004E2FC.l,a2
+	lea.l driveInstallationSlots.l,a2
 	lea.l abs_0_0003383E(pc),a1
 abs_0_00033790:
 	tst.w (a2)
@@ -43785,7 +43817,7 @@ abs_0_0003379A:
 	clr.w flagKeyDownEvent.l
 	movem.l d0-d7/a0-a6,-(a7)
 	st.b abs_0_0003ADEA.l
-	jsr abs_0_00006E98.l
+	jsr RefreshDriveStateAndOptionalFlightView.l
 	movem.l (a7)+,d0-d7/a0-a6
 	bra.w DriveNameFunc
 abs_0_000337DA:
@@ -51827,7 +51859,7 @@ HartleyControlViewIteration:
 	clr.w gConnectionNearPointFlag.l
 	bsr.w PrepareConnectionProjectionInputs
 	bsr.w UpdateSceneryWindowOffsets
-	bsr.w abs_0_0004A120
+	bsr.w DrawSceneryKindWindowGlyphs
 	bsr.w BuildSceneryPointAndStyleRows
 	jsr RotateClampAndBuildBodyViewBasis.l
 	jsr BuildBodyViewSignedScaleTable.l
@@ -51905,18 +51937,28 @@ HartleyControlViewIteration:
 hartleyBasePalette:
 	dc.w $0000,$0800,$0C00,$0E44,$0E88,$0048,$026A,$048C
 	dc.w $08CE,$0040,$0262,$08C8,$0AEA,$0888,$0EE0,$0FFF
-abs_0_000476AA:
-	dc.w $0000
-abs_0_000476AC:
-	dc.w $0000
-abs_0_000476AE:
-	dc.w $0000
-abs_0_000476B0:
-	dc.b $00,$00,$00,$00
-abs_0_000476B4:
-	dc.w $0000
-abs_0_000476B6:
-	dcb.b $14,$00
+sceneryKindWindowWords:
+	dc.w $0000	; selector0
+sceneryKindWindowWords_selector1_0:
+	dc.w $0000	; selector1
+sceneryKindWindowWords_selector2_0:
+	dc.w $0000	; selector2
+sceneryKindWindowWords_selector3_0:
+	dc.w $0000	; selector3
+	dc.w $0000	; selector0
+sceneryKindWindowWords_selector1_1:
+	dc.w $0000	; selector1
+sceneryKindWindowWords_selector2_1:
+	dc.w $0000	; selector2
+	dc.w $0000	; selector3
+	dc.w $0000	; selector0
+	dc.w $0000	; selector1
+	dc.w $0000	; selector2
+	dc.w $0000	; selector3
+	dc.w $0000	; selector0
+	dc.w $0000	; selector1
+	dc.w $0000	; selector2
+	dc.w $0000	; selector3
     ; Copy 71 scanlines of the primary panel asset into the selected four-plane buffer. Initial two words address planes 2/3; six middle groups address all four planes.
 DrawHartleyPrimaryPanelFrame:
 	lea.l BasePlaneBuffer.l,a0
@@ -52126,11 +52168,11 @@ UpdateHartleyClearanceBarAndExitState:
 	bgt.w .request_failure_exit
 	cmpi.w #8,gSceneryColumnSelector.l
 	blt.w .check_left_page_class
-	cmpi.w #3,abs_0_000476AE.l
+	cmpi.w #3,sceneryKindWindowWords_selector2_0.l
 	ble.w .select_landing_exit
 	bra.w .request_failure_exit
 .check_left_page_class:
-	cmpi.w #3,abs_0_000476AC.l
+	cmpi.w #3,sceneryKindWindowWords_selector1_0.l
 	bgt.w .request_failure_exit
     ; Select landing and request exit, then clear the outer status. This is a static state transition; it does not itself run the automatic landing sequence.
 .select_landing_exit:
@@ -52182,11 +52224,11 @@ UpdateHartleyClearanceBarAndExitState:
 	bgt.w .empty_failure
 	cmpi.w #8,gSceneryColumnSelector.l
 	blt.w .empty_left_class
-	cmpi.w #3,abs_0_000476AE.l
+	cmpi.w #3,sceneryKindWindowWords_selector2_0.l
 	ble.w .empty_landing
 	bra.w .empty_failure
 .empty_left_class:
-	cmpi.w #3,abs_0_000476AC.l
+	cmpi.w #3,sceneryKindWindowWords_selector1_0.l
 	bgt.w .empty_failure
 .empty_landing:
 	st.b gHartleyLandingExitSelected.l
@@ -52490,7 +52532,7 @@ RunHartleyAutomaticTakeoff:
 	jsr WaitIrqAndPresentDrawBuffer.l
 	bsr.w UpdateSceneryWindowOffsets
 	bsr.w DrawHartleySceneryBands
-	bsr.w abs_0_0004A120
+	bsr.w DrawSceneryKindWindowGlyphs
 	bsr.w BuildSceneryPointAndStyleRows
 	jsr RotateClampAndBuildBodyViewBasis.l
 	jsr BuildBodyViewSignedScaleTable.l
@@ -52539,7 +52581,7 @@ RunHartleyAutomaticLanding:
 	jsr WaitIrqAndPresentDrawBuffer.l
 	bsr.w UpdateSceneryWindowOffsets
 	bsr.w DrawHartleySceneryBands
-	bsr.w abs_0_0004A120
+	bsr.w DrawSceneryKindWindowGlyphs
 	bsr.w BuildSceneryPointAndStyleRows
 	jsr RotateClampAndBuildBodyViewBasis.l
 	jsr BuildBodyViewSignedScaleTable.l
@@ -52641,7 +52683,7 @@ abs_0_00049D98:
 	move.w #$1C,(a0)+
 abs_0_00049DC6:
 	lea.l sceneryKindChoiceWords(pc),a0
-	lea.l abs_0_000476AA(pc),a1
+	lea.l sceneryKindWindowWords(pc),a1
 	clr.w abs_0_0004E2B0.l
 	clr.w d4
 	bsr.w ChooseSceneryKindFromPool
@@ -52651,7 +52693,7 @@ abs_0_00049DC6:
 	bsr.w ChooseSceneryKindFromPool
 	addq.w #2,a1
 	bsr.w ChooseSceneryKindFromPool
-	lea.l abs_0_000476AA(pc),a1
+	lea.l sceneryKindWindowWords(pc),a1
 	lea.l sceneryKindVariantRecords(pc),a0
 	bsr.w ChooseAdjacentSceneryKind
 	addq.w #2,a1
@@ -52669,7 +52711,7 @@ abs_0_00049DC6:
 	bsr.w ChooseAdjacentSceneryKind
 	addq.w #2,a1
 	bsr.w ChooseAdjacentSceneryKind
-	lea.l abs_0_000476AA.l,a1
+	lea.l sceneryKindWindowWords.l,a1
 	bsr.w ChooseAdjacentSceneryKind
 	addq.w #2,a1
 	bsr.w ChooseAdjacentSceneryKind
@@ -52686,16 +52728,16 @@ abs_0_00049DC6:
 	subi.w #4,d0
 	move.w d0,gSceneryCueColumn.l
 	lea.l scenerySelectorPage0.l,a0
-	move.w abs_0_000476AC.l,d0
+	move.w sceneryKindWindowWords_selector1_0.l,d0
 	bsr.w GenerateScenerySelectorPage
 	lea.l scenerySelectorPage1.l,a0
-	move.w abs_0_000476AE.l,d0
+	move.w sceneryKindWindowWords_selector2_0.l,d0
 	bsr.w GenerateScenerySelectorPage
 	lea.l scenerySelectorPage2.l,a0
-	move.w abs_0_000476B4.l,d0
+	move.w sceneryKindWindowWords_selector1_1.l,d0
 	bsr.w GenerateScenerySelectorPage
 	lea.l scenerySelectorPage3.l,a0
-	move.w abs_0_000476B6.l,d0
+	move.w sceneryKindWindowWords_selector2_1.l,d0
 	bsr.w GenerateScenerySelectorPage
 	rts
 ChooseAdjacentSceneryKind:
@@ -53168,16 +53210,18 @@ gSceneryCueRow:
 	dc.w $0000
 gSceneryCueColumn:
 	dc.w $0000
-abs_0_0004A120:
-	lea.l abs_0_000476AA(pc),a0
+    ; Read twelve selector WORDs from the first three physical rows. Draw four eight-row glyphs per row; successive source rows map upward by eight scanlines in the selected bank.
+DrawSceneryKindWindowGlyphs:
+	lea.l sceneryKindWindowWords(pc),a0
 	lea.l BasePlaneBuffer.l,a1
 	adda.l gDrawBankByteOffset.l,a1
 	lea.l $19DA(a1),a1
-	move.w (a0)+,d0
+	move.w (a0)+,d0	; operand 1: SceneryKindWindowRow_selector0 at (a0)+
 	asl.w #5,d0
-	lea.l abs_0_0004A3A8.l,a2
+	lea.l sceneryKindGlyphRows.l,a2
 	adda.w d0,a2
 	moveq.l #7,d7
+    ; Each source LONG supplies plane bytes high to low. Store low byte at +$6000, then +$4000, +$2000 and +0; eight source LONGs form one cell.
 abs_0_0004A142:
 	move.l (a2)+,d0
 	move.b d0,$6000(a1)
@@ -53190,9 +53234,9 @@ abs_0_0004A142:
 	lea.l $0028(a1),a1
 	dbf.w d7,abs_0_0004A142
 	suba.l #$140,a1
-	move.w (a0)+,d0
+	move.w (a0)+,d0	; operand 1: SceneryKindWindowRow_selector1 at (a0)+
 	asl.w #5,d0
-	lea.l abs_0_0004A3A8.l,a2
+	lea.l sceneryKindGlyphRows.l,a2
 	adda.w d0,a2
 	addq.w #1,a1
 	moveq.l #7,d7
@@ -53209,9 +53253,9 @@ abs_0_0004A176:
 	dbf.w d7,abs_0_0004A176
 	suba.l #$140,a1
 	addq.w #1,a1
-	move.w (a0)+,d0
+	move.w (a0)+,d0	; operand 1: SceneryKindWindowRow_selector2 at (a0)+
 	asl.w #5,d0
-	lea.l abs_0_0004A3A8.l,a2
+	lea.l sceneryKindGlyphRows.l,a2
 	adda.w d0,a2
 	moveq.l #7,d7
 abs_0_0004A1AA:
@@ -53225,9 +53269,9 @@ abs_0_0004A1AA:
 	move.b d0,(a1)
 	lea.l $0028(a1),a1
 	dbf.w d7,abs_0_0004A1AA
-	move.w (a0)+,d0
+	move.w (a0)+,d0	; operand 1: SceneryKindWindowRow_selector3 at (a0)+
 	asl.w #5,d0
-	lea.l abs_0_0004A3A8.l,a2
+	lea.l sceneryKindGlyphRows.l,a2
 	adda.w d0,a2
 	suba.l #$140,a1
 	addq.w #1,a1
@@ -53244,9 +53288,9 @@ abs_0_0004A1DE:
 	lea.l $0028(a1),a1
 	dbf.w d7,abs_0_0004A1DE
 	suba.l #$283,a1
-	move.w (a0)+,d0
+	move.w (a0)+,d0	; operand 1: SceneryKindWindowRow_selector0 at (a0)+
 	asl.w #5,d0
-	lea.l abs_0_0004A3A8.l,a2
+	lea.l sceneryKindGlyphRows.l,a2
 	adda.w d0,a2
 	moveq.l #7,d7
 abs_0_0004A210:
@@ -53261,9 +53305,9 @@ abs_0_0004A210:
 	lea.l $0028(a1),a1
 	dbf.w d7,abs_0_0004A210
 	suba.l #$140,a1
-	move.w (a0)+,d0
+	move.w (a0)+,d0	; operand 1: SceneryKindWindowRow_selector1 at (a0)+
 	asl.w #5,d0
-	lea.l abs_0_0004A3A8.l,a2
+	lea.l sceneryKindGlyphRows.l,a2
 	adda.w d0,a2
 	addq.w #1,a1
 	moveq.l #7,d7
@@ -53280,9 +53324,9 @@ abs_0_0004A244:
 	dbf.w d7,abs_0_0004A244
 	suba.l #$140,a1
 	addq.w #1,a1
-	move.w (a0)+,d0
+	move.w (a0)+,d0	; operand 1: SceneryKindWindowRow_selector2 at (a0)+
 	asl.w #5,d0
-	lea.l abs_0_0004A3A8.l,a2
+	lea.l sceneryKindGlyphRows.l,a2
 	adda.w d0,a2
 	moveq.l #7,d7
 abs_0_0004A278:
@@ -53296,9 +53340,9 @@ abs_0_0004A278:
 	move.b d0,(a1)
 	lea.l $0028(a1),a1
 	dbf.w d7,abs_0_0004A278
-	move.w (a0)+,d0
+	move.w (a0)+,d0	; operand 1: SceneryKindWindowRow_selector3 at (a0)+
 	asl.w #5,d0
-	lea.l abs_0_0004A3A8.l,a2
+	lea.l sceneryKindGlyphRows.l,a2
 	adda.w d0,a2
 	suba.l #$140,a1
 	addq.w #1,a1
@@ -53316,9 +53360,9 @@ abs_0_0004A2AC:
 	dbf.w d7,abs_0_0004A2AC
 	suba.w #$3,a1
 	suba.l #$280,a1
-	move.w (a0)+,d0
+	move.w (a0)+,d0	; operand 1: SceneryKindWindowRow_selector0 at (a0)+
 	asl.w #5,d0
-	lea.l abs_0_0004A3A8.l,a2
+	lea.l sceneryKindGlyphRows.l,a2
 	adda.w d0,a2
 	moveq.l #7,d7
 abs_0_0004A2E2:
@@ -53333,9 +53377,9 @@ abs_0_0004A2E2:
 	lea.l $0028(a1),a1
 	dbf.w d7,abs_0_0004A2E2
 	suba.l #$140,a1
-	move.w (a0)+,d0
+	move.w (a0)+,d0	; operand 1: SceneryKindWindowRow_selector1 at (a0)+
 	asl.w #5,d0
-	lea.l abs_0_0004A3A8.l,a2
+	lea.l sceneryKindGlyphRows.l,a2
 	adda.w d0,a2
 	addq.w #1,a1
 	moveq.l #7,d7
@@ -53352,9 +53396,9 @@ abs_0_0004A316:
 	dbf.w d7,abs_0_0004A316
 	suba.l #$140,a1
 	addq.w #1,a1
-	move.w (a0)+,d0
+	move.w (a0)+,d0	; operand 1: SceneryKindWindowRow_selector2 at (a0)+
 	asl.w #5,d0
-	lea.l abs_0_0004A3A8.l,a2
+	lea.l sceneryKindGlyphRows.l,a2
 	adda.w d0,a2
 	moveq.l #7,d7
 abs_0_0004A34A:
@@ -53368,9 +53412,9 @@ abs_0_0004A34A:
 	move.b d0,(a1)
 	lea.l $0028(a1),a1
 	dbf.w d7,abs_0_0004A34A
-	move.w (a0)+,d0
+	move.w (a0)+,d0	; operand 1: SceneryKindWindowRow_selector3 at (a0)+
 	asl.w #5,d0
-	lea.l abs_0_0004A3A8.l,a2
+	lea.l sceneryKindGlyphRows.l,a2
 	adda.w d0,a2
 	suba.l #$140,a1
 	addq.w #1,a1
@@ -53389,71 +53433,1031 @@ abs_0_0004A37E:
 	suba.l #$140,a1
 	suba.w #$3,a1
 	rts
-abs_0_0004A3A8:
-	dc.w $7E83,$3CFF,$7E83,$3CFF,$7E83,$3CFF,$7E83,$3CFF
-	dc.w $7E83,$3CFF,$7E83,$3CFF,$3EFF,$00FF,$00FF,$00FF
-	dc.w $7E83,$3CFF,$7E83,$3CFF,$7E83,$3CFF,$7E83,$3CFF
-	dc.w $7E83,$3CFF,$7E83,$3CFF,$7E83,$3CFF,$7E83,$3CFF
-	dc.w $00FF,$00FF,$00FF,$00FF,$00FF,$00FF,$7E83,$00FF
-	dc.w $7E83,$3CFF,$7E83,$3CFF,$7E83,$3CFF,$7E83,$3CFF
-	dc.w $807F,$00FF,$FF01,$7EFF,$FF3D,$42C3,$E725,$42C3
-	dc.w $E725,$42C3,$FF3D,$42C3,$FF01,$7EFF,$FFFF,$00FF
-	dc.w $00FF,$00FF,$00FF,$00FF,$1EE1,$1EFF,$08F7,$08FF
-	dc.w $00FF,$00FF,$11EE,$10FF,$42BD,$00FF,$00FF,$00FF
-	dc.w $00FF,$00FF,$20DF,$20FF,$03FC,$03FF,$04FB,$04FF
-	dc.w $1CE3,$1CFF,$A05F,$A0FF,$B34C,$B3FF,$857A,$85FF
-	dc.w $04FB,$04FF,$29D6,$29FF,$09F6,$09FF,$43BC,$03FF
-	dc.w $2AD5,$0AFF,$04FB,$00FF,$6A95,$6AFF,$00FF,$00FF
-	dc.w $00FF,$00FF,$2DD2,$2CFF,$649B,$64FF,$42BD,$4AF7
-	dc.w $00FF,$10EF,$24DB,$24FF,$BA45,$BAFF,$01FE,$00FF
-	dc.w $24E7,$18FF,$27E6,$18FF,$33F3,$0CFF,$9878,$07FF
-	dc.w $0CFC,$03FF,$07FF,$00FF,$10EF,$00FF,$08F7,$00FF
-	dc.w $13F3,$0CFF,$13F2,$0CFF,$13F3,$0CFF,$09F9,$06FF
-	dc.w $09F9,$06FF,$09F9,$06FF,$13F3,$0CFF,$12F3,$0CFF
-	dc.w $24E7,$18FF,$24E7,$18FF,$26E5,$18FF,$B273,$0CFF
-	dc.w $19F9,$06FF,$4BBB,$04FF,$12F3,$0CFF,$26E7,$18FF
-	dc.w $0CF3,$00FF,$2CDF,$00FF,$52B3,$0CFF,$12F3,$0CFF
-	dc.w $12F3,$0CFF,$8273,$0CFF,$12F3,$0CFF,$32F3,$0CFF
-	dc.w $E01F,$00FF,$E81F,$E05F,$01FE,$E01F,$81FE,$01FE
-	dc.w $748F,$01FE,$708F,$70AF,$01FF,$708F,$80FF,$00FF
-	dc.w $08FF,$00FF,$80FF,$00FF,$DC23,$00FF,$DC23,$DCAB
-	dc.w $00FF,$DC23,$00FF,$00FF,$14FF,$00FF,$00FF,$00FF
-	dc.w $E01F,$00FF,$E41F,$E05F,$00FF,$E01F,$38C7,$00FF
-	dc.w $B8C7,$38D7,$00FF,$38C7,$02FF,$00FF,$00FF,$00FF
-	dc.w $5DE2,$00FF,$1CE3,$1DEB,$00FF,$1CE3,$81FE,$00FF
-	dc.w $04FF,$01FF,$F01F,$00FF,$E21F,$E05F,$00FF,$E01F
-	dc.w $10EF,$00FF,$24DB,$10FF,$59A6,$04FF,$A05F,$51FF
-	dc.w $24DB,$10FF,$E817,$04FF,$906F,$68FF,$00FF,$00FF
-	dc.w $49B6,$00FF,$906F,$49FF,$40BF,$00FF,$956A,$40FF
-	dc.w $28D7,$14FF,$49B6,$00FF,$916E,$48FF,$00FF,$01FF
-	dc.w $05FA,$00FF,$19E6,$04FF,$A05F,$10FF,$01FE,$80FF
-	dc.w $916E,$00FF,$649B,$90FF,$8877,$44FF,$00FF,$00FF
-	dc.w $A55B,$11FE,$59A7,$85FE,$A15F,$49FE,$C937,$21FE
-	dc.w $33CD,$89FE,$4DB3,$23FE,$916E,$48FF,$00FF,$00FF
-	dc.w $33FF,$FF00,$1333,$33CC,$EEFF,$FF00,$EAEE,$EE11
-	dc.w $8181,$817E,$7E00,$00FF,$857E,$00FF,$64FF,$00FF
-	dc.w $F0F9,$F906,$E6F6,$F609,$1FBF,$BF40,$5D5F,$5FA0
-	dc.w $E7FF,$FF00,$C5E7,$E718,$9DDD,$DD22,$FEFF,$FF00
-	dc.w $B8FD,$FD02,$8ABA,$BA45,$CFEF,$EF10,$79FF,$FF00
-	dc.w $5979,$7986,$D7FF,$FF00,$93D7,$D728,$FBFB,$FB04
-	dc.w $02FF,$00FF,$45FE,$00FF,$728C,$00FF,$8D01,$01FE
-	dc.w $7373,$738C,$FCFD,$FD02,$57F7,$F708,$FDFF,$FF00
-	dc.w $FFFF,$0000,$FFEB,$1414,$EFCF,$3020,$E7C5,$3A22
-	dc.w $C39B,$7C58,$C39B,$7C58,$C39B,$7C58,$E7D7,$3830
-	dc.w $E7F7,$1810,$EFED,$1202,$E7D7,$3830,$C39B,$7C58
-	dc.w $C19D,$7E5C,$C18F,$7E4E,$C19D,$7E5C,$E3CF,$3E2E
-	dc.w $E1CD,$3E2C,$C38B,$7C48,$C797,$7850,$8F3F,$F0B0
-	dc.w $0765,$FA62,$833B,$FCB8,$833B,$FCB8,$C797,$7850
-	dc.w $C797,$7850,$C797,$7850,$C7D7,$3810,$EFCD,$3222
-	dc.w $EFCF,$3020,$FF6B,$9494,$EFCF,$3020,$FFFF,$0000
-	dc.w $FE01,$00FF,$7E3D,$80FF,$7E3D,$80FF,$7E01,$80FF
-	dc.w $0201,$FCFF,$0300,$FCFF,$FF00,$00FE,$03FC,$00FE
-	dc.w $FF00,$00F8,$0FF0,$0008,$0FF0,$000F,$0FF7,$000F
-	dc.w $0FF7,$000F,$CF30,$00CF,$7986,$86FF,$01FE,$FEFF
-	dc.w $FFE0,$00FF,$FFE1,$00F3,$FF01,$00F3,$9F0F,$60FF
-	dc.w $9F00,$60FF,$8100,$7EFF,$8100,$7EFF,$FF00,$00FF
-	dc.w $1EE1,$00FF,$12ED,$00F3,$F20D,$00F3,$E21D,$00A3
-	dc.w $FF00,$00BF,$F800,$078F,$F800,$07FF,$08F0,$07FF
+sceneryKindGlyphRows:
+	dc.b $7E	; plane0
+	dc.b $83	; plane1
+	dc.b $3C	; plane2
+	dc.b $FF	; plane3
+	dc.b $7E	; plane0
+	dc.b $83	; plane1
+	dc.b $3C	; plane2
+	dc.b $FF	; plane3
+	dc.b $7E	; plane0
+	dc.b $83	; plane1
+	dc.b $3C	; plane2
+	dc.b $FF	; plane3
+	dc.b $7E	; plane0
+	dc.b $83	; plane1
+	dc.b $3C	; plane2
+	dc.b $FF	; plane3
+	dc.b $7E	; plane0
+	dc.b $83	; plane1
+	dc.b $3C	; plane2
+	dc.b $FF	; plane3
+	dc.b $7E	; plane0
+	dc.b $83	; plane1
+	dc.b $3C	; plane2
+	dc.b $FF	; plane3
+	dc.b $3E	; plane0
+	dc.b $FF	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $00	; plane0
+	dc.b $FF	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $7E	; plane0
+	dc.b $83	; plane1
+	dc.b $3C	; plane2
+	dc.b $FF	; plane3
+	dc.b $7E	; plane0
+	dc.b $83	; plane1
+	dc.b $3C	; plane2
+	dc.b $FF	; plane3
+	dc.b $7E	; plane0
+	dc.b $83	; plane1
+	dc.b $3C	; plane2
+	dc.b $FF	; plane3
+	dc.b $7E	; plane0
+	dc.b $83	; plane1
+	dc.b $3C	; plane2
+	dc.b $FF	; plane3
+	dc.b $7E	; plane0
+	dc.b $83	; plane1
+	dc.b $3C	; plane2
+	dc.b $FF	; plane3
+	dc.b $7E	; plane0
+	dc.b $83	; plane1
+	dc.b $3C	; plane2
+	dc.b $FF	; plane3
+	dc.b $7E	; plane0
+	dc.b $83	; plane1
+	dc.b $3C	; plane2
+	dc.b $FF	; plane3
+	dc.b $7E	; plane0
+	dc.b $83	; plane1
+	dc.b $3C	; plane2
+	dc.b $FF	; plane3
+	dc.b $00	; plane0
+	dc.b $FF	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $00	; plane0
+	dc.b $FF	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $00	; plane0
+	dc.b $FF	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $7E	; plane0
+	dc.b $83	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $7E	; plane0
+	dc.b $83	; plane1
+	dc.b $3C	; plane2
+	dc.b $FF	; plane3
+	dc.b $7E	; plane0
+	dc.b $83	; plane1
+	dc.b $3C	; plane2
+	dc.b $FF	; plane3
+	dc.b $7E	; plane0
+	dc.b $83	; plane1
+	dc.b $3C	; plane2
+	dc.b $FF	; plane3
+	dc.b $7E	; plane0
+	dc.b $83	; plane1
+	dc.b $3C	; plane2
+	dc.b $FF	; plane3
+	dc.b $80	; plane0
+	dc.b $7F	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $FF	; plane0
+	dc.b $01	; plane1
+	dc.b $7E	; plane2
+	dc.b $FF	; plane3
+	dc.b $FF	; plane0
+	dc.b $3D	; plane1
+	dc.b $42	; plane2
+	dc.b $C3	; plane3
+	dc.b $E7	; plane0
+	dc.b $25	; plane1
+	dc.b $42	; plane2
+	dc.b $C3	; plane3
+	dc.b $E7	; plane0
+	dc.b $25	; plane1
+	dc.b $42	; plane2
+	dc.b $C3	; plane3
+	dc.b $FF	; plane0
+	dc.b $3D	; plane1
+	dc.b $42	; plane2
+	dc.b $C3	; plane3
+	dc.b $FF	; plane0
+	dc.b $01	; plane1
+	dc.b $7E	; plane2
+	dc.b $FF	; plane3
+	dc.b $FF	; plane0
+	dc.b $FF	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $00	; plane0
+	dc.b $FF	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $00	; plane0
+	dc.b $FF	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $1E	; plane0
+	dc.b $E1	; plane1
+	dc.b $1E	; plane2
+	dc.b $FF	; plane3
+	dc.b $08	; plane0
+	dc.b $F7	; plane1
+	dc.b $08	; plane2
+	dc.b $FF	; plane3
+	dc.b $00	; plane0
+	dc.b $FF	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $11	; plane0
+	dc.b $EE	; plane1
+	dc.b $10	; plane2
+	dc.b $FF	; plane3
+	dc.b $42	; plane0
+	dc.b $BD	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $00	; plane0
+	dc.b $FF	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $00	; plane0
+	dc.b $FF	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $20	; plane0
+	dc.b $DF	; plane1
+	dc.b $20	; plane2
+	dc.b $FF	; plane3
+	dc.b $03	; plane0
+	dc.b $FC	; plane1
+	dc.b $03	; plane2
+	dc.b $FF	; plane3
+	dc.b $04	; plane0
+	dc.b $FB	; plane1
+	dc.b $04	; plane2
+	dc.b $FF	; plane3
+	dc.b $1C	; plane0
+	dc.b $E3	; plane1
+	dc.b $1C	; plane2
+	dc.b $FF	; plane3
+	dc.b $A0	; plane0
+	dc.b $5F	; plane1
+	dc.b $A0	; plane2
+	dc.b $FF	; plane3
+	dc.b $B3	; plane0
+	dc.b $4C	; plane1
+	dc.b $B3	; plane2
+	dc.b $FF	; plane3
+	dc.b $85	; plane0
+	dc.b $7A	; plane1
+	dc.b $85	; plane2
+	dc.b $FF	; plane3
+	dc.b $04	; plane0
+	dc.b $FB	; plane1
+	dc.b $04	; plane2
+	dc.b $FF	; plane3
+	dc.b $29	; plane0
+	dc.b $D6	; plane1
+	dc.b $29	; plane2
+	dc.b $FF	; plane3
+	dc.b $09	; plane0
+	dc.b $F6	; plane1
+	dc.b $09	; plane2
+	dc.b $FF	; plane3
+	dc.b $43	; plane0
+	dc.b $BC	; plane1
+	dc.b $03	; plane2
+	dc.b $FF	; plane3
+	dc.b $2A	; plane0
+	dc.b $D5	; plane1
+	dc.b $0A	; plane2
+	dc.b $FF	; plane3
+	dc.b $04	; plane0
+	dc.b $FB	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $6A	; plane0
+	dc.b $95	; plane1
+	dc.b $6A	; plane2
+	dc.b $FF	; plane3
+	dc.b $00	; plane0
+	dc.b $FF	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $00	; plane0
+	dc.b $FF	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $2D	; plane0
+	dc.b $D2	; plane1
+	dc.b $2C	; plane2
+	dc.b $FF	; plane3
+	dc.b $64	; plane0
+	dc.b $9B	; plane1
+	dc.b $64	; plane2
+	dc.b $FF	; plane3
+	dc.b $42	; plane0
+	dc.b $BD	; plane1
+	dc.b $4A	; plane2
+	dc.b $F7	; plane3
+	dc.b $00	; plane0
+	dc.b $FF	; plane1
+	dc.b $10	; plane2
+	dc.b $EF	; plane3
+	dc.b $24	; plane0
+	dc.b $DB	; plane1
+	dc.b $24	; plane2
+	dc.b $FF	; plane3
+	dc.b $BA	; plane0
+	dc.b $45	; plane1
+	dc.b $BA	; plane2
+	dc.b $FF	; plane3
+	dc.b $01	; plane0
+	dc.b $FE	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $24	; plane0
+	dc.b $E7	; plane1
+	dc.b $18	; plane2
+	dc.b $FF	; plane3
+	dc.b $27	; plane0
+	dc.b $E6	; plane1
+	dc.b $18	; plane2
+	dc.b $FF	; plane3
+	dc.b $33	; plane0
+	dc.b $F3	; plane1
+	dc.b $0C	; plane2
+	dc.b $FF	; plane3
+	dc.b $98	; plane0
+	dc.b $78	; plane1
+	dc.b $07	; plane2
+	dc.b $FF	; plane3
+	dc.b $0C	; plane0
+	dc.b $FC	; plane1
+	dc.b $03	; plane2
+	dc.b $FF	; plane3
+	dc.b $07	; plane0
+	dc.b $FF	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $10	; plane0
+	dc.b $EF	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $08	; plane0
+	dc.b $F7	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $13	; plane0
+	dc.b $F3	; plane1
+	dc.b $0C	; plane2
+	dc.b $FF	; plane3
+	dc.b $13	; plane0
+	dc.b $F2	; plane1
+	dc.b $0C	; plane2
+	dc.b $FF	; plane3
+	dc.b $13	; plane0
+	dc.b $F3	; plane1
+	dc.b $0C	; plane2
+	dc.b $FF	; plane3
+	dc.b $09	; plane0
+	dc.b $F9	; plane1
+	dc.b $06	; plane2
+	dc.b $FF	; plane3
+	dc.b $09	; plane0
+	dc.b $F9	; plane1
+	dc.b $06	; plane2
+	dc.b $FF	; plane3
+	dc.b $09	; plane0
+	dc.b $F9	; plane1
+	dc.b $06	; plane2
+	dc.b $FF	; plane3
+	dc.b $13	; plane0
+	dc.b $F3	; plane1
+	dc.b $0C	; plane2
+	dc.b $FF	; plane3
+	dc.b $12	; plane0
+	dc.b $F3	; plane1
+	dc.b $0C	; plane2
+	dc.b $FF	; plane3
+	dc.b $24	; plane0
+	dc.b $E7	; plane1
+	dc.b $18	; plane2
+	dc.b $FF	; plane3
+	dc.b $24	; plane0
+	dc.b $E7	; plane1
+	dc.b $18	; plane2
+	dc.b $FF	; plane3
+	dc.b $26	; plane0
+	dc.b $E5	; plane1
+	dc.b $18	; plane2
+	dc.b $FF	; plane3
+	dc.b $B2	; plane0
+	dc.b $73	; plane1
+	dc.b $0C	; plane2
+	dc.b $FF	; plane3
+	dc.b $19	; plane0
+	dc.b $F9	; plane1
+	dc.b $06	; plane2
+	dc.b $FF	; plane3
+	dc.b $4B	; plane0
+	dc.b $BB	; plane1
+	dc.b $04	; plane2
+	dc.b $FF	; plane3
+	dc.b $12	; plane0
+	dc.b $F3	; plane1
+	dc.b $0C	; plane2
+	dc.b $FF	; plane3
+	dc.b $26	; plane0
+	dc.b $E7	; plane1
+	dc.b $18	; plane2
+	dc.b $FF	; plane3
+	dc.b $0C	; plane0
+	dc.b $F3	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $2C	; plane0
+	dc.b $DF	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $52	; plane0
+	dc.b $B3	; plane1
+	dc.b $0C	; plane2
+	dc.b $FF	; plane3
+	dc.b $12	; plane0
+	dc.b $F3	; plane1
+	dc.b $0C	; plane2
+	dc.b $FF	; plane3
+	dc.b $12	; plane0
+	dc.b $F3	; plane1
+	dc.b $0C	; plane2
+	dc.b $FF	; plane3
+	dc.b $82	; plane0
+	dc.b $73	; plane1
+	dc.b $0C	; plane2
+	dc.b $FF	; plane3
+	dc.b $12	; plane0
+	dc.b $F3	; plane1
+	dc.b $0C	; plane2
+	dc.b $FF	; plane3
+	dc.b $32	; plane0
+	dc.b $F3	; plane1
+	dc.b $0C	; plane2
+	dc.b $FF	; plane3
+	dc.b $E0	; plane0
+	dc.b $1F	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $E8	; plane0
+	dc.b $1F	; plane1
+	dc.b $E0	; plane2
+	dc.b $5F	; plane3
+	dc.b $01	; plane0
+	dc.b $FE	; plane1
+	dc.b $E0	; plane2
+	dc.b $1F	; plane3
+	dc.b $81	; plane0
+	dc.b $FE	; plane1
+	dc.b $01	; plane2
+	dc.b $FE	; plane3
+	dc.b $74	; plane0
+	dc.b $8F	; plane1
+	dc.b $01	; plane2
+	dc.b $FE	; plane3
+	dc.b $70	; plane0
+	dc.b $8F	; plane1
+	dc.b $70	; plane2
+	dc.b $AF	; plane3
+	dc.b $01	; plane0
+	dc.b $FF	; plane1
+	dc.b $70	; plane2
+	dc.b $8F	; plane3
+	dc.b $80	; plane0
+	dc.b $FF	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $08	; plane0
+	dc.b $FF	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $80	; plane0
+	dc.b $FF	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $DC	; plane0
+	dc.b $23	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $DC	; plane0
+	dc.b $23	; plane1
+	dc.b $DC	; plane2
+	dc.b $AB	; plane3
+	dc.b $00	; plane0
+	dc.b $FF	; plane1
+	dc.b $DC	; plane2
+	dc.b $23	; plane3
+	dc.b $00	; plane0
+	dc.b $FF	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $14	; plane0
+	dc.b $FF	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $00	; plane0
+	dc.b $FF	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $E0	; plane0
+	dc.b $1F	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $E4	; plane0
+	dc.b $1F	; plane1
+	dc.b $E0	; plane2
+	dc.b $5F	; plane3
+	dc.b $00	; plane0
+	dc.b $FF	; plane1
+	dc.b $E0	; plane2
+	dc.b $1F	; plane3
+	dc.b $38	; plane0
+	dc.b $C7	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $B8	; plane0
+	dc.b $C7	; plane1
+	dc.b $38	; plane2
+	dc.b $D7	; plane3
+	dc.b $00	; plane0
+	dc.b $FF	; plane1
+	dc.b $38	; plane2
+	dc.b $C7	; plane3
+	dc.b $02	; plane0
+	dc.b $FF	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $00	; plane0
+	dc.b $FF	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $5D	; plane0
+	dc.b $E2	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $1C	; plane0
+	dc.b $E3	; plane1
+	dc.b $1D	; plane2
+	dc.b $EB	; plane3
+	dc.b $00	; plane0
+	dc.b $FF	; plane1
+	dc.b $1C	; plane2
+	dc.b $E3	; plane3
+	dc.b $81	; plane0
+	dc.b $FE	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $04	; plane0
+	dc.b $FF	; plane1
+	dc.b $01	; plane2
+	dc.b $FF	; plane3
+	dc.b $F0	; plane0
+	dc.b $1F	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $E2	; plane0
+	dc.b $1F	; plane1
+	dc.b $E0	; plane2
+	dc.b $5F	; plane3
+	dc.b $00	; plane0
+	dc.b $FF	; plane1
+	dc.b $E0	; plane2
+	dc.b $1F	; plane3
+	dc.b $10	; plane0
+	dc.b $EF	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $24	; plane0
+	dc.b $DB	; plane1
+	dc.b $10	; plane2
+	dc.b $FF	; plane3
+	dc.b $59	; plane0
+	dc.b $A6	; plane1
+	dc.b $04	; plane2
+	dc.b $FF	; plane3
+	dc.b $A0	; plane0
+	dc.b $5F	; plane1
+	dc.b $51	; plane2
+	dc.b $FF	; plane3
+	dc.b $24	; plane0
+	dc.b $DB	; plane1
+	dc.b $10	; plane2
+	dc.b $FF	; plane3
+	dc.b $E8	; plane0
+	dc.b $17	; plane1
+	dc.b $04	; plane2
+	dc.b $FF	; plane3
+	dc.b $90	; plane0
+	dc.b $6F	; plane1
+	dc.b $68	; plane2
+	dc.b $FF	; plane3
+	dc.b $00	; plane0
+	dc.b $FF	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $49	; plane0
+	dc.b $B6	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $90	; plane0
+	dc.b $6F	; plane1
+	dc.b $49	; plane2
+	dc.b $FF	; plane3
+	dc.b $40	; plane0
+	dc.b $BF	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $95	; plane0
+	dc.b $6A	; plane1
+	dc.b $40	; plane2
+	dc.b $FF	; plane3
+	dc.b $28	; plane0
+	dc.b $D7	; plane1
+	dc.b $14	; plane2
+	dc.b $FF	; plane3
+	dc.b $49	; plane0
+	dc.b $B6	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $91	; plane0
+	dc.b $6E	; plane1
+	dc.b $48	; plane2
+	dc.b $FF	; plane3
+	dc.b $00	; plane0
+	dc.b $FF	; plane1
+	dc.b $01	; plane2
+	dc.b $FF	; plane3
+	dc.b $05	; plane0
+	dc.b $FA	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $19	; plane0
+	dc.b $E6	; plane1
+	dc.b $04	; plane2
+	dc.b $FF	; plane3
+	dc.b $A0	; plane0
+	dc.b $5F	; plane1
+	dc.b $10	; plane2
+	dc.b $FF	; plane3
+	dc.b $01	; plane0
+	dc.b $FE	; plane1
+	dc.b $80	; plane2
+	dc.b $FF	; plane3
+	dc.b $91	; plane0
+	dc.b $6E	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $64	; plane0
+	dc.b $9B	; plane1
+	dc.b $90	; plane2
+	dc.b $FF	; plane3
+	dc.b $88	; plane0
+	dc.b $77	; plane1
+	dc.b $44	; plane2
+	dc.b $FF	; plane3
+	dc.b $00	; plane0
+	dc.b $FF	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $A5	; plane0
+	dc.b $5B	; plane1
+	dc.b $11	; plane2
+	dc.b $FE	; plane3
+	dc.b $59	; plane0
+	dc.b $A7	; plane1
+	dc.b $85	; plane2
+	dc.b $FE	; plane3
+	dc.b $A1	; plane0
+	dc.b $5F	; plane1
+	dc.b $49	; plane2
+	dc.b $FE	; plane3
+	dc.b $C9	; plane0
+	dc.b $37	; plane1
+	dc.b $21	; plane2
+	dc.b $FE	; plane3
+	dc.b $33	; plane0
+	dc.b $CD	; plane1
+	dc.b $89	; plane2
+	dc.b $FE	; plane3
+	dc.b $4D	; plane0
+	dc.b $B3	; plane1
+	dc.b $23	; plane2
+	dc.b $FE	; plane3
+	dc.b $91	; plane0
+	dc.b $6E	; plane1
+	dc.b $48	; plane2
+	dc.b $FF	; plane3
+	dc.b $00	; plane0
+	dc.b $FF	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $33	; plane0
+	dc.b $FF	; plane1
+	dc.b $FF	; plane2
+	dc.b $00	; plane3
+	dc.b $13	; plane0
+	dc.b $33	; plane1
+	dc.b $33	; plane2
+	dc.b $CC	; plane3
+	dc.b $EE	; plane0
+	dc.b $FF	; plane1
+	dc.b $FF	; plane2
+	dc.b $00	; plane3
+	dc.b $EA	; plane0
+	dc.b $EE	; plane1
+	dc.b $EE	; plane2
+	dc.b $11	; plane3
+	dc.b $81	; plane0
+	dc.b $81	; plane1
+	dc.b $81	; plane2
+	dc.b $7E	; plane3
+	dc.b $7E	; plane0
+	dc.b $00	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $85	; plane0
+	dc.b $7E	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $64	; plane0
+	dc.b $FF	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $F0	; plane0
+	dc.b $F9	; plane1
+	dc.b $F9	; plane2
+	dc.b $06	; plane3
+	dc.b $E6	; plane0
+	dc.b $F6	; plane1
+	dc.b $F6	; plane2
+	dc.b $09	; plane3
+	dc.b $1F	; plane0
+	dc.b $BF	; plane1
+	dc.b $BF	; plane2
+	dc.b $40	; plane3
+	dc.b $5D	; plane0
+	dc.b $5F	; plane1
+	dc.b $5F	; plane2
+	dc.b $A0	; plane3
+	dc.b $E7	; plane0
+	dc.b $FF	; plane1
+	dc.b $FF	; plane2
+	dc.b $00	; plane3
+	dc.b $C5	; plane0
+	dc.b $E7	; plane1
+	dc.b $E7	; plane2
+	dc.b $18	; plane3
+	dc.b $9D	; plane0
+	dc.b $DD	; plane1
+	dc.b $DD	; plane2
+	dc.b $22	; plane3
+	dc.b $FE	; plane0
+	dc.b $FF	; plane1
+	dc.b $FF	; plane2
+	dc.b $00	; plane3
+	dc.b $B8	; plane0
+	dc.b $FD	; plane1
+	dc.b $FD	; plane2
+	dc.b $02	; plane3
+	dc.b $8A	; plane0
+	dc.b $BA	; plane1
+	dc.b $BA	; plane2
+	dc.b $45	; plane3
+	dc.b $CF	; plane0
+	dc.b $EF	; plane1
+	dc.b $EF	; plane2
+	dc.b $10	; plane3
+	dc.b $79	; plane0
+	dc.b $FF	; plane1
+	dc.b $FF	; plane2
+	dc.b $00	; plane3
+	dc.b $59	; plane0
+	dc.b $79	; plane1
+	dc.b $79	; plane2
+	dc.b $86	; plane3
+	dc.b $D7	; plane0
+	dc.b $FF	; plane1
+	dc.b $FF	; plane2
+	dc.b $00	; plane3
+	dc.b $93	; plane0
+	dc.b $D7	; plane1
+	dc.b $D7	; plane2
+	dc.b $28	; plane3
+	dc.b $FB	; plane0
+	dc.b $FB	; plane1
+	dc.b $FB	; plane2
+	dc.b $04	; plane3
+	dc.b $02	; plane0
+	dc.b $FF	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $45	; plane0
+	dc.b $FE	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $72	; plane0
+	dc.b $8C	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $8D	; plane0
+	dc.b $01	; plane1
+	dc.b $01	; plane2
+	dc.b $FE	; plane3
+	dc.b $73	; plane0
+	dc.b $73	; plane1
+	dc.b $73	; plane2
+	dc.b $8C	; plane3
+	dc.b $FC	; plane0
+	dc.b $FD	; plane1
+	dc.b $FD	; plane2
+	dc.b $02	; plane3
+	dc.b $57	; plane0
+	dc.b $F7	; plane1
+	dc.b $F7	; plane2
+	dc.b $08	; plane3
+	dc.b $FD	; plane0
+	dc.b $FF	; plane1
+	dc.b $FF	; plane2
+	dc.b $00	; plane3
+	dc.b $FF	; plane0
+	dc.b $FF	; plane1
+	dc.b $00	; plane2
+	dc.b $00	; plane3
+	dc.b $FF	; plane0
+	dc.b $EB	; plane1
+	dc.b $14	; plane2
+	dc.b $14	; plane3
+	dc.b $EF	; plane0
+	dc.b $CF	; plane1
+	dc.b $30	; plane2
+	dc.b $20	; plane3
+	dc.b $E7	; plane0
+	dc.b $C5	; plane1
+	dc.b $3A	; plane2
+	dc.b $22	; plane3
+	dc.b $C3	; plane0
+	dc.b $9B	; plane1
+	dc.b $7C	; plane2
+	dc.b $58	; plane3
+	dc.b $C3	; plane0
+	dc.b $9B	; plane1
+	dc.b $7C	; plane2
+	dc.b $58	; plane3
+	dc.b $C3	; plane0
+	dc.b $9B	; plane1
+	dc.b $7C	; plane2
+	dc.b $58	; plane3
+	dc.b $E7	; plane0
+	dc.b $D7	; plane1
+	dc.b $38	; plane2
+	dc.b $30	; plane3
+	dc.b $E7	; plane0
+	dc.b $F7	; plane1
+	dc.b $18	; plane2
+	dc.b $10	; plane3
+	dc.b $EF	; plane0
+	dc.b $ED	; plane1
+	dc.b $12	; plane2
+	dc.b $02	; plane3
+	dc.b $E7	; plane0
+	dc.b $D7	; plane1
+	dc.b $38	; plane2
+	dc.b $30	; plane3
+	dc.b $C3	; plane0
+	dc.b $9B	; plane1
+	dc.b $7C	; plane2
+	dc.b $58	; plane3
+	dc.b $C1	; plane0
+	dc.b $9D	; plane1
+	dc.b $7E	; plane2
+	dc.b $5C	; plane3
+	dc.b $C1	; plane0
+	dc.b $8F	; plane1
+	dc.b $7E	; plane2
+	dc.b $4E	; plane3
+	dc.b $C1	; plane0
+	dc.b $9D	; plane1
+	dc.b $7E	; plane2
+	dc.b $5C	; plane3
+	dc.b $E3	; plane0
+	dc.b $CF	; plane1
+	dc.b $3E	; plane2
+	dc.b $2E	; plane3
+	dc.b $E1	; plane0
+	dc.b $CD	; plane1
+	dc.b $3E	; plane2
+	dc.b $2C	; plane3
+	dc.b $C3	; plane0
+	dc.b $8B	; plane1
+	dc.b $7C	; plane2
+	dc.b $48	; plane3
+	dc.b $C7	; plane0
+	dc.b $97	; plane1
+	dc.b $78	; plane2
+	dc.b $50	; plane3
+	dc.b $8F	; plane0
+	dc.b $3F	; plane1
+	dc.b $F0	; plane2
+	dc.b $B0	; plane3
+	dc.b $07	; plane0
+	dc.b $65	; plane1
+	dc.b $FA	; plane2
+	dc.b $62	; plane3
+	dc.b $83	; plane0
+	dc.b $3B	; plane1
+	dc.b $FC	; plane2
+	dc.b $B8	; plane3
+	dc.b $83	; plane0
+	dc.b $3B	; plane1
+	dc.b $FC	; plane2
+	dc.b $B8	; plane3
+	dc.b $C7	; plane0
+	dc.b $97	; plane1
+	dc.b $78	; plane2
+	dc.b $50	; plane3
+	dc.b $C7	; plane0
+	dc.b $97	; plane1
+	dc.b $78	; plane2
+	dc.b $50	; plane3
+	dc.b $C7	; plane0
+	dc.b $97	; plane1
+	dc.b $78	; plane2
+	dc.b $50	; plane3
+	dc.b $C7	; plane0
+	dc.b $D7	; plane1
+	dc.b $38	; plane2
+	dc.b $10	; plane3
+	dc.b $EF	; plane0
+	dc.b $CD	; plane1
+	dc.b $32	; plane2
+	dc.b $22	; plane3
+	dc.b $EF	; plane0
+	dc.b $CF	; plane1
+	dc.b $30	; plane2
+	dc.b $20	; plane3
+	dc.b $FF	; plane0
+	dc.b $6B	; plane1
+	dc.b $94	; plane2
+	dc.b $94	; plane3
+	dc.b $EF	; plane0
+	dc.b $CF	; plane1
+	dc.b $30	; plane2
+	dc.b $20	; plane3
+	dc.b $FF	; plane0
+	dc.b $FF	; plane1
+	dc.b $00	; plane2
+	dc.b $00	; plane3
+	dc.b $FE	; plane0
+	dc.b $01	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $7E	; plane0
+	dc.b $3D	; plane1
+	dc.b $80	; plane2
+	dc.b $FF	; plane3
+	dc.b $7E	; plane0
+	dc.b $3D	; plane1
+	dc.b $80	; plane2
+	dc.b $FF	; plane3
+	dc.b $7E	; plane0
+	dc.b $01	; plane1
+	dc.b $80	; plane2
+	dc.b $FF	; plane3
+	dc.b $02	; plane0
+	dc.b $01	; plane1
+	dc.b $FC	; plane2
+	dc.b $FF	; plane3
+	dc.b $03	; plane0
+	dc.b $00	; plane1
+	dc.b $FC	; plane2
+	dc.b $FF	; plane3
+	dc.b $FF	; plane0
+	dc.b $00	; plane1
+	dc.b $00	; plane2
+	dc.b $FE	; plane3
+	dc.b $03	; plane0
+	dc.b $FC	; plane1
+	dc.b $00	; plane2
+	dc.b $FE	; plane3
+	dc.b $FF	; plane0
+	dc.b $00	; plane1
+	dc.b $00	; plane2
+	dc.b $F8	; plane3
+	dc.b $0F	; plane0
+	dc.b $F0	; plane1
+	dc.b $00	; plane2
+	dc.b $08	; plane3
+	dc.b $0F	; plane0
+	dc.b $F0	; plane1
+	dc.b $00	; plane2
+	dc.b $0F	; plane3
+	dc.b $0F	; plane0
+	dc.b $F7	; plane1
+	dc.b $00	; plane2
+	dc.b $0F	; plane3
+	dc.b $0F	; plane0
+	dc.b $F7	; plane1
+	dc.b $00	; plane2
+	dc.b $0F	; plane3
+	dc.b $CF	; plane0
+	dc.b $30	; plane1
+	dc.b $00	; plane2
+	dc.b $CF	; plane3
+	dc.b $79	; plane0
+	dc.b $86	; plane1
+	dc.b $86	; plane2
+	dc.b $FF	; plane3
+	dc.b $01	; plane0
+	dc.b $FE	; plane1
+	dc.b $FE	; plane2
+	dc.b $FF	; plane3
+	dc.b $FF	; plane0
+	dc.b $E0	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $FF	; plane0
+	dc.b $E1	; plane1
+	dc.b $00	; plane2
+	dc.b $F3	; plane3
+	dc.b $FF	; plane0
+	dc.b $01	; plane1
+	dc.b $00	; plane2
+	dc.b $F3	; plane3
+	dc.b $9F	; plane0
+	dc.b $0F	; plane1
+	dc.b $60	; plane2
+	dc.b $FF	; plane3
+	dc.b $9F	; plane0
+	dc.b $00	; plane1
+	dc.b $60	; plane2
+	dc.b $FF	; plane3
+	dc.b $81	; plane0
+	dc.b $00	; plane1
+	dc.b $7E	; plane2
+	dc.b $FF	; plane3
+	dc.b $81	; plane0
+	dc.b $00	; plane1
+	dc.b $7E	; plane2
+	dc.b $FF	; plane3
+	dc.b $FF	; plane0
+	dc.b $00	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $1E	; plane0
+	dc.b $E1	; plane1
+	dc.b $00	; plane2
+	dc.b $FF	; plane3
+	dc.b $12	; plane0
+	dc.b $ED	; plane1
+	dc.b $00	; plane2
+	dc.b $F3	; plane3
+	dc.b $F2	; plane0
+	dc.b $0D	; plane1
+	dc.b $00	; plane2
+	dc.b $F3	; plane3
+	dc.b $E2	; plane0
+	dc.b $1D	; plane1
+	dc.b $00	; plane2
+	dc.b $A3	; plane3
+	dc.b $FF	; plane0
+	dc.b $00	; plane1
+	dc.b $00	; plane2
+	dc.b $BF	; plane3
+	dc.b $F8	; plane0
+	dc.b $00	; plane1
+	dc.b $07	; plane2
+	dc.b $8F	; plane3
+	dc.b $F8	; plane0
+	dc.b $00	; plane1
+	dc.b $07	; plane2
+	dc.b $FF	; plane3
+	dc.b $08	; plane0
+	dc.b $F0	; plane1
+	dc.b $07	; plane2
+	dc.b $FF	; plane3
     ; Preload 16 points, then process seven more rows. First projection covers 32 records, later calls 16. Retain 160 bytes per row; final screen-Y shift and style 26 produce a strip.
 DrawSceneryRowsAndConnectionMarker:
 	move.w #$157C,d7
@@ -54154,19 +55158,19 @@ pSceneryObjectDescriptorRow:
 InitializeScenerySourcePages:
 	lea.l sceneryHeightStylePage0(pc),a0
 	lea.l sceneryMarkerFlagPage0(pc),a2
-	move.w abs_0_000476AC.l,d0
+	move.w sceneryKindWindowWords_selector1_0.l,d0
 	bsr.w GenerateScenerySourcePage
 	lea.l sceneryHeightStylePage1(pc),a0
 	lea.l sceneryMarkerFlagPage1(pc),a2
-	move.w abs_0_000476AE.l,d0
+	move.w sceneryKindWindowWords_selector2_0.l,d0
 	bsr.w GenerateScenerySourcePage
 	lea.l sceneryHeightStylePage2(pc),a0
 	lea.l sceneryMarkerFlagPage2(pc),a2
-	move.w abs_0_000476B4.l,d0
+	move.w sceneryKindWindowWords_selector1_1.l,d0
 	bsr.w GenerateScenerySourcePage
 	lea.l sceneryHeightStylePage3(pc),a0
 	lea.l sceneryMarkerFlagPage3(pc),a2
-	move.w abs_0_000476B6.l,d0
+	move.w sceneryKindWindowWords_selector2_1.l,d0
 	bsr.w GenerateScenerySourcePage
 	rts
 GenerateScenerySourcePage:
@@ -54731,21 +55735,22 @@ UpdateSceneryWindowOffsets:
 	subq.w #1,gSceneryRowSelector.l
 .store_depth_offset:
 	move.w d0,gSceneryDepthOffset.l
+    ; Negative row selector advances the four-row kind window, then restores selector seven. Column wrap chooses the corresponding window-shift helper before normal point/page consumers.
 	tst.w gSceneryRowSelector.l
 	bpl.b .clear_control_steps
-	bsr.w abs_0_0004CCF4
+	bsr.w AdvanceSceneryWindowRow
 	move.w #$7,gSceneryRowSelector.l
 .clear_control_steps:
 	clr.w gSceneryHorizontalStep.l
 	clr.w gSceneryDepthStep.l
 	tst.w gSceneryColumnSelector.l
 	bpl.b .check_column_upper_wrap
-	bsr.w abs_0_0004CF26
+	bsr.w ShiftSceneryWindowToNextColumn
 	move.w #$F,gSceneryColumnSelector.l
 .check_column_upper_wrap:
 	cmpi.w #16,gSceneryColumnSelector.l
 	blt.b .return
-	bsr.w abs_0_0004CE00
+	bsr.w ShiftSceneryWindowToPreviousColumn
 	clr.w gSceneryColumnSelector.l
 .return:
 	rts
@@ -55778,21 +56783,22 @@ sceneryHeightStylePage3:
 	dc.w $0000	; styleIndex
 	dc.w $0000	; styleIndex
 	dc.w $0000	; styleIndex
-abs_0_0004CCF4:
+    ; Copy six LONGs from window +8 to +0, retaining three rows from the four-row physical store. The four adjacency calls populate the newly exposed fourth row.
+AdvanceSceneryWindowRow:
 	clr.w abs_0_0004E2B0.l
-	lea.l abs_0_000476AA.l,a0
-	lea.l $0008(a0),a1
-	move.l (a1)+,(a0)+
-	move.l (a1)+,(a0)+
-	move.l (a1)+,(a0)+
-	move.l (a1)+,(a0)+
-	move.l (a1)+,(a0)+
-	move.l (a1)+,(a0)+
+	lea.l sceneryKindWindowWords.l,a0
+	lea.l SceneryKindWindowRow_selector0+SceneryKindWindowRow_SIZEOF(a0),a1
+	move.l (a1)+,(a0)+	; operand 1: SceneryKindWindowRow_selector0 at (a1)+ | operand 2: SceneryKindWindowRow_selector0 at (a0)+
+	move.l (a1)+,(a0)+	; operand 1: SceneryKindWindowRow_selector2 at (a1)+ | operand 2: SceneryKindWindowRow_selector2 at (a0)+
+	move.l (a1)+,(a0)+	; operand 1: SceneryKindWindowRow_selector0 at (a1)+ | operand 2: SceneryKindWindowRow_selector0 at (a0)+
+	move.l (a1)+,(a0)+	; operand 1: SceneryKindWindowRow_selector2 at (a1)+ | operand 2: SceneryKindWindowRow_selector2 at (a0)+
+	move.l (a1)+,(a0)+	; operand 1: SceneryKindWindowRow_selector0 at (a1)+ | operand 2: SceneryKindWindowRow_selector0 at (a0)+
+	move.l (a1)+,(a0)+	; operand 1: SceneryKindWindowRow_selector2 at (a1)+ | operand 2: SceneryKindWindowRow_selector2 at (a0)+
 	lea.l sceneryKindVariantRecords(pc),a0
 	moveq.l #2,d3
 	move.w #$FFFF,d2
-	lea.l abs_0_000476AA.l,a1
-	lea.l $0010(a1),a1
+	lea.l sceneryKindWindowWords.l,a1
+	lea.l SceneryKindWindowRow_selector0+2*SceneryKindWindowRow_SIZEOF(a1),a1
 	bsr.w ChooseAdjacentSceneryKind
 	moveq.l #0,d2
 	addq.w #2,a1
@@ -55841,40 +56847,42 @@ abs_0_0004CDAE:
 	move.l (a1)+,(a0)+
 	dbf.w d7,abs_0_0004CDAE
 	lea.l sceneryHeightStylePage2.l,a0
-	move.w abs_0_000476B4.l,d0
+	move.w sceneryKindWindowWords_selector1_1.l,d0
 	lea.l sceneryMarkerFlagPage2(pc),a2
 	bsr.w GenerateScenerySourcePage
 	lea.l sceneryHeightStylePage3.l,a0
 	lea.l sceneryMarkerFlagPage3(pc),a2
-	move.w abs_0_000476B6.l,d0
+	move.w sceneryKindWindowWords_selector2_1.l,d0
 	bsr.w GenerateScenerySourcePage
-	move.w abs_0_000476B6.l,d0
+	move.w sceneryKindWindowWords_selector2_1.l,d0
 	lea.l scenerySelectorPage3(pc),a0
 	bsr.w GenerateScenerySelectorPage
-	move.w abs_0_000476B4.l,d0
+	move.w sceneryKindWindowWords_selector1_1.l,d0
 	lea.l scenerySelectorPage2(pc),a0
 	bsr.w GenerateScenerySelectorPage
 	addq.w #1,gSceneryPageRow.l
 	rts
-abs_0_0004CE00:
+ShiftSceneryWindowToPreviousColumn:
 	movem.l d0-d7/a0-a6,-(a7)
+    ; Set only the high BYTE of this WORD; the row-advance and initializer clear the full WORD. No recognized direct reader or global alias closure is inferred.
 	st.b abs_0_0004E2B0.l
-	lea.l abs_0_000476AA.l,a0
-	lea.l $0002(a0),a1
+	lea.l sceneryKindWindowWords.l,a0
+	lea.l SceneryKindWindowRow_selector1(a0),a1
 	subq.w #1,gSceneryPageColumn.l
-	move.l (a1),(a0)
-	move.l $0008(a1),$0008(a0)
-	move.l $0010(a1),$0010(a0)
-	move.l $0018(a1),$0018(a0)
-	move.w $0004(a1),$0004(a0)
-	move.w $000C(a1),$000C(a0)
-	move.w $0014(a1),$0014(a0)
-	move.w $001C(a1),$001C(a0)
+    ; Shift the first three selectors of all four physical rows from the following column. The pool and adjacency calls then generate the exposed last column.
+	move.l (a1),(a0)	; operand 1: SceneryKindWindowRow_selector1 at (a1) | operand 2: SceneryKindWindowRow_selector0 at (a0)
+	move.l SceneryKindWindowRow_selector1+SceneryKindWindowRow_SIZEOF-2(a1),SceneryKindWindowRow_selector0+SceneryKindWindowRow_SIZEOF(a0)
+	move.l SceneryKindWindowRow_selector1+2*SceneryKindWindowRow_SIZEOF-2(a1),SceneryKindWindowRow_selector0+2*SceneryKindWindowRow_SIZEOF(a0)
+	move.l SceneryKindWindowRow_selector1+3*SceneryKindWindowRow_SIZEOF-2(a1),SceneryKindWindowRow_selector0+3*SceneryKindWindowRow_SIZEOF(a0)
+	move.w SceneryKindWindowRow_selector3-2(a1),SceneryKindWindowRow_selector2(a0)
+	move.w SceneryKindWindowRow_selector3+SceneryKindWindowRow_SIZEOF-2(a1),SceneryKindWindowRow_selector2+SceneryKindWindowRow_SIZEOF(a0)
+	move.w SceneryKindWindowRow_selector3+2*SceneryKindWindowRow_SIZEOF-2(a1),SceneryKindWindowRow_selector2+2*SceneryKindWindowRow_SIZEOF(a0)
+	move.w SceneryKindWindowRow_selector3+3*SceneryKindWindowRow_SIZEOF-2(a1),SceneryKindWindowRow_selector2+3*SceneryKindWindowRow_SIZEOF(a0)
 	clr.w d4
 	lea.l sceneryKindVariantRecords(pc),a0
-	lea.l abs_0_000476B0.l,a1
+	lea.l sceneryKindWindowWords_selector3_0.l,a1
 	bsr.w ChooseSceneryKindFromPool
-	lea.l abs_0_000476B0.l,a1
+	lea.l sceneryKindWindowWords_selector3_0.l,a1
 	moveq.l #0,d3
 	moveq.l #2,d2
 	bsr.w ChooseAdjacentSceneryKind
@@ -55922,42 +56930,43 @@ abs_0_0004CEDA:
 	move.l (a1)+,(a0)+
 	dbf.w d7,abs_0_0004CEDA
 	lea.l sceneryHeightStylePage1(pc),a0
-	move.w abs_0_000476AE.l,d0
+	move.w sceneryKindWindowWords_selector2_0.l,d0
 	lea.l sceneryMarkerFlagPage1(pc),a2
 	bsr.w GenerateScenerySourcePage
 	lea.l sceneryHeightStylePage3(pc),a0
-	move.w abs_0_000476B6.l,d0
+	move.w sceneryKindWindowWords_selector2_1.l,d0
 	lea.l sceneryMarkerFlagPage3(pc),a2
 	bsr.w GenerateScenerySourcePage
-	move.w abs_0_000476B6.l,d0
+	move.w sceneryKindWindowWords_selector2_1.l,d0
 	lea.l scenerySelectorPage3(pc),a0
 	bsr.w GenerateScenerySelectorPage
-	move.w abs_0_000476AE.l,d0
+	move.w sceneryKindWindowWords_selector2_0.l,d0
 	lea.l scenerySelectorPage1(pc),a0
 	bsr.w GenerateScenerySelectorPage
 	movem.l (a7)+,d0-d7/a0-a6
 	rts
-abs_0_0004CF26:
+ShiftSceneryWindowToNextColumn:
 	movem.l d0-d7/a0-a6,-(a7)
 	st.b abs_0_0004E2B0.l
-	lea.l abs_0_000476AE.l,a0
-	lea.l abs_0_000476AC.l,a1
+	lea.l sceneryKindWindowWords_selector2_0.l,a0
+	lea.l sceneryKindWindowWords_selector1_0.l,a1
 	addq.w #1,gSceneryPageColumn.l
-	move.l (a1),(a0)
-	move.l $0008(a1),$0008(a0)
-	move.l $0010(a1),$0010(a0)
-	move.l $0018(a1),$0018(a0)
+    ; Shift three selectors of all four physical rows toward the following column, using LONG then WORD copies. Generate the exposed first column; preserve distinct page stores.
+	move.l (a1),(a0)	; operand 1: SceneryKindWindowRow_selector1 at (a1) | operand 2: SceneryKindWindowRow_selector2 at (a0)
+	move.l SceneryKindWindowRow_selector1+SceneryKindWindowRow_SIZEOF-2(a1),SceneryKindWindowRow_selector2+SceneryKindWindowRow_SIZEOF-4(a0)
+	move.l SceneryKindWindowRow_selector1+2*SceneryKindWindowRow_SIZEOF-2(a1),SceneryKindWindowRow_selector2+2*SceneryKindWindowRow_SIZEOF-4(a0)
+	move.l SceneryKindWindowRow_selector1+3*SceneryKindWindowRow_SIZEOF-2(a1),SceneryKindWindowRow_selector2+3*SceneryKindWindowRow_SIZEOF-4(a0)
 	subq.w #2,a1
 	subq.w #2,a0
-	move.w (a1),(a0)
-	move.w $0008(a1),$0008(a0)
-	move.w $0010(a1),$0010(a0)
-	move.w $0018(a1),$0018(a0)
+	move.w (a1),(a0)	; operand 1: SceneryKindWindowRow_selector0 at (a1) | operand 2: SceneryKindWindowRow_selector1 at (a0)
+	move.w SceneryKindWindowRow_selector0+SceneryKindWindowRow_SIZEOF(a1),SceneryKindWindowRow_selector1+SceneryKindWindowRow_SIZEOF-2(a0)
+	move.w SceneryKindWindowRow_selector0+2*SceneryKindWindowRow_SIZEOF(a1),SceneryKindWindowRow_selector1+2*SceneryKindWindowRow_SIZEOF-2(a0)
+	move.w SceneryKindWindowRow_selector0+3*SceneryKindWindowRow_SIZEOF(a1),SceneryKindWindowRow_selector1+3*SceneryKindWindowRow_SIZEOF-2(a0)
 	clr.w d4
 	lea.l sceneryKindVariantRecords(pc),a0
-	lea.l abs_0_000476AA.l,a1
+	lea.l sceneryKindWindowWords.l,a1
 	bsr.w ChooseSceneryKindFromPool
-	lea.l abs_0_000476AA.l,a1
+	lea.l sceneryKindWindowWords.l,a1
 	move.w #$FFFF,d2
 	moveq.l #0,d3
 	bsr.w ChooseAdjacentSceneryKind
@@ -56005,17 +57014,17 @@ abs_0_0004D004:
 	move.l (a1)+,(a0)+
 	dbf.w d7,abs_0_0004D004
 	lea.l sceneryHeightStylePage0(pc),a0
-	move.w abs_0_000476AC.l,d0
+	move.w sceneryKindWindowWords_selector1_0.l,d0
 	lea.l sceneryMarkerFlagPage0(pc),a2
 	bsr.w GenerateScenerySourcePage
 	lea.l sceneryHeightStylePage2(pc),a0
-	move.w abs_0_000476B4.l,d0
+	move.w sceneryKindWindowWords_selector1_1.l,d0
 	lea.l sceneryMarkerFlagPage2(pc),a2
 	bsr.w GenerateScenerySourcePage
-	move.w abs_0_000476AC.l,d0
+	move.w sceneryKindWindowWords_selector1_0.l,d0
 	lea.l scenerySelectorPage0(pc),a0
 	bsr.w GenerateScenerySelectorPage
-	move.w abs_0_000476B4.l,d0
+	move.w sceneryKindWindowWords_selector1_1.l,d0
 	lea.l scenerySelectorPage2(pc),a0
 	bsr.w GenerateScenerySelectorPage
 	movem.l (a7)+,d0-d7/a0-a6
@@ -56464,30 +57473,31 @@ gSecondarySystemType:
 	dc.w $0000
 gTertiarySystemType:
 	dc.b $00,$05
-abs_0_0004E2FC:
+driveInstallationSlots:
+	dc.w $0005	; gradeWord
+driveInstallationSlots_damageWord_0:
+	dc.w $0000	; damageWord
+driveInstallationSlots_gradeWord_1:
+	dc.w $0000	; gradeWord
+driveInstallationSlots_damageWord_1:
+	dc.w $0000	; damageWord
+driveInstallationSlots_gradeWord_2:
+	dc.w $0000	; gradeWord
+driveInstallationSlots_damageWord_2:
+	dc.w $0000	; damageWord
+driveInstallationSlots_gradeWord_3:
+	dc.w $0000	; gradeWord
+driveInstallationSlots_damageWord_3:
+	dc.w $0000	; damageWord
+driveInstallationSlots_gradeWord_4:
+	dc.w $0000	; gradeWord
+driveInstallationSlots_damageWord_4:
+	dc.w $0000	; damageWord
+driveInstallationSlots_gradeWord_5:
+	dc.w $0000	; gradeWord
+driveInstallationSlots_damageWord_5:
+	dc.w $0000	; damageWord
 	dc.b $00,$05
-abs_0_0004E2FE:
-	dc.w $0000
-abs_0_0004E300:
-	dc.w $0000
-abs_0_0004E302:
-	dc.w $0000
-abs_0_0004E304:
-	dc.w $0000
-abs_0_0004E306:
-	dc.w $0000
-abs_0_0004E308:
-	dc.w $0000
-abs_0_0004E30A:
-	dc.w $0000
-abs_0_0004E30C:
-	dc.w $0000
-abs_0_0004E30E:
-	dc.w $0000
-abs_0_0004E310:
-	dc.w $0000
-abs_0_0004E312:
-	dc.b $00,$00,$00,$05
 abs_0_0004E316:
 	dc.w $000A
 	dc.b $00,$0C,$00,$04
@@ -56505,8 +57515,8 @@ abs_0_0004E32A:
 	dc.b $00,$00,$00,$64
 abs_0_0004E32E:
 	dc.b $00,$5A,$00,$05
-abs_0_0004E332:
-	dc.b $00,$09
+gDriveTurnStep:
+	dc.w $0009
 abs_0_0004E334:
 	dc.b $00,$09
 gRepairDroidTotal:
@@ -56582,7 +57592,7 @@ gDestinationSystemIndex:
 	dc.b $00,$00,$00,$00
 gCurrentSystemIndex:
 	dc.b $00,$00,$00,$00
-abs_0_0004E69A:
+gDriveCourseRange:
 	dc.w $0000
 gPendingSystemDamageAmount:
 	dc.b $00,$00,$00,$00
@@ -56607,7 +57617,7 @@ abs_0_0004E6E0:
 	dcb.b $22,$00
 gSystemReferenceBodySelector:
 	dc.w $0000
-abs_0_0004E704:
+gDriveTranslationLimit:
 	dc.w $0000
 gRankPointsBalance:
 	dc.b $00,$00,$00,$63	; opaque_data

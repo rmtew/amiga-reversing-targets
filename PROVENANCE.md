@@ -52,3 +52,20 @@ fresh listings; the layout, minimal interface headers and artifact inventory
 remain unchanged. Disk placements and live behavior were not verified by this
 member-only refresh. Per-export framework pins in exports.json distinguish it
 from the earlier launch-batch provenance for other titles.
+
+## FOFT geometry, scenery and frame-field refresh
+
+The FOFT exports were freshly regenerated from the reviewed authored facts at
+framework commit [57b7afc67b6df0fe73160121c2418051dbcde0ef](https://github.com/rmtew/amiga-reversing2/commit/57b7afc67b6df0fe73160121c2418051dbcde0ef).
+This pass types the laser/Plasma screen quads, joins the retained scenery window
+and page shifts to its plane-byte glyph output, and connects repair-field pixels
+and drive-derived state to flight and course display. Original source behavior,
+including the distinct purchase/repair title mapping, is preserved. The member inputs were
+actual rebuilt, hash-matched prior exports; no disk or ROM was fetched or used.
+Normal scoped Restore and deterministic regeneration reproduced native and vasm
+member bytes, including the shared music-9 owner slice. All 37 FOFT INCBINs are
+unchanged. Only the existing SDK INCLUDE normalization above was applied to the
+fresh listings; the layout, minimal interface headers and artifact inventory
+remain unchanged. Disk placements and live behavior were not verified by this
+member-only refresh. Per-export framework pins in exports.json distinguish it
+from the earlier launch-batch provenance for other titles.
