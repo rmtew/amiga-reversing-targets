@@ -116,3 +116,30 @@ continuous callback, IRQ or DMA preservation claim. Only the existing SDK
 INCLUDE normalization was applied to this main export. Boot, bank-5, other
 titles and all asset bytes are unchanged. The normal `build.py` entry point
 verifies the three FoFT exports.
+
+
+## FOFT selected-system activation refresh
+
+The main listing was freshly regenerated from reviewed authored facts at
+framework commit [47ecec6676075b980652b5ecc8e2c85392292e0d](https://github.com/rmtew/amiga-reversing2/commit/47ecec6676075b980652b5ecc8e2c85392292e0d).
+It names the shared selected-system activation request WORD and propagates it
+to ten direct references, with concise source contracts for polling, the flight
+loop, prioritized dispatch and the bounded eight-entry registration table.
+The existing table cells, Plasma override, admitted code and all 37 INCBINs are
+unchanged. No raw model receiver is admitted by this pass.
+
+At annotation revision `3408a2998508e20b706d9656831e900788d8289a3aba5342b1991b7732acf30c`, deterministic
+regeneration, native and vasm reproduce all three independent members and the
+shared bank-9 slice exactly. All four direct and one embedded placements were
+rebuilt from assembled sources; 287 regenerated sectors independently re-decode,
+and the template IPF is byte-identical to the authenticated original. The normal
+export `build.py` entry reproduces main, boot and Bank 5 after the established
+SDK INCLUDE normalization. Only this main listing, its framework pin and this
+provenance are refreshed; other exports and every asset byte are unchanged.
+
+A separate original-media cold trial at the preceding annotation revision
+observed zero type-6 stock, an empty tertiary slot and zero Fusion charge. Its
+failed prerequisite guards stopped before selection/fire. That bounded negative
+capture is not a deployment/callback witness or a source-built-media runtime
+qualification. The analysis receipt preserves the original runtime revision;
+this source refresh does not create a new live observation.

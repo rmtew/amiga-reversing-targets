@@ -2047,7 +2047,8 @@ abs_0_00000F56:
 	jsr DrawAndAdvanceProjectedBurst.l
 abs_0_00000F64:
 	move.w #$83,gMaskedGlyphIndex.l
-	tst.w abs_0_00001BDE.l
+    ; A nonzero activation request invokes the selected-system dispatcher. This test leaves clearing to the input poll or activation tails.
+	tst.w gSelectedSystemActivationRequest.l
 	beq.w abs_0_00000F7C
 	jsr DispatchSelectedSystemActivation.l
 abs_0_00000F7C:
@@ -2422,14 +2423,15 @@ abs_0_0000159E:
 	tst.w $0070(a0)
 	bne.b abs_0_000015AA
 	st.b flightTranslationInputState_decreaseRequest.l
+    ; With mode bit 2 clear, normalized input bit 7 writes FFFF or zero to the activation request WORD. The skipped subsection preserves it.
 abs_0_000015AA:
 	move.b gJoy1InputBits.l,d0
 	btst #7,d0
 	beq.b abs_0_000015C0
-	move.w #$FFFF,abs_0_00001BDE.l
+	move.w #$FFFF,gSelectedSystemActivationRequest.l
 	bra.b abs_0_000015C6
 abs_0_000015C0:
-	clr.w abs_0_00001BDE.l
+	clr.w gSelectedSystemActivationRequest.l
 abs_0_000015C6:
 	tst.w $001E(a0)
 	bne.b abs_0_000015DC
@@ -2789,7 +2791,7 @@ speedNegativeGlyphOffsets:
 	dc.w $0000	; tensGlyphOffset
 	dc.w $0000	; unitsGlyphOffset
 	dc.w $0000,$0000,$0000
-abs_0_00001BDE:
+gSelectedSystemActivationRequest:
 	dc.w $0000
     ; Orphaned data?
 	dc.w $0000,$0000,$0000,$0000,$0032,$0069,$007D,$0055
@@ -37826,7 +37828,7 @@ systemStatusParameterRows:
 	dc.w $00B4	; hundredsGlyphOffset
 	dc.w $0000	; tensGlyphOffset
 	dc.w $0000	; unitsGlyphOffset
-    ; Tests the low selection bits, using fixed type 1 for the first branch or the stored secondary/tertiary type. Nonnegative selected types dispatch through the original activation table.
+    ; Bits 0/1/2 select fixed type 1/secondary/tertiary in priority order. Negative stored WORDs return; low-WORD type*4 indexes the eight-LONG table. No upper-bound check.
 DispatchSelectedSystemActivation:
 	movem.l d0-d7/a0-a6,-(a7)
 	btst.b #0,abs_0_0004E37E.l
@@ -37855,6 +37857,7 @@ abs_0_0002D746:
 	movea.l systemActivationEntries(pc,d0.w),a0
 	jsr (a0)
 	bra.b abs_0_0002D740
+    ; Eight activation LONGs. Type 6 needs inactive state and nonzero stock before its category-8/model-29B16 append. Retain the Plasma override; no selector or raw-target closure.
 systemActivationEntries:
 	dc.l $0002D99A
 	dc.l $0002D772
@@ -38012,7 +38015,7 @@ TryFireLaserAtProjectedObject:
 	subi.w #4,gLaserCharge.l
 	bpl.b .return
 	clr.w gLaserCharge.l
-	clr.w abs_0_00001BDE.l
+	clr.w gSelectedSystemActivationRequest.l
 .return:
 	rts
     ; Laser and Gauss hit feedback set the first BYTE of this WORD. Recognized references are writes; a pending-work consumer has not been established.
@@ -38124,7 +38127,7 @@ abs_0_0002DAC2:
 	bne.b abs_0_0002DACE
 	move.w #$3,$000E(a6)
 abs_0_0002DACE:
-	clr.w abs_0_00001BDE.l
+	clr.w gSelectedSystemActivationRequest.l
 	rts
     ; Type-2 activation entry: requires at least 20 charge and no active Plasma effect. Sets the effect flag, consumes 20 charge and clears the draw-frame WORD before returning.
 TryActivatePlasmaProjector:
@@ -38140,7 +38143,7 @@ TryActivatePlasmaProjector:
 	moveq.l #12,d0
 	jsr PlaySoundN.l
 	clr.w gPlasmaEffectFrame.l
-	clr.w abs_0_00001BDE.l
+	clr.w gSelectedSystemActivationRequest.l
 .return:
 	rts
 gPlasmaEffectFrame:
@@ -38282,7 +38285,7 @@ abs_0_0002DC88:
 	move.w #$38,gMaskedGlyphIndex_y.l
 	jsr DrawMaskedGlyph16x16.l
 abs_0_0002DCC2:
-	clr.w abs_0_00001BDE.l
+	clr.w gSelectedSystemActivationRequest.l
 	subq.w #1,gGaussGunRemainingUnits.l
 	rts
 	dcb.b $8,$00
@@ -38327,7 +38330,7 @@ abs_0_0002DCEA:
 	move.w retainedFlightDirectionWords_component2.l,(a6)+
 	clr.w (a6)+
 	move.w #$10,(a6)
-	clr.w abs_0_00001BDE.l
+	clr.w gSelectedSystemActivationRequest.l
 	rts
 type4ProjectileTracker:
 	dc.l $00000000	; stateAddress
@@ -38380,7 +38383,7 @@ abs_0_0002DDA0:
 	move.w sharedSpawnOrientationWords_orientation0.l,fusionLaunchHeaderWords.l
 	move.w sharedSpawnOrientationWords_orientation1.l,abs_0_00029D32.l
 	move.w sharedSpawnOrientationWords.l,abs_0_00029D34.l
-	clr.w abs_0_00001BDE.l
+	clr.w gSelectedSystemActivationRequest.l
 	rts
 fusionProjectileTracker:
 	dc.l $00000000	; stateAddress
@@ -38466,7 +38469,7 @@ abs_0_0002DF7A:
 	move.w #$FFFF,$000C(a6)
 	st.b abs_0_0004F30C.l
 Type6FinishActivation:
-	clr.w abs_0_00001BDE.l
+	clr.w gSelectedSystemActivationRequest.l
 	rts
 abs_0_0002DF94:
 	rts
