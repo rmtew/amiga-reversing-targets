@@ -92,3 +92,27 @@ claim that rebuilt media was booted. All 37 original INCBIN assets are unchanged
 Only the existing SDK INCLUDE normalization was applied to the refreshed main
 listing. Boot, bank-5 and other titles' published source and assets are unchanged.
 The normal `build.py` entry point independently verifies the three FoFT exports.
+
+## FOFT auxiliary face and edge records
+
+The main listing was freshly regenerated from authored reconstruction at
+framework commit [f72100ffc502e7657e6a6b996f0d4ed53a57fdc4](https://github.com/rmtew/amiga-reversing2/commit/f72100ffc502e7657e6a6b996f0d4ed53a57fdc4).
+Two disjoint source arrays now present fifteen endpoint pairs and ten quad
+faces, totaling 25 records / 180 bytes. The quad definition is reused unchanged;
+the endpoint fields describe scalar projected-row byte offsets. Two shared data
+anchors and three helper names expose both geometry-section orders of the
+observed `fShipUnknown1` renderer. Its ship identity remains unassigned. The
+source also records the proved WORD-sized facing subtraction. Prior journals,
+entry seeds, manual address references and all 37 original INCBINs are retained.
+
+At annotation revision `cac7966e8ee8a8a8ceec4d15278798828c017838c7789da5c7485b60a97ff822`,
+deterministic regeneration and independent native/vasm assembly reproduce the
+three independent members and main's shared bank-9 slice exactly. All four
+direct and one embedded disk placements were rebuilt from assembled sources;
+287 regenerated sectors independently re-decode and the rebuilt template IPF
+is byte-identical to the authenticated original. This pass reused existing
+natural-control observations and ran no game/emulator; it establishes no new
+continuous callback, IRQ or DMA preservation claim. Only the existing SDK
+INCLUDE normalization was applied to this main export. Boot, bank-5, other
+titles and all asset bytes are unchanged. The normal `build.py` entry point
+verifies the three FoFT exports.

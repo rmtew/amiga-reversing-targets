@@ -1581,6 +1581,12 @@ InstalledDriveRecord_gradeWord RS.W 1
 InstalledDriveRecord_damageWord RS.W 1
 InstalledDriveRecord_SIZEOF EQU __RS
 
+; STRUCT ProjectedEdgeOffsetPair
+    RSRESET
+ProjectedEdgeOffsetPair_firstRowOffset RS.W 1
+ProjectedEdgeOffsetPair_secondRowOffset RS.W 1
+ProjectedEdgeOffsetPair_SIZEOF EQU __RS
+
 ADKF_CLRALL	EQU	$7FFF
 INTF_CLRALL	EQU	$7FFF
 _ciaa	EQU	$BFE001
@@ -17117,6 +17123,7 @@ DrawProjectedPolygonFaces:
 	move.w $8(a1,d4.w),d5
 	sub.w $8(a1,d3.w),d5
 	muls.w d5,d6
+    ; SUB.W sets the facing branch flags from the low WORD of the signed-product difference; zero proceeds to vertex collection.
 	sub.w d6,d7
 	bmi.b .skip_face
 	move.w $2(a0,d2.w),d5
@@ -31317,16 +31324,16 @@ fShipUnknown1:
 	move.w SignedHalfScaleBlock_valueShift8+8*SignedHalfScaleBlock_SIZEOF(a0),d0
 	cmp.w SignedHalfScaleBlock_negatedShift8+8*SignedHalfScaleBlock_SIZEOF(a0),d0
 	ble.w abs_0_00026DC6
-	bsr.w abs_0_00027046
-	bsr.w abs_0_00026DD4
-	bsr.w abs_0_000272B6
+	bsr.w DrawUnknownModel1EdgeSectionA
+	bsr.w DrawUnknownModel1FaceSection
+	bsr.w DrawUnknownModel1EdgeSectionB
 	rts
 abs_0_00026DC6:
-	bsr.w abs_0_000272B6
-	bsr.w abs_0_00026DD4
-	bsr.w abs_0_00027046
+	bsr.w DrawUnknownModel1EdgeSectionB
+	bsr.w DrawUnknownModel1FaceSection
+	bsr.w DrawUnknownModel1EdgeSectionA
 	rts
-abs_0_00026DD4:
+DrawUnknownModel1FaceSection:
 	lea.l gProjectionInputX.l,a1
 	lea.l modelSignedScaleWords.l,a0
 	move.w gModelDrawInputX.l,d0
@@ -31467,18 +31474,70 @@ abs_0_00026DD4:
 	moveq.l #110,d0
 	jsr ProjectViewCoordinateRecords.l
 	moveq.l #9,d0
-	lea.l abs_0_00026FCE(pc),a0
+	lea.l unknownModel1QuadFaces(pc),a0
 	jmp DrawProjectedPolygonFaces.l
-abs_0_00026FCE:
-	dc.w $0010,$0004,$0000,$001E,$0014,$000A,$000F,$0004
-	dc.w $001E,$006E,$0064,$0014,$000E,$0004,$0014,$0064
-	dc.w $005A,$000A,$000D,$0004,$000A,$005A,$0050,$0000
-	dc.w $000C,$0004,$0000,$0050,$006E,$001E,$000D,$0004
-	dc.w $006E,$0046,$003C,$0064,$000C,$0004,$0064,$003C
-	dc.w $0032,$005A,$000B,$0004,$005A,$0032,$0028,$0050
-	dc.w $000A,$0004,$0050,$0028,$0046,$006E,$0009,$0004
-	dc.w $0046,$0028,$0032,$003C
-abs_0_00027046:
+unknownModel1QuadFaces:
+	dc.w $0010	; styleIndex
+	dc.w $0004	; vertexCount
+	dc.w $0000	; vertex0ByteOffset
+	dc.w $001E	; vertex1ByteOffset
+	dc.w $0014	; vertex2ByteOffset
+	dc.w $000A	; vertex3ByteOffset
+	dc.w $000F	; styleIndex
+	dc.w $0004	; vertexCount
+	dc.w $001E	; vertex0ByteOffset
+	dc.w $006E	; vertex1ByteOffset
+	dc.w $0064	; vertex2ByteOffset
+	dc.w $0014	; vertex3ByteOffset
+	dc.w $000E	; styleIndex
+	dc.w $0004	; vertexCount
+	dc.w $0014	; vertex0ByteOffset
+	dc.w $0064	; vertex1ByteOffset
+	dc.w $005A	; vertex2ByteOffset
+	dc.w $000A	; vertex3ByteOffset
+	dc.w $000D	; styleIndex
+	dc.w $0004	; vertexCount
+	dc.w $000A	; vertex0ByteOffset
+	dc.w $005A	; vertex1ByteOffset
+	dc.w $0050	; vertex2ByteOffset
+	dc.w $0000	; vertex3ByteOffset
+	dc.w $000C	; styleIndex
+	dc.w $0004	; vertexCount
+	dc.w $0000	; vertex0ByteOffset
+	dc.w $0050	; vertex1ByteOffset
+	dc.w $006E	; vertex2ByteOffset
+	dc.w $001E	; vertex3ByteOffset
+	dc.w $000D	; styleIndex
+	dc.w $0004	; vertexCount
+	dc.w $006E	; vertex0ByteOffset
+	dc.w $0046	; vertex1ByteOffset
+	dc.w $003C	; vertex2ByteOffset
+	dc.w $0064	; vertex3ByteOffset
+	dc.w $000C	; styleIndex
+	dc.w $0004	; vertexCount
+	dc.w $0064	; vertex0ByteOffset
+	dc.w $003C	; vertex1ByteOffset
+	dc.w $0032	; vertex2ByteOffset
+	dc.w $005A	; vertex3ByteOffset
+	dc.w $000B	; styleIndex
+	dc.w $0004	; vertexCount
+	dc.w $005A	; vertex0ByteOffset
+	dc.w $0032	; vertex1ByteOffset
+	dc.w $0028	; vertex2ByteOffset
+	dc.w $0050	; vertex3ByteOffset
+	dc.w $000A	; styleIndex
+	dc.w $0004	; vertexCount
+	dc.w $0050	; vertex0ByteOffset
+	dc.w $0028	; vertex1ByteOffset
+	dc.w $0046	; vertex2ByteOffset
+	dc.w $006E	; vertex3ByteOffset
+	dc.w $0009	; styleIndex
+	dc.w $0004	; vertexCount
+	dc.w $0046	; vertex0ByteOffset
+	dc.w $0028	; vertex1ByteOffset
+	dc.w $0032	; vertex2ByteOffset
+	dc.w $003C	; vertex3ByteOffset
+DrawUnknownModel1EdgeSectionA:
 	lea.l modelSignedScaleWords.l,a0
 	lea.l gProjectionInputX.l,a1
 	move.w gModelDrawInputX.l,d0
@@ -31621,7 +31680,7 @@ abs_0_00027046:
 	move.w d1,ProjectedVertexRecord_z+7*ProjectedVertexRecord_SIZEOF(a1)
 	moveq.l #110,d0
 	jsr ProjectViewCoordinateRecords.l
-	lea.l abs_0_0002727A(pc),a6
+	lea.l unknownModel1EdgePairs(pc),a6
 	moveq.l #14,d7
 abs_0_0002724C:
 	move.w (a6)+,d3
@@ -31638,16 +31697,38 @@ abs_0_0002724C:
 	move.w (a7)+,d7
 	dbf.w d7,abs_0_0002724C
 	rts
-abs_0_0002727A:
-	dc.w $000A
-	dc.w $001E
-	dc.w $001E
-	dc.w $003C
-	dc.w $001E,$0046,$0046,$006E,$003C,$0064,$0000,$0014
-	dc.w $0014,$0028,$0014,$0032,$0028,$0050,$0032,$005A
-	dc.w $0064,$0050,$006E,$005A,$003C,$0028,$0046,$0032
-	dc.w $001E,$0014
-abs_0_000272B6:
+unknownModel1EdgePairs:
+	dc.w $000A	; firstRowOffset
+	dc.w $001E	; secondRowOffset
+	dc.w $001E	; firstRowOffset
+	dc.w $003C	; secondRowOffset
+	dc.w $001E	; firstRowOffset
+	dc.w $0046	; secondRowOffset
+	dc.w $0046	; firstRowOffset
+	dc.w $006E	; secondRowOffset
+	dc.w $003C	; firstRowOffset
+	dc.w $0064	; secondRowOffset
+	dc.w $0000	; firstRowOffset
+	dc.w $0014	; secondRowOffset
+	dc.w $0014	; firstRowOffset
+	dc.w $0028	; secondRowOffset
+	dc.w $0014	; firstRowOffset
+	dc.w $0032	; secondRowOffset
+	dc.w $0028	; firstRowOffset
+	dc.w $0050	; secondRowOffset
+	dc.w $0032	; firstRowOffset
+	dc.w $005A	; secondRowOffset
+	dc.w $0064	; firstRowOffset
+	dc.w $0050	; secondRowOffset
+	dc.w $006E	; firstRowOffset
+	dc.w $005A	; secondRowOffset
+	dc.w $003C	; firstRowOffset
+	dc.w $0028	; secondRowOffset
+	dc.w $0046	; firstRowOffset
+	dc.w $0032	; secondRowOffset
+	dc.w $001E	; firstRowOffset
+	dc.w $0014	; secondRowOffset
+DrawUnknownModel1EdgeSectionB:
 	lea.l modelSignedScaleWords.l,a0
 	lea.l gProjectionInputX.l,a1
 	move.w gModelDrawInputX.l,d0
@@ -31790,7 +31871,7 @@ abs_0_000272B6:
 	move.w d1,ProjectedVertexRecord_z+7*ProjectedVertexRecord_SIZEOF(a1)
 	moveq.l #110,d0
 	jsr ProjectViewCoordinateRecords.l
-	lea.l abs_0_0002727A(pc),a6
+	lea.l unknownModel1EdgePairs(pc),a6
 	moveq.l #14,d7
 abs_0_000274BC:
 	move.w (a6)+,d3
