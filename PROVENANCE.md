@@ -69,3 +69,26 @@ fresh listings; the layout, minimal interface headers and artifact inventory
 remain unchanged. Disk placements and live behavior were not verified by this
 member-only refresh. Per-export framework pins in exports.json distinguish it
 from the earlier launch-batch provenance for other titles.
+
+## FOFT observed model receiver refresh
+
+The main listing was freshly regenerated from the reviewed authored facts at
+framework commit [7a02975e5658e6ae11c41d502ddc80f28a0f9437](https://github.com/rmtew/amiga-reversing2/commit/7a02975e5658e6ae11c41d502ddc80f28a0f9437).
+The ordinary original-game object call independently reached the existing
+`fShipUnknown1` entry at `$26D7C`; normal scoped native analysis now renders its
+476 instruction lines through three geometry helpers, shared projection, ten
+polygon faces and fifteen shared line edges. Existing orientation, scale and
+vertex fields supply symbolic operands. The model's identity, other callback
+domains, backing scratch ownership and continuous memory preservation remain
+explicitly unresolved. The analysis repository records the separate natural
+entry/return and bounded view/backup observations without publishing captures.
+
+Deterministic regeneration, native and vasm builds reproduce the pinned main,
+boot and bank-5 members and main's shared bank-9 slice. The local original IPF
+was separately authenticated; all four direct and one embedded placement were
+rebuilt, 287 regenerated sectors independently re-decoded, and the template-backed
+image matched the original exactly. This is a disk reconstruction check, not a
+claim that rebuilt media was booted. All 37 original INCBIN assets are unchanged.
+Only the existing SDK INCLUDE normalization was applied to the refreshed main
+listing. Boot, bank-5 and other titles' published source and assets are unchanged.
+The normal `build.py` entry point independently verifies the three FoFT exports.
