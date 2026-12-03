@@ -43023,7 +43023,7 @@ abs_0_0003235E:
 	tst.w $000E(a0)
 	beq.w abs_0_00032D26
 	tst.w $0010(a0)
-	beq.w abs_0_00032ED8
+	beq.w ShowDronePurchaseMenu
 	tst.w $0020(a0)
 	bne.b abs_0_00032358
 	clr.w flagKeyDownEvent.l
@@ -43786,51 +43786,128 @@ abs_0_00032D48:
 	dcb.b $9,$00
 	dc.b $39,$00,$76,$00,$36
 	dcb.b $8,$00
-abs_0_00032ED8:
+ShowDronePurchaseMenu:
 	bsr.w fClsCommand
-	lea.l abs_0_00033BCA(pc),a6
+	lea.l dronePurchaseMenu(pc),a6
 	bsr.w DrawTextLines
 	bsr.w DrawMarketAccountSummary
 abs_0_00032EE8:
 	jsr DrawPlaneWordOccupancyGrid.l
 	moveq.l #3,d7
-	lea.l abs_0_00032EFA(pc),a6
+	lea.l HandleDronePurchase(pc),a6
+    ; D7 starts at 3 and A6 holds the Drone purchase entry. The selected-key dispatcher discards this BSR return before jumping; no quantity or live stock is seeded.
 	bsr.w DispatchStoreSystemChoice
 	bra.b abs_0_00032EE8
-abs_0_00032EFA:
-	dc.b $7C,$03,$9C,$47,$33,$C6,$00,$03,$30,$86,$DC,$46,$DC,$46,$41,$FA
-	dc.b $13,$62,$20,$30,$60,$00,$22,$00,$B2,$BC,$00,$00,$00,$64,$6F,$10
-	dc.b $82,$FC,$00,$64,$02,$81,$00,$00,$FF,$FF,$D0,$81,$60,$00,$00,$04
-	dc.b $52,$80,$41,$F9,$00,$04,$E7,$28,$23,$C0,$00,$03,$31,$7C,$91,$A8
-	dc.b $00,$34,$6A,$14,$D1,$A8,$00,$34,$41,$FA,$00,$F6,$61,$00,$2C,$50
-	dc.b $61,$00,$1C,$D8,$60,$00,$F3,$FC,$41,$FA,$01,$0C,$61,$00,$2C,$40
-	dc.b $4E,$B9,$00,$00,$BC,$AA,$41,$F9,$00,$01,$02,$F6,$4A,$68,$00,$3E
-	dc.b $66,$26,$43,$F9,$00,$04,$E2,$F8,$41,$F9,$00,$03,$30,$88,$45,$F9
-	dc.b $00,$04,$E3,$3A,$0C,$79,$00,$06,$00,$04,$E2,$FA,$66,$00,$00,$36
-	dc.b $61,$00,$01,$34,$60,$00,$F3,$BC,$4A,$68,$00,$28,$66,$C2,$43,$F9
-	dc.b $00,$04,$E2,$FA,$41,$F9,$00,$03,$30,$A4,$45,$F9,$00,$04,$E3,$56
-	dc.b $0C,$79,$00,$06,$00,$04,$E2,$F8,$66,$00,$00,$0A,$61,$00,$01,$08
-	dc.b $60,$00,$F3,$90,$4A,$51,$6A,$0A,$52,$79,$00,$04,$E3,$34,$60,$00
-	dc.b $00,$36,$30,$11,$D0,$40,$D0,$40,$47,$FA,$F9,$62,$D6,$C0,$49,$FA
-	dc.b $0A,$58,$D8,$C0,$26,$53,$28,$54,$30,$2B,$00,$02,$42,$6B,$00,$02
-	dc.b $53,$40,$D0,$40,$D0,$40,$20,$34,$00,$00,$E2,$88,$47,$F9,$00,$04
-	dc.b $E7,$28,$D1,$AB,$00,$34,$32,$BC,$00,$06,$33,$F9,$00,$03,$30,$86
-	dc.b $00,$04,$E2,$EC,$52,$79,$00,$04,$E2,$EC,$42,$79,$00,$04,$E2,$EE
-	dc.b $33,$FC,$00,$02,$00,$04,$E2,$EA,$24,$D8,$24,$D8,$24,$D8,$24,$D8
-	dc.b $24,$D8,$24,$D8,$24,$D8,$42,$79,$00,$01,$02,$EE,$60,$00,$F3,$14
+HandleDronePurchase:
+	moveq.l #3,d6
+	sub.w d7,d6
+	move.w d6,abs_0_00033086.l
+	add.w d6,d6
+	add.w d6,d6
+	lea.l abs_0_0003426C(pc),a0
+	move.l $0(a0,d6.w),d0
+	move.l d0,d1
+	cmp.l #$64,d1
+	ble.b abs_0_00032F2A
+	divu.w #$64,d1
+	andi.l #65535,d1
+	add.l d1,d0
+	bra.w abs_0_00032F2C
+abs_0_00032F2A:
+	addq.l #1,d0
+abs_0_00032F2C:
+	lea.l tradeAccountBase.l,a0
+	move.l d0,gSystemPurchaseDebit.l
+	sub.l d0,$0034(a0)
+	bpl.b abs_0_00032F52
+	add.l d0,$0034(a0)
+	lea.l abs_0_0003303A(pc),a0
+	bsr.w DisplayText1
+	bsr.w abs_0_00034C24
+	bra.w ShowWeaponryStoreMenu
+abs_0_00032F52:
+	lea.l abs_0_00033060(pc),a0
+	bsr.w DisplayText1
+abs_0_00032F5A:
+	jsr DrawPlaneWordOccupancyGrid.l
+	lea.l bufferKeyboardState.l,a0
+	tst.w $003E(a0)
+	bne.b abs_0_00032F92
+	lea.l gSecondarySystemType.l,a1
+	lea.l abs_0_00033088.l,a0
+	lea.l secondarySystemDisplayRecords.l,a2
+	cmpi.w #6,gTertiarySystemType.l
+	bne.w abs_0_00032FBE
+	bsr.w RefundRejectedSystemPurchase
+	bra.w ShowWeaponryStoreMenu
+abs_0_00032F92:
+	tst.w $0028(a0)
+	bne.b abs_0_00032F5A
+	lea.l gTertiarySystemType.l,a1
+	lea.l abs_0_000330A4.l,a0
+	lea.l tertiarySystemDisplayRecords.l,a2
+	cmpi.w #6,gSecondarySystemType.l
+	bne.w abs_0_00032FBE
+	bsr.w RefundRejectedSystemPurchase
+	bra.w ShowWeaponryStoreMenu
+abs_0_00032FBE:
+	tst.w (a1)
+	bpl.b abs_0_00032FCC
+	addq.w #1,abs_0_0004E334.l
+	bra.w abs_0_00033000
+abs_0_00032FCC:
+	move.w (a1),d0
+	add.w d0,d0
+	add.w d0,d0
+	lea.l installedSystemStatePointers(pc),a3
+	adda.w d0,a3
+	lea.l installedSystemPricePointers(pc),a4
+	adda.w d0,a4
+	movea.l (a3),a3
+	movea.l (a4),a4
+	move.w $0002(a3),d0
+	clr.w $0002(a3)
+	subq.w #1,d0
+	add.w d0,d0
+	add.w d0,d0
+	move.l $0(a4,d0.w),d0
+	lsr.l #1,d0
+	lea.l tradeAccountBase.l,a3
+	add.l d0,$0034(a3)
+abs_0_00033000:
+	move.w #$6,(a1)
+	move.w abs_0_00033086.l,abs_0_0004E2EC.l
+	addq.w #1,abs_0_0004E2EC.l
+	clr.w abs_0_0004E2EE.l
+	move.w #$2,gSystemType6RemainingUnits.l
+	move.l (a0)+,(a2)+	; operand 2: GlyphPositionRecord_glyphIndex at (a2)+
+	move.l (a0)+,(a2)+
+	move.l (a0)+,(a2)+
+	move.l (a0)+,(a2)+
+	move.l (a0)+,(a2)+
+	move.l (a0)+,(a2)+
+	move.l (a0)+,(a2)+
+	clr.w flagKeyDownEvent.l
+	bra.w ShowWeaponryStoreMenu
+abs_0_0003303A:
 	dc.b $00,$04,$00
 	dc.b $6C,$53,$6F,$72,$72,$79,$20,$49,$6E,$73,$75,$66,$66,$69,$63,$65	; opaque_data
 	dc.b $6E,$74,$20,$46,$75,$6E,$64,$73
 	dcb.b $9,$20
 	dc.b $00,$00
+abs_0_00033060:
 	dc.b $00,$04,$00
-	dc.b $6C,$52,$65,$70,$6C,$61,$63,$65,$20,$28,$53,$29,$65,$63,$6F,$6E	; opaque_data
+	dc.b $6C,$52,$65,$70,$6C,$61,$63,$65,$20,$28,$53,$29,$65,$63,$6F,$6E
 	dc.b $64,$61,$72,$79,$20,$2C,$20,$28,$54,$29,$65,$72,$74,$69,$61,$72
-	dc.b $79,$00,$00,$00,$00
+	dc.b $79,$00,$00
+abs_0_00033086:
+	dc.w $0000
+abs_0_00033088:
 	dc.b $00,$7B,$00,$34,$00,$1E,$00,$79,$00,$34,$00,$36,$00,$00,$00,$77
-	dc.b $00,$6A,$00,$1D,$00,$79,$00,$6B,$00,$36,$00,$00,$00,$7B,$00,$26
-	dc.b $00,$23,$00,$79,$00,$26,$00,$36,$00,$00,$00,$77,$00,$77,$00,$22
-	dc.b $00,$79,$00,$78,$00,$36,$00,$00
+	dc.b $00,$6A,$00,$1D,$00,$79,$00,$6B,$00,$36,$00,$00
+abs_0_000330A4:
+	dc.b $00,$7B,$00,$26,$00,$23,$00,$79,$00,$26,$00,$36,$00,$00,$00,$77
+	dc.b $00,$77,$00,$22,$00,$79,$00,$78,$00,$36,$00,$00
     ; Displays the allocation error, waits for flagKeyDownEvent, restores the saved debit to credits, and returns. Shared by duplicate-system rejection paths.
 RefundRejectedSystemPurchase:
 	bsr.w fClsCommand
@@ -44506,7 +44583,7 @@ abs_0_00033B92:
 	dc.l $00034122
 	dc.l $000344C2
 	dc.l $00000000
-abs_0_00033BCA:
+dronePurchaseMenu:
 	dc.l $00033BFA
 	dc.l $00034202
 	dc.l $00034212

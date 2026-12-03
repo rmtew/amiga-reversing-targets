@@ -143,3 +143,22 @@ failed prerequisite guards stopped before selection/fire. That bounded negative
 capture is not a deployment/callback witness or a source-built-media runtime
 qualification. The analysis receipt preserves the original runtime revision;
 this source refresh does not create a new live observation.
+
+
+## FOFT Drone acquisition refresh
+
+The main listing was freshly regenerated from reviewed facts at framework
+commit [4e853a064e6be7910e57708737ec84782ae81327](https://github.com/rmtew/amiga-reversing2/commit/4e853a064e6be7910e57708737ec84782ae81327).
+It reconstructs the ordinary Drone shop purchase body from the recognized
+selected-key handoff, including fee/debit/refund, S/T installation and the
+stock-two initializer. This is offline source reconstruction, not an observed
+purchase or deployment. The raw model callback remains unadmitted.
+
+At annotation revision `7647ec33a47186ad7eff1f4ab6267e824fd452a28f4ddadb1f2e7dc984f487ab`, deterministic regeneration and independent
+native/vasm assembly reproduce main, boot, Bank 5 and main's shared Bank 9 slice
+exactly. All four direct and one embedded disk placements were rebuilt from
+assembled sources; 287 regenerated sectors independently re-decode and the
+template IPF is byte-identical to the authenticated original. All 37 original
+INCBINs, other exports and prior journal prefixes are unchanged. Only the
+established seven-SDK-INCLUDE normalization is applied to the generated main
+listing. No new game/emulator run, original media or raw capture is published.
