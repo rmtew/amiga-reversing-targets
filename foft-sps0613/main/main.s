@@ -34673,48 +34673,142 @@ abs_0_00029B04:
 	dc.b $00,$00,$00,$00
 abs_0_00029B08:
 	dc.w $0000
+abs_0_00029B0A:
 	dc.w $0000
+abs_0_00029B0C:
 	dc.w $0000
+abs_0_00029B0E:
 	dc.w $0000
 type6ModelOrientationWords:
 	dc.w $0000	; orientation0
 	dc.w $0000	; orientation1
 	dc.w $0000	; orientation2
-fShip_29b16:
-	dc.b $33,$FA,$FF,$F2,$00,$00,$F2,$F6,$33,$FA,$FF,$EC,$00,$00,$F2,$FA
-	dc.b $33,$FA,$FF,$E6,$00,$00,$F2,$F8,$4E,$B9,$00,$00,$EF,$AC,$4E,$B9
-	dc.b $00,$00,$EE,$18,$41,$F9,$00,$00,$EE,$B0,$43,$F9,$00,$01,$5B,$D0
-	dc.b $30,$39,$00,$01,$5E,$5A,$32,$00,$D2,$68,$00,$40,$34,$01,$D2,$68
-	dc.b $00,$06,$D4,$68,$00,$14,$33,$41,$00,$0A,$33,$42,$00,$00,$32,$00
-	dc.b $D2,$68,$00,$4E,$34,$01,$D4,$68,$00,$22,$36,$01,$38,$02,$D4,$68
-	dc.b $00,$04,$D8,$68,$00,$12,$D2,$68,$00,$08,$D6,$68,$00,$16,$33,$41
-	dc.b $00,$3C,$33,$42,$00,$46,$33,$43,$00,$5A,$33,$44,$00,$50,$D0,$68
-	dc.b $00,$3E,$32,$00,$D2,$68,$00,$22,$34,$01,$D2,$68,$00,$04,$D4,$68
-	dc.b $00,$12,$33,$41,$00,$1E,$33,$42,$00,$28,$32,$00,$D2,$68,$00,$08
-	dc.b $D0,$68,$00,$16,$33,$40,$00,$32,$33,$41,$00,$14,$30,$39,$00,$01
-	dc.b $5E,$5C,$32,$00,$D2,$68,$00,$94,$34,$01,$D2,$68,$00,$5A,$D4,$68
-	dc.b $00,$68,$33,$41,$00,$0C,$33,$42,$00,$02,$32,$00,$D2,$68,$00,$A2
-	dc.b $34,$01,$D4,$68,$00,$76,$36,$01,$38,$02,$D4,$68,$00,$58,$D8,$68
-	dc.b $00,$66,$D2,$68,$00,$5C,$D6,$68,$00,$6A,$33,$41,$00,$3E,$33,$42
-	dc.b $00,$48,$33,$43,$00,$5C,$33,$44,$00,$52,$D0,$68,$00,$92,$32,$00
-	dc.b $D2,$68,$00,$76,$34,$01,$D2,$68,$00,$58,$D4,$68,$00,$66,$33,$41
-	dc.b $00,$20,$33,$42,$00,$2A,$32,$00,$D2,$68,$00,$5C,$D0,$68,$00,$6A
-	dc.b $33,$40,$00,$34,$33,$41,$00,$16,$30,$39,$00,$01,$5E,$5E,$32,$00
-	dc.b $D2,$68,$00,$E8,$34,$01,$D2,$68,$00,$AE,$D4,$68,$00,$BC,$33,$41
-	dc.b $00,$0E,$33,$42,$00,$04,$32,$00,$D2,$68,$00,$F6,$34,$01,$D4,$68
-	dc.b $00,$CA,$36,$01,$38,$02,$D4,$68,$00,$AC,$D8,$68,$00,$BA,$D2,$68
-	dc.b $00,$B0,$D6,$68,$00,$BE,$33,$41,$00,$40,$33,$42,$00,$4A,$33,$43
-	dc.b $00,$5E,$33,$44,$00,$54,$D0,$68,$00,$E6,$32,$00,$D2,$68,$00,$CA
-	dc.b $34,$01,$D2,$68,$00,$AC,$D4,$68,$00,$BA,$33,$41,$00,$22,$33,$42
-	dc.b $00,$2C,$32,$00,$D2,$68,$00,$B0,$D0,$68,$00,$BE,$33,$40,$00,$36
-	dc.b $33,$41,$00,$18,$30,$3C,$00,$5A,$4E,$B9,$00,$00,$FD,$3E,$70,$07
-	dc.b $41,$FA,$00,$08,$4E,$F9,$00,$01,$98,$24,$00,$10,$00,$04,$00,$1E
-	dc.b $00,$28,$00,$50,$00,$46,$00,$0C,$00,$04,$00,$28,$00,$32,$00,$5A
-	dc.b $00,$50,$00,$0E,$00,$04,$00,$46,$00,$3C,$00,$14,$00,$1E,$00,$0D
-	dc.b $00,$03,$00,$1E,$00,$14,$00,$0A,$00,$0D,$00,$03,$00,$00,$00,$32
-	dc.b $00,$28,$00,$0F,$00,$04,$00,$00,$00,$28,$00,$1E,$00,$0A,$00,$1B
-	dc.b $00,$04,$00,$5A,$00,$3C,$00,$46,$00,$50,$00,$0A,$00,$06,$00,$00
-	dc.b $00,$0A,$00,$14,$00,$3C,$00,$5A,$00,$32
+    ; Reads three angle WORDs at entry-12, distinct from generic entry-6 header writes. Normal stick input reached this call and return; wider callback and lifetime bounds stay open.
+DrawDroneModel:
+	move.w abs_0_00029B0A(pc),gModelOrientation0.l
+	move.w abs_0_00029B0C(pc),gModelOrientation1.l
+	move.w abs_0_00029B0E(pc),gModelOrientation2.l
+	jsr BuildModelViewCoefficients.l
+	jsr BuildModelSignedScaleTable.l
+	lea.l modelSignedScaleWords.l,a0
+	lea.l gProjectionInputX.l,a1
+	move.w gModelDrawInputX.l,d0
+	move.w d0,d1
+	add.w SignedHalfScaleBlock_valueShift10+2*SignedHalfScaleBlock_SIZEOF(a0),d1
+	move.w d1,d2
+	add.w SignedHalfScaleBlock_valueShift11(a0),d1
+	add.w SignedHalfScaleBlock_negatedShift11(a0),d2
+	move.w d1,ProjectedVertexRecord_x+ProjectedVertexRecord_SIZEOF(a1)
+	move.w d2,ProjectedVertexRecord_x.w(a1)
+	move.w d0,d1
+	add.w SignedHalfScaleBlock_negatedShift10+2*SignedHalfScaleBlock_SIZEOF(a0),d1
+	move.w d1,d2
+	add.w SignedHalfScaleBlock_valueShift11+SignedHalfScaleBlock_SIZEOF(a0),d2
+	move.w d1,d3
+	move.w d2,d4
+	add.w SignedHalfScaleBlock_valueShift12(a0),d2
+	add.w SignedHalfScaleBlock_negatedShift12(a0),d4
+	add.w SignedHalfScaleBlock_valueShift10(a0),d1
+	add.w SignedHalfScaleBlock_negatedShift10(a0),d3
+	move.w d1,ProjectedVertexRecord_x+6*ProjectedVertexRecord_SIZEOF(a1)
+	move.w d2,ProjectedVertexRecord_x+7*ProjectedVertexRecord_SIZEOF(a1)
+	move.w d3,ProjectedVertexRecord_x+9*ProjectedVertexRecord_SIZEOF(a1)
+	move.w d4,ProjectedVertexRecord_x+8*ProjectedVertexRecord_SIZEOF(a1)
+	add.w SignedHalfScaleBlock_valueShift11+2*SignedHalfScaleBlock_SIZEOF(a0),d0
+	move.w d0,d1
+	add.w SignedHalfScaleBlock_valueShift11+SignedHalfScaleBlock_SIZEOF(a0),d1
+	move.w d1,d2
+	add.w SignedHalfScaleBlock_valueShift12(a0),d1
+	add.w SignedHalfScaleBlock_negatedShift12(a0),d2
+	move.w d1,ProjectedVertexRecord_x+3*ProjectedVertexRecord_SIZEOF(a1)
+	move.w d2,ProjectedVertexRecord_x+4*ProjectedVertexRecord_SIZEOF(a1)
+	move.w d0,d1
+	add.w SignedHalfScaleBlock_valueShift10(a0),d1
+	add.w SignedHalfScaleBlock_negatedShift10(a0),d0
+	move.w d0,ProjectedVertexRecord_x+5*ProjectedVertexRecord_SIZEOF(a1)
+	move.w d1,ProjectedVertexRecord_x+2*ProjectedVertexRecord_SIZEOF(a1)
+	move.w gModelDrawInputY.l,d0
+	move.w d0,d1
+	add.w SignedHalfScaleBlock_valueShift10+5*SignedHalfScaleBlock_SIZEOF(a0),d1
+	move.w d1,d2
+	add.w SignedHalfScaleBlock_valueShift11+3*SignedHalfScaleBlock_SIZEOF(a0),d1
+	add.w SignedHalfScaleBlock_negatedShift11+3*SignedHalfScaleBlock_SIZEOF(a0),d2
+	move.w d1,ProjectedVertexRecord_y+ProjectedVertexRecord_SIZEOF(a1)
+	move.w d2,ProjectedVertexRecord_y(a1)
+	move.w d0,d1
+	add.w SignedHalfScaleBlock_negatedShift10+5*SignedHalfScaleBlock_SIZEOF(a0),d1
+	move.w d1,d2
+	add.w SignedHalfScaleBlock_valueShift11+4*SignedHalfScaleBlock_SIZEOF(a0),d2
+	move.w d1,d3
+	move.w d2,d4
+	add.w SignedHalfScaleBlock_valueShift12+3*SignedHalfScaleBlock_SIZEOF(a0),d2
+	add.w SignedHalfScaleBlock_negatedShift12+3*SignedHalfScaleBlock_SIZEOF(a0),d4
+	add.w SignedHalfScaleBlock_valueShift10+3*SignedHalfScaleBlock_SIZEOF(a0),d1
+	add.w SignedHalfScaleBlock_negatedShift10+3*SignedHalfScaleBlock_SIZEOF(a0),d3
+	move.w d1,ProjectedVertexRecord_y+6*ProjectedVertexRecord_SIZEOF(a1)
+	move.w d2,ProjectedVertexRecord_y+7*ProjectedVertexRecord_SIZEOF(a1)
+	move.w d3,ProjectedVertexRecord_y+9*ProjectedVertexRecord_SIZEOF(a1)
+	move.w d4,ProjectedVertexRecord_y+8*ProjectedVertexRecord_SIZEOF(a1)
+	add.w SignedHalfScaleBlock_valueShift11+5*SignedHalfScaleBlock_SIZEOF(a0),d0
+	move.w d0,d1
+	add.w SignedHalfScaleBlock_valueShift11+4*SignedHalfScaleBlock_SIZEOF(a0),d1
+	move.w d1,d2
+	add.w SignedHalfScaleBlock_valueShift12+3*SignedHalfScaleBlock_SIZEOF(a0),d1
+	add.w SignedHalfScaleBlock_negatedShift12+3*SignedHalfScaleBlock_SIZEOF(a0),d2
+	move.w d1,ProjectedVertexRecord_y+3*ProjectedVertexRecord_SIZEOF(a1)
+	move.w d2,ProjectedVertexRecord_y+4*ProjectedVertexRecord_SIZEOF(a1)
+	move.w d0,d1
+	add.w SignedHalfScaleBlock_valueShift10+3*SignedHalfScaleBlock_SIZEOF(a0),d1
+	add.w SignedHalfScaleBlock_negatedShift10+3*SignedHalfScaleBlock_SIZEOF(a0),d0
+	move.w d0,ProjectedVertexRecord_y+5*ProjectedVertexRecord_SIZEOF(a1)
+	move.w d1,ProjectedVertexRecord_y+2*ProjectedVertexRecord_SIZEOF(a1)
+	move.w gModelDrawInputZ.l,d0
+	move.w d0,d1
+	add.w SignedHalfScaleBlock_valueShift10+8*SignedHalfScaleBlock_SIZEOF(a0),d1
+	move.w d1,d2
+	add.w SignedHalfScaleBlock_valueShift11+6*SignedHalfScaleBlock_SIZEOF(a0),d1
+	add.w SignedHalfScaleBlock_negatedShift11+6*SignedHalfScaleBlock_SIZEOF(a0),d2
+	move.w d1,ProjectedVertexRecord_z+ProjectedVertexRecord_SIZEOF(a1)
+	move.w d2,ProjectedVertexRecord_z(a1)
+	move.w d0,d1
+	add.w SignedHalfScaleBlock_negatedShift10+8*SignedHalfScaleBlock_SIZEOF(a0),d1
+	move.w d1,d2
+	add.w SignedHalfScaleBlock_valueShift11+7*SignedHalfScaleBlock_SIZEOF(a0),d2
+	move.w d1,d3
+	move.w d2,d4
+	add.w SignedHalfScaleBlock_valueShift12+6*SignedHalfScaleBlock_SIZEOF(a0),d2
+	add.w SignedHalfScaleBlock_negatedShift12+6*SignedHalfScaleBlock_SIZEOF(a0),d4
+	add.w SignedHalfScaleBlock_valueShift10+6*SignedHalfScaleBlock_SIZEOF(a0),d1
+	add.w SignedHalfScaleBlock_negatedShift10+6*SignedHalfScaleBlock_SIZEOF(a0),d3
+	move.w d1,ProjectedVertexRecord_z+6*ProjectedVertexRecord_SIZEOF(a1)
+	move.w d2,ProjectedVertexRecord_z+7*ProjectedVertexRecord_SIZEOF(a1)
+	move.w d3,ProjectedVertexRecord_z+9*ProjectedVertexRecord_SIZEOF(a1)
+	move.w d4,ProjectedVertexRecord_z+8*ProjectedVertexRecord_SIZEOF(a1)
+	add.w SignedHalfScaleBlock_valueShift11+8*SignedHalfScaleBlock_SIZEOF(a0),d0
+	move.w d0,d1
+	add.w SignedHalfScaleBlock_valueShift11+7*SignedHalfScaleBlock_SIZEOF(a0),d1
+	move.w d1,d2
+	add.w SignedHalfScaleBlock_valueShift12+6*SignedHalfScaleBlock_SIZEOF(a0),d1
+	add.w SignedHalfScaleBlock_negatedShift12+6*SignedHalfScaleBlock_SIZEOF(a0),d2
+	move.w d1,ProjectedVertexRecord_z+3*ProjectedVertexRecord_SIZEOF(a1)
+	move.w d2,ProjectedVertexRecord_z+4*ProjectedVertexRecord_SIZEOF(a1)
+	move.w d0,d1
+	add.w SignedHalfScaleBlock_valueShift10+6*SignedHalfScaleBlock_SIZEOF(a0),d1
+	add.w SignedHalfScaleBlock_negatedShift10+6*SignedHalfScaleBlock_SIZEOF(a0),d0
+	move.w d0,ProjectedVertexRecord_z+5*ProjectedVertexRecord_SIZEOF(a1)
+	move.w d1,ProjectedVertexRecord_z+2*ProjectedVertexRecord_SIZEOF(a1)
+	move.w #$5A,d0
+	jsr ProjectViewCoordinateRecords.l
+	moveq.l #7,d0
+	lea.l abs_0_00029CD0(pc),a0
+	jmp DrawProjectedPolygonFaces.l
+abs_0_00029CD0:
+	dc.b $00,$10,$00,$04,$00,$1E,$00,$28,$00,$50,$00,$46,$00,$0C,$00,$04
+	dc.b $00,$28,$00,$32,$00,$5A,$00,$50,$00,$0E,$00,$04,$00,$46,$00,$3C
+	dc.b $00,$14,$00,$1E,$00,$0D,$00,$03,$00,$1E,$00,$14,$00,$0A,$00,$0D
+	dc.b $00,$03,$00,$00,$00,$32,$00,$28,$00,$0F,$00,$04,$00,$00,$00,$28
+	dc.b $00,$1E,$00,$0A,$00,$1B,$00,$04,$00,$5A,$00,$3C,$00,$46,$00,$50
+	dc.b $00,$0A,$00,$06,$00,$00,$00,$0A,$00,$14,$00,$3C,$00,$5A,$00,$32
 fusionLaunchHeaderWords:
 	dc.w $0000
 abs_0_00029D32:
@@ -34903,7 +34997,7 @@ RecreateType6EncounterRecord:
 	addi.w #1,$0008(a0)
 abs_0_0002A0D0:
 	move.w d0,$0002(a0)
-	move.l #fShip_29b16,$0010(a0)
+	move.l #DrawDroneModel,$0010(a0)
 	clr.w $000C(a0)
 	move.w #$8,$000E(a0)
 	move.w sharedSpawnOrientationWords_orientation0.l,$0000(a2)
@@ -38418,7 +38512,7 @@ TryDeploySystemType6:
 	addi.w #1,$0008(a6)
 abs_0_0002DED0:
 	move.w d0,$0002(a6)
-	move.l #fShip_29b16,$0010(a6)
+	move.l #DrawDroneModel,$0010(a6)
 	clr.w $000C(a6)
 	move.w #$8,$000E(a6)
 	lea.l objectOrientationRecords.l,a6

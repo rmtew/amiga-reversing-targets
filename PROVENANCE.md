@@ -162,3 +162,33 @@ template IPF is byte-identical to the authenticated original. All 37 original
 INCBINs, other exports and prior journal prefixes are unchanged. Only the
 established seven-SDK-INCLUDE normalization is applied to the generated main
 listing. No new game/emulator run, original media or raw capture is published.
+
+
+## FoFT observed Drone draw receiver
+
+Regenerated from reviewed facts at framework commit
+[7d3b5dfcf8a2606265b85d183294ce4b37450040](https://github.com/rmtew/amiga-reversing2/commit/7d3b5dfcf8a2606265b85d183294ce4b37450040),
+annotation revision `dae44344091d573151d6f26f218e908426feae0b9af45e596e8ef7b9750d9a57`. `DrawDroneModel` replaces the imported address-only
+name and restores 117 instructions / 442 bytes through projection and the
+shared polygon reader. The distinct angle-read prefix is recorded in Restore;
+existing assembly anchors and the separate generic orientation-write view are
+preserved. The adjacent eight-face list remains raw in this checkpoint.
+
+Two fresh Copperline 1.3.0 processes reused the authenticated checkpoint and
+the reviewed balance-only purchase fork. The control reached the negative-depth
+return; normal stick input then reached the actual Drone receiver and return.
+The source-matched CPU read identifies entry `$29B16` reading `$29B0A`, rather
+than merely selecting a pointer. This is staged funding with normal controls,
+not naturally earned credits, rebuilt-media boot parity or hardware visibility.
+See the [filtered source/runtime proof](https://github.com/rmtew/amiga-reversing2/blob/7d3b5dfcf8a2606265b85d183294ce4b37450040/docs/validation/foft-drone-pitch-call-return.json).
+
+The final framework gate passed deterministic regeneration, exact native and
+vasm builds of main, boot and Bank 5, and the shared Bank 9 slice. All five
+placements were rebuilt and independently re-decoded across 287 sectors; the
+rebuilt IPF is byte-identical to the original. The public reader command
+`python build.py --target foft-main --vasm <vasm>` independently reproduced the
+489,472-byte main payload with SHA-256
+`85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b`.
+Only the established seven SDK INCLUDE normalizations adapt generated source
+for this repository. All 37 FoFT INCBIN assets and every other export are
+unchanged. No ROM, disk, raw state, capture or rebuilt payload is published.
