@@ -21199,10 +21199,10 @@ ShowGalaxyNavigationMap:
 	move.w #$91,d1
 	jsr RunPanelZoomTransition.l
 	move.l viewOrientationWords.l,galaxyMapSavedTransformWords.l
-	move.l viewOrientationWords_m02.l,abs_0_0001FEC0.l
-	move.l viewOrientationWords_m11.l,abs_0_0001FEC4.l
-	move.l viewOrientationWords_m20.l,abs_0_0001FEC8.l
-	move.w viewOrientationWords_m22.l,abs_0_0001FECC.l
+	move.l viewOrientationWords_m02.l,galaxyMapSavedTransformWords_m02.l
+	move.l viewOrientationWords_m11.l,galaxyMapSavedTransformWords_m11.l
+	move.l viewOrientationWords_m20.l,galaxyMapSavedTransformWords_m20.l
+	move.w viewOrientationWords_m22.l,galaxyMapSavedTransformWords_m22.l
 	tst.w gMissionActive.l
 	beq.b abs_0_0001D9D0
 	move.w gMissionCheckSystemIndex.l,gGalaxyMapSelectedSystemIndex.l
@@ -21227,16 +21227,16 @@ GalaxyMapBeginFrame:
 	move.l abs_0_0004E380.l,gProceduralSequenceState.l
 	jsr ClearViewRectangleFourPlanes.l
 	move.l galaxyMapTransformWords.l,viewOrientationWords.l
-	move.l abs_0_0001FED2.l,viewOrientationWords_m02.l
-	move.l abs_0_0001FED6.l,viewOrientationWords_m11.l
-	move.l abs_0_0001FEDA.l,viewOrientationWords_m20.l
-	move.w abs_0_0001FEDE.l,viewOrientationWords_m22.l
+	move.l galaxyMapTransformWords_m02.l,viewOrientationWords_m02.l
+	move.l galaxyMapTransformWords_m11.l,viewOrientationWords_m11.l
+	move.l galaxyMapTransformWords_m20.l,viewOrientationWords_m20.l
+	move.w galaxyMapTransformWords_m22.l,viewOrientationWords_m22.l
 	jsr RotateClampAndBuildBodyViewBasis.l
 	move.l viewOrientationWords.l,galaxyMapTransformWords.l
-	move.l viewOrientationWords_m02.l,abs_0_0001FED2.l
-	move.l viewOrientationWords_m11.l,abs_0_0001FED6.l
-	move.l viewOrientationWords_m20.l,abs_0_0001FEDA.l
-	move.w viewOrientationWords_m22.l,abs_0_0001FEDE.l
+	move.l viewOrientationWords_m02.l,galaxyMapTransformWords_m02.l
+	move.l viewOrientationWords_m11.l,galaxyMapTransformWords_m11.l
+	move.l viewOrientationWords_m20.l,galaxyMapTransformWords_m20.l
+	move.w viewOrientationWords_m22.l,galaxyMapTransformWords_m22.l
 	jsr BuildBodyViewSignedScaleTable.l
 	lea.l gCurrentSystemCoord0.l,a5
 	lea.l bodyViewSignedScaleWords.l,a6
@@ -21272,6 +21272,7 @@ abs_0_0001DABE:
 	move.w d7,d6
 	add.w d6,d6
 	add.w d7,d6
+    ; Generated N gives N+1 catalogue rows; append a current-system row at N+1 and project N+2. At N=$FF the append reaches adjacent fields; no natural reachability is established.
 	move.b gCurrentSystemCoord0.l,$3(a5,d6.w)
 	move.b gCurrentSystemCoord1.l,$4(a5,d6.w)
 	move.b gCurrentSystemCoord2.l,$5(a5,d6.w)
@@ -21579,10 +21580,10 @@ GalaxyMapFinishFrameAndReadKeys:
 	jsr UpdateFlightTranslationAndTurnInputs.l
     ; Reload nine saved map matrix WORDs using four LONG copies and one WORD copy. The later zero-increment builder still clamps and doubles/transposes; this is not an unchanged-matrix guarantee.
 	move.l galaxyMapSavedTransformWords.l,viewOrientationWords.l
-	move.l abs_0_0001FEC0.l,viewOrientationWords_m02.l
-	move.l abs_0_0001FEC4.l,viewOrientationWords_m11.l
-	move.l abs_0_0001FEC8.l,viewOrientationWords_m20.l
-	move.w abs_0_0001FECC.l,viewOrientationWords_m22.l
+	move.l galaxyMapSavedTransformWords_m02.l,viewOrientationWords_m02.l
+	move.l galaxyMapSavedTransformWords_m11.l,viewOrientationWords_m11.l
+	move.l galaxyMapSavedTransformWords_m20.l,viewOrientationWords_m20.l
+	move.w galaxyMapSavedTransformWords_m22.l,viewOrientationWords_m22.l
 	move.w gViewRollIncrement.l,-(a7)
 	move.w gViewPitchIncrement.l,-(a7)
 	clr.w gViewPitchIncrement.l
@@ -21655,11 +21656,12 @@ GalaxyMapCheckCloseKey:
 	tst.w $0072(a0)
 	bne.b GalaxyMapCheckCursorKeys
 	clr.w gGalaxyMapRequested.l
+    ; Close restores the post-zoom snapshot to shared orientation only. The retained map matrix and derived basis/scale terms are not restored or rebuilt by this return path.
 	move.l galaxyMapSavedTransformWords.l,viewOrientationWords.l
-	move.l abs_0_0001FEC0.l,viewOrientationWords_m02.l
-	move.l abs_0_0001FEC4.l,viewOrientationWords_m11.l
-	move.l abs_0_0001FEC8.l,viewOrientationWords_m20.l
-	move.w abs_0_0001FECC.l,viewOrientationWords_m22.l
+	move.l galaxyMapSavedTransformWords_m02.l,viewOrientationWords_m02.l
+	move.l galaxyMapSavedTransformWords_m11.l,viewOrientationWords_m11.l
+	move.l galaxyMapSavedTransformWords_m20.l,viewOrientationWords_m20.l
+	move.w galaxyMapSavedTransformWords_m22.l,viewOrientationWords_m22.l
 	clr.w gGalaxyMapHasSelection.l
 	btst.b #4,abs_0_0004E37C.l
 	beq.b abs_0_0001E182
@@ -21802,7 +21804,7 @@ gGalaxyMapCursorX:
 gGalaxyMapCursorY:
 	dc.w $0040
     ; 257 four-byte x/y screen-coordinate pairs (514 WORDs). Producer advances four bytes; cursor matching and selected-system line drawing read both WORDs. Live index closure remains unproved.
-galaxyMapProjectedSystemPoints:
+galaxyMapProjectedSystemPoints:	; ARRAY ScreenPointRecord[257]
 	dcb.w $202,$0000
 gGalaxyMapSelectedSystemIndex:
 	dc.w $0000
@@ -22390,18 +22392,18 @@ abs_0_0001F0EE:
 	st.b gViewTurnInputSuppressed.l
 	jsr ClearViewRectangleFourPlanes.l
 	move.l galaxyMapTransformWords.l,viewOrientationWords.l
-	move.l abs_0_0001FED2.l,viewOrientationWords_m02.l
-	move.l abs_0_0001FED6.l,viewOrientationWords_m11.l
-	move.l abs_0_0001FEDA.l,viewOrientationWords_m20.l
-	move.w abs_0_0001FEDE.l,viewOrientationWords_m22.l
+	move.l galaxyMapTransformWords_m02.l,viewOrientationWords_m02.l
+	move.l galaxyMapTransformWords_m11.l,viewOrientationWords_m11.l
+	move.l galaxyMapTransformWords_m20.l,viewOrientationWords_m20.l
+	move.w galaxyMapTransformWords_m22.l,viewOrientationWords_m22.l
 	move.w #$5,gViewPitchIncrement.l
 	move.w #$5,gViewRollIncrement.l
 	jsr RotateClampAndBuildBodyViewBasis.l
 	move.l viewOrientationWords.l,galaxyMapTransformWords.l
-	move.l viewOrientationWords_m02.l,abs_0_0001FED2.l
-	move.l viewOrientationWords_m11.l,abs_0_0001FED6.l
-	move.l viewOrientationWords_m20.l,abs_0_0001FEDA.l
-	move.w viewOrientationWords_m22.l,abs_0_0001FEDE.l
+	move.l viewOrientationWords_m02.l,galaxyMapTransformWords_m02.l
+	move.l viewOrientationWords_m11.l,galaxyMapTransformWords_m11.l
+	move.l viewOrientationWords_m20.l,galaxyMapTransformWords_m20.l
+	move.w viewOrientationWords_m22.l,galaxyMapTransformWords_m22.l
 	jsr BuildBodyViewSignedScaleTable.l
 	lea.l systemBodyPlacementStorage.l,a6
 	lea.l abs_0_0001F544.l,a5
@@ -22608,10 +22610,10 @@ abs_0_0001F37C:
 	move.w #$24,d4
 	jsr DrawFiveRowGlyphRun.l
 	move.l galaxyMapSavedTransformWords.l,viewOrientationWords.l
-	move.l abs_0_0001FEC0.l,viewOrientationWords_m02.l
-	move.l abs_0_0001FEC4.l,viewOrientationWords_m11.l
-	move.l abs_0_0001FEC8.l,viewOrientationWords_m20.l
-	move.w abs_0_0001FECC.l,viewOrientationWords_m22.l
+	move.l galaxyMapSavedTransformWords_m02.l,viewOrientationWords_m02.l
+	move.l galaxyMapSavedTransformWords_m11.l,viewOrientationWords_m11.l
+	move.l galaxyMapSavedTransformWords_m20.l,viewOrientationWords_m20.l
+	move.w galaxyMapSavedTransformWords_m22.l,viewOrientationWords_m22.l
 	clr.w gViewPitchIncrement.l
 	clr.w gViewRollIncrement.l
 	jsr RotateClampAndBuildBodyViewBasis.l
@@ -23059,26 +23061,36 @@ gGalaxyMapFuelWarningCountdown:
 	dc.w $0000
 gGalaxyMapDriveWarningCountdown:
 	dc.w $0000
+    ; Post-zoom entry snapshot; frame overlays and close reload it. Their working-copy clamps do not write back here. This is separate from the retained map orientation.
 galaxyMapSavedTransformWords:
-	dc.w $0000,$0000
-abs_0_0001FEC0:
-	dc.w $0000,$0000
-abs_0_0001FEC4:
-	dc.w $0000,$0000
-abs_0_0001FEC8:
-	dc.w $0000,$0000
-abs_0_0001FECC:
-	dc.w $0000
+	dc.w $0000	; m00
+	dc.w $0000	; m01
+galaxyMapSavedTransformWords_m02:
+	dc.w $0000	; m02
+	dc.w $0000	; m10
+galaxyMapSavedTransformWords_m11:
+	dc.w $0000	; m11
+	dc.w $0000	; m12
+galaxyMapSavedTransformWords_m20:
+	dc.w $0000	; m20
+	dc.w $0000	; m21
+galaxyMapSavedTransformWords_m22:
+	dc.w $0000	; m22
+    ; Retained map orientation: image-initialized, then updated by map frames and the animated continuation. The recognized entry and close paths do not reset it.
 galaxyMapTransformWords:
-	dc.w $3FFF,$0000
-abs_0_0001FED2:
-	dc.w $0000,$0000
-abs_0_0001FED6:
-	dc.w $0000,$C001
-abs_0_0001FEDA:
-	dc.w $0000,$3FFF
-abs_0_0001FEDE:
-	dc.w $0000
+	dc.w $3FFF	; m00
+	dc.w $0000	; m01
+galaxyMapTransformWords_m02:
+	dc.w $0000	; m02
+	dc.w $0000	; m10
+galaxyMapTransformWords_m11:
+	dc.w $0000	; m11
+	dc.w $C001	; m12
+galaxyMapTransformWords_m20:
+	dc.w $0000	; m20
+	dc.w $3FFF	; m21
+galaxyMapTransformWords_m22:
+	dc.w $0000	; m22
 shipFairlightOrientationWords:	; ARRAY ModelOrientationPrefix[1]
 	dc.w $0000
 shipFairlightOrientation1:

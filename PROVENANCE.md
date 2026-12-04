@@ -574,3 +574,29 @@ and original-identical IPF reconstruction. All 37 assets and other owner sources
 are unchanged. There is no new game/emulator run, code admission, manual address
 override, behavior change or optimization. The seven-SDK-INCLUDE normalization
 remains the only export transformation.
+
+
+## FOFT galaxy-map subsystem checkpoint
+
+Canonical Restore at
+[edc5ab3f8164ae01914d03f6368b01284bdc89cb](https://github.com/rmtew/amiga-reversing2/commit/edc5ab3f8164ae01914d03f6368b01284bdc89cb) binds the
+saved and retained 18-byte map matrices to existing WordMatrix3x3 and the compact
+257-point projection buffer to existing ScreenPointRecord. Entry captures the
+post-zoom shared matrix; frame/animated map paths update separate retained state;
+interactive close copies the snapshot without restoring derived basis/scale.
+Existing input triplets, cursor variables, marker scalar contracts and original
+copy widths are preserved. No per-field manual references or alias renames were
+used; native record rendering maps matrix fields at their original addresses.
+
+The documented catalogue/reference append has a conditional N=255 footprint
+into the following selector WORD and locked-coordinate BYTE. This is source
+analysis, not a natural reachability witness, player-facing bug claim or patch.
+The input triplet owner remains 256 rows; output point capacity is separately 257.
+No game/emulator replay or gameplay change was made.
+
+The subsystem was frozen after two local checked groups, with one independent
+final media check on revision `b56e34b93654cedb5c3c81a5297cf99b6e05e2c7d287b05fac2b5f1142b641d3`. Deterministic regeneration,
+native/vasm identity, four direct and one embedded placements, independent
+re-decode and original-identical IPF reconstruction pass. All 37 assets and other
+owner sources are unchanged. The seven-SDK-INCLUDE normalization remains the
+only export transformation; no media, raw states or captures are included.
