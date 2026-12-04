@@ -399,3 +399,23 @@ media is byte-identical to the original. No post-expiry checkpoint was retained,
 so no new emulator run or live compaction/reuse proof is claimed. The standard
 seven-SDK-INCLUDE normalization is the only export transformation. No media,
 ROM, raw state or captures are published.
+
+
+## FOFT proximity comparison and indexed effects
+
+The main listing was regenerated through scoped Restore at
+[9dffa0a6e3d58faccd5ecf0c1a05cab20efe2d8b](https://github.com/rmtew/amiga-reversing2/commit/9dffa0a6e3d58faccd5ecf0c1a05cab20efe2d8b).
+Eight existing branch labels and one authored comment now expose the Fusion
+proximity comparison, advancing cursor, fixed first-state category receiver,
+D6-indexed action selection and conditional bookkeeping state. WORD arithmetic
+and the original receiver distinctions are preserved; this is static source
+reconstruction, not a new proximity-hit or compaction witness.
+
+Original instruction/data text is unchanged after symbol substitution. No code
+entry, callback target, type or register seed was forced; prior journals and
+all 37 INCBIN assets remain unchanged. Revision `b3d2f12fa9365a88ca628e3355e28b0a5f7debe4ba5cd52bbe0f809eb73b3328` passes
+independent deterministic native regeneration, native/vasm byte identity,
+all four direct plus one embedded placement, independent re-decode and a private
+original-identical IPF template rebuild. The standard seven-SDK-INCLUDE
+normalization is the only export transformation. No emulator was run, and no
+media, ROM, raw capture or checkpoint is published.

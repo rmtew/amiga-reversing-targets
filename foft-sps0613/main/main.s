@@ -39391,10 +39391,10 @@ abs_0_0002E72A:
 	move.w #$FFFF,$000C(a0)
 abs_0_0002E752:
 	tst.w fusionProjectileTracker_activeWord.l
-	bne.b abs_0_0002E75C
+	bne.b FusionBeginProximityScan
 abs_0_0002E75A:
 	rts
-abs_0_0002E75C:
+FusionBeginProximityScan:
 	lea.l objectStateStorage.l,a1
 	move.w gObjectStateCount.l,d7
 	subq.w #1,d7
@@ -39402,25 +39402,25 @@ abs_0_0002E75C:
 	moveq.l #0,d6
 	movea.l fusionProjectileTracker(pc),a0
     ; A1 remains the first physical state root. On misses, the original loop advances A0 and D6 by twenty; do not reinterpret this as advancing A1 through candidate records.
-abs_0_0002E772:
+FusionCompareCursorAgainstFirstState:
 	cmpa.l a0,a1
-	beq.w abs_0_0002E872
+	beq.w FusionAdvanceProximityCursor
 	move.w $0006(a0),d0
 	cmp.w ObjectStateRecord_origin0(a1),d0
-	bne.w abs_0_0002E872
+	bne.w FusionAdvanceProximityCursor
 	move.w $0008(a0),d0
 	cmp.w ObjectStateRecord_origin1(a1),d0
-	bne.w abs_0_0002E872
+	bne.w FusionAdvanceProximityCursor
 	move.w $000A(a0),d0
 	cmp.w ObjectStateRecord_origin2(a1),d0
-	bne.w abs_0_0002E872
+	bne.w FusionAdvanceProximityCursor
 	move.w (a0),d0
 	sub.w (a1),d0	; operand 1: ObjectStateRecord_local0 at (a1)
 	bpl.w abs_0_0002E7A6
 	neg.w d0
 abs_0_0002E7A6:
 	cmp.w #$F0,d0
-	bgt.w abs_0_0002E872
+	bgt.w FusionAdvanceProximityCursor
 	move.w $0002(a0),d0
 	sub.w ObjectStateRecord_local1(a1),d0
 	move.w d0,d1
@@ -39428,43 +39428,43 @@ abs_0_0002E7A6:
 	neg.w d0
 abs_0_0002E7BE:
 	cmp.w #$DC,d0
-	bgt.w abs_0_0002E872
+	bgt.w FusionAdvanceProximityCursor
 	move.w $0004(a0),d0
 	sub.w ObjectStateRecord_local2(a1),d0
 	bpl.w abs_0_0002E7D4
 	neg.w d0
 abs_0_0002E7D4:
 	cmp.w #$F0,d0
-	bgt.w abs_0_0002E872
+	bgt.w FusionAdvanceProximityCursor
 	move.w #$FFFF,$000C(a0)
 	clr.w fusionProjectileTracker_activeWord.l
 	move.w ObjectStateRecord_category(a1),d0
 	cmp.w #$7,d0
-	bne.b abs_0_0002E7F6
+	bne.b FusionCheckFirstStateCategoryOne
 	clr.w ObjectStateRecord_category(a1)
-abs_0_0002E7F6:
+FusionCheckFirstStateCategoryOne:
 	cmp.w #$1,d0
-	bne.b abs_0_0002E802
+	bne.b FusionSelectIndexedActionRecord
 	move.w #$3,ObjectStateRecord_category(a1)
     ; After the comparisons, A0 changes to action storage plus signed D6.W. The action pool/removal offset is distinct from the held first-state receiver and the advancing A0 used by misses.
-abs_0_0002E802:
+FusionSelectIndexedActionRecord:
 	lea.l objectActionStateStorage.l,a0
 	adda.w d6,a0
 	cmp.w #$A,d0
 	bne.w abs_0_0002E81C
 	move.w #$FFFF,$000C(a0)
-	bra.w abs_0_0002E82E
+	bra.w FusionDebitPoolBySignedSide
 abs_0_0002E81C:
 	cmp.w #$C,d0
-	bne.b abs_0_0002E82E
+	bne.b FusionDebitPoolBySignedSide
 	move.w #$FFFF,$000C(a0)
 	st.b abs_0_0004F30C.l
-abs_0_0002E82E:
+FusionDebitPoolBySignedSide:
 	move.w gFusionGunGrade.l,d0
 	asl.w #5,d0
 	tst.w d1
 	bpl.b abs_0_0002E84C
-    ; By D1 sign, choose +0 or +2, clamp that pool to zero and add only its negative remainder D3 to reserve +6. The direct laser/Gauss/Plasma arms instead debit the full amount.
+    ; D1 is local1 WORD delta (cursor minus first state). Negative selects action+0, else +2. Clamp a negative pool result; only its remainder reaches reserve+6, unlike the full-debit arms.
 	moveq.l #0,d3
 	move.w (a0),d2
 	sub.w d0,d2
@@ -39473,7 +39473,7 @@ abs_0_0002E82E:
 	clr.w d2
 abs_0_0002E846:
 	move.w d2,(a0)
-	bra.w abs_0_0002E85E
+	bra.w FusionApplyNegativePoolRemainder
 abs_0_0002E84C:
 	moveq.l #0,d3
 	move.w $0002(a0),d2
@@ -39483,21 +39483,21 @@ abs_0_0002E84C:
 	clr.w d2
 abs_0_0002E85A:
 	move.w d2,$0002(a0)
-abs_0_0002E85E:
+FusionApplyNegativePoolRemainder:
 	add.w d3,$0006(a0)
 	bpl.w abs_0_0002E880
 	move.w d6,d0
 	jsr MarkObjectForRemovalAndBookkeep.l
-	bra.w abs_0_0002E888
-abs_0_0002E872:
+	bra.w FusionHitHandlingReturn
+FusionAdvanceProximityCursor:
 	addi.w #20,d6
 	lea.l $0014(a0),a0
-	dbf.w d7,abs_0_0002E772
+	dbf.w d7,FusionCompareCursorAgainstFirstState
 	rts
 abs_0_0002E880:
 	moveq.l #9,d0
 	jsr PlaySoundN.l
-abs_0_0002E888:
+FusionHitHandlingReturn:
 	rts
 gFusionGunRechargeCountdown:
 	dc.w $0000
