@@ -354,3 +354,27 @@ and is original-identical. All 37 INCBINs and other member sources are unchanged
 The export applies only the established seven-SDK-INCLUDE normalization.
 No ROM, original/rebuilt media, guest state or trace is included. The Fusion
 sibling and wider callback/IRQ/visibility limits remain separate work.
+
+
+## FOFT distinct Fusion receiver
+
+Canonical scoped Restore at
+[4dd25720a8b195c8e5afd1423a19a80e433c2ead](https://github.com/rmtew/amiga-reversing2/commit/4dd25720a8b195c8e5afd1423a19a80e433c2ead) reconstructs
+DrawFusionPointCloud: 45 instructions / 176 bytes at source $2953C. Its reviewed
+static entry comes from Fusion's own slot-5 handler and model store. The earlier
+Sand Dispenser type-4/model-$29DF8 witness is not Fusion execution evidence.
+No Fusion launch count, actual callback or new runtime observation is claimed.
+
+Fusion chooses a random four-bit color inside each of its 51 ordinary clipped
+point attempts; Sand Dispenser uses fixed color 15. Existing projection fields
+and sine/cosine table owners are reused. Both Fusion headers and the following
+six-byte uninterpreted gap are retained; no data owner, type, operand reference,
+asset, behavior or performance change is introduced.
+
+Revision `ccb73b7c583fe582695ebb0188b474dbfba71b3ca2ecab68789e56db8b166f61` passed independent deterministic regeneration,
+native/vasm byte identity, all four direct plus one embedded disk placements
+and independent re-decode of an original-identical rebuilt IPF. Music-9 remains
+a shared main-owner slice. All 37 INCBINs and other member sources are unchanged.
+The export applies only the established seven-SDK-INCLUDE normalization.
+No ROM, original/rebuilt media, raw state or trace is included. Live Fusion
+count/dispatch, complete callback/IRQ alias bounds and visibility remain open.

@@ -34939,17 +34939,57 @@ fusionModelOrientationWords:
 	dc.w $0000	; orientation0
 	dc.w $0000	; orientation1
 	dc.w $0000	; orientation2
-	dc.b $41,$F9,$00,$01,$5B,$D0,$30,$B9,$00,$01,$5E,$5A,$31,$79,$00,$01
-	dc.b $5E,$5C,$00,$02,$31,$79,$00,$01,$5E,$5E,$00,$04,$70,$00,$4E,$B9
-	dc.b $00,$00,$FD,$3E,$3E,$3C,$00,$32,$3C,$39,$00,$01,$5E,$5E,$2A,$3C
-	dc.b $00,$00,$80,$00,$8A,$C6,$BA,$7C,$00,$05,$6C,$02,$7A,$05,$3C,$05
-	dc.b $E2,$4E,$4E,$B9,$00,$01,$B3,$CA,$02,$40,$00,$0F,$13,$C0,$00,$01
-	dc.b $98,$22,$4E,$B9,$00,$01,$B3,$CA,$02,$40,$00,$FF,$B0,$45,$6F,$0A
-	dc.b $90,$46,$67,$00,$00,$06,$6A,$F4,$44,$40,$34,$00,$4E,$B9,$00,$01
-	dc.b $B3,$CA,$02,$40,$01,$FF,$D0,$40,$41,$F9,$00,$05,$71,$EE,$32,$30
-	dc.b $00,$00,$41,$F9,$00,$05,$75,$F0,$36,$30,$00,$00,$C7,$C2,$C3,$C2
-	dc.b $48,$43,$48,$41,$30,$03,$41,$F9,$00,$01,$5B,$D0,$D0,$68,$00,$06
-	dc.b $D2,$68,$00,$08,$4E,$B9,$00,$01,$97,$F8,$51,$CF,$FF,$96,$4E,$75
+    ; Fusion type5 model entry, reviewed from its own launch store and model-field consumer. Native analysis determines this body; the Sand Dispenser witness does not prove Fusion execution.
+DrawFusionPointCloud:
+	lea.l gProjectionInputX.l,a0
+	move.w gModelDrawInputX.l,(a0)	; operand 2: ProjectedVertexRecord_x at (a0)
+	move.w gModelDrawInputY.l,ProjectedVertexRecord_y(a0)
+	move.w gModelDrawInputZ.l,ProjectedVertexRecord_z(a0)
+	moveq.l #0,d0
+	jsr ProjectViewCoordinateRecords.l
+	move.w #$32,d7
+	move.w gModelDrawInputZ.l,d6
+	move.l #$8000,d5
+	divu.w d6,d5
+	cmp.w #$5,d5
+	bge.b abs_0_00029D7A
+	moveq.l #5,d5
+abs_0_00029D7A:
+	move.w d5,d6
+	lsr.w #1,d6
+abs_0_00029D7E:
+	jsr RandomWordMaybe.l
+	andi.w #15,d0
+	move.b d0,gClippedPointColorWord.l
+	jsr RandomWordMaybe.l
+	andi.w #255,d0
+abs_0_00029D98:
+	cmp.w d5,d0
+	ble.b abs_0_00029DA6
+	sub.w d6,d0
+	beq.w abs_0_00029DA6
+	bpl.b abs_0_00029D98
+	neg.w d0
+abs_0_00029DA6:
+	move.w d0,d2
+	jsr RandomWordMaybe.l
+	andi.w #511,d0
+	add.w d0,d0
+	lea.l sineQ15CycleWords.l,a0
+	move.w $0(a0,d0.w),d1
+	lea.l cosineQ15CycleWords.l,a0
+	move.w $0(a0,d0.w),d3
+	muls.w d2,d3
+	muls.w d2,d1
+	swap.w d3
+	swap.w d1
+	move.w d3,d0
+	lea.l gProjectionInputX.l,a0
+	add.w ProjectedVertexRecord_screenX(a0),d0
+	add.w ProjectedVertexRecord_screenY(a0),d1
+	jsr DrawClippedColoredPointFourPlanes.l
+	dbf.w d7,abs_0_00029D7E
+	rts
 	dc.w $0000
 	dc.w $0000
 	dc.w $0000
@@ -38619,8 +38659,8 @@ abs_0_0002DDA0:
 	move.w gBodyViewOrigin2.l,(a6)+
 	clr.w (a6)+
 	move.w #$5,(a6)+
-    ; Store the Fusion model address 29D3C in state +16. Its generic draw prefix is 29D36..29D3C; the launch copies below write the distinct preceding span 29D30..29D36.
-	move.l #$29D3C,(a6)
+    ; Fusion type5 stores this model entry in state +16. The generic entry-6 header and preceding launch-header span are distinct; runtime count/dispatch remain unobserved for Fusion.
+	move.l #DrawFusionPointCloud,(a6)
 	addq.w #1,gObjectStateCount.l
 	lea.l objectOrientationRecords.l,a6
 	mulu.w #$A,d1
