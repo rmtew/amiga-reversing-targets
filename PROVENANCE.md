@@ -214,3 +214,23 @@ Only the established seven-SDK-INCLUDE normalization is applied to the generated
 main listing. This typing pass adds no runtime observation; earlier sampled
 callback-return evidence is retained with its original limits. No original
 media, raw states, payload dumps or captures are included.
+
+
+## FOFT Drone read-orientation refresh
+
+The main listing was freshly regenerated from checked facts at framework
+commit [3633e197a94d1ef3e9e0ebb138f3564ee627d7cb](https://github.com/rmtew/amiga-reversing2/commit/3633e197a94d1ef3e9e0ebb138f3564ee627d7cb).
+The bounded six-byte read prefix at runtime $29B0A..$29B10 now reuses the
+existing ModelOrientationPrefix type. Its three named WORDs feed the admitted
+Drone renderer's orientation-0/1/2 loads. The separate generic header at
+$29B10..$29B16 is unchanged; no new constant-RAM, lifetime or callback claim.
+
+At annotation revision `2f59c96b11ea262911dd9af9bd88c3e6505ca3c2d0504c92fd64a47d3334af44`, deterministic regeneration and
+independent native/vasm assembly reproduce main, boot and bank 5 plus the shared
+bank 9 slice exactly. All four direct and one embedded disk placements were
+rebuilt from assembled source and independently re-decoded: complete coverage,
+287 regenerated sectors and an IPF identical to the authenticated original.
+The scoped full-media check also emits a main-member receipt at this revision.
+All 37 INCBINs, other exports and earlier journal prefixes are unchanged.
+Only the established seven-SDK-INCLUDE normalization is applied to the main
+listing. No new game/emulator run, private media, states or captures are published.

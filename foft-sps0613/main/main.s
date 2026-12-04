@@ -34673,21 +34673,21 @@ abs_0_00029B04:
 	dc.b $00,$00,$00,$00
 abs_0_00029B08:
 	dc.w $0000
-abs_0_00029B0A:
-	dc.w $0000
-abs_0_00029B0C:
-	dc.w $0000
-abs_0_00029B0E:
-	dc.w $0000
+droneModelReadAngleWords:
+	dc.w $0000	; orientation0
+droneModelReadAngleWords_orientation1:
+	dc.w $0000	; orientation1
+droneModelReadAngleWords_orientation2:
+	dc.w $0000	; orientation2
 type6ModelOrientationWords:
 	dc.w $0000	; orientation0
 	dc.w $0000	; orientation1
 	dc.w $0000	; orientation2
     ; Reads three angle WORDs at entry-12, distinct from generic entry-6 header writes. Normal stick input reached this call and return; wider callback and lifetime bounds stay open.
 DrawDroneModel:
-	move.w abs_0_00029B0A(pc),gModelOrientation0.l
-	move.w abs_0_00029B0C(pc),gModelOrientation1.l
-	move.w abs_0_00029B0E(pc),gModelOrientation2.l
+	move.w droneModelReadAngleWords(pc),gModelOrientation0.l
+	move.w droneModelReadAngleWords_orientation1(pc),gModelOrientation1.l
+	move.w droneModelReadAngleWords_orientation2(pc),gModelOrientation2.l
 	jsr BuildModelViewCoefficients.l
 	jsr BuildModelSignedScaleTable.l
 	lea.l modelSignedScaleWords.l,a0
