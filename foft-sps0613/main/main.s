@@ -1601,6 +1601,14 @@ InstalledSystemRecord_installationWord RS.W 1
 InstalledSystemRecord_damageWord RS.W 1
 InstalledSystemRecord_SIZEOF EQU __RS
 
+; STRUCT InterleavedPlaneWordRecord
+    RSRESET
+InterleavedPlaneWordRecord_plane0 RS.W 1
+InterleavedPlaneWordRecord_plane1 RS.W 1
+InterleavedPlaneWordRecord_plane2 RS.W 1
+InterleavedPlaneWordRecord_plane3 RS.W 1
+InterleavedPlaneWordRecord_SIZEOF EQU __RS
+
 ADKF_CLRALL	EQU	$7FFF
 INTF_CLRALL	EQU	$7FFF
 _ciaa	EQU	$BFE001
@@ -37238,9 +37246,9 @@ abs_0_0002BC7C:
 	rts
 abs_0_0002BCC6:
 	tst.w abs_0_0002CF12.l
-	beq.w abs_0_0002C352
+	beq.w TitleRestoreBackgroundAndDrawObjects
 	tst.w abs_0_0002CF10.l
-	beq.w abs_0_0002C2CC
+	beq.w TitleIncreaseMapDepthAndCaptureBackground
 	tst.w abs_0_0002CF0E.l
 	beq.w TitleContractingRoundFrame
 	tst.w abs_0_0002CF00.l
@@ -37534,7 +37542,7 @@ abs_0_0002C2A8:
 	clr.w abs_0_0002CF10.l
 	st.b abs_0_0002CF0E.l
 	bra.w UpdateTitleScreen
-abs_0_0002C2CC:
+TitleIncreaseMapDepthAndCaptureBackground:
 	jsr abs_0_0002D41E.l
 	jsr GalaxyMapBeginFrame.l
 	jsr abs_0_0002D46E.l
@@ -37547,45 +37555,45 @@ abs_0_0002C2CC:
 	move.w #$BB8,flightLocalPositionWords_position2.l
 	lea.l BasePlaneBuffer.l,a0
 	adda.l gDrawBankByteOffset.l,a0
-	lea.l abs_0_0002CF1E.l,a1
+	lea.l gTitleFourPlaneBackgroundWords.l,a1
 	lea.l $06F0(a0),a0
 	moveq.l #39,d0
-abs_0_0002C31E:
+TitleBackgroundCaptureScanline:
 	moveq.l #3,d1
-abs_0_0002C320:
+TitleBackgroundCaptureWordColumn:
 	move.w (a0),(a1)+
 	move.w $2000(a0),(a1)+
 	move.w $4000(a0),(a1)+
 	move.w $6000(a0),(a1)+
 	addq.w #2,a0
-	dbf.w d1,abs_0_0002C320
+	dbf.w d1,TitleBackgroundCaptureWordColumn
 	lea.l $0020(a0),a0
-	dbf.w d0,abs_0_0002C31E
+	dbf.w d0,TitleBackgroundCaptureScanline
 	st.b abs_0_0002CF10.l
 	clr.w flagTitleScreenInProgress.l
 	clr.w abs_0_0002CF12.l
 	bra.w UpdateTitleScreen
-abs_0_0002C352:
+TitleRestoreBackgroundAndDrawObjects:
 	jsr ClearViewRectangleFourPlanes.l
 	jsr RotateClampAndBuildBodyViewBasis.l
 	jsr ReturnOnlyViewStage.l
 	jsr BuildBodyViewSignedScaleTable.l
 	lea.l BasePlaneBuffer.l,a0
 	adda.l gDrawBankByteOffset.l,a0
-	lea.l abs_0_0002CF1E.l,a1
+	lea.l gTitleFourPlaneBackgroundWords.l,a1
 	lea.l $06F0(a0),a0
 	moveq.l #39,d0
-abs_0_0002C382:
+TitleBackgroundRestoreScanline:
 	moveq.l #3,d1
-abs_0_0002C384:
+TitleBackgroundRestoreWordColumn:
 	move.w (a1)+,(a0)
 	move.w (a1)+,$2000(a0)
 	move.w (a1)+,$4000(a0)
 	move.w (a1)+,$6000(a0)
 	addq.w #2,a0
-	dbf.w d1,abs_0_0002C384
+	dbf.w d1,TitleBackgroundRestoreWordColumn
 	lea.l $0020(a0),a0
-	dbf.w d0,abs_0_0002C382
+	dbf.w d0,TitleBackgroundRestoreScanline
 	lea.l viewObjectRecords.l,a0
 	move.w #$FF6A,(a0)+	; operand 2: PackedObjectViewRecord_x at (a0)+
 	move.w #$0,(a0)+	; operand 2: PackedObjectViewRecord_y at (a0)+
@@ -38038,15 +38046,647 @@ abs_0_0002CF1A:
 	dc.w $FFFF
 abs_0_0002CF1C:
 	dc.w $FFFF
-abs_0_0002CF1E:
-	dc.w $0000
-	dc.w $0000
-	dc.w $0000
-	dc.w $0000
-	dc.w $0000
-	dc.w $0000
-	dc.w $0000
-	dcb.b $4F2,$00
+gTitleFourPlaneBackgroundWords:
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
+	dc.w $0000	; plane0
+	dc.w $0000	; plane1
+	dc.w $0000	; plane2
+	dc.w $0000	; plane3
 abs_0_0002D41E:
 	move.w viewOrientationWords_m20.l,d0
 	move.w viewOrientationWords_m10.l,d1

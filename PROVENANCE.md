@@ -483,3 +483,27 @@ gate and all four direct plus one embedded placements, with independent re-decod
 and original-identical private IPF rebuild. The established seven-SDK-INCLUDE
 normalization is the only export transformation. No emulator run, original media,
 ROM, state or raw trace is included.
+
+
+## FOFT title four-plane saved background
+
+Canonical scoped Restore at
+[5612866708763a076dbddbc9a43d086a26ba45d1](https://github.com/rmtew/amiga-reversing2/commit/5612866708763a076dbddbc9a43d086a26ba45d1) binds the
+1,280-byte saved view at runtime $2CF1E..$2D41E to 160 eight-byte interleaved
+four-UWORD records. The capture and restore loops prove forty scanlines, four
+word-columns and four plane transfers. Seven source-global names link the
+stage, scanline, column and storage consumers. The existing imported facts,
+annotations, journal history and next routine remain separate and intact.
+
+This is static layout reconstruction. The bounded original title run did not
+reach the connection-model store within 1,200 frames; its callback phases were
+never armed. The run used the preceding analysis/member revision, not this
+changed listing. Current bank equality, pixel identity, callback freshness,
+count balance and live visibility remain unproved; no guest edits were used.
+
+Revision `e2e1ce3cb2ca3839f8a0389150e345d105648f6af8da12a2cfd59bfcfd9d608d` passed deterministic regeneration, independent native
+and vasm identity and all four direct plus one embedded placements, with
+independent re-decode and original-identical private IPF rebuild. All 37 INCBIN
+assets are unchanged. The established seven-SDK-INCLUDE normalization is the
+only export transformation. No original media, ROM, checkpoint or raw capture
+is published.
