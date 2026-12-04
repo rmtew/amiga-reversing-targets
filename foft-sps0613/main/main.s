@@ -1846,21 +1846,21 @@ textPermissionRefused:
 abs_0_00000B6C:
 	bset.b #2,abs_0_0004E37C.l
 abs_0_00000B74:
-	tst.w abs_0_0000ABCC.l
+	tst.w gTimeStoppedBackgroundState.l
 	bpl.b abs_0_00000B88
-	jsr abs_0_0000A9A4.l
-	clr.w abs_0_0000ABCC.l
+	jsr RestoreTimeStoppedBackground.l
+	clr.w gTimeStoppedBackgroundState.l
 abs_0_00000B88:
 	tst.w gHartleyOrientationInputEnabled.l
 	bne.w HandlePendingApproachTransition
 	tst.w abs_0_00006894.l
 	beq.w abs_0_00000C10
-	tst.w abs_0_0000ABCC.l
+	tst.w gTimeStoppedBackgroundState.l
 	bne.b abs_0_00000BBC
 	btst.b #4,abs_0_0004E37C.l
 	beq.b abs_0_00000BBC
-	jsr abs_0_0000A9F8.l
-	move.w #$1,abs_0_0000ABCC.l
+	jsr SaveAndClearTimeStoppedBackground.l
+	move.w #$1,gTimeStoppedBackgroundState.l
 abs_0_00000BBC:
 	lea.l textTimeStopped(pc),a0
 	st.b gTextScrollSuppressed.l
@@ -2360,7 +2360,7 @@ abs_0_0000140A:
 	move.w d0,abs_0_00006894.l
 	tst.w d0
 	bne.b abs_0_0000142A
-	move.w #$FFFF,abs_0_0000ABCC.l
+	move.w #$FFFF,gTimeStoppedBackgroundState.l
 abs_0_0000142A:
 	st.b abs_0_0000B3D6.l
 abs_0_00001430:
@@ -5655,8 +5655,9 @@ textCodeIsOBELISK:
 	dc.w $0036
 	dc.b " Code Is OBELISK",$00
 	dc.b $00	; opaque_data
-abs_0_0000A9A4:
-	lea.l abs_0_0000AA4C(pc),a0
+    ; Restore 8x6 groups of four plane WORDs to both destinations (plane stride $2000, row pitch 40). The caller clears the pending-restore state after return.
+RestoreTimeStoppedBackground:
+	lea.l timeStoppedBackgroundWords(pc),a0
 	moveq.l #7,d7
 	lea.l absolute_slot_00078E1E.l,a1
 	lea.l abs_0_00070E1E.l,a2
@@ -5679,8 +5680,9 @@ abs_0_0000A9B8:
 	lea.l $001C(a2),a2
 	dbf.w d7,abs_0_0000A9B6
 	rts
-abs_0_0000A9F8:
-	lea.l abs_0_0000AA4C(pc),a0
+    ; Save four plane WORDs per 8x6 position from A1, then clear A1 and A2. The 384-byte snapshot is not a capture of both banks; the caller marks it saved before drawing Time Stopped.
+SaveAndClearTimeStoppedBackground:
+	lea.l timeStoppedBackgroundWords(pc),a0
 	moveq.l #7,d7
 	lea.l absolute_slot_00078E1E.l,a1
 	lea.l abs_0_00070E1E.l,a2
@@ -5706,9 +5708,10 @@ abs_0_0000AA0C:
 	lea.l $001C(a2),a2
 	dbf.w d7,abs_0_0000AA0A
 	rts
-abs_0_0000AA4C:
+timeStoppedBackgroundWords:
 	dcb.w $C0,$0000
-abs_0_0000ABCC:
+    ; WORD state: 0=no saved patch, 1=saved, $FFFF=restore requested by the mode toggle. The frame caller restores negative state before checking the other pause gates.
+gTimeStoppedBackgroundState:
 	dc.w $0000
 	dcb.l $1FF,$00000000
 bufferStack0:

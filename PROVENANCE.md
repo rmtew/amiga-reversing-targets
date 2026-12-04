@@ -534,3 +534,22 @@ other owner sources remain unchanged. The earlier natural title witness is
 bound to its executed preimage; this source pass did not rerun it or its failed
 checkpoint save. The seven-SDK-INCLUDE normalization remains the only export
 transformation. No original disk/ROM, new opaque input binary, state or raw capture is included in this change.
+
+
+## FOFT Time Stopped background lifecycle
+
+Canonical Restore at
+[a783e0b3ffaea793fdbf5da7717fc3d4b2b20896](https://github.com/rmtew/amiga-reversing2/commit/a783e0b3ffaea793fdbf5da7717fc3d4b2b20896) names the
+paired save/clear and restore helpers, their 384-byte WORD buffer and three-state
+WORD. Eight rows by six WORD columns by four planes are saved from the first
+destination, while both destinations are cleared; restoration copies that saved
+image to both. The frame caller owns state transitions around Time Stopped text.
+The existing primitive WORD packing is retained. No new code admission, manual
+address reference, game byte, opaque asset or runtime observation is introduced.
+
+Revision `6b0b386774b48e98aae67557cdb21f43512d4813d407f554ae52f160e8d50a60` passes deterministic regeneration, native and vasm
+identity, four direct and one embedded disk placements, independent re-decode
+and original-identical IPF reconstruction. All 37 assets and other owner sources
+are unchanged. There is no new game or emulator run, global alias/lifetime proof
+or assertion that both display banks held equal data before the save. The
+seven-SDK-INCLUDE normalization remains the only export transformation.
