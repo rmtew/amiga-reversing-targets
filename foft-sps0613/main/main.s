@@ -1594,6 +1594,13 @@ TriangleVertexByteOffsets_vertex1ByteOffset RS.W 1
 TriangleVertexByteOffsets_vertex2ByteOffset RS.W 1
 TriangleVertexByteOffsets_SIZEOF EQU __RS
 
+; STRUCT InstalledSystemRecord
+    RSRESET
+InstalledSystemRecord_valueWord RS.W 1
+InstalledSystemRecord_installationWord RS.W 1
+InstalledSystemRecord_damageWord RS.W 1
+InstalledSystemRecord_SIZEOF EQU __RS
+
 ADKF_CLRALL	EQU	$7FFF
 INTF_CLRALL	EQU	$7FFF
 _ciaa	EQU	$BFE001
@@ -19898,7 +19905,7 @@ abs_0_0001C99E:
 	tst.w gMissileModel.l
 	beq.w abs_0_0001C9D6
 	lea.l abs_0_0001D3AC(pc),a5
-	lea.l abs_0_0004E2CA.l,a6
+	lea.l installedSystemRecords_damageWord_0.l,a6
 	moveq.l #0,d7
 	moveq.l #8,d6
 	bsr.w DrawAndEditSystemRepairRow
@@ -19908,7 +19915,7 @@ abs_0_0001C9D6:
 	lea.l abs_0_0001D3BC(pc),a5
 	moveq.l #2,d7
 	moveq.l #6,d6
-	lea.l abs_0_0004E2D0.l,a6
+	lea.l installedSystemRecords_damageWord_1.l,a6
 	bsr.w DrawAndEditSystemRepairRow
 abs_0_0001C9F2:
 	tst.w gPlasmaProjectorGrade.l
@@ -19916,7 +19923,7 @@ abs_0_0001C9F2:
 	lea.l abs_0_0001D3C8(pc),a5
 	moveq.l #4,d7
 	moveq.l #10,d6
-	lea.l abs_0_0004E2D6.l,a6
+	lea.l installedSystemRecords_damageWord_2.l,a6
 	bsr.w DrawAndEditSystemRepairRow
 abs_0_0001CA0E:
 	tst.w gGaussGunGrade.l
@@ -19924,7 +19931,7 @@ abs_0_0001CA0E:
 	lea.l abs_0_0001D3DC(pc),a5
 	moveq.l #9,d6
 	moveq.l #6,d7
-	lea.l abs_0_0004E2DC.l,a6
+	lea.l installedSystemRecords_damageWord_3.l,a6
 	bsr.w DrawAndEditSystemRepairRow
 abs_0_0001CA2A:
 	tst.w gSandRefillGateWord.l
@@ -19932,7 +19939,7 @@ abs_0_0001CA2A:
 	lea.l abs_0_0001D3EE(pc),a5
 	moveq.l #4,d6
 	moveq.l #8,d7
-	lea.l abs_0_0004E2E2.l,a6
+	lea.l installedSystemRecords_damageWord_4.l,a6
 	bsr.w DrawAndEditSystemRepairRow
 abs_0_0001CA46:
 	tst.w gFusionGunGrade.l
@@ -19940,23 +19947,23 @@ abs_0_0001CA46:
 	lea.l abs_0_0001D3F6(pc),a5
 	moveq.l #10,d6
 	moveq.l #10,d7
-	lea.l abs_0_0004E2E8.l,a6
+	lea.l installedSystemRecords_damageWord_5.l,a6
 	bsr.w DrawAndEditSystemRepairRow
 abs_0_0001CA62:
-	tst.w abs_0_0004E2EC.l
+	tst.w installedSystemRecords_installationWord_6.l
 	beq.w abs_0_0001CA7E
 	lea.l abs_0_0001D40A(pc),a5
 	moveq.l #5,d6
 	moveq.l #12,d7
-	lea.l abs_0_0004E2EE.l,a6
+	lea.l installedSystemRecords_damageWord_6.l,a6
 	bsr.w DrawAndEditSystemRepairRow
 abs_0_0001CA7E:
-	tst.w abs_0_0004E2F2.l
+	tst.w installedSystemRecords_installationWord_7.l
 	beq.w abs_0_0001CA9A
 	lea.l abs_0_0001D416(pc),a5
 	moveq.l #5,d6
 	moveq.l #14,d7
-	lea.l abs_0_0004E2F4.l,a6
+	lea.l installedSystemRecords_damageWord_7.l,a6
 	bsr.w DrawAndEditSystemRepairRow
 abs_0_0001CA9A:
 	cmp.w #$7A,d4
@@ -20266,28 +20273,28 @@ abs_0_0001CEEA:
 systemStatusBindings:
 	dc.l systemStatusIndirectDescriptor0	; glyphDescriptorAddress
 	dc.l systemStatusCoordinatePrefix0	; coordinateAddress
-	dc.l abs_0_0004E2CA	; stateWordAddress
+	dc.l installedSystemRecords_damageWord_0	; stateWordAddress
 	dc.l systemStatusGlyphOptions1	; glyphDescriptorAddress
 	dc.l systemStatusCoordinates1	; coordinateAddress
-	dc.l abs_0_0004E2D0	; stateWordAddress
+	dc.l installedSystemRecords_damageWord_1	; stateWordAddress
 	dc.l systemStatusIndirectDescriptor2	; glyphDescriptorAddress
 	dc.l systemStatusCoordinatePrefix2	; coordinateAddress
-	dc.l abs_0_0004E2D6	; stateWordAddress
+	dc.l installedSystemRecords_damageWord_2	; stateWordAddress
 	dc.l systemStatusIndirectDescriptor3	; glyphDescriptorAddress
 	dc.l systemStatusCoordinatePrefix3	; coordinateAddress
-	dc.l abs_0_0004E2DC	; stateWordAddress
+	dc.l installedSystemRecords_damageWord_3	; stateWordAddress
 	dc.l systemStatusIndirectDescriptor4	; glyphDescriptorAddress
 	dc.l systemStatusCoordinatePrefix4	; coordinateAddress
-	dc.l abs_0_0004E2E2	; stateWordAddress
+	dc.l installedSystemRecords_damageWord_4	; stateWordAddress
 	dc.l systemStatusIndirectDescriptor5	; glyphDescriptorAddress
 	dc.l systemStatusCoordinatePrefix5	; coordinateAddress
-	dc.l abs_0_0004E2E8	; stateWordAddress
+	dc.l installedSystemRecords_damageWord_5	; stateWordAddress
 	dc.l systemStatusGlyphOptions6	; glyphDescriptorAddress
 	dc.l systemStatusCoordinates6	; coordinateAddress
-	dc.l abs_0_0004E2EE	; stateWordAddress
+	dc.l installedSystemRecords_damageWord_6	; stateWordAddress
 	dc.l systemStatusGlyphOptions7	; glyphDescriptorAddress
 	dc.l systemStatusCoordinates7	; coordinateAddress
-	dc.l abs_0_0004E2F4	; stateWordAddress
+	dc.l installedSystemRecords_damageWord_7	; stateWordAddress
 	dc.l systemStatusGlyphOptions8	; glyphDescriptorAddress
 	dc.l systemStatusCoordinates8	; coordinateAddress
 	dc.l driveInstallationSlots_damageWord_0	; stateWordAddress
@@ -20761,14 +20768,14 @@ abs_0_0001D506:
 	dc.w $003C,$0032,$0087,$0050,$0078,$00B4,$0055,$0078
 	dc.w $0069,$0041
 systemRepairTargets:
-	dc.l abs_0_0004E2CA	; stateWordAddress
-	dc.l abs_0_0004E2D0
-	dc.l abs_0_0004E2D6
-	dc.l abs_0_0004E2DC
-	dc.l abs_0_0004E2E2
-	dc.l abs_0_0004E2E8
-	dc.l abs_0_0004E2EE
-	dc.l abs_0_0004E2F4
+	dc.l installedSystemRecords_damageWord_0	; stateWordAddress
+	dc.l installedSystemRecords_damageWord_1
+	dc.l installedSystemRecords_damageWord_2
+	dc.l installedSystemRecords_damageWord_3
+	dc.l installedSystemRecords_damageWord_4
+	dc.l installedSystemRecords_damageWord_5
+	dc.l installedSystemRecords_damageWord_6
+	dc.l installedSystemRecords_damageWord_7
 	dc.l driveInstallationSlots_damageWord_0
 	dc.l driveInstallationSlots_damageWord_1
 	dc.l driveInstallationSlots_damageWord_2
@@ -38017,7 +38024,7 @@ TryFireLaserAtProjectedObject:
 	beq.w .return
 	cmp.w #$1,d0
 	beq.w .return
-	move.w abs_0_0004E2D0.l,d0
+	move.w installedSystemRecords_damageWord_1.l,d0
 	cmp.w #$3C,d0
 	bge.w .return
 	moveq.l #3,d0
@@ -39833,7 +39840,7 @@ abs_0_0002EE9A:
 	movea.l $0(a0,d0.w),a0
 	tst.w (a0)
 	bmi.w abs_0_0002EEFE
-    ; The selected slot WORD is known nonnegative on this branch. It indexes the later record table after two WORD doubles; no upper-domain proof or complete record-table declaration is added.
+    ; Nonnegative slot WORD is doubled twice as WORD. Seven physical pointers are typed, with no selector upper bound proved; for those entries, the target's +4 WORD is damage.
 	move.w (a0),d0
 	add.w d0,d0
 	add.w d0,d0
@@ -39883,13 +39890,13 @@ installedDamageSelectionPointers:
 	dc.l abs_0_0004E2F6
 	dc.l gTertiarySystemType
 installedDamageRecordPointers:
-	dc.l $0004E2C6
-	dc.l $0004E2CC
-	dc.l $0004E2D2
-	dc.l $0004E2D8
-	dc.l $0004E2DE
-	dc.l $0004E2E4
-	dc.l $0004E2EA
+	dc.l liveGameState
+	dc.l gLaserCharge
+	dc.l gPlasmaProjectorCharge
+	dc.l gGaussGunRemainingUnits
+	dc.l gSystemType4RemainingUnits
+	dc.l gFusionGunCharge
+	dc.l gSystemType6RemainingUnits
 abs_0_0002EF6E:
 	dc.l $00000000
     ; After AND 31, clear positive counter values. An uninterrupted local prefix leaves zero; intervening aliases/IRQ writes and visible fuel/cargo behavior are not proved here.
@@ -43286,7 +43293,7 @@ ShowMissileStoresMenu:
 	move.l d1,$0034(a0)
     ; Refill writes 2 to the first WORD of liveGameState (missile quantity), clears the next status WORD, and copies the matching 28-byte slot display. Preserve the reset-buffer root name.
 	move.w #$2,liveGameState.l
-	clr.w abs_0_0004E2CA.l
+	clr.w installedSystemRecords_damageWord_0.l
 	lea.l secondarySystemDisplayRecords.l,a0
 	lea.l missileSecondaryDisplayRecords.l,a1
 	tst.w gSecondarySystemType.l
@@ -43536,7 +43543,7 @@ HandleFusionGunPurchase:
 	move.w #$5,(a1)
 	move.w gFusionPurchaseIndex.l,gFusionGunGrade.l
 	addq.w #1,gFusionGunGrade.l
-	clr.w abs_0_0004E2E8.l
+	clr.w installedSystemRecords_damageWord_5.l
 	move.w #$64,gFusionGunCharge.l
 	move.l (a0)+,(a2)+	; operand 1: GlyphPositionRecord_glyphIndex at (a0)+ | operand 2: GlyphPositionRecord_glyphIndex at (a2)+
 	move.l (a0)+,(a2)+
@@ -43598,7 +43605,7 @@ installedSystemStatePointers:
 	dc.l gSystemType4RemainingUnits
 	dc.l gFusionGunCharge
 	dc.l gSystemType6RemainingUnits
-	dc.l abs_0_0004E2F0
+	dc.l liveGameState+$2A
 ShowPlasmaProjectorPurchaseMenu:
 	bsr.w fClsCommand
 	lea.l plasmaProjectorPurchaseMenu(pc),a6
@@ -43691,7 +43698,7 @@ HandlePlasmaProjectorPurchase:
 	move.w #$2,(a1)
 	move.w gPlasmaPurchaseIndex.l,gPlasmaProjectorGrade.l
 	addq.w #1,gPlasmaProjectorGrade.l
-	clr.w abs_0_0004E2D6.l
+	clr.w installedSystemRecords_damageWord_2.l
 	move.w #$64,gPlasmaProjectorCharge.l
 	move.l (a0)+,(a2)+	; operand 1: GlyphPositionRecord_glyphIndex at (a0)+ | operand 2: GlyphPositionRecord_glyphIndex at (a2)+
 	move.l (a0)+,(a2)+
@@ -43837,7 +43844,7 @@ HandleGaussGunPurchase:
 	move.w #$3,(a1)
 	move.w gGaussPurchaseIndex.l,gGaussGunGrade.l
 	addq.w #1,gGaussGunGrade.l
-	clr.w abs_0_0004E2DC.l
+	clr.w installedSystemRecords_damageWord_3.l
 	move.w #$64,gGaussGunRemainingUnits.l
 	move.l (a0)+,(a2)+	; operand 1: GlyphPositionRecord_glyphIndex at (a0)+ | operand 2: GlyphPositionRecord_glyphIndex at (a2)+
 	move.l (a0)+,(a2)+
@@ -44023,9 +44030,9 @@ abs_0_00032FCC:
 	add.l d0,$0034(a3)
 abs_0_00033000:
 	move.w #$6,(a1)
-	move.w abs_0_00033086.l,abs_0_0004E2EC.l
-	addq.w #1,abs_0_0004E2EC.l
-	clr.w abs_0_0004E2EE.l
+	move.w abs_0_00033086.l,installedSystemRecords_installationWord_6.l
+	addq.w #1,installedSystemRecords_installationWord_6.l
+	clr.w installedSystemRecords_damageWord_6.l
 	move.w #$2,gSystemType6RemainingUnits.l
 	move.l (a0)+,(a2)+	; operand 2: GlyphPositionRecord_glyphIndex at (a2)+
 	move.l (a0)+,(a2)+
@@ -58102,55 +58109,54 @@ gameStateSaveBuffer:
 	dc.w $0000
     ; Reset destination starts two bytes after gameStateSaveBuffer. Its 4178-byte template copy covers account/cargo fields. Save/load spans are larger and have different ends.
 liveGameState:
-	dc.w $0002
+	dc.w $0002	; valueWord
 gMissileModel:
-	dc.w $0001
-abs_0_0004E2CA:
-	dc.w $0000
+	dc.w $0001	; installationWord
+installedSystemRecords_damageWord_0:
+	dc.w $0000	; damageWord
 gLaserCharge:
-	dc.w $0064
+	dc.w $0064	; valueWord
 gLaserGrade:
-	dc.w $0005
-abs_0_0004E2D0:
-	dc.w $0000
+	dc.w $0005	; installationWord
+installedSystemRecords_damageWord_1:
+	dc.w $0000	; damageWord
 gPlasmaProjectorCharge:
-	dc.w $0064
+	dc.w $0064	; valueWord
 gPlasmaProjectorGrade:
-	dc.w $0000
-abs_0_0004E2D6:
-	dc.w $0000
-    ; WORD unit counter: purchase/refill writes 100; the activation path tests and decrements it. The adjacent WORD is the one-based grade; the following cleared status WORD remains unnamed.
+	dc.w $0000	; installationWord
+installedSystemRecords_damageWord_2:
+	dc.w $0000	; damageWord
+    ; WORD unit counter: purchase/refill writes 100; activation tests and decrements it. Adjacent WORD is the one-based grade; +4 is the damage/repair WORD.
 gGaussGunRemainingUnits:
-	dc.w $0064
+	dc.w $0064	; valueWord
 gGaussGunGrade:
-	dc.w $0000
-abs_0_0004E2DC:
-	dc.w $0000
+	dc.w $0000	; installationWord
+installedSystemRecords_damageWord_3:
+	dc.w $0000	; damageWord
 gSystemType4RemainingUnits:
-	dc.w $0000
+	dc.w $0000	; valueWord
 gSandRefillGateWord:
-	dc.w $0000
-abs_0_0004E2E2:
-	dc.w $0000
+	dc.w $0000	; installationWord
+installedSystemRecords_damageWord_4:
+	dc.w $0000	; damageWord
     ; Fusion charge WORD: purchase sets 100; activation requires 100 and clears it. The normal update increments it back toward 100. The adjacent grade affects the recharge countdown.
 gFusionGunCharge:
-	dc.w $0064
+	dc.w $0064	; valueWord
 gFusionGunGrade:
-	dc.w $0003
-abs_0_0004E2E8:
-	dc.w $0000
+	dc.w $0003	; installationWord
+installedSystemRecords_damageWord_5:
+	dc.w $0000	; damageWord
 gSystemType6RemainingUnits:
-	dc.w $0000
-abs_0_0004E2EC:
-	dc.w $0000
-abs_0_0004E2EE:
-	dc.w $0000
-abs_0_0004E2F0:
-	dc.w $0000
-abs_0_0004E2F2:
-	dc.w $0000
-abs_0_0004E2F4:
-	dc.w $0000
+	dc.w $0000	; valueWord
+installedSystemRecords_installationWord_6:
+	dc.w $0000	; installationWord
+installedSystemRecords_damageWord_6:
+	dc.w $0000	; damageWord
+	dc.w $0000	; valueWord
+installedSystemRecords_installationWord_7:
+	dc.w $0000	; installationWord
+installedSystemRecords_damageWord_7:
+	dc.w $0000	; damageWord
 abs_0_0004E2F6:
 	dc.b $00,$01
 gSecondarySystemType:

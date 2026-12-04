@@ -272,3 +272,23 @@ placements. Rebuilt media independently re-decodes and equals the authenticated
 original. All 37 INCBINs and other member sources are unchanged. The standard
 seven-SDK-INCLUDE normalization is the only export transformation. No game or
 emulator was run and no media, ROM, raw state or capture is published.
+
+
+## FOFT installed-system damage, repair and status records
+
+The main listing was regenerated through canonical scoped Restore at
+[5d941f17ab21d4f40aa39980fd0dddfa73adc014](https://github.com/rmtew/amiga-reversing2/commit/5d941f17ab21d4f40aa39980fd0dddfa73adc014).
+One shared six-byte record view now presents eight system rows with value,
+installation and damage WORD fields. Existing system names, reset-base alias,
+annotations and histories remain. Seven physical ABS32 damage pointers are
+symbolic through one bounded data-table declaration; the separate following
+marker and unknown eighth system identity remain explicit. The mutable selector
+has no newly proved upper bound and no callback or lifetime closure is claimed.
+
+The new member revision `95752bc29a1354d99c025aafde7d2237ade6f43c8851aa27dfe1ff319ccb761e` passed independent deterministic
+package regeneration, native and vasm assembly and all four direct plus one
+embedded placement. Rebuilt media independently re-decodes and equals the
+authenticated original. All 37 INCBINs and other member sources are unchanged.
+The standard seven-SDK-INCLUDE normalization is the only export transformation.
+No game/emulator run, media, ROM, raw state or capture accompanies this source
+checkpoint. The original code and data bytes are preserved.
