@@ -553,3 +553,24 @@ and original-identical IPF reconstruction. All 37 assets and other owner sources
 are unchanged. There is no new game or emulator run, global alias/lifetime proof
 or assertion that both display banks held equal data before the save. The
 seven-SDK-INCLUDE normalization remains the only export transformation.
+
+
+## FOFT view quarter-turn and map-state handoff
+
+Canonical Restore at
+[5a9c5e79508e05545175345bfcbfa5a2eb3bb377](https://github.com/rmtew/amiga-reversing2/commit/5a9c5e79508e05545175345bfcbfa5a2eb3bb377) names
+QuarterTurnViewOrientationRows12 and InverseQuarterTurnViewOrientationRows12.
+Their exact WORD row operations are (r0,-r2,r1) and (r0,r2,-r1). Existing
+WordMatrix3x3 fields and original WORD wrapping are retained, including 8000.
+The two title sequences call GalaxyMapBeginFrame between these helpers; that
+routine reloads and updates its separate retained matrix, so the second helper
+acts on returned shared state, not an original entry snapshot. Derived basis
+and scale scratch remain separate from the inverse's six orientation writes.
+No physical pitch/roll, global deadness or runtime preservation is inferred.
+
+Revision `7698e07bf22da1297b99b9453b6052af657e581fffbf00b0611550c04dac822d` passes deterministic regeneration, native and vasm
+identity, four direct plus one embedded disk placements, independent re-decode
+and original-identical IPF reconstruction. All 37 assets and other owner sources
+are unchanged. There is no new game/emulator run, code admission, manual address
+override, behavior change or optimization. The seven-SDK-INCLUDE normalization
+remains the only export transformation.

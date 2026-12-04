@@ -21222,6 +21222,7 @@ abs_0_0001D9E2:
 	st.b abs_0_0001FD4C.l
 abs_0_0001DA04:
 	jsr WaitIrqAndPresentDrawBuffer.l
+    ; Reload nine map-owned WORDs, rotate/clamp, retain the result, and derive scale terms. The later inverse-row helper changes shared orientation without refreshing those terms.
 GalaxyMapBeginFrame:
 	move.l abs_0_0004E380.l,gProceduralSequenceState.l
 	jsr ClearViewRectangleFourPlanes.l
@@ -37273,9 +37274,10 @@ TitleDispatchPresentationStage:
 	beq.w TitleExpandingRoundFrame
 	tst.w gTitleObjectSequenceGate.l
 	beq.w TitleRoundObjectFrame
-	jsr abs_0_0002D41E.l
+	jsr QuarterTurnViewOrientationRows12.l
+    ; The map reload overwrites the entry orientation. Its retained matrix and derived basis survive separately; the inverse below changes only shared orientation rows.
 	jsr GalaxyMapBeginFrame.l
-	jsr abs_0_0002D46E.l
+	jsr InverseQuarterTurnViewOrientationRows12.l
 	subq.w #3,gGalaxyMapDepthOffset.l
 	bpl.w UpdateTitleScreen
 	clr.w gTitleExpandRoundGate.l
@@ -37563,9 +37565,9 @@ abs_0_0002C2A8:
 	st.b gTitleContractRoundGate.l
 	bra.w UpdateTitleScreen
 TitleIncreaseMapDepthAndCaptureBackground:
-	jsr abs_0_0002D41E.l
+	jsr QuarterTurnViewOrientationRows12.l
 	jsr GalaxyMapBeginFrame.l
-	jsr abs_0_0002D46E.l
+	jsr InverseQuarterTurnViewOrientationRows12.l
 	addq.w #8,gGalaxyMapDepthOffset.l
 	move.w gGalaxyMapDepthOffset.l,d0
 	cmp.w #$3E8,d0
@@ -38707,7 +38709,8 @@ gTitleFourPlaneBackgroundWords:
 	dc.w $0000	; plane1
 	dc.w $0000	; plane2
 	dc.w $0000	; plane3
-abs_0_0002D41E:
+    ; Rows 1/2 become (-oldRow2, oldRow1); row 0 is unchanged. WORD negation wraps, including $8000. The inverse restores these six WORDs only if nothing writes them between calls.
+QuarterTurnViewOrientationRows12:
 	move.w viewOrientationWords_m20.l,d0
 	move.w viewOrientationWords_m10.l,d1
 	neg.w d0
@@ -38724,7 +38727,8 @@ abs_0_0002D41E:
 	move.w d0,viewOrientationWords_m12.l
 	move.w d1,viewOrientationWords_m22.l
 	rts
-abs_0_0002D46E:
+    ; Rows 1/2 become (oldRow2, -oldRow1); row 0 is unchanged. This does not rebuild basis/scale terms. Title callers apply it to the map-returned matrix, not an entry snapshot.
+InverseQuarterTurnViewOrientationRows12:
 	move.w viewOrientationWords_m20.l,d0
 	move.w viewOrientationWords_m10.l,d1
 	neg.w d1
