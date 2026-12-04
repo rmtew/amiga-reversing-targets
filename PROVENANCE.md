@@ -192,3 +192,25 @@ rebuilt IPF is byte-identical to the original. The public reader command
 Only the established seven SDK INCLUDE normalizations adapt generated source
 for this repository. All 37 FoFT INCBIN assets and every other export are
 unchanged. No ROM, disk, raw state, capture or rebuilt payload is published.
+
+
+## FOFT Drone face records refresh
+
+The main listing was freshly regenerated from checked facts at framework
+commit [9230f8566b336db32d653bd364fbea58db8d57bb](https://github.com/rmtew/amiga-reversing2/commit/9230f8566b336db32d653bd364fbea58db8d57bb).
+The eight counted Drone faces at runtime $29CD0..$29D30 are now one bounded
+96-byte owner with four typed runs: three quads, two triangles, two quads and
+one hexagon. Existing WORD field types describe style, count and projected-row
+byte offsets. The reader is counted, with no sentinel; the following Fusion
+launch header remains separate. No game behavior, code admission or asset changes.
+
+At annotation revision `a76cac25c568046a8be2606ecc4129184e50317bbebc8b8c680fdb5fac2b9eee`, deterministic regeneration and
+independent native/vasm assembly reproduce main, boot and bank 5 plus main's
+shared bank 9 slice exactly. All four direct and one embedded disk placements
+were rebuilt from assembled source and independently re-decoded, with complete
+coverage, 287 regenerated sectors and a byte-identical authenticated IPF.
+All 37 INCBINs, other exports and prior journal prefixes are unchanged.
+Only the established seven-SDK-INCLUDE normalization is applied to the generated
+main listing. This typing pass adds no runtime observation; earlier sampled
+callback-return evidence is retained with its original limits. No original
+media, raw states, payload dumps or captures are included.

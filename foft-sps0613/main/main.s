@@ -34799,16 +34799,59 @@ DrawDroneModel:
 	move.w d1,ProjectedVertexRecord_z+2*ProjectedVertexRecord_SIZEOF(a1)
 	move.w #$5A,d0
 	jsr ProjectViewCoordinateRecords.l
+    ; Eight counted faces occupy 96 bytes: style/count WORDs, then 3/4/6 projected-row byte offsets. Zero offsets are vertices, not a terminator; the next launch header is separate.
 	moveq.l #7,d0
-	lea.l abs_0_00029CD0(pc),a0
+	lea.l droneModelFaces(pc),a0
 	jmp DrawProjectedPolygonFaces.l
-abs_0_00029CD0:
-	dc.b $00,$10,$00,$04,$00,$1E,$00,$28,$00,$50,$00,$46,$00,$0C,$00,$04
-	dc.b $00,$28,$00,$32,$00,$5A,$00,$50,$00,$0E,$00,$04,$00,$46,$00,$3C
-	dc.b $00,$14,$00,$1E,$00,$0D,$00,$03,$00,$1E,$00,$14,$00,$0A,$00,$0D
-	dc.b $00,$03,$00,$00,$00,$32,$00,$28,$00,$0F,$00,$04,$00,$00,$00,$28
-	dc.b $00,$1E,$00,$0A,$00,$1B,$00,$04,$00,$5A,$00,$3C,$00,$46,$00,$50
-	dc.b $00,$0A,$00,$06,$00,$00,$00,$0A,$00,$14,$00,$3C,$00,$5A,$00,$32
+droneModelFaces:
+	dc.w $0010	; styleIndex
+	dc.w $0004	; vertexCount
+	dc.w $001E	; vertex0ByteOffset
+	dc.w $0028	; vertex1ByteOffset
+	dc.w $0050	; vertex2ByteOffset
+	dc.w $0046	; vertex3ByteOffset
+	dc.w $000C	; styleIndex
+	dc.w $0004	; vertexCount
+	dc.w $0028	; vertex0ByteOffset
+	dc.w $0032	; vertex1ByteOffset
+	dc.w $005A	; vertex2ByteOffset
+	dc.w $0050	; vertex3ByteOffset
+	dc.w $000E	; styleIndex
+	dc.w $0004	; vertexCount
+	dc.w $0046	; vertex0ByteOffset
+	dc.w $003C	; vertex1ByteOffset
+	dc.w $0014	; vertex2ByteOffset
+	dc.w $001E	; vertex3ByteOffset
+	dc.w $000D	; styleIndex
+	dc.w $0003	; vertexCount
+	dc.w $001E	; vertex0ByteOffset
+	dc.w $0014	; vertex1ByteOffset
+	dc.w $000A	; vertex2ByteOffset
+	dc.w $000D	; styleIndex
+	dc.w $0003	; vertexCount
+	dc.w $0000	; vertex0ByteOffset
+	dc.w $0032	; vertex1ByteOffset
+	dc.w $0028	; vertex2ByteOffset
+	dc.w $000F	; styleIndex
+	dc.w $0004	; vertexCount
+	dc.w $0000	; vertex0ByteOffset
+	dc.w $0028	; vertex1ByteOffset
+	dc.w $001E	; vertex2ByteOffset
+	dc.w $000A	; vertex3ByteOffset
+	dc.w $001B	; styleIndex
+	dc.w $0004	; vertexCount
+	dc.w $005A	; vertex0ByteOffset
+	dc.w $003C	; vertex1ByteOffset
+	dc.w $0046	; vertex2ByteOffset
+	dc.w $0050	; vertex3ByteOffset
+	dc.w $000A	; styleIndex
+	dc.w $0006	; vertexCount
+	dc.w $0000	; vertex0ByteOffset
+	dc.w $000A	; vertex1ByteOffset
+	dc.w $0014	; vertex2ByteOffset
+	dc.w $003C	; vertex3ByteOffset
+	dc.w $005A	; vertex4ByteOffset
+	dc.w $0032	; vertex5ByteOffset
 fusionLaunchHeaderWords:
 	dc.w $0000
 abs_0_00029D32:
