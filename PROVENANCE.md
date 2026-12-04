@@ -234,3 +234,24 @@ The scoped full-media check also emits a main-member receipt at this revision.
 All 37 INCBINs, other exports and earlier journal prefixes are unchanged.
 Only the established seven-SDK-INCLUDE normalization is applied to the main
 listing. No new game/emulator run, private media, states or captures are published.
+
+
+## FOFT launch and effect-face data refresh
+
+The main listing was regenerated from checked facts at framework commit
+[4fc106b0f3d9d8c075ba6a4ef791254b508b2ff6](https://github.com/rmtew/amiga-reversing2/commit/4fc106b0f3d9d8c075ba6a4ef791254b508b2ff6). The six-byte
+Fusion launch tuple now reuses ModelOrientationPrefix, independently of the
+following generic draw header and preceding Drone faces. The mutable object
+effect face retains its two WORD header contracts and refines its existing
+vertex-offset array to a typed three-WORD component. Its style/count and
+0/10/20 projected-row indices resolve through the established polygon reader.
+Primitive-array provenance is preserved; the raw Fusion draw body is unchanged
+and no callback entry, bound or runtime behavior is newly asserted.
+
+At annotation revision `14b2c5c8f3f9e3d97dd4328c9dd002237de6ecaae3596a63150de75191fd339c`, deterministic regeneration,
+independent native/vasm assembly and all four direct plus one embedded disk
+placements are exact. All 287 regenerated sectors independently re-decode;
+the rebuilt IPF equals the authenticated original. All 37 INCBINs, other
+exports, previous types and journal prefixes are preserved. Only the standard
+seven-SDK-INCLUDE normalization is applied to this listing. No new game or
+emulator run, original media, opaque payload, state or capture is published.

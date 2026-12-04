@@ -1587,6 +1587,13 @@ ProjectedEdgeOffsetPair_firstRowOffset RS.W 1
 ProjectedEdgeOffsetPair_secondRowOffset RS.W 1
 ProjectedEdgeOffsetPair_SIZEOF EQU __RS
 
+; STRUCT TriangleVertexByteOffsets
+    RSRESET
+TriangleVertexByteOffsets_vertex0ByteOffset RS.W 1
+TriangleVertexByteOffsets_vertex1ByteOffset RS.W 1
+TriangleVertexByteOffsets_vertex2ByteOffset RS.W 1
+TriangleVertexByteOffsets_SIZEOF EQU __RS
+
 ADKF_CLRALL	EQU	$7FFF
 INTF_CLRALL	EQU	$7FFF
 _ciaa	EQU	$BFE001
@@ -34853,11 +34860,11 @@ droneModelFaces:
 	dc.w $005A	; vertex4ByteOffset
 	dc.w $0032	; vertex5ByteOffset
 fusionLaunchHeaderWords:
-	dc.w $0000
-abs_0_00029D32:
-	dc.w $0000
-abs_0_00029D34:
-	dc.w $0000
+	dc.w $0000	; orientation0
+fusionLaunchHeaderWords_orientation1:
+	dc.w $0000	; orientation1
+fusionLaunchHeaderWords_orientation2:
+	dc.w $0000	; orientation2
 fusionModelOrientationWords:
 	dc.w $0000	; orientation0
 	dc.w $0000	; orientation1
@@ -38518,8 +38525,8 @@ abs_0_0002DDA0:
 	move.w #$8,(a6)
     ; Copy logical orientation 0/1/2 from the physically reversed shared spawn tuple into the distinct preceding launch-header span; preserve the separate retained-basis orientation source.
 	move.w sharedSpawnOrientationWords_orientation0.l,fusionLaunchHeaderWords.l
-	move.w sharedSpawnOrientationWords_orientation1.l,abs_0_00029D32.l
-	move.w sharedSpawnOrientationWords.l,abs_0_00029D34.l
+	move.w sharedSpawnOrientationWords_orientation1.l,fusionLaunchHeaderWords_orientation1.l
+	move.w sharedSpawnOrientationWords.l,fusionLaunchHeaderWords_orientation2.l
 	clr.w gSelectedSystemActivationRequest.l
 	rts
 fusionProjectileTracker:
@@ -39737,7 +39744,7 @@ DrawCurrentObjectEffectTriangle:
 	addi.w #50,d0
 	move.w d0,ProjectedVertexRecord_screenX+2*ProjectedVertexRecord_SIZEOF(a0)
 	move.w #$7E,ProjectedVertexRecord_screenY+2*ProjectedVertexRecord_SIZEOF(a0)
-	lea.l currentObjectEffectTriangle(pc),a0
+	lea.l currentObjectEffectTriangle_styleIndex(pc),a0
 	move.w gObjectEffectStyleIndex(pc),(a0)
 	moveq.l #0,d0
 	jsr DrawProjectedPolygonFaces.l
@@ -39745,10 +39752,13 @@ DrawCurrentObjectEffectTriangle:
 	movem.l (a7)+,d0-d7/a0-a6
 	rts
     ; One face: WORD style index, WORD vertex count three, then three WORD byte offsets 0/10/20 into projection records. Style is overwritten before drawing; this is a face, not an opcode list.
-currentObjectEffectTriangle:
+currentObjectEffectTriangle_styleIndex:
 	dc.w $001B
+currentObjectEffectTriangle_vertexCount:
 	dc.w $0003
-	dc.w $0000,$000A,$0014
+	dc.w $0000	; vertex0ByteOffset
+	dc.w $000A	; vertex1ByteOffset
+	dc.w $0014	; vertex2ByteOffset
     ; Matches current state-byte offset against view-record +A in twelve-byte steps. Uses world-object count, not saved view count. Returns/stores 0 on match or -1; no count equivalence is assumed.
 FindCurrentObjectViewRecord:
 	movem.l d1-d7/a0-a6,-(a7)
