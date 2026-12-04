@@ -292,3 +292,21 @@ authenticated original. All 37 INCBINs and other member sources are unchanged.
 The standard seven-SDK-INCLUDE normalization is the only export transformation.
 No game/emulator run, media, ROM, raw state or capture accompanies this source
 checkpoint. The original code and data bytes are preserved.
+
+
+## FOFT colored-point state and four-plane draw contracts
+
+The main source was regenerated through canonical scoped Restore at
+[3899924b7ee75315544a089397139f4c739974b0](https://github.com/rmtew/amiga-reversing2/commit/3899924b7ee75315544a089397139f4c739974b0). The map/burst
+pending color, accepted clipped transfer, four-plane clear/set kernel and
+separate contact-instrument stem now have consistent color names and bounded
+storage contracts. The pending WORD and adjacent unknown bytes are preserved.
+The raw Fusion/type-4 receiver proof is still open; no callback was admitted.
+Five legacy qualified local labels retain their original owner spelling.
+
+Final member revision `06d4611731676944ebffd7c7f1b6a37c96901f3f185c72035335b0b96ae72af3` passed independent deterministic
+regeneration, native and vasm byte identity and all four direct plus one embedded
+placement. The rebuilt image independently re-decodes and matches the original.
+All 37 INCBINs and other member sources are unchanged. Seven SDK INCLUDE lines
+receive the existing export normalization only. No game/emulator run, ROM,
+original/rebuilt media, raw state or capture is included in this checkpoint.

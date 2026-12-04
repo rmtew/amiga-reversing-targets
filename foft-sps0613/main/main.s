@@ -5839,13 +5839,13 @@ DrawPlaneWordOccupancyGrid:
 	move.w (a0),d2
 	tst.w d2
 	bne.b .occupied_word
-	move.b #$9,bitsPlanePixelMask.l
+	move.b #$9,gPointColorBits.l
 	bra.b .draw_word
 .occupied_word:
-	move.b #$C,bitsPlanePixelMask.l
+	move.b #$C,gPointColorBits.l
 .draw_word:
 	movem.l d0-d7/a0-a1,-(a7)
-	jsr DrawMaskedPlanePixel.l
+	jsr DrawColoredPointFourPlanes.l
 	movem.l (a7)+,d0-d7/a0-a1
 	addq.w #1,d0
     ; x += 16
@@ -6651,7 +6651,7 @@ UpdateCourseLockIndicator:
 	adda.l gDrawBankByteOffset.l,a1
 	lea.l $1540(a1),a1
 	moveq.l #22,d0
-	move.b #$3,bitsPlanePixelMask.l
+	move.b #$3,gPointColorBits.l
 abs_0_0000C94C:
 	clr.b $0001(a1)
 	clr.b $2001(a1)
@@ -6843,32 +6843,32 @@ ContactInstrumentOverviewLoop:
 	move.w $E(a5,d5.w),d4
 	cmp.w #$B,d4
 	beq.b ContactInstrumentAdvanceOverview
-	move.b #$3,bitsPlanePixelMask.l
+	move.b #$3,gPointColorBits.l
 	tst.w d4
 	beq.b ContactInstrumentPlotOverviewPixel
 	cmp.w #$D,d4
 	beq.w ContactInstrumentPlotOverviewPixel
-	move.b #$8,bitsPlanePixelMask.l
+	move.b #$8,gPointColorBits.l
 	cmp.w #$7,d4
 	beq.b ContactInstrumentPlotOverviewPixel
-	move.b #$E,bitsPlanePixelMask.l
+	move.b #$E,gPointColorBits.l
 	cmp.w #$2,d4
 	beq.b ContactInstrumentPlotOverviewPixel
 	bra.b ContactInstrumentAdvanceOverview
 ContactInstrumentPlotOverviewPixel:
-	bsr.w DrawMaskedPlanePixel
+	bsr.w DrawColoredPointFourPlanes
 ContactInstrumentAdvanceOverview:
 	lea.l $000C(a6),a6
 	dbf.w d7,ContactInstrumentOverviewLoop
 DrawContactInstrumentOverviewOrigin:
 	move.w #$94,d1
 	moveq.l #20,d0
-	move.b #$F,bitsPlanePixelMask.l
-	bsr.w DrawMaskedPlanePixel
+	move.b #$F,gPointColorBits.l
+	bsr.w DrawColoredPointFourPlanes
 abs_0_0000CC06:
-	eori.b #4,gContactInstrumentFlashMaskWord.l
-	move.b #$E,bitsPlanePixelMask.l
-	move.b #$6,gContactInstrumentStemPlaneMask.l
+	eori.b #4,gContactInstrumentFlashColorWord.l
+	move.b #$E,gPointColorBits.l
+	move.b #$6,gContactInstrumentStemColorBits.l
 	bsr.w CopyContactInstrumentBackdrop
 	tst.w gHyperspaceEntryCountdown.l
 	bne.w SystemRepairServiceTail
@@ -6925,23 +6925,23 @@ abs_0_0000CCD6:
 	move.l $10(a5,d7.w),d6
 	move.w $8(a5,d7.w),d5
 	move.w $E(a5,d7.w),d7
-	move.b #$D,gContactInstrumentStemPlaneMask.l
+	move.b #$D,gContactInstrumentStemColorBits.l
 	cmp.w #$B,d7
 	beq.w ContactInstrumentDrawStem
 	cmp.w #$A,d7
 	beq.w ContactInstrumentDrawStem
-	move.b #$3,gContactInstrumentStemPlaneMask.l
+	move.b #$3,gContactInstrumentStemColorBits.l
 	tst.w d7
 	beq.b ContactInstrumentDrawStem
 	cmp.w #$D,d7
 	beq.w ContactInstrumentDrawStem
-	move.b #$E,gContactInstrumentStemPlaneMask.l
+	move.b #$E,gContactInstrumentStemColorBits.l
 	cmp.w #$2,d7
 	beq.b ContactInstrumentDrawStem
-	move.b #$7,gContactInstrumentStemPlaneMask.l
+	move.b #$7,gContactInstrumentStemColorBits.l
 	cmp.w #$7,d7
 	beq.b ContactInstrumentDrawStem
-	move.b #$F,gContactInstrumentStemPlaneMask.l
+	move.b #$F,gContactInstrumentStemColorBits.l
 	cmp.w #$9,d7
 	beq.b ContactInstrumentDrawStem
 	cmp.w #$C,d7
@@ -6950,19 +6950,19 @@ abs_0_0000CCD6:
 	beq.w ContactInstrumentDrawStem
 	cmp.w #$190,d5
 	bne.w abs_0_0000CD66
-	move.b #$D,gContactInstrumentStemPlaneMask.l
+	move.b #$D,gContactInstrumentStemColorBits.l
 	bra.w ContactInstrumentDrawStem
 abs_0_0000CD66:
-	move.b gContactInstrumentFlashMaskWord.l,gContactInstrumentStemPlaneMask.l
+	move.b gContactInstrumentFlashColorWord.l,gContactInstrumentStemColorBits.l
 	cmp.w #$4,d7
 	beq.b ContactInstrumentDrawStem
 	cmp.w #$8,d7
 	beq.b ContactInstrumentDrawStem
-	move.b #$B,gContactInstrumentStemPlaneMask.l
-    ; Plane mask 15 draws a second stem at X+1. The endpoint pixel uses the separate bitsPlanePixelMask; it is not implicitly the stem mask.
+	move.b #$B,gContactInstrumentStemColorBits.l
+    ; Stem color 15 draws a second column at X+1. The endpoint uses separate gPointColorBits; setting the stem color does not set the endpoint color.
 ContactInstrumentDrawStem:
 	bsr.w DrawContactInstrumentVerticalStem
-	cmpi.b #15,gContactInstrumentStemPlaneMask.l
+	cmpi.b #15,gContactInstrumentStemColorBits.l
 	bne.b ContactInstrumentPlotElevationEndpoint
 	movem.l (a7)+,d0-d7/a6
 	movem.l d0-d7/a6,-(a7)
@@ -6973,7 +6973,7 @@ ContactInstrumentPlotElevationEndpoint:
 	movem.l (a7)+,d0-d7/a6
 	move.w d2,d0
 	move.w d3,d1
-	bsr.w DrawMaskedPlanePixel
+	bsr.w DrawColoredPointFourPlanes
 ContactInstrumentAdvanceElevation:
 	lea.l $000C(a6),a6
 	dbf.w d7,DrawContactInstrumentElevationRows
@@ -7074,7 +7074,8 @@ dataSprite6_1:
 	INCBIN "assets/dataSprite6_1.bin"
 ; opaque_data
     ; y*8
-DrawMaskedPlanePixel:
+    ; Unchecked D0/D1 point. Address is draw bank + Y*40 + (X ASR 3); bit=(~X)&7. Clear then optionally set all four planes at +0/$2000/$4000/$6000 using color bits 0..3.
+DrawColoredPointFourPlanes:
 	asl.w #3,d1
 	move.w d1,d2
     ; (y*8)*2
@@ -7096,28 +7097,28 @@ DrawMaskedPlanePixel:
     ; Convert x position in current byte to bit offset.
 	andi.w #7,d0
 	bclr.b d0,(a0)
-	btst.b #0,bitsPlanePixelMask.l
-	beq.b .plane2
+	btst.b #0,gPointColorBits.l
+	beq.b DrawMaskedPlanePixel\.plane2
 	bset.b d0,(a0)
-.plane2:
+DrawMaskedPlanePixel\.plane2:
 	bclr.b d0,$2000(a0)
-	btst.b #1,bitsPlanePixelMask.l
-	beq.b .plane3
+	btst.b #1,gPointColorBits.l
+	beq.b DrawMaskedPlanePixel\.plane3
 	bset.b d0,$2000(a0)
-.plane3:
+DrawMaskedPlanePixel\.plane3:
 	bclr.b d0,$4000(a0)
-	btst.b #2,bitsPlanePixelMask.l
-	beq.b .plane4
+	btst.b #2,gPointColorBits.l
+	beq.b DrawMaskedPlanePixel\.plane4
 	bset.b d0,$4000(a0)
-.plane4:
+DrawMaskedPlanePixel\.plane4:
 	bclr.b d0,$6000(a0)
-	btst.b #3,bitsPlanePixelMask.l
-	beq.b .done
+	btst.b #3,gPointColorBits.l
+	beq.b DrawMaskedPlanePixel\.done
 	bset.b d0,$6000(a0)
-.done:
+DrawMaskedPlanePixel\.done:
 	rts
 	dc.b $4E,$75
-    ; Order endpoint WORDs; draw a column through four-plane clear/set operations. For ordinary ordered bounds, body-first loop draws max(1,end-start) rows; endpoint is separate.
+    ; Order endpoint WORDs; clear/set all four planes from stem color bits. Body-first loop draws max(1,end-start) rows for ordinary ordered bounds; endpoint uses separate point color.
 DrawContactInstrumentVerticalStem:
 	movem.l d0-d7/a0,-(a7)
 	lea.l BasePlaneBuffer.l,a0
@@ -7140,22 +7141,22 @@ abs_0_0000D252:
 	andi.w #7,d0
 abs_0_0000D26C:
 	bclr.b d0,(a0)
-	btst.b #0,gContactInstrumentStemPlaneMask.l
+	btst.b #0,gContactInstrumentStemColorBits.l
 	beq.b abs_0_0000D27A
 	bset.b d0,(a0)
 abs_0_0000D27A:
 	bclr.b d0,$2000(a0)
-	btst.b #1,gContactInstrumentStemPlaneMask.l
+	btst.b #1,gContactInstrumentStemColorBits.l
 	beq.b abs_0_0000D28C
 	bset.b d0,$2000(a0)
 abs_0_0000D28C:
 	bclr.b d0,$4000(a0)
-	btst.b #2,gContactInstrumentStemPlaneMask.l
+	btst.b #2,gContactInstrumentStemColorBits.l
 	beq.b abs_0_0000D29E
 	bset.b d0,$4000(a0)
 abs_0_0000D29E:
 	bclr.b d0,$6000(a0)
-	btst.b #3,gContactInstrumentStemPlaneMask.l
+	btst.b #3,gContactInstrumentStemColorBits.l
 	beq.b abs_0_0000D2B0
 	bset.b d0,$6000(a0)
 abs_0_0000D2B0:
@@ -7166,14 +7167,16 @@ abs_0_0000D2B0:
 abs_0_0000D2BA:
 	movem.l (a7)+,d0-d7/a0
 	rts
-gContactInstrumentStemPlaneMask:
+    ; BYTE color for the vertical stem; all four plane bits are cleared/set. The separate endpoint uses gPointColorBits. The following byte is outside this one-byte owner.
+gContactInstrumentStemColorBits:
 	dc.b $00	; opaque_data
 	dc.b $00	; opaque_data
 gContactInstrumentRowCount:
 	dc.w $0000
 	dc.w $0000
 	dc.w $0000
-bitsPlanePixelMask:
+    ; Low four BYTE bits choose the point color: the kernel clears each plane bit before optional set. This is not a write-enable mask; clipping is supplied only by the wrapper.
+gPointColorBits:
 	dc.b $00	; opaque_data
 	dc.b $00,$00,$06,$FF,$FF,$00,$04,$FF,$FF,$00,$02,$FF,$FF,$00,$00,$FF	; opaque_data
 	dc.b $FF
@@ -7183,7 +7186,7 @@ encounterIndicatorWords_sharedGlyphIndex:
 	dc.w $0099	; sharedGlyphIndex
 gContactInstrumentStateByteOffset:
 	dc.w $0000
-gContactInstrumentFlashMaskWord:
+gContactInstrumentFlashColorWord:
 	dc.w $0900
 contactInstrumentViewRecords:
 	dc.w $0000	; view0
@@ -13487,7 +13490,7 @@ abs_0_00014F74:
 	jsr RandomWordMaybe.l
 	andi.w #3,d0
 	addq.w #1,d0
-	move.b d0,bitsPlanePixelMask2.l
+	move.b d0,gClippedPointColorWord.l
 	jsr RandomWordMaybe.l
 	andi.w #63,d0
 	subi.w #32,d0
@@ -13498,10 +13501,10 @@ abs_0_00014F74:
 	subi.w #32,d0
 	add.w gProjectionScreenX.l,d0
 	move.w d2,d1
-	jsr DrawMaskedPlanePixel_Mask2.l
+	jsr DrawClippedColoredPointFourPlanes.l
 	dbf.w d7,abs_0_00014F74
 	move.w #$1F,d7
-	move.b #$E,bitsPlanePixelMask2.l
+	move.b #$E,gClippedPointColorWord.l
 abs_0_00014FC8:
 	jsr RandomWordMaybe.l
 	andi.w #7,d0
@@ -13513,7 +13516,7 @@ abs_0_00014FC8:
 	subi.w #4,d0
 	add.w gProjectionScreenX.l,d0
 	move.w d2,d1
-	jsr DrawMaskedPlanePixel_Mask2.l
+	jsr DrawClippedColoredPointFourPlanes.l
 	dbf.w d7,abs_0_00014FC8
 	movem.l (a7)+,d0-d7/a0-a6
 	move.w projectedBurstControl_step.l,d0
@@ -17103,20 +17106,22 @@ Draw4BitplanePixel:
 	bset.b d1,$6000(a0)
 .skip:
 	rts
-DrawMaskedPlanePixel_Mask2:
+    ; Signed WORD clip: X=27..294, Y=16..127. Only an accepted point copies the pending first BYTE to the active color and tail-calls the four-plane kernel; rejection leaves it unchanged.
+DrawClippedColoredPointFourPlanes:
 	cmp.w #$80,d1
-	bge.b .exit
+	bge.b DrawMaskedPlanePixel_Mask2\.exit
 	cmp.w #$F,d1
-	ble.b .exit
+	ble.b DrawMaskedPlanePixel_Mask2\.exit
 	cmp.w #$127,d0
-	bge.b .exit
+	bge.b DrawMaskedPlanePixel_Mask2\.exit
 	cmp.w #$1A,d0
-	ble.b .exit
-	move.b bitsPlanePixelMask2.l,bitsPlanePixelMask.l
-	jmp DrawMaskedPlanePixel.l
-.exit:
+	ble.b DrawMaskedPlanePixel_Mask2\.exit
+	move.b gClippedPointColorWord.l,gPointColorBits.l
+	jmp DrawColoredPointFourPlanes.l
+DrawMaskedPlanePixel_Mask2\.exit:
 	rts
-bitsPlanePixelMask2:
+    ; BYTE producers and clipped reader use the first/high BYTE of this retained WORD. Its low BYTE is not part of the proved color contract; do not split the imported WORD or assume constness.
+gClippedPointColorWord:
 	dc.w $0000
     ; Consumes D0+1 face records: WORD style index, vertex count, then WORD byte offsets into projected records. Collects screen XY and calls the rasterizer; records advance by 4+2*count bytes.
 DrawProjectedPolygonFaces:
@@ -21219,9 +21224,9 @@ abs_0_0001DB34:
 	move.w d4,ProjectedVertexRecord_z(a4)
 	jsr NextProceduralValue.l
 	andi.w #15,d0
-	move.b d0,bitsPlanePixelMask2.l
+	move.b d0,gClippedPointColorWord.l
 	bne.b abs_0_0001DB7E
-	move.b #$F,bitsPlanePixelMask2.l
+	move.b #$F,gClippedPointColorWord.l
 abs_0_0001DB7E:
 	movem.l d7/a3-a6,-(a7)
 	moveq.l #0,d0
@@ -21231,7 +21236,7 @@ abs_0_0001DB7E:
 	move.w d0,(a3)
 	move.w gProjectionScreenY.l,d1
 	move.w d1,$0002(a3)
-	jsr DrawMaskedPlanePixel_Mask2.l
+	jsr DrawClippedColoredPointFourPlanes.l
 	movem.l (a7)+,d7/a3-a6
 	addq.w #4,a3
 	dbf.w d7,GalaxyMapProjectSystemPoint
