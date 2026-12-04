@@ -16936,7 +16936,7 @@ DeadFunc_19418:
 tDeadFunc_19418:
 	dcb.w $141,$0000
     ; D0w,D1w,D2w,D3w
-    ; Screen WORD endpoints are D0/D1 and D2/D3. Inclusive bounds are X=26..295, Y=16..127. This helper returns D7=0 on acceptance and -1 on common-side rejection; it may exchange the endpoints.
+    ; Screen WORD endpoints are D0/D1 and D2/D3. Signed inclusive bounds: X=26..295, Y=16..127. D7=0 accepts; -1 rejects a common side. The helper may exchange endpoints.
 ClipLine_X26To295_Y16To127:
 	moveq.l #0,d7
 	moveq.l #0,d6

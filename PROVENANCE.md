@@ -255,3 +255,20 @@ the rebuilt IPF equals the authenticated original. All 37 INCBINs, other
 exports, previous types and journal prefixes are preserved. Only the standard
 seven-SDK-INCLUDE normalization is applied to this listing. No new game or
 emulator run, original media, opaque payload, state or capture is published.
+
+
+## FOFT signed line-clipper contract
+
+The main listing was regenerated from ordinary scoped Restore at framework
+commit [e483642d7c4dacec703c20b8018c8ea3758560c7](https://github.com/rmtew/amiga-reversing2/commit/e483642d7c4dacec703c20b8018c8ea3758560c7).
+One existing authored comment now explicitly states the signed inclusive
+screen bounds and the established endpoint/D7 return contract. Its source
+point, authorship identity and all other annotations are preserved. This is
+an original-source clarification, not a behavior change.
+
+The new member revision `01fc3b92558af6c7d9c99cbf81d683db39d583374eb889c8e4908e78f6e64686` passed independent native package
+regeneration, native and vasm assembly and all four direct plus one embedded
+placements. Rebuilt media independently re-decodes and equals the authenticated
+original. All 37 INCBINs and other member sources are unchanged. The standard
+seven-SDK-INCLUDE normalization is the only export transformation. No game or
+emulator was run and no media, ROM, raw state or capture is published.
