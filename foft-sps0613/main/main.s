@@ -35542,7 +35542,7 @@ BuildPackedObjectViewRecords:
 	subq.w #1,d7
 	moveq.l #14,d1
 	moveq.l #0,d4
-    ; State +12 is a marker; zero prepares a normal view, F0F0 is copied to view +10, and other nonzero markers reject the row. Preserve the separate special-marker behavior.
+    ; Zero prepares a view; F0F0 copies to view+10; FFFF/other markers reject. Rejection changes the stacked returned view count, not gObjectStateCount or physical state storage.
 ObjectViewScanState:
 	move.w $000C(a0),d0
 	beq.b BuildPackedObjectViewRecords\.prepare_view
@@ -38659,7 +38659,7 @@ abs_0_0002DDA0:
 	move.w gBodyViewOrigin2.l,(a6)+
 	clr.w (a6)+
 	move.w #$5,(a6)+
-    ; Fusion type5 stores this model entry in state +16. The generic entry-6 header and preceding launch-header span are distinct; runtime count/dispatch remain unobserved for Fusion.
+    ; Append selects live count, without an expired-slot search. Model 29D3C has distinct entry-6/launch headers. The Fusion call is sampled; count bounds and future row lifetime remain unproved.
 	move.l #DrawFusionPointCloud,(a6)
 	addq.w #1,gObjectStateCount.l
 	lea.l objectOrientationRecords.l,a6
@@ -39382,7 +39382,7 @@ abs_0_0002E708:
 	move.w #$64,d0
 abs_0_0002E72A:
 	move.w d0,gFusionGunCharge.l
-    ; Fusion lifetime expiration clears timer/active and marks the saved address before the later active test. This is the original order, not proof that the saved receiver is currently valid.
+    ; Expiry clears timer/active, retains pointer/count and marks saved row +12 FFFF before active test. View rejection and motion skipping do not compact state storage or free the saved slot.
 	subq.w #1,fusionProjectileTracker_lifetime.l
 	bpl.w abs_0_0002E752
 	clr.w fusionProjectileTracker_lifetime.l

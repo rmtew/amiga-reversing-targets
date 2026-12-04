@@ -378,3 +378,24 @@ a shared main-owner slice. All 37 INCBINs and other member sources are unchanged
 The export applies only the established seven-SDK-INCLUDE normalization.
 No ROM, original/rebuilt media, raw state or trace is included. Live Fusion
 count/dispatch, complete callback/IRQ alias bounds and visibility remain open.
+
+
+## FOFT marked-state and tracker storage ownership
+
+The main listing was regenerated through scoped Restore at
+[c5e57ccb6666e4fc1d86e4b7a7a029194296ac03](https://github.com/rmtew/amiga-reversing2/commit/c5e57ccb6666e4fc1d86e4b7a7a029194296ac03).
+Three existing comments now distinguish Fusion active/timer fields, a marked
+state row, the returned view count and the physical state prefix. Ordinary
+view rejection and motion skipping do not compact or free that state slot;
+a subsequent append indexes the current global count. The prior Fusion
+launch/call observation is acknowledged without claiming global lifetimes.
+
+Only these comment texts change. Prior journals, comment authorship, all
+noncomment source and the 37 INCBINs are unchanged. Member revision
+`81c21760ae28ba05562f0584029fa9184cc1d171ab4b3105a8deadcad898c2cb` passed independent deterministic native regeneration,
+native and vasm byte identity, all four direct plus one embedded disk
+placements and independent re-decode. The rebuilt private template-backed
+media is byte-identical to the original. No post-expiry checkpoint was retained,
+so no new emulator run or live compaction/reuse proof is claimed. The standard
+seven-SDK-INCLUDE normalization is the only export transformation. No media,
+ROM, raw state or captures are published.
