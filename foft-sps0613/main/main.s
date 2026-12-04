@@ -35986,54 +35986,55 @@ abs_0_0002AD22:
 	move.w #$F,$000C(a4)
 	move.w d0,d1
 	cmp.w $0000(a1),d1
-	bne.b abs_0_0002AD58
+	bne.b ObjectMotionStepFirstGateAngle
 	ori.w #240,$000C(a4)
-	bra.w abs_0_0002AD8C
-abs_0_0002AD58:
+	bra.w ObjectMotionCheckSecondGateAngle
+    ; Action+12 starts 000F. First-angle subtract does not OR 00F0 on arrival; equal/add arms do. Second-angle readiness adds FF00. FFFF here is readiness, unlike the state inactive marker.
+ObjectMotionStepFirstGateAngle:
 	move.w $0006(a1),d2
 	sub.w $0000(a1),d1
-	bpl.b abs_0_0002AD76
+	bpl.b ObjectMotionCheckFirstPositiveStep
 	neg.w d1
 	cmp.w d2,d1
-	bgt.b abs_0_0002AD6A
+	bgt.b ObjectMotionSubtractFirstGateStep
 	move.w d1,d2
-abs_0_0002AD6A:
+ObjectMotionSubtractFirstGateStep:
 	sub.w d2,$0000(a1)
 	andi.w #511,$0000(a1)
-	bra.b abs_0_0002AD8C
-abs_0_0002AD76:
+	bra.b ObjectMotionCheckSecondGateAngle
+ObjectMotionCheckFirstPositiveStep:
 	cmp.w d2,d1
-	bgt.b abs_0_0002AD82
+	bgt.b ObjectMotionAddFirstGateStep
 	ori.w #240,$000C(a4)
 	move.w d1,d2
-abs_0_0002AD82:
+ObjectMotionAddFirstGateStep:
 	add.w d2,$0000(a1)
 	andi.w #511,$0000(a1)
-abs_0_0002AD8C:
+ObjectMotionCheckSecondGateAngle:
 	move.w d5,d1
 	cmp.w $0002(a1),d1
-	bne.b abs_0_0002AD9C
+	bne.b ObjectMotionStepSecondGateAngle
 	ori.w #65280,$000C(a4)
 	bra.b ObjectMotionApplyOrientationMovement
-abs_0_0002AD9C:
+ObjectMotionStepSecondGateAngle:
 	move.w $0006(a1),d2
 	sub.w $0002(a1),d1
-	bpl.b abs_0_0002ADC0
+	bpl.b ObjectMotionCheckSecondPositiveStep
 	neg.w d1
 	cmp.w d2,d1
-	bgt.b abs_0_0002ADB4
+	bgt.b ObjectMotionSubtractSecondGateStep
 	ori.w #65280,$000C(a4)
 	move.w d1,d2
-abs_0_0002ADB4:
+ObjectMotionSubtractSecondGateStep:
 	sub.w d2,$0002(a1)
 	andi.w #511,$0002(a1)
 	bra.b ObjectMotionApplyOrientationMovement
-abs_0_0002ADC0:
+ObjectMotionCheckSecondPositiveStep:
 	cmp.w d2,d1
-	bgt.b abs_0_0002ADCC
+	bgt.b ObjectMotionAddSecondGateStep
 	ori.w #65280,$000C(a4)
 	move.w d1,d2
-abs_0_0002ADCC:
+ObjectMotionAddSecondGateStep:
 	add.w d2,$0002(a1)
 	andi.w #511,$0002(a1)
 	bra.b ObjectMotionApplyOrientationMovement
@@ -39636,7 +39637,7 @@ UpdateNearbyObjectActions:
 	beq.w .check_action_state
 	cmp.w #$3,d1
 	bne.w .advance_object
-    ; This path requires action +12 equal FFFF and nonzero packed WORD +14 before proximity/effect tests. Typed fields preserve these gates without proving every writer or action meaning.
+    ; Action+12 FFFF enables this check, unlike state+12 FFFF. Steering builds 000F/00F0/FF00; Fusion category10/12 can force FFFF. Packed+14, state/category and later gates still apply.
 .check_action_state:
 	move.w $000C(a2),d1
 	cmp.w #$FFFF,d1

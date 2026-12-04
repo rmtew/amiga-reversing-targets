@@ -419,3 +419,23 @@ all four direct plus one embedded placement, independent re-decode and a private
 original-identical IPF template rebuild. The standard seven-SDK-INCLUDE
 normalization is the only export transformation. No emulator was run, and no
 media, ROM, raw capture or checkpoint is published.
+
+
+## FOFT steering readiness and action consumer
+
+The main listing was regenerated through scoped Restore at
+[fa3e9f181145851a834bcf6c39d698d8c1c794dd](https://github.com/rmtew/amiga-reversing2/commit/fa3e9f181145851a834bcf6c39d698d8c1c794dd).
+Eight existing branch labels and one authored comment now expose the Fusion
+proximity comparison, advancing cursor, fixed first-state category receiver,
+D6-indexed action selection and conditional bookkeeping state. WORD arithmetic
+and the original receiver distinctions are preserved; this is static source
+reconstruction, not a new proximity-hit or compaction witness.
+
+Original instruction/data text is unchanged after symbol substitution. No code
+entry, callback target, type or register seed was forced; prior journals and
+all 37 INCBIN assets remain unchanged. Revision `e36f1762b8bb2f18f7498e00e306f91fd7c854fe2978b05221b3d566c7e540b3` passes
+independent deterministic native regeneration, native/vasm byte identity,
+all four direct plus one embedded placement, independent re-decode and a private
+original-identical IPF template rebuild. The standard seven-SDK-INCLUDE
+normalization is the only export transformation. No emulator was run, and no
+media, ROM, raw capture or checkpoint is published.
