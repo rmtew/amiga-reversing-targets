@@ -439,3 +439,25 @@ all four direct plus one embedded placement, independent re-decode and a private
 original-identical IPF template rebuild. The standard seven-SDK-INCLUDE
 normalization is the only export transformation. No emulator was run, and no
 media, ROM, raw capture or checkpoint is published.
+
+
+## FOFT meteorite model receiver
+
+Canonical scoped Restore at
+[c1a143d47c10bdfdd1b639bd86cffedb4bbd4e79](https://github.com/rmtew/amiga-reversing2/commit/c1a143d47c10bdfdd1b639bd86cffedb4bbd4e79) reconstructs
+DrawMeteoriteModel: 186 instructions / 706 bytes at runtime $296FE. Recognized
+meteorite initialization supplies the state model pointer; this is static
+entry provenance, not a new live callback witness.
+
+The body reads and advances its entry-minus-twelve orientation WORDs, distinct
+from the generic entry-minus-six header, builds sixteen XYZ rows and tail-calls
+the shared polygon reader for twenty-one faces. The 224-byte face stream and
+six trailing bytes stay separate. Existing types, imported provenance and
+all 37 assets are preserved. The eight-record/count-plus-seven discrepancy and
+runtime callback/count/IRQ domains remain unaltered and unproved.
+
+Revision `563837a32b399325cf0f1ec7f1fd5f7d4bbd0347a53e032e499024b1b957cc9d` passed deterministic regeneration, independent
+native/vasm byte identity, all four direct plus one embedded disk placements,
+independent re-decode and original-identical private IPF rebuild. The export
+only applies the established seven-SDK-INCLUDE normalization. No emulator run,
+media, ROM, raw state or trace is included.
