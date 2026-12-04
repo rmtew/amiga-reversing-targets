@@ -600,3 +600,29 @@ native/vasm identity, four direct and one embedded placements, independent
 re-decode and original-identical IPF reconstruction pass. All 37 assets and other
 owner sources are unchanged. The seven-SDK-INCLUDE normalization remains the
 only export transformation; no media, raw states or captures are included.
+
+
+## FOFT navigation-state checkpoint
+
+Canonical Restore at
+[a62642292a3d12551a1a9f5e4a27d03d8cd65ca5](https://github.com/rmtew/amiga-reversing2/commit/a62642292a3d12551a1a9f5e4a27d03d8cd65ca5) names the
+saved LONG galaxy seed, stored layout candidate, existing coordinate-base pointer
+table and galactic-jump input/lock boundaries. Source contracts link the seed's
+$00010001 completion increment, ordered catalogue/destination refresh, map
+reference insertion, and the distinct reset/save/load and arrival consumers.
+Three already imported WORD spans now have bounded authored owners; owner names
+are metadata, not implicit renames of their existing assembly labels. Record
+bindings and those table-symbol renames remain explicit follow-up work.
+
+The original generator forces base selector 1. Source arithmetic reaches N=255
+at seed $007E007E and identifies an adjacent candidate/cache BYTE write; this is
+not a played route, functional consumer proof, gameplay bug claim or patch.
+No emulator replay, guest-state edit, game byte change or asset change was made.
+
+One collected subsystem freeze was accepted at revision `a0f1a1170e7dac4bb776ef9cda8c7c5b84b819585714ba8ffadd87b98ee1cb0a`.
+The independent final check proves deterministic regeneration, native/vasm
+identity for all independent owners, all four direct plus one embedded disk
+placements, independent re-decode of 287 sectors and an original-identical IPF.
+All 37 INCBIN assets and other member sources are unchanged. The existing
+seven-SDK-INCLUDE normalization is the only export transformation; original
+media, raw captures and private states are not included.

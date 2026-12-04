@@ -1942,6 +1942,7 @@ abs_0_00000CEE:
 	beq.b CheckNavigationSystemRefresh
 	bset.b #5,abs_0_0004E37E.l
 	jmp BeginHyperspaceCountdown.l
+    ; Catalogue refresh runs before destination refresh: bit 1 rebuilds triplets and sets bit 0; bit 0 commits destination state. A galactic completion requests both through this sequence.
 CheckNavigationSystemRefresh:
 	clr.w gHyperspaceRequested.l
 	btst.b #1,abs_0_0004E37C.l
@@ -2835,12 +2836,12 @@ gSelectedSystemActivationRequest:
 	dc.w $00B4,$0000,$0000,$0000
 abs_0_00001C08:
 	dc.w $0000
-    ; Rebuild coordinate triplets from the 4E380 seed. Bounded last index allows at most 256 three-BYTE records. Reset and successful load call this helper; it also updates current coordinates.
+    ; Take two procedural steps, then build N+1 triplets (N=101..255). Finish requests destination refresh and clears catalogue refresh. Reset, successful load and the main-loop refresh call this.
 RebuildSystemCoordinateCatalogue:
-	move.l abs_0_0004E380.l,d0
+	move.l gGalaxySeed.l,d0
 	jsr SeedProceduralSequenceAndNext.l
 	andi.w #7,d0
-	move.w d0,abs_0_0004E686.l
+	move.w d0,gCatalogueLayoutCandidate.l
 	jsr NextProceduralValue.l
 	andi.w #255,d0
 	cmp.w #$64,d0
@@ -2861,11 +2862,12 @@ RebuildSystemCoordinateCatalogue:
 	clr.l (a0)+
 	dbf.w d0,.clear_used_radii
 	rts
+    ; The loaded candidate is replaced by literal 1 before pointer selection. Six-byte base groups serve (N>>5)+1 generated triplets each; normal N never reads beyond base group 31.
 .select_triplets:
-	move.w abs_0_0004E686.l,d1
+	move.w gCatalogueLayoutCandidate.l,d1
 	moveq.l #1,d1
 	asl.w #2,d1
-	lea.l tableTripletPointers_1CD2.l,a1
+	lea.l systemCoordinateBaseSetPointers.l,a1
 	movea.l $0(a1,d1.w),a1
 	move.w d7,d6
 	lsr.w #5,d6
@@ -2892,7 +2894,7 @@ RebuildSystemCoordinateCatalogue:
 	dbf.w d5,.next_coordinate
 	addq.w #6,a1
 	bra.b .next_row
-tableTripletPointers_1CD2:
+systemCoordinateBaseSetPointers:
 	dc.l abs_0_00001DE0
 	dc.l abs_0_00001D1A
 	dc.l abs_0_00001EA6
@@ -2911,6 +2913,7 @@ tableTripletPointers_1CD2:
 	dc.l abs_0_00001DE0
 	dc.l abs_0_00001D1A
 	dc.l abs_0_00001EA6
+    ; Coordinate base set 1: 33 physical triples of WORD offsets. The generator forces this set; normal N uses at most its first 32 triples, each shared by (N>>5)+1 output coordinates.
 abs_0_00001D1A:
 	dc.w $000E,$0070,$0072,$0018,$0070,$005E,$002C,$0070
 	dc.w $004A,$0040,$0070,$0040,$0059,$0070,$0045,$006D
@@ -2972,7 +2975,7 @@ InitializeDestinationSystemState:
 	move.w d0,gCurrentSystemIndex.l
 	swap.w d0
 	move.w gDestinationSystemIndex.l,d0
-	move.l abs_0_0004E380.l,d1
+	move.l gGalaxySeed.l,d1
 	eor.l d1,d0
 	jsr SeedProceduralSequenceAndNext.l
 	jsr GenerateSystemNameGlyphs.l
@@ -4247,9 +4250,10 @@ BeginHyperspaceExitEffect:
 	tst.w gGalacticJumpLocked.l
 	bne.w CompleteGalacticJump
 	jmp MainFlightFrameLoop.l
+    ; After charging locked-course fuel, add $00010001 to the galaxy seed, request a catalogue rebuild, and debit 100 more fuel. Ordinary completion leaves this seed unchanged.
 CompleteGalacticJump:
 	clr.w gGalacticJumpLocked.l
-	addi.l #65537,abs_0_0004E380.l
+	addi.l #65537,gGalaxySeed.l
 	bset.b #1,abs_0_0004E37C.l
 	subi.w #100,playerVarFuel.l
 	jmp MainFlightFrameLoop.l
@@ -11100,7 +11104,7 @@ fMissionTakeMessageToSystem:
 	moveq.l #4,d0
 	moveq.l #45,d1
 	jsr MoveCursor.l
-	move.l abs_0_0004E380.l,d2
+	move.l gGalaxySeed.l,d2
 	andi.w #1023,d2
 	jsr DrawBase10Number.l
 	moveq.l #8,d0
@@ -11134,7 +11138,7 @@ fMissionProceedToSystem:
 	moveq.l #4,d0
 	moveq.l #45,d1
 	jsr MoveCursor.l
-	move.l abs_0_0004E380.l,d2
+	move.l gGalaxySeed.l,d2
 	andi.w #1023,d2
 	jsr DrawBase10Number.l
 	moveq.l #8,d0
@@ -11169,7 +11173,7 @@ fMissionPatrolSystem:
 	moveq.l #4,d0
 	moveq.l #45,d1
 	jsr MoveCursor.l
-	move.l abs_0_0004E380.l,d2
+	move.l gGalaxySeed.l,d2
 	andi.w #1023,d2
 	jsr DrawBase10Number.l
 	moveq.l #8,d0
@@ -11211,7 +11215,7 @@ fMissionEscortConvoyToSystem:
 	moveq.l #8,d0
 	moveq.l #45,d1
 	jsr MoveCursor.l
-	move.l abs_0_0004E380.l,d2
+	move.l gGalaxySeed.l,d2
 	andi.w #255,d2
 	jsr DrawBase10Number.l
 	bsr.w ChooseAndDisplayMissionCheckSystem
@@ -11244,7 +11248,7 @@ AssignConvoyRendezvousMission:
 	moveq.l #4,d0
 	moveq.l #45,d1
 	jsr MoveCursor.l
-	move.l abs_0_0004E380.l,d2
+	move.l gGalaxySeed.l,d2
 	andi.w #1023,d2
 	jsr DrawBase10Number.l
 	moveq.l #8,d0
@@ -11256,7 +11260,7 @@ AssignConvoyRendezvousMission:
 	moveq.l #4,d0
 	moveq.l #81,d1
 	jsr MoveCursor.l
-	move.l abs_0_0004E380.l,d2
+	move.l gGalaxySeed.l,d2
 	andi.w #1023,d2
 	jsr DrawBase10Number.l
 .choose_secondary:
@@ -11280,7 +11284,7 @@ AssignConvoyRendezvousMission:
 	move.w gMissionSecondarySystemIndex.l,d0
 	swap.w d0
 	move.w gMissionSecondarySystemIndex.l,d0
-	move.l abs_0_0004E380.l,d1
+	move.l gGalaxySeed.l,d1
 	eor.l d1,d0
 	jsr SeedProceduralSequenceAndNext.l
 	jsr GenerateSystemNameGlyphs.l
@@ -11319,7 +11323,7 @@ fMissionSearchForLostShip:
 	moveq.l #4,d0
 	moveq.l #45,d1
 	jsr MoveCursor.l
-	move.l abs_0_0004E380.l,d2
+	move.l gGalaxySeed.l,d2
 	andi.w #1023,d2
 	jsr DrawBase10Number.l
 	moveq.l #8,d0
@@ -11349,7 +11353,7 @@ fMissionInvestigateStrangeLosses:
 	moveq.l #4,d0
 	moveq.l #45,d1
 	jsr MoveCursor.l
-	move.l abs_0_0004E380.l,d2
+	move.l gGalaxySeed.l,d2
 	andi.w #1023,d2
 	jsr DrawBase10Number.l
 	moveq.l #8,d0
@@ -11380,7 +11384,7 @@ fMissionDestroyFaultySatellite:
 	moveq.l #4,d0
 	moveq.l #45,d1
 	jsr MoveCursor.l
-	move.l abs_0_0004E380.l,d2
+	move.l gGalaxySeed.l,d2
 	andi.w #1023,d2
 	jsr DrawBase10Number.l
 	moveq.l #8,d0
@@ -11410,7 +11414,7 @@ fMissionDestroyMeteorites:
 	moveq.l #4,d0
 	moveq.l #45,d1
 	jsr MoveCursor.l
-	move.l abs_0_0004E380.l,d2
+	move.l gGalaxySeed.l,d2
 	andi.w #1023,d2
 	jsr DrawBase10Number.l
 	moveq.l #8,d0
@@ -11441,7 +11445,7 @@ fMissionEvacuateCivilians:
 	moveq.l #4,d0
 	moveq.l #45,d1
 	jsr MoveCursor.l
-	move.l abs_0_0004E380.l,d2
+	move.l gGalaxySeed.l,d2
 	andi.w #1023,d2
 	jsr DrawBase10Number.l
 	moveq.l #8,d0
@@ -11453,7 +11457,7 @@ fMissionEvacuateCivilians:
 	moveq.l #4,d0
 	moveq.l #81,d1
 	jsr MoveCursor.l
-	move.l abs_0_0004E380.l,d2
+	move.l gGalaxySeed.l,d2
 	andi.w #1023,d2
 	jsr DrawBase10Number.l
     ; Mask a candidate, reduce by eight above the stored system limit and reject the current system. The secondary is not explicitly compared with the primary here.
@@ -11478,7 +11482,7 @@ fMissionEvacuateCivilians:
 	move.w gMissionSecondarySystemIndex.l,d0
 	swap.w d0
 	move.w gMissionSecondarySystemIndex.l,d0
-	move.l abs_0_0004E380.l,d1
+	move.l gGalaxySeed.l,d1
 	eor.l d1,d0
 	jsr SeedProceduralSequenceAndNext.l
 	jsr GenerateSystemNameGlyphs.l
@@ -11517,7 +11521,7 @@ fMissionDefendSystem:
 	moveq.l #4,d0
 	moveq.l #45,d1
 	jsr MoveCursor.l
-	move.l abs_0_0004E380.l,d2
+	move.l gGalaxySeed.l,d2
 	andi.w #1023,d2
 	jsr DrawBase10Number.l
 	moveq.l #8,d0
@@ -11559,7 +11563,7 @@ fMissionSeekDestroyAlien:
 	moveq.l #4,d0
 	moveq.l #45,d1
 	jsr MoveCursor.l
-	move.l abs_0_0004E380.l,d2
+	move.l gGalaxySeed.l,d2
 	andi.w #1023,d2
 	jsr DrawBase10Number.l
 	moveq.l #8,d0
@@ -11613,7 +11617,7 @@ fMissionInterceptHostiles:
 	moveq.l #4,d0
 	moveq.l #45,d1
 	jsr MoveCursor.l
-	move.l abs_0_0004E380.l,d2
+	move.l gGalaxySeed.l,d2
 	andi.w #1023,d2
 	jsr DrawBase10Number.l
 	moveq.l #8,d0
@@ -11642,7 +11646,7 @@ fMissionEscortVIPToSystem:
 	moveq.l #4,d0
 	moveq.l #45,d1
 	jsr MoveCursor.l
-	move.l abs_0_0004E380.l,d2
+	move.l gGalaxySeed.l,d2
 	andi.w #1023,d2
 	jsr DrawBase10Number.l
 	moveq.l #8,d0
@@ -11672,7 +11676,7 @@ fMissionSearchForPirateBase:
 	moveq.l #4,d0
 	moveq.l #45,d1
 	jsr MoveCursor.l
-	move.l abs_0_0004E380.l,d2
+	move.l gGalaxySeed.l,d2
 	andi.w #1023,d2
 	jsr DrawBase10Number.l
 	moveq.l #8,d0
@@ -11719,7 +11723,7 @@ ChooseAndDisplayMissionCheckSystem:
 	move.w gMissionCheckSystemIndex.l,d0
 	swap.w d0
 	move.w gMissionCheckSystemIndex.l,d0
-	move.l abs_0_0004E380.l,d1
+	move.l gGalaxySeed.l,d1
 	eor.l d1,d0
 	jsr SeedProceduralSequenceAndNext.l
 	jsr GenerateSystemNameGlyphs.l
@@ -21215,7 +21219,7 @@ abs_0_0001D9E2:
 	move.w gGalaxyMapSelectedSystemIndex(pc),d0
 	swap.w d0
 	move.w gGalaxyMapSelectedSystemIndex(pc),d0
-	move.l abs_0_0004E380.l,d1
+	move.l gGalaxySeed.l,d1
 	eor.l d1,d0
 	bsr.w GenerateSystemDetailState
 	st.b gGalaxyMapHasSelection.l
@@ -21224,7 +21228,7 @@ abs_0_0001DA04:
 	jsr WaitIrqAndPresentDrawBuffer.l
     ; Reload nine map-owned WORDs, rotate/clamp, retain the result, and derive scale terms. The later inverse-row helper changes shared orientation without refreshing those terms.
 GalaxyMapBeginFrame:
-	move.l abs_0_0004E380.l,gProceduralSequenceState.l
+	move.l gGalaxySeed.l,gProceduralSequenceState.l
 	jsr ClearViewRectangleFourPlanes.l
 	move.l galaxyMapTransformWords.l,viewOrientationWords.l
 	move.l galaxyMapTransformWords_m02.l,viewOrientationWords_m02.l
@@ -21373,7 +21377,7 @@ GalaxyMapMatchCursor:
 	move.w d6,d0
 	swap.w d0
 	move.w d6,d0
-	move.l abs_0_0004E380.l,d1
+	move.l gGalaxySeed.l,d1
 	eor.l d1,d0
 	bsr.w GenerateSystemDetailState
 	st.b abs_0_0001FD4C.l
@@ -21400,7 +21404,7 @@ GalaxyMapDrawSelectedSystem:
 	moveq.l #18,d5
 	moveq.l #29,d4
 	jsr DrawFiveRowGlyphRun.l
-	move.l abs_0_0004E380.l,d0
+	move.l gGalaxySeed.l,d0
 	andi.l #1023,d0
 	jsr PrepareSignedWordFiveRowGlyphOffsets.l
 	moveq.l #11,d6
@@ -21567,7 +21571,7 @@ GalaxyMapFinishFrameAndReadKeys:
 	moveq.l #35,d5
 	moveq.l #20,d4
 	jsr DrawFiveRowGlyphRun.l
-	move.l abs_0_0004E380.l,d0
+	move.l gGalaxySeed.l,d0
 	andi.l #1023,d0
 	jsr PrepareSignedWordFiveRowGlyphOffsets.l
 	lea.l fiveRowNumberDigitOffsets.l,a5
@@ -21598,7 +21602,7 @@ GalaxyMapFinishFrameAndReadKeys:
 	jsr UpdateViewStateAndDrawOverlays.l
 	lea.l bufferKeyboardState.l,a0
 	tst.w $004C(a0)
-	bne.b abs_0_0001E09A
+	bne.b GalaxyMapCheckGalacticJumpKey
 	move.w gMissionCheckSystemIndex.l,d0
 	move.w d0,gGalaxyMapSelectedSystemIndex.l
 	lea.l galaxyMapProjectedSystemPoints.l,a6
@@ -21628,7 +21632,7 @@ abs_0_0001E080:
 	subi.w #8,gGalaxyMapCursorX.l
 	subi.w #8,gGalaxyMapCursorY.l
 	bra.w GalaxyMapCheckCloseKey
-abs_0_0001E09A:
+GalaxyMapCheckGalacticJumpKey:
 	tst.w $0044(a0)
 	bne.w GalaxyMapCheckCloseKey
 	cmpi.w #100,gDriveCourseRange.l
@@ -21637,13 +21641,14 @@ abs_0_0001E09A:
 	bra.w GalaxyMapCheckCloseKey
 abs_0_0001E0BA:
 	cmpi.w #100,playerVarFuel.l
-	bge.b abs_0_0001E0F0
+	bge.b GalaxyMapLockGalacticJump
 	move.w #$64,gGalaxyMapFuelWarningCountdown.l
 	bra.w GalaxyMapCheckCloseKey
 glyphMapInsufficientFuel:
 	dc.w $005A,$0073,$008C,$0096,$004B,$004B,$005A,$003C
 	dc.w $0046,$0073,$0091,$00B4,$004B,$0096,$0046,$0069
-abs_0_0001E0F0:
+    ; Latch galactic and course lock; set the displayed selected range to 100. This branch does not update destination index or locked-course fuel cost; those remain separate state.
+GalaxyMapLockGalacticJump:
 	st.b gGalacticJumpLocked.l
 	st.b gCourseLocked.l
 	move.w #$64,gGalaxyMapSelectedRange.l
@@ -21831,7 +21836,7 @@ ShowSelectedSystemDetailView:
 	move.w gGalaxyMapSelectedSystemIndex.l,d0
 	swap.w d0
 	move.w gGalaxyMapSelectedSystemIndex.l,d0
-	move.l abs_0_0004E380.l,d1
+	move.l gGalaxySeed.l,d1
 	eor.l d1,d0
 	bsr.w GenerateSystemDetailState
     ; This map branch presents, toggles the selector again, then clears and builds its detail view. Keep that extra toggle distinct from the ordinary map-frame entry.
@@ -22563,7 +22568,7 @@ abs_0_0001F37C:
 	move.w gCurrentSystemIndex.l,d0
 	swap.w d0
 	move.w gCurrentSystemIndex.l,d0
-	move.l abs_0_0004E380.l,d1
+	move.l gGalaxySeed.l,d1
 	eor.l d1,d0
 	jsr GenerateSystemDetailState.l
 	moveq.l #0,d0
@@ -22596,7 +22601,7 @@ abs_0_0001F37C:
 	move.w #$12,d5
 	move.w #$1D,d4
 	jsr DrawFiveRowGlyphRun.l
-	move.l abs_0_0004E380.l,d0
+	move.l gGalaxySeed.l,d0
 	andi.l #1023,d0
 	jsr PrepareSignedWordFiveRowGlyphOffsets.l
 	move.w #$B,d6
@@ -35251,7 +35256,7 @@ InitializeSystemEncounterObjects:
 	move.w gCurrentSystemIndex.l,d0
 	swap.w d0
 	move.w gCurrentSystemIndex.l,d0
-	move.l abs_0_0004E380.l,d1
+	move.l gGalaxySeed.l,d1
 	eor.l d1,d0
 	jsr GenerateSystemDetailState.l
 	moveq.l #31,d0
@@ -41610,7 +41615,7 @@ GenerateStandardMarketState:
 	move.w gCurrentSystemIndex.l,d0
 	swap.w d0
 	move.w gCurrentSystemIndex.l,d0
-	move.l abs_0_0004E380.l,d1
+	move.l gGalaxySeed.l,d1
 	eor.l d1,d0
 	jsr GenerateSystemDetailState.l
 	lea.l gSystemStarportTypeIndex.l,a0
@@ -53441,7 +53446,7 @@ RunHartleyControlView:
 	move.w gCurrentSystemIndex.l,d0
 	swap.w d0
 	move.w gCurrentSystemIndex.l,d0
-	move.l abs_0_0004E380.l,d1
+	move.l gGalaxySeed.l,d1
 	eor.l d1,d0
 	jsr GenerateSystemDetailState.l
 	jsr InitializeSceneryKindWindow.l
@@ -53458,7 +53463,7 @@ RunHartleyControlView:
 	move.w gCurrentSystemIndex.l,d0
 	swap.w d0
 	move.w gCurrentSystemIndex.l,d0
-	move.l abs_0_0004E380.l,d1
+	move.l gGalaxySeed.l,d1
 	eor.l d1,d0
 	jsr GenerateSystemDetailState.l
 	st.b gHartleyAutomaticTakeoffPending.l
@@ -59237,7 +59242,8 @@ abs_0_0004E37C:
 	dc.w $0000
 abs_0_0004E37E:
 	dc.b $00,$08
-abs_0_0004E380:
+    ; LONG galaxy seed: image/reset default 0, saved and loaded with game state. Galactic completion adds $00010001; system detail seeds XOR a duplicated system index with this value.
+gGalaxySeed:
 	dc.l $00000000
     ; Last valid coordinate index, also used to reduce mission-system candidates. The producer stores 101..255 on its normal path; externally loaded state is not assigned a new range invariant.
 gSystemCoordinateLastIndex:
@@ -59245,9 +59251,10 @@ gSystemCoordinateLastIndex:
     ; Capacity for 256 three-BYTE coordinate triplets, bounded by the following field at 4E686. The generator writes last-index plus one records; arrival reads selected-index times three.
 systemCoordinateTriplets:	; ARRAY SystemCoordinateTriplet[256]
 	dcb.b $300,$00
-abs_0_0004E686:
+    ; Stored first-step choice (AND 7); the generator then forces selector 1. At last index 255 the map reference overwrites this WORD. Reset and load rebuild it before the next normal map.
+gCatalogueLayoutCandidate:
 	dc.w $0000
-    ; Writes coordinate BYTEs at +0,+2,+4. Arrival reloads coordinates through the selected system index; no direct navigation reader is established. Bulk save/load copies are not excluded.
+    ; Course cache uses high BYTEs at +0,+2,+4. The N=255 map append can overwrite this first BYTE. Save/load include it; arrival uses catalogue plus destination index, not these cached bytes.
 gLockedCourseCoord0:
 	dc.w $0000
 gLockedCourseCoord1:

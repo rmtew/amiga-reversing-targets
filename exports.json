@@ -11,7 +11,7 @@
       "size": 489472,
       "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
       "qualification": "exact decoded program/member payload; not whole-media or emulator boot",
-      "source_framework_commit": "edc5ab3f8164ae01914d03f6368b01284bdc89cb"
+      "source_framework_commit": "a62642292a3d12551a1a9f5e4a27d03d8cd65ca5"
     },
     {
       "id": "foft-boot",
@@ -86,8 +86,8 @@
     {
       "path": "PROVENANCE.md",
       "kind": "provenance_and_notices",
-      "size": 40838,
-      "sha256": "e293d62464e5a2be8796d65be9f3bb721a6d0b1f1e6066526dd00df0bf7d7b5b"
+      "size": 42466,
+      "sha256": "ebb5857e515a082103dcac2681ae534391930866528bff3e7d257f977dda1098"
     },
     {
       "path": "README.md",
@@ -338,8 +338,8 @@
     {
       "path": "foft-sps0613/main/main.s",
       "kind": "generated_disassembly_source",
-      "size": 2225074,
-      "sha256": "bbd78372d938bc55d0179f0479e119928de07860587315c81013038b3325bff3"
+      "size": 2226358,
+      "sha256": "f15e9ad26679b4377e17a3bbcb4a9907cf0a81ea7652a65072d32ec8d1bdaa2e"
     },
     {
       "path": "foft-sps0613/main/platform/amiga-export-symbols.i",
