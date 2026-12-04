@@ -1609,6 +1609,20 @@ InterleavedPlaneWordRecord_plane2 RS.W 1
 InterleavedPlaneWordRecord_plane3 RS.W 1
 InterleavedPlaneWordRecord_SIZEOF EQU __RS
 
+; STRUCT TitleStageControlWords
+    RSRESET
+TitleStageControlWords_expandRoundGate RS.W 1
+TitleStageControlWords_objectSequenceGate RS.W 1
+TitleStageControlWords_leadTurnStarted RS.W 1
+TitleStageControlWords_counterTurnGate RS.W 1
+TitleStageControlWords_splitTurnGate RS.W 1
+TitleStageControlWords_lastShipGate RS.W 1
+TitleStageControlWords_returnTurnGate RS.W 1
+TitleStageControlWords_contractRoundGate RS.W 1
+TitleStageControlWords_captureBackgroundGate RS.W 1
+TitleStageControlWords_restoreBackgroundGate RS.W 1
+TitleStageControlWords_SIZEOF EQU __RS
+
 ADKF_CLRALL	EQU	$7FFF
 INTF_CLRALL	EQU	$7FFF
 _ciaa	EQU	$BFE001
@@ -1870,7 +1884,7 @@ textTimeStopped:
 abs_0_00000C10:
 	tst.w abs_0_0002CEAE.l
 	beq.b HandlePendingApproachTransition
-	jsr abs_0_0002BC7C.l
+	jsr RunTitlePresentationLoop.l
 	clr.w abs_0_0002BBD2.l
 	bra.w MainFlightFrameLoop
     ; Pending transition also checks a second flag and whether the stored cue code is DD. The alternate code records F0F0 before the later object path; retain ordering and all gates.
@@ -37229,7 +37243,7 @@ gLostShipDistressPresent:
     ; WORD byte-offset comparison limit, clamped to 0..31 and forced to 31 by the shared override at the check system. The reader compares the doubled random index, not an entry count.
 gEncounterModelOffsetLimit:
 	dc.w $0000
-abs_0_0002BC7C:
+RunTitlePresentationLoop:
 	addq.w #1,abs_0_0001B426.l
 	subq.w #2,abs_0_0001B428.l
 	st.b gTextScrollSuppressed.l
@@ -37237,30 +37251,31 @@ abs_0_0002BC7C:
 	st.b abs_0_0002CEAE.l
 	lea.l bufferKeyboardState.l,a0
 	tst.w $0072(a0)
-	bne.b abs_0_0002BCC6
+	bne.b TitleDispatchPresentationStage
 	clr.w abs_0_0002CEAE.l
 	jsr RebuildSystemCoordinateCatalogue.l
 	jsr InitializeDestinationSystemState.l
 	clr.w gTextAutoNewlineEnabled.l
 	clr.w gTextScrollSuppressed.l
 	rts
-abs_0_0002BCC6:
-	tst.w abs_0_0002CF12.l
+    ; Zero selects each stage gate; leadTurnStarted is the opposite latch. BYTE setters and WORD tests share these storage WORDs; keep their original width and polarity.
+TitleDispatchPresentationStage:
+	tst.w gTitleRestoreBackgroundGate.l
 	beq.w TitleRestoreBackgroundAndDrawObjects
-	tst.w abs_0_0002CF10.l
+	tst.w gTitleCaptureBackgroundGate.l
 	beq.w TitleIncreaseMapDepthAndCaptureBackground
-	tst.w abs_0_0002CF0E.l
+	tst.w gTitleContractRoundGate.l
 	beq.w TitleContractingRoundFrame
-	tst.w abs_0_0002CF00.l
+	tst.w gTitleExpandRoundGate.l
 	beq.w TitleExpandingRoundFrame
-	tst.w abs_0_0002CF02.l
+	tst.w gTitleObjectSequenceGate.l
 	beq.w TitleRoundObjectFrame
 	jsr abs_0_0002D41E.l
 	jsr GalaxyMapBeginFrame.l
 	jsr abs_0_0002D46E.l
 	subq.w #3,gGalaxyMapDepthOffset.l
 	bpl.w UpdateTitleScreen
-	clr.w abs_0_0002CF00.l
+	clr.w gTitleExpandRoundGate.l
 	move.w #$8364,gBodyViewOrigin2.l
 	clr.w gBodyViewOrigin0.l
 	clr.w gBodyViewOrigin1.l
@@ -37291,8 +37306,8 @@ TitleExpandingRoundFrame:
 	move.w $0016(a0),d0
 	cmp.w #$41,d0
 	ble.w UpdateTitleScreen
-	clr.w abs_0_0002CF02.l
-	st.b abs_0_0002CF00.l
+	clr.w gTitleObjectSequenceGate.l
+	st.b gTitleExpandRoundGate.l
 	lea.l objectStateStorage.l,a1
 	move.w flightLocalPositionWords.l,ObjectStateRecord_local0.w(a1)
 	move.w flightLocalPositionWords_position1.l,ObjectStateRecord_local1(a1)
@@ -37389,6 +37404,7 @@ TitleRoundObjectFrame:
 	jsr DispatchObjectStateActions.l
 	tst.w gTitleConnectionCopyFlag.l
 	beq.b abs_0_0002BFFE
+    ; Actions ran before temporary inclusion. Copy only row 0 XYZ into initialized row 4. Its paired count decrement is in the callback, so balance depends on actual invocation.
 	addq.w #1,gObjectStateCount.l
 	lea.l objectStateStorage.l,a4
 	move.l (a4),ObjectStateRecord_local0+4*ObjectStateRecord_SIZEOF(a4)	; operand 1: ObjectStateRecord_local0 at (a4)
@@ -37410,47 +37426,48 @@ abs_0_0002BFFE:
 abs_0_0002C046:
 	jsr DrawDepthOrderedObjectViews.l
 	tst.w projectedBurstControl_activeWord.l
-	beq.w abs_0_0002C05C
+	beq.w TitleAdvanceObjectSequence
 	jsr DrawAndAdvanceProjectedBurst.l
-abs_0_0002C05C:
+TitleAdvanceObjectSequence:
 	lea.l objectStateStorage.l,a0
-	tst.w abs_0_0002CF0C.l
-	beq.w abs_0_0002C21A
-	tst.w abs_0_0002CF0A.l
-	beq.w abs_0_0002C1CC
-	tst.w abs_0_0002CF08.l
-	beq.w abs_0_0002C178
-	tst.w abs_0_0002CF06.l
-	beq.w abs_0_0002C10C
-	tst.w abs_0_0002CF04.l
-	bne.b abs_0_0002C0A8
+	tst.w gTitleReturnTurnGate.l
+	beq.w TitleAdvanceReturnTurn
+	tst.w gTitleLastShipGate.l
+	beq.w TitleAdvanceLastShipExit
+	tst.w gTitleSplitTurnGate.l
+	beq.w TitleAdvanceSplitTurns
+	tst.w gTitleCounterTurnGate.l
+	beq.w TitleAdvanceCounterTurns
+	tst.w gTitleLeadTurnStarted.l
+	bne.b TitleAdvanceLeadShipTurn
+    ; Post-draw trigger: crossing signed Z=900 starts the lead turn and requests next-iteration row inclusion. It cannot add the line to the draw that has already finished.
 	move.w ObjectStateRecord_local2(a0),d0
 	cmp.w #$384,d0
-	ble.b abs_0_0002C0A8
-	st.b abs_0_0002CF04.l
+	ble.b TitleAdvanceLeadShipTurn
+	st.b gTitleLeadTurnStarted.l
 	st.b gTitleConnectionCopyFlag.l
-abs_0_0002C0A8:
-	tst.w abs_0_0002CF04.l
+TitleAdvanceLeadShipTurn:
+	tst.w gTitleLeadTurnStarted.l
 	beq.w UpdateTitleScreen
 	lea.l objectOrientationRecords.l,a0
 	addi.w #16,ObjectOrientationRecord_orientation1(a0)
 	andi.w #511,ObjectOrientationRecord_orientation1(a0)
 	move.w ObjectOrientationRecord_orientation1(a0),d0
 	cmp.w #$40,d0
-	bgt.w abs_0_0002C0DE
+	bgt.w TitleFinishLeadShipTurnIfWrapped
 	move.w #$C,gTitleConnectionSourceByteOffset.l
 	st.b gTitleConnectionCopyFlag.l
-abs_0_0002C0DE:
+TitleFinishLeadShipTurnIfWrapped:
 	lea.l objectOrientationRecords.l,a0
 	tst.w ObjectOrientationRecord_orientation1(a0)
 	bne.w UpdateTitleScreen
-	clr.w abs_0_0002CF06.l
+	clr.w gTitleCounterTurnGate.l
 	moveq.l #20,d0
 	jsr MarkObjectForRemovalAndBookkeep.l
 	move.w #$18,gTitleConnectionSourceByteOffset.l
 	st.b gTitleConnectionCopyFlag.l
 	bra.w UpdateTitleScreen
-abs_0_0002C10C:
+TitleAdvanceCounterTurns:
 	lea.l objectOrientationRecords.l,a0
 	addq.w #8,ObjectOrientationRecord_orientation0+3*ObjectOrientationRecord_SIZEOF(a0)
 	addq.w #8,ObjectOrientationRecord_orientation1+3*ObjectOrientationRecord_SIZEOF(a0)
@@ -37469,10 +37486,10 @@ abs_0_0002C10C:
 	move.w #$18,gTitleConnectionSourceByteOffset.l
 	st.b gTitleConnectionCopyFlag.l
 	jsr MarkObjectForRemovalAndBookkeep.l
-	st.b abs_0_0002CF06.l
-	clr.w abs_0_0002CF08.l
+	st.b gTitleCounterTurnGate.l
+	clr.w gTitleSplitTurnGate.l
 	bra.w UpdateTitleScreen
-abs_0_0002C178:
+TitleAdvanceSplitTurns:
 	lea.l objectOrientationRecords.l,a0
 	addi.w #9,ObjectOrientationRecord_orientation0+3*ObjectOrientationRecord_SIZEOF(a0)
 	addi.w #1,ObjectOrientationRecord_orientation0.w(a0)
@@ -37483,12 +37500,12 @@ abs_0_0002C178:
 	move.w ObjectOrientationRecord_orientation0+3*ObjectOrientationRecord_SIZEOF(a0),d0
 	cmp.w #$120,d0
 	bne.w UpdateTitleScreen
-	st.b abs_0_0002CF08.l
-	clr.w abs_0_0002CF0A.l
+	st.b gTitleSplitTurnGate.l
+	clr.w gTitleLastShipGate.l
 	move.w #$0,gTitleConnectionSourceByteOffset.l
 	st.b gTitleConnectionCopyFlag.l
 	bra.w UpdateTitleScreen
-abs_0_0002C1CC:
+TitleAdvanceLastShipExit:
 	lea.l objectOrientationRecords.l,a0
 	addq.w #8,ObjectOrientationRecord_orientation1(a0)
 	andi.w #511,ObjectOrientationRecord_orientation1(a0)
@@ -37501,17 +37518,17 @@ abs_0_0002C1CC:
 	move.w #$18,gTitleConnectionSourceByteOffset.l
 	st.b gTitleConnectionCopyFlag.l
 	jsr MarkObjectForRemovalAndBookkeep.l
-	st.b abs_0_0002CF0A.l
-	clr.w abs_0_0002CF0C.l
+	st.b gTitleLastShipGate.l
+	clr.w gTitleReturnTurnGate.l
 	bra.w UpdateTitleScreen
-abs_0_0002C21A:
+TitleAdvanceReturnTurn:
 	lea.l objectOrientationRecords.l,a0
 	addq.w #8,ObjectOrientationRecord_orientation1(a0)
 	addq.w #1,flightLocalPositionWords_position1.l
 	andi.w #511,ObjectOrientationRecord_orientation1(a0)
 	bne.w UpdateTitleScreen
-	st.b abs_0_0002CF0C.l
-	clr.w abs_0_0002CF0E.l
+	st.b gTitleReturnTurnGate.l
+	clr.w gTitleContractRoundGate.l
 	bra.w UpdateTitleScreen
 TitleContractingRoundFrame:
 	jsr ClearViewRectangleFourPlanes.l
@@ -37539,8 +37556,8 @@ abs_0_0002C2A8:
     ; Decrement scale after drawing and loop while nonnegative. At entry scale zero, the small helper still clamps local size to one before this decrement. No visible result is claimed.
 	subq.w #1,$0016(a0)
 	bpl.w UpdateTitleScreen
-	clr.w abs_0_0002CF10.l
-	st.b abs_0_0002CF0E.l
+	clr.w gTitleCaptureBackgroundGate.l
+	st.b gTitleContractRoundGate.l
 	bra.w UpdateTitleScreen
 TitleIncreaseMapDepthAndCaptureBackground:
 	jsr abs_0_0002D41E.l
@@ -37569,9 +37586,9 @@ TitleBackgroundCaptureWordColumn:
 	dbf.w d1,TitleBackgroundCaptureWordColumn
 	lea.l $0020(a0),a0
 	dbf.w d0,TitleBackgroundCaptureScanline
-	st.b abs_0_0002CF10.l
+	st.b gTitleCaptureBackgroundGate.l
 	clr.w flagTitleScreenInProgress.l
-	clr.w abs_0_0002CF12.l
+	clr.w gTitleRestoreBackgroundGate.l
 	bra.w UpdateTitleScreen
 TitleRestoreBackgroundAndDrawObjects:
 	jsr ClearViewRectangleFourPlanes.l
@@ -38017,26 +38034,26 @@ textPressSpaceToStart:
 	dc.w $006C
 	dc.b "Press SPACE to start",$00
 	dc.b $00	; opaque_data
-abs_0_0002CF00:
-	dc.w $FFFF
-abs_0_0002CF02:
-	dc.w $FFFF
-abs_0_0002CF04:
-	dc.w $0000
-abs_0_0002CF06:
-	dc.w $FFFF
-abs_0_0002CF08:
-	dc.w $FFFF
-abs_0_0002CF0A:
-	dc.w $FFFF
-abs_0_0002CF0C:
-	dc.w $FFFF
-abs_0_0002CF0E:
-	dc.w $FFFF
-abs_0_0002CF10:
-	dc.w $FFFF
-abs_0_0002CF12:
-	dc.w $FFFF
+gTitleExpandRoundGate:
+	dc.w $FFFF	; expandRoundGate
+gTitleObjectSequenceGate:
+	dc.w $FFFF	; objectSequenceGate
+gTitleLeadTurnStarted:
+	dc.w $0000	; leadTurnStarted
+gTitleCounterTurnGate:
+	dc.w $FFFF	; counterTurnGate
+gTitleSplitTurnGate:
+	dc.w $FFFF	; splitTurnGate
+gTitleLastShipGate:
+	dc.w $FFFF	; lastShipGate
+gTitleReturnTurnGate:
+	dc.w $FFFF	; returnTurnGate
+gTitleContractRoundGate:
+	dc.w $FFFF	; contractRoundGate
+gTitleCaptureBackgroundGate:
+	dc.w $FFFF	; captureBackgroundGate
+gTitleRestoreBackgroundGate:
+	dc.w $FFFF	; restoreBackgroundGate
 flagTitleScreenInProgress:
 	dc.w $FFFF
 abs_0_0002CF16:

@@ -468,7 +468,7 @@ media, ROM, raw state or trace is included.
 Canonical scoped Restore at
 [7bf43bd429a0320ef18bf137a1adcd034a65c08a](https://github.com/rmtew/amiga-reversing2/commit/7bf43bd429a0320ef18bf137a1adcd034a65c08a) reconstructs
 DrawTitlePointConnection: nineteen instructions / 88 bytes at runtime $29AA6.
-Its source-backed title row-3 model writer and copy-controlled saved points are
+Its source-backed title row-4 model writer and copy-controlled saved points are
 linked through reviewed source-global symbols and normal code admission.
 
 The callback reads two six-byte XYZ values after its body, not an orientation
@@ -507,3 +507,30 @@ independent re-decode and original-identical private IPF rebuild. All 37 INCBIN
 assets are unchanged. The established seven-SDK-INCLUDE normalization is the
 only export transformation. No original media, ROM, checkpoint or raw capture
 is published.
+
+
+## FOFT maintainable title control unit
+
+Canonical scoped Restore at
+[34dd93fa56d378a68d7103e79337e9a04d3229fa](https://github.com/rmtew/amiga-reversing2/commit/34dd93fa56d378a68d7103e79337e9a04d3229fa) gives the
+ten title control WORDs one 20-byte `TitleStageControlWords` record, names their
+nine zero-active gates and lead-turn latch, and distinguishes the callable title
+loop from eight branch-only state entries. Three intent comments explain mixed
+BYTE/WORD flag operations, post-draw threshold timing and temporary row 4/count
+lifetime. Existing object/orientation/view types are reused. No new executable
+entry, manual address reference, equate workaround, asset or game behavior is
+introduced.
+
+The human-maintainability baseline and ranked patch dependencies are recorded
+in the framework's existing FoFT source map. Declaration/byte counts are not
+completion percentages. The historical row-3 narrative above is corrected to
+physical row 4: setup initializes five physical rows but initially counts four;
+flagged inclusion activates the line row later.
+
+Revision `ee8004e977706f7bc6100a6d0e4ec4e574add8316c2b8b3c058827f5054ec096` passes deterministic regeneration, independent native
+and vasm identity, all four direct plus one embedded placements, independent
+re-decode and original-identical private IPF rebuild. All 37 INCBIN assets and
+other owner sources remain unchanged. The earlier natural title witness is
+bound to its executed preimage; this source pass did not rerun it or its failed
+checkpoint save. The seven-SDK-INCLUDE normalization remains the only export
+transformation. No original disk/ROM, new opaque input binary, state or raw capture is included in this change.
