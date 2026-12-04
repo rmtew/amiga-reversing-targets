@@ -461,3 +461,25 @@ native/vasm byte identity, all four direct plus one embedded disk placements,
 independent re-decode and original-identical private IPF rebuild. The export
 only applies the established seven-SDK-INCLUDE normalization. No emulator run,
 media, ROM, raw state or trace is included.
+
+
+## FOFT title saved-point connection
+
+Canonical scoped Restore at
+[7bf43bd429a0320ef18bf137a1adcd034a65c08a](https://github.com/rmtew/amiga-reversing2/commit/7bf43bd429a0320ef18bf137a1adcd034a65c08a) reconstructs
+DrawTitlePointConnection: nineteen instructions / 88 bytes at runtime $29AA6.
+Its source-backed title row-3 model writer and copy-controlled saved points are
+linked through reviewed source-global symbols and normal code admission.
+
+The callback reads two six-byte XYZ values after its body, not an orientation
+header, and populates two ten-byte projection rows before the clipped line
+call. Its direct flag clear and live-count subtraction preserve original WORD
+arithmetic. Point freshness, index/count balance, natural execution and visible
+output are not inferred. No authored comments, types, register values or assets
+were changed; all 37 INCBINs and previous annotations remain intact.
+
+Revision `be4e6008decf744fdc0ee469753e9ef71b8879dd7f883e89455bda1de0092f72` passed one independent final deterministic/native/vasm
+gate and all four direct plus one embedded placements, with independent re-decode
+and original-identical private IPF rebuild. The established seven-SDK-INCLUDE
+normalization is the only export transformation. No emulator run, original media,
+ROM, state or raw trace is included.

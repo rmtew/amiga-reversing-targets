@@ -34882,20 +34882,33 @@ abs_0_000299C0:
 	dc.b $00,$5A,$00,$64,$00,$14,$00,$0A,$00,$0B,$00,$04,$00,$50,$00,$5A
 	dc.b $00,$0A,$00,$00,$00,$0A,$00,$04,$00,$8C,$00,$50,$00,$00,$00,$3C
 	dc.b $00,$00,$00,$00,$00,$00
-abs_0_00029AA6:
-	dc.b $48,$E7,$FF,$FE,$42,$79,$00,$02,$CE,$B0,$53,$79,$00,$04,$F2,$18
-	dc.b $41,$F9,$00,$01,$5B,$D0,$43,$FA,$00,$40,$20,$91,$31,$69,$00,$04
-	dc.b $00,$04,$21,$69,$00,$06,$00,$0A,$31,$69,$00,$0A,$00,$0E,$70,$0A
-	dc.b $4E,$B9,$00,$00,$FD,$3E,$41,$F9,$00,$01,$5B,$D0,$30,$28,$00,$06
-	dc.b $32,$28,$00,$08,$34,$28,$00,$10,$36,$28,$00,$12,$4E,$B9,$00,$01
-	dc.b $91,$6E,$4C,$DF,$7F,$FF,$4E,$75
-abs_0_00029AFE:
+DrawTitlePointConnection:
+	movem.l d0-d7/a0-a6,-(a7)
+	clr.w gTitleConnectionCopyFlag.l
+	subq.w #1,gObjectStateCount.l
+	lea.l gProjectionInputX.l,a0
+	lea.l gTitleConnectionPoint0XY(pc),a1
+	move.l (a1),(a0)	; operand 2: ProjectedVertexRecord_x at (a0)
+	move.w $0004(a1),ProjectedVertexRecord_z(a0)
+	move.l $0006(a1),ProjectedVertexRecord_x+ProjectedVertexRecord_SIZEOF(a0)
+	move.w $000A(a1),ProjectedVertexRecord_z+ProjectedVertexRecord_SIZEOF(a0)
+	moveq.l #10,d0
+	jsr ProjectViewCoordinateRecords.l
+	lea.l gProjectionInputX.l,a0
+	move.w ProjectedVertexRecord_screenX(a0),d0
+	move.w ProjectedVertexRecord_screenY(a0),d1
+	move.w ProjectedVertexRecord_screenX+ProjectedVertexRecord_SIZEOF(a0),d2
+	move.w ProjectedVertexRecord_screenY+ProjectedVertexRecord_SIZEOF(a0),d3
+	jsr DrawClippedLineOnFourPlanes.l
+	movem.l (a7)+,d0-d7/a0-a6
+	rts
+gTitleConnectionPoint0XY:
 	dc.b $00,$00,$00,$00
-abs_0_00029B02:
+gTitleConnectionPoint0Z:
 	dc.w $0000
-abs_0_00029B04:
+gTitleConnectionPoint1XY:
 	dc.b $00,$00,$00,$00
-abs_0_00029B08:
+gTitleConnectionPoint1Z:
 	dc.w $0000
 droneModelReadAngleWords:
 	dc.w $0000	; orientation0
@@ -37334,7 +37347,7 @@ TitleExpandingRoundFrame:
 	move.w gBodyViewOrigin2.l,ObjectStateRecord_origin2(a1)
 	clr.w ObjectStateRecord_marker(a1)
 	move.w #$6,ObjectStateRecord_category(a1)
-	move.l #abs_0_00029AA6,ObjectStateRecord_modelAddress(a1)
+	move.l #DrawTitlePointConnection,ObjectStateRecord_modelAddress(a1)
 	lea.l objectOrientationRecords.l,a1
 	clr.l (a1)+	; operand 1: ObjectOrientationRecord_orientation0 at (a1)+
 	clr.w (a1)+	; operand 1: ObjectOrientationRecord_orientation2 at (a1)+
@@ -37366,7 +37379,7 @@ TitleRoundObjectFrame:
     ; Reuse current round scratch before object actions and packed-object drawing. The expansion/contraction entries reset shared Y before drawing; this phase does not.
 	jsr DrawRoundPrimitive.l
 	jsr DispatchObjectStateActions.l
-	tst.w abs_0_0002CEB0.l
+	tst.w gTitleConnectionCopyFlag.l
 	beq.b abs_0_0002BFFE
 	addq.w #1,gObjectStateCount.l
 	lea.l objectStateStorage.l,a4
@@ -37378,14 +37391,14 @@ abs_0_0002BFFE:
     ; Store the pre-cull count globally, then cull D7 before drawing. The multi-row draw restores from this global WORD, not its backup count; equality is not established by this caller.
 	move.w d7,gViewObjectCount.l
 	jsr TransformAndCullObjectViewRecords.l
-	tst.w abs_0_0002CEB0.l
+	tst.w gTitleConnectionCopyFlag.l
 	beq.b abs_0_0002C046
-	move.w abs_0_0002CEB2(pc),d0
+	move.w gTitleConnectionSourceByteOffset(pc),d0
 	lea.l viewObjectRecords.l,a4
-	move.l (a4),abs_0_00029AFE.l	; operand 1: PackedObjectViewRecord_x at (a4)
-	move.w PackedObjectViewRecord_z(a4),abs_0_00029B02.l
-	move.l $C(a4,d0.w),abs_0_00029B04.l
-	move.w $10(a4,d0.w),abs_0_00029B08.l
+	move.l (a4),gTitleConnectionPoint0XY.l	; operand 1: PackedObjectViewRecord_x at (a4)
+	move.w PackedObjectViewRecord_z(a4),gTitleConnectionPoint0Z.l
+	move.l $C(a4,d0.w),gTitleConnectionPoint1XY.l
+	move.w $10(a4,d0.w),gTitleConnectionPoint1Z.l
 abs_0_0002C046:
 	jsr DrawDepthOrderedObjectViews.l
 	tst.w projectedBurstControl_activeWord.l
@@ -37407,7 +37420,7 @@ abs_0_0002C05C:
 	cmp.w #$384,d0
 	ble.b abs_0_0002C0A8
 	st.b abs_0_0002CF04.l
-	st.b abs_0_0002CEB0.l
+	st.b gTitleConnectionCopyFlag.l
 abs_0_0002C0A8:
 	tst.w abs_0_0002CF04.l
 	beq.w UpdateTitleScreen
@@ -37417,8 +37430,8 @@ abs_0_0002C0A8:
 	move.w ObjectOrientationRecord_orientation1(a0),d0
 	cmp.w #$40,d0
 	bgt.w abs_0_0002C0DE
-	move.w #$C,abs_0_0002CEB2.l
-	st.b abs_0_0002CEB0.l
+	move.w #$C,gTitleConnectionSourceByteOffset.l
+	st.b gTitleConnectionCopyFlag.l
 abs_0_0002C0DE:
 	lea.l objectOrientationRecords.l,a0
 	tst.w ObjectOrientationRecord_orientation1(a0)
@@ -37426,8 +37439,8 @@ abs_0_0002C0DE:
 	clr.w abs_0_0002CF06.l
 	moveq.l #20,d0
 	jsr MarkObjectForRemovalAndBookkeep.l
-	move.w #$18,abs_0_0002CEB2.l
-	st.b abs_0_0002CEB0.l
+	move.w #$18,gTitleConnectionSourceByteOffset.l
+	st.b gTitleConnectionCopyFlag.l
 	bra.w UpdateTitleScreen
 abs_0_0002C10C:
 	lea.l objectOrientationRecords.l,a0
@@ -37445,8 +37458,8 @@ abs_0_0002C10C:
 	andi.w #511,ObjectOrientationRecord_orientation0+2*ObjectOrientationRecord_SIZEOF(a0)
 	bne.w UpdateTitleScreen
 	moveq.l #40,d0
-	move.w #$18,abs_0_0002CEB2.l
-	st.b abs_0_0002CEB0.l
+	move.w #$18,gTitleConnectionSourceByteOffset.l
+	st.b gTitleConnectionCopyFlag.l
 	jsr MarkObjectForRemovalAndBookkeep.l
 	st.b abs_0_0002CF06.l
 	clr.w abs_0_0002CF08.l
@@ -37464,8 +37477,8 @@ abs_0_0002C178:
 	bne.w UpdateTitleScreen
 	st.b abs_0_0002CF08.l
 	clr.w abs_0_0002CF0A.l
-	move.w #$0,abs_0_0002CEB2.l
-	st.b abs_0_0002CEB0.l
+	move.w #$0,gTitleConnectionSourceByteOffset.l
+	st.b gTitleConnectionCopyFlag.l
 	bra.w UpdateTitleScreen
 abs_0_0002C1CC:
 	lea.l objectOrientationRecords.l,a0
@@ -37477,8 +37490,8 @@ abs_0_0002C1CC:
 	cmp.w #$190,d0
 	bgt.w UpdateTitleScreen
 	moveq.l #60,d0
-	move.w #$18,abs_0_0002CEB2.l
-	st.b abs_0_0002CEB0.l
+	move.w #$18,gTitleConnectionSourceByteOffset.l
+	st.b gTitleConnectionCopyFlag.l
 	jsr MarkObjectForRemovalAndBookkeep.l
 	st.b abs_0_0002CF0A.l
 	clr.w abs_0_0002CF0C.l
@@ -37970,9 +37983,9 @@ sTitleFirstLine:
 	dc.b $00	; opaque_data
 abs_0_0002CEAE:
 	dc.w $0000
-abs_0_0002CEB0:
+gTitleConnectionCopyFlag:
 	dc.w $0000
-abs_0_0002CEB2:
+gTitleConnectionSourceByteOffset:
 	dc.w $0000
 	dc.w $FF6A
 	dc.w $FF6A
