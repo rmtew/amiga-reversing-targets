@@ -14986,7 +14986,7 @@ gPolygonBoundsMinX:
 	dc.w $0000
 gPolygonBoundsMaxX:
 	dc.w $0000
-    ; Branch-entry continuation: clips the copy rectangle, selects four BLTCON0 WORDs from style low bits and applies the temporary mask to four planes, followed by the original cleanup blit.
+    ; Branch-entry continuation: clip the rectangle; color low four bits select one eight-byte control row. Apply mask to four planes, then clean it. No pre-setup hardware-quiescence proof.
 BlitPolygonMaskToBitplanes:
 	move.w gPolygonBoundsMinY.l,d0
 	cmp.w #$F,d0
@@ -15080,16 +15080,72 @@ WaitPolygonBlitter:
 	bne.b WaitPolygonBlitter
 PolygonRasterReturn:
 	rts
-    ; Sixteen groups of four BLTCON0 WORDs, selected by (style & 15)*8 and consumed in plane order. All 128 bytes are covered; these are control words, not pointers.
-polygonPlaneBlitControls:	; ARRAY PolygonPlaneControls[16]
-	dc.w $0D0C,$0D0C,$0D0C,$0D0C,$0DFC,$0D0C,$0D0C,$0D0C
-	dc.w $0D0C,$0DFC,$0D0C,$0D0C,$0DFC,$0DFC,$0D0C,$0D0C
-	dc.w $0D0C,$0D0C,$0DFC,$0D0C,$0DFC,$0D0C,$0DFC,$0D0C
-	dc.w $0D0C,$0DFC,$0DFC,$0D0C,$0DFC,$0DFC,$0DFC,$0D0C
-	dc.w $0D0C,$0D0C,$0D0C,$0DFC,$0DFC,$0D0C,$0D0C,$0DFC
-	dc.w $0D0C,$0DFC,$0D0C,$0DFC,$0DFC,$0DFC,$0D0C,$0DFC
-	dc.w $0D0C,$0D0C,$0DFC,$0DFC,$0DFC,$0D0C,$0DFC,$0DFC
-	dc.w $0D0C,$0DFC,$0DFC,$0DFC,$0DFC,$0DFC,$0DFC,$0DFC
+    ; 16 color rows, four BLTCON0 WORDs each. A is mask, B is old destination: each plane preserves B outside A and replaces its color bit inside A. Initial controls ignore C; not pointers.
+polygonPlaneBlitControls:
+	dc.w $0D0C	; plane0Control
+	dc.w $0D0C	; plane1Control
+	dc.w $0D0C	; plane2Control
+	dc.w $0D0C	; plane3Control
+	dc.w $0DFC	; plane0Control
+	dc.w $0D0C	; plane1Control
+	dc.w $0D0C	; plane2Control
+	dc.w $0D0C	; plane3Control
+	dc.w $0D0C	; plane0Control
+	dc.w $0DFC	; plane1Control
+	dc.w $0D0C	; plane2Control
+	dc.w $0D0C	; plane3Control
+	dc.w $0DFC	; plane0Control
+	dc.w $0DFC	; plane1Control
+	dc.w $0D0C	; plane2Control
+	dc.w $0D0C	; plane3Control
+	dc.w $0D0C	; plane0Control
+	dc.w $0D0C	; plane1Control
+	dc.w $0DFC	; plane2Control
+	dc.w $0D0C	; plane3Control
+	dc.w $0DFC	; plane0Control
+	dc.w $0D0C	; plane1Control
+	dc.w $0DFC	; plane2Control
+	dc.w $0D0C	; plane3Control
+	dc.w $0D0C	; plane0Control
+	dc.w $0DFC	; plane1Control
+	dc.w $0DFC	; plane2Control
+	dc.w $0D0C	; plane3Control
+	dc.w $0DFC	; plane0Control
+	dc.w $0DFC	; plane1Control
+	dc.w $0DFC	; plane2Control
+	dc.w $0D0C	; plane3Control
+	dc.w $0D0C	; plane0Control
+	dc.w $0D0C	; plane1Control
+	dc.w $0D0C	; plane2Control
+	dc.w $0DFC	; plane3Control
+	dc.w $0DFC	; plane0Control
+	dc.w $0D0C	; plane1Control
+	dc.w $0D0C	; plane2Control
+	dc.w $0DFC	; plane3Control
+	dc.w $0D0C	; plane0Control
+	dc.w $0DFC	; plane1Control
+	dc.w $0D0C	; plane2Control
+	dc.w $0DFC	; plane3Control
+	dc.w $0DFC	; plane0Control
+	dc.w $0DFC	; plane1Control
+	dc.w $0D0C	; plane2Control
+	dc.w $0DFC	; plane3Control
+	dc.w $0D0C	; plane0Control
+	dc.w $0D0C	; plane1Control
+	dc.w $0DFC	; plane2Control
+	dc.w $0DFC	; plane3Control
+	dc.w $0DFC	; plane0Control
+	dc.w $0D0C	; plane1Control
+	dc.w $0DFC	; plane2Control
+	dc.w $0DFC	; plane3Control
+	dc.w $0D0C	; plane0Control
+	dc.w $0DFC	; plane1Control
+	dc.w $0DFC	; plane2Control
+	dc.w $0DFC	; plane3Control
+	dc.w $0DFC	; plane0Control
+	dc.w $0DFC	; plane1Control
+	dc.w $0DFC	; plane2Control
+	dc.w $0DFC	; plane3Control
     ; Fourteen-byte raster state: LONG mask-row pointer, WORD last/current Y, LONG destination base, WORD style. Scratch mask base is $16458; initial zero LONGs do not establish pointer targets.
 pPolygonMaskRow:
 	dc.l $00000000
@@ -15099,6 +15155,7 @@ gPolygonCurrentScanline:
 	dc.w $0000
 pPolygonDestinationBase:
 	dc.l $00000000
+    ; Raster-state +12 stores the mapped color WORD; direct paths also write 8 or 14. The blitter masks it to 15. This does not bound the earlier face-style lookup or prove palette visibility.
 gPolygonStyleWord:
 	dc.w $0000
 polygonScreenVertexPairs:	; ARRAY ScreenPointRecord[6]
@@ -17156,7 +17213,7 @@ DrawProjectedPolygonFaces:
 	move.w d2,-(a7)
 	move.w $0(a0,d2.w),d2
 	add.w d2,d2
-	move.w polygonStyleWords(pc,d2.w),gPolygonStyleWord.l
+	move.w polygonFaceStyleColorIndices(pc,d2.w),gPolygonStyleWord.l
 	move.w (a7)+,d2
 .collect_vertex:
 	move.w $0(a0,d4.w),d1
@@ -17177,7 +17234,8 @@ DrawProjectedPolygonFaces:
 	add.w d7,d2
 	dbf.w d0,.next_face
 	rts
-polygonStyleWords:
+    ; 32 face-style entries map initial styles to color indices 0..15. The face reader doubles its WORD index without a local mask; only the later color-to-control selector masks to 15.
+polygonFaceStyleColorIndices:
 	dc.w $0000,$0001,$0001,$0002,$0002,$0003,$0003,$0004
 	dc.w $0004,$0005,$0005,$0006,$0006,$0007,$0007,$0008
 	dc.w $0008,$0009,$0009,$000A,$000A,$000B,$000B,$000C

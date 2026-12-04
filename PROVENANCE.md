@@ -310,3 +310,23 @@ placement. The rebuilt image independently re-decodes and matches the original.
 All 37 INCBINs and other member sources are unchanged. Seven SDK INCLUDE lines
 receive the existing export normalization only. No game/emulator run, ROM,
 original/rebuilt media, raw state or capture is included in this checkpoint.
+
+
+## FOFT polygon color-control records
+
+Canonical scoped Restore at
+[179fc2ffe8c2a7304d65fe7bdfd4a9edae622121](https://github.com/rmtew/amiga-reversing2/commit/179fc2ffe8c2a7304d65fe7bdfd4a9edae622121) now presents
+all 64 WORD fields of the existing sixteen PolygonPlaneControls records and
+names the existing face-style/color lookup. The original type, binding ID,
+primitive-array provenance and journal history remain; no new owner or type is
+introduced. The checked initial controls replace all four color bits inside the
+mask while preserving the old destination outside it. That source/data proof
+does not establish live Blitter timing, palette visibility or a Fusion/type-4
+callback; the successful producer count/transport remains open.
+
+Revision `4cd293d7b37199f7ceed03cae9bc0ff134658d30f0a5a917b3d1bd410f711141` passed independent deterministic package regeneration,
+native/vasm identity and all four direct plus one embedded disk placements.
+Rebuilt media independently re-decodes and matches the original. All 37 INCBINs
+and other member sources are unchanged. Only the established seven-SDK-INCLUDE
+normalization is applied to this export. No emulator run, ROM, original/rebuilt
+media, raw state or trace is included in this checkpoint.
