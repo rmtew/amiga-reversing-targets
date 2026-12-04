@@ -34957,17 +34957,55 @@ type4ModelOrientationWords:
 	dc.w $0000	; orientation0
 	dc.w $0000	; orientation1
 	dc.w $0000	; orientation2
-	dc.b $41,$F9,$00,$01,$5B,$D0,$30,$B9,$00,$01,$5E,$5A,$31,$79,$00,$01
-	dc.b $5E,$5C,$00,$02,$31,$79,$00,$01,$5E,$5E,$00,$04,$70,$00,$4E,$B9
-	dc.b $00,$00,$FD,$3E,$3E,$3C,$00,$32,$3C,$39,$00,$01,$5E,$5E,$2A,$3C
-	dc.b $00,$00,$80,$00,$8A,$C6,$BA,$7C,$00,$05,$6C,$02,$7A,$05,$3C,$05
-	dc.b $E2,$4E,$13,$FC,$00,$0F,$00,$01,$98,$22,$4E,$B9,$00,$01,$B3,$CA
-	dc.b $02,$40,$00,$FF,$B0,$45,$6F,$0A,$90,$46,$67,$00,$00,$06,$6A,$F4
-	dc.b $44,$40,$34,$00,$4E,$B9,$00,$01,$B3,$CA,$02,$40,$01,$FF,$D0,$40
-	dc.b $41,$F9,$00,$05,$71,$EE,$32,$30,$00,$00,$41,$F9,$00,$05,$75,$F0
-	dc.b $36,$30,$00,$00,$C7,$C2,$C3,$C2,$48,$43,$48,$41,$30,$03,$41,$F9
-	dc.b $00,$01,$5B,$D0,$D0,$68,$00,$06,$D2,$68,$00,$08,$4E,$B9,$00,$01
-	dc.b $97,$F8,$51,$CF,$FF,$A6,$4E,$75
+    ; Sand Dispenser model receiver: observed CPU read of shared XYZ and normal return after pitch in the funding-only fork. Native entry bounds are separate from wider callback and IRQ claims.
+DrawSandDispenserPointCloud:
+	lea.l gProjectionInputX.l,a0
+	move.w gModelDrawInputX.l,(a0)	; operand 2: ProjectedVertexRecord_x at (a0)
+	move.w gModelDrawInputY.l,ProjectedVertexRecord_y(a0)
+	move.w gModelDrawInputZ.l,ProjectedVertexRecord_z(a0)
+	moveq.l #0,d0
+	jsr ProjectViewCoordinateRecords.l
+	move.w #$32,d7
+	move.w gModelDrawInputZ.l,d6
+	move.l #$8000,d5
+	divu.w d6,d5
+	cmp.w #$5,d5
+	bge.b abs_0_00029E36
+	moveq.l #5,d5
+abs_0_00029E36:
+	move.w d5,d6
+	lsr.w #1,d6
+	move.b #$F,gClippedPointColorWord.l
+abs_0_00029E42:
+	jsr RandomWordMaybe.l
+	andi.w #255,d0
+abs_0_00029E4C:
+	cmp.w d5,d0
+	ble.b abs_0_00029E5A
+	sub.w d6,d0
+	beq.w abs_0_00029E5A
+	bpl.b abs_0_00029E4C
+	neg.w d0
+abs_0_00029E5A:
+	move.w d0,d2
+	jsr RandomWordMaybe.l
+	andi.w #511,d0
+	add.w d0,d0
+	lea.l sineQ15CycleWords.l,a0
+	move.w $0(a0,d0.w),d1
+	lea.l cosineQ15CycleWords.l,a0
+	move.w $0(a0,d0.w),d3
+	muls.w d2,d3
+	muls.w d2,d1
+	swap.w d3
+	swap.w d1
+	move.w d3,d0
+	lea.l gProjectionInputX.l,a0
+	add.w ProjectedVertexRecord_screenX(a0),d0
+	add.w ProjectedVertexRecord_screenY(a0),d1
+	jsr DrawClippedColoredPointFourPlanes.l
+	dbf.w d7,abs_0_00029E42
+	rts
     ; Initialize ordinary system encounter records, with shared mission filters and a separate escort branch. Existing interior mission entry names retain their scope and original control flow.
 InitializeSystemEncounterObjects:
 	movem.l d0-d4/a0-a6,-(a7)
@@ -38532,8 +38570,8 @@ abs_0_0002DCEA:
 	move.w gBodyViewOrigin2.l,(a6)+
 	clr.w (a6)+
 	move.w #$A,(a6)+
-    ; Store the type-4 model address 29DF8 in state +16. A later normal model-header update uses 29DF2..29DF8; the raw target remains unadmitted and its consumer is not inferred from this prefix.
-	move.l #$29DF8,(a6)
+    ; Store the Sand Dispenser model entry in state +16. Count5 and this value were observed through copy/reload and a normal-pitch callback; the generic entry-6 header is a separate write view.
+	move.l #DrawSandDispenserPointCloud,(a6)
 	addq.w #1,gObjectStateCount.l
 	lea.l objectOrientationRecords.l,a6
 	mulu.w #$A,d1

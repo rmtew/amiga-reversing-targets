@@ -330,3 +330,27 @@ Rebuilt media independently re-decodes and matches the original. All 37 INCBINs
 and other member sources are unchanged. Only the established seven-SDK-INCLUDE
 normalization is applied to this export. No emulator run, ROM, original/rebuilt
 media, raw state or trace is included in this checkpoint.
+
+
+## FOFT Sand Dispenser receiver
+
+Canonical scoped Restore at
+[0676a8d7bdfd29e8e83f4b5558b655c0db41ab87](https://github.com/rmtew/amiga-reversing2/commit/0676a8d7bdfd29e8e83f4b5558b655c0db41ab87) reconstructs
+DrawSandDispenserPointCloud: 43 instructions / 168 bytes at source $295F8.
+A source-matched CPU read and normal return after ordinary pitch anchored the
+reviewed entry; only funding used the separate balance-only experiment. This
+is not natural funding or a source-built runtime witness.
+
+The original receiver projects shared XYZ into one existing row and attempts
+51 clipped colored points using the existing sine/cosine tables and color BYTE
+15. Existing projection fields render automatically. The generic entry-minus-six
+header remains a separate write view, not a newly inferred reader or owner.
+No operand reference, data type, asset or original behavior was added.
+
+Revision `2dcc094051af36d9c4b72d7c6f32e42571402dab655ca42716d646c1684aaee5` passed independent deterministic regeneration,
+native/vasm identity and all four direct plus one embedded disk placements,
+including the shared music-9 copies. Rebuilt media independently re-decodes
+and is original-identical. All 37 INCBINs and other member sources are unchanged.
+The export applies only the established seven-SDK-INCLUDE normalization.
+No ROM, original/rebuilt media, guest state or trace is included. The Fusion
+sibling and wider callback/IRQ/visibility limits remain separate work.
