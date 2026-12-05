@@ -1,0 +1,1731 @@
+# Exact source-byte breakdown
+
+Ranges are half-open decoded-member source offsets. Embedded views are not added to owner totals.
+
+## boot
+
+Revision `26de176cabc0c1a215b17285e7c99d55c4b63b88367970e4641164a6b112e003`; payload SHA-256 `b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1`.
+
+| Start | End | Bytes | Evidence |
+|---:|---:|---:|---|
+| `$0` | `$31E` | 798 | Recognized; semantic completeness unmeasured |
+| `$31E` | `$4E2` | 452 | Unclassified by accepted ownership |
+| `$4E2` | `$6B8` | 470 | Recognized; semantic completeness unmeasured |
+| `$6B8` | `$7E8` | 304 | Unclassified by accepted ownership |
+| `$7E8` | `$898` | 176 | Recognized; semantic completeness unmeasured |
+| `$898` | `$89A` | 2 | Unclassified by accepted ownership |
+| `$89A` | `$89E` | 4 | Recognized; semantic completeness unmeasured |
+| `$89E` | `$8A2` | 4 | Unclassified by accepted ownership |
+| `$8A2` | `$8B2` | 16 | Recognized; semantic completeness unmeasured |
+| `$8B2` | `$8DA` | 40 | Unclassified by accepted ownership |
+| `$8DA` | `$91A` | 64 | Recognized; semantic completeness unmeasured |
+| `$91A` | `$FA0` | 1670 | Unclassified by accepted ownership |
+
+No recorded synchronous inbound (not dead): .
+
+## main
+
+Revision `26de176cabc0c1a215b17285e7c99d55c4b63b88367970e4641164a6b112e003`; payload SHA-256 `85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b`.
+
+| Start | End | Bytes | Evidence |
+|---:|---:|---:|---|
+| `$0` | `$13B8` | 5048 | Recognized; semantic completeness unmeasured |
+| `$13B8` | `$13D8` | 32 | Supported typed record layout |
+| `$13D8` | `$151A` | 322 | Recognized; semantic completeness unmeasured |
+| `$151A` | `$176C` | 594 | Supported typed record layout |
+| `$176C` | `$1ACE` | 866 | Recognized; semantic completeness unmeasured |
+| `$1ACE` | `$1B4E` | 128 | Supported typed record layout |
+| `$1B4E` | `$572A` | 15324 | Recognized; semantic completeness unmeasured |
+| `$572A` | `$572E` | 4 | Unclassified by accepted ownership |
+| `$572E` | `$588A` | 348 | Recognized; semantic completeness unmeasured |
+| `$588A` | `$5F92` | 1800 | Supported typed record layout |
+| `$5F92` | `$67C8` | 2102 | Recognized; semantic completeness unmeasured |
+| `$67C8` | `$A098` | 14544 | Intentional packaged asset |
+| `$A098` | `$B1B2` | 4378 | Recognized; semantic completeness unmeasured |
+| `$B1B2` | `$B4AA` | 760 | Intentional packaged asset |
+| `$B4AA` | `$B9F4` | 1354 | Recognized; semantic completeness unmeasured |
+| `$B9F4` | `$B9FA` | 6 | Supported typed record layout |
+| `$B9FA` | `$BA00` | 6 | Recognized; semantic completeness unmeasured |
+| `$BA00` | `$BA06` | 6 | Supported typed record layout |
+| `$BA06` | `$BA0E` | 8 | Recognized; semantic completeness unmeasured |
+| `$BA0E` | `$BA1C` | 14 | Supported typed record layout |
+| `$BA1C` | `$BA20` | 4 | Recognized; semantic completeness unmeasured |
+| `$BA20` | `$BA26` | 6 | Supported typed record layout |
+| `$BA26` | `$C656` | 3120 | Recognized; semantic completeness unmeasured |
+| `$C656` | `$C666` | 16 | Supported typed record layout |
+| `$C666` | `$C6A0` | 58 | Recognized; semantic completeness unmeasured |
+| `$C6A0` | `$C9D0` | 816 | Intentional packaged asset |
+| `$C9D0` | `$CA3A` | 106 | Recognized; semantic completeness unmeasured |
+| `$CA3A` | `$CA3C` | 2 | Unclassified by accepted ownership |
+| `$CA3C` | `$CADA` | 158 | Recognized; semantic completeness unmeasured |
+| `$CADA` | `$CADE` | 4 | Supported typed record layout |
+| `$CADE` | `$CAE2` | 4 | Recognized; semantic completeness unmeasured |
+| `$CAE2` | `$CE08` | 806 | Supported typed record layout |
+| `$CE08` | `$CEF0` | 232 | Recognized; semantic completeness unmeasured |
+| `$CEF0` | `$CEF6` | 6 | Supported typed record layout |
+| `$CEF6` | `$CEF8` | 2 | Recognized; semantic completeness unmeasured |
+| `$CEF8` | `$DD64` | 3692 | Intentional packaged asset |
+| `$DD64` | `$DEE4` | 384 | Recognized; semantic completeness unmeasured |
+| `$DEE4` | `$DEE8` | 4 | Supported typed record layout |
+| `$DEE8` | `$E016` | 302 | Recognized; semantic completeness unmeasured |
+| `$E016` | `$E316` | 768 | Supported typed record layout |
+| `$E316` | `$E6B0` | 922 | Recognized; semantic completeness unmeasured |
+| `$E6B0` | `$E7AC` | 252 | Supported typed record layout |
+| `$E7AC` | `$EAEE` | 834 | Recognized; semantic completeness unmeasured |
+| `$EAEE` | `$EAF2` | 4 | Supported typed record layout |
+| `$EAF2` | `$EDBC` | 714 | Recognized; semantic completeness unmeasured |
+| `$EDBC` | `$EFBC` | 512 | Supported typed record layout |
+| `$EFBC` | `$F492` | 1238 | Recognized; semantic completeness unmeasured |
+| `$F492` | `$F4A4` | 18 | Supported typed record layout |
+| `$F4A4` | `$F4A8` | 4 | Recognized; semantic completeness unmeasured |
+| `$F4A8` | `$F4D0` | 40 | Supported typed record layout |
+| `$F4D0` | `$F4D4` | 4 | Recognized; semantic completeness unmeasured |
+| `$F4D4` | `$F4E6` | 18 | Supported typed record layout |
+| `$F4E6` | `$F4EC` | 6 | Recognized; semantic completeness unmeasured |
+| `$F4EC` | `$F4F2` | 6 | Supported typed record layout |
+| `$F4F2` | `$F960` | 1134 | Recognized; semantic completeness unmeasured |
+| `$F960` | `$F970` | 16 | Supported typed record layout |
+| `$F970` | `$F9D2` | 98 | Recognized; semantic completeness unmeasured |
+| `$F9D2` | `$FAEE` | 284 | Supported typed record layout |
+| `$FAEE` | `$FEFE` | 1040 | Recognized; semantic completeness unmeasured |
+| `$FEFE` | `$FF0A` | 12 | Unclassified by accepted ownership |
+| `$FF0A` | `$102C0` | 950 | Recognized; semantic completeness unmeasured |
+| `$102C0` | `$102E0` | 32 | Supported typed record layout |
+| `$102E0` | `$1042A` | 330 | Recognized; semantic completeness unmeasured |
+| `$1042A` | `$10476` | 76 | Supported typed record layout |
+| `$10476` | `$104CE` | 88 | Recognized; semantic completeness unmeasured |
+| `$104CE` | `$104D6` | 8 | Unclassified by accepted ownership |
+| `$104D6` | `$104E2` | 12 | Recognized; semantic completeness unmeasured |
+| `$104E2` | `$104E6` | 4 | Supported typed record layout |
+| `$104E6` | `$10530` | 74 | Recognized; semantic completeness unmeasured |
+| `$10530` | `$1053A` | 10 | Supported typed record layout |
+| `$1053A` | `$11464` | 3882 | Recognized; semantic completeness unmeasured |
+| `$11464` | `$1147A` | 22 | Unclassified by accepted ownership |
+| `$1147A` | `$13524` | 8362 | Recognized; semantic completeness unmeasured |
+| `$13524` | `$13921` | 1021 | Intentional packaged asset |
+| `$13921` | `$145E6` | 3269 | Recognized; semantic completeness unmeasured |
+| `$145E6` | `$145EC` | 6 | Supported typed record layout |
+| `$145EC` | `$14BF8` | 1548 | Recognized; semantic completeness unmeasured |
+| `$14BF8` | `$14BFA` | 2 | Unclassified by accepted ownership |
+| `$14BFA` | `$14CAE` | 180 | Recognized; semantic completeness unmeasured |
+| `$14CAE` | `$150E6` | 1080 | Supported typed record layout |
+| `$150E6` | `$151F0` | 266 | Recognized; semantic completeness unmeasured |
+| `$151F0` | `$15236` | 70 | Supported typed record layout |
+| `$15236` | `$152CE` | 152 | Recognized; semantic completeness unmeasured |
+| `$152CE` | `$153CA` | 252 | Supported typed record layout |
+| `$153CA` | `$153D0` | 6 | Recognized; semantic completeness unmeasured |
+| `$153D0` | `$15510` | 320 | Supported typed record layout |
+| `$15510` | `$15890` | 896 | Recognized; semantic completeness unmeasured |
+| `$15890` | `$158A8` | 24 | Supported typed record layout |
+| `$158A8` | `$158D0` | 40 | Recognized; semantic completeness unmeasured |
+| `$158D0` | `$158E8` | 24 | Supported typed record layout |
+| `$158E8` | `$15910` | 40 | Recognized; semantic completeness unmeasured |
+| `$15910` | `$15AD4` | 452 | Supported typed record layout |
+| `$15AD4` | `$17B98` | 8388 | Recognized; semantic completeness unmeasured |
+| `$17B98` | `$17BA0` | 8 | Supported typed record layout |
+| `$17BA0` | `$17CFE` | 350 | Recognized; semantic completeness unmeasured |
+| `$17CFE` | `$17D7E` | 128 | Supported typed record layout |
+| `$17D7E` | `$17D8C` | 14 | Recognized; semantic completeness unmeasured |
+| `$17D8C` | `$17DA4` | 24 | Supported typed record layout |
+| `$17DA4` | `$17EF4` | 336 | Recognized; semantic completeness unmeasured |
+| `$17EF4` | `$188F4` | 2560 | Supported typed record layout |
+| `$188F4` | `$19100` | 2060 | Recognized; semantic completeness unmeasured |
+| `$19100` | `$19106` | 6 | Supported typed record layout |
+| `$19106` | `$1942E` | 808 | Recognized; semantic completeness unmeasured |
+| `$1942E` | `$19532` | 260 | Supported typed record layout |
+| `$19532` | `$19846` | 788 | Recognized; semantic completeness unmeasured |
+| `$19846` | `$198BA` | 116 | Supported typed record layout |
+| `$198BA` | `$198BC` | 2 | Recognized; semantic completeness unmeasured |
+| `$198BC` | `$198C2` | 6 | Supported typed record layout |
+| `$198C2` | `$19BE8` | 806 | Recognized; semantic completeness unmeasured |
+| `$19BE8` | `$19CBC` | 212 | Supported typed record layout |
+| `$19CBC` | `$1A422` | 1894 | Recognized; semantic completeness unmeasured |
+| `$1A422` | `$1A8D2` | 1200 | Supported typed record layout |
+| `$1A8D2` | `$1A8E2` | 16 | Unclassified by accepted ownership |
+| `$1A8E2` | `$1AAC2` | 480 | Recognized; semantic completeness unmeasured |
+| `$1AAC2` | `$1AADA` | 24 | Unclassified by accepted ownership |
+| `$1AADA` | `$1AAE4` | 10 | Recognized; semantic completeness unmeasured |
+| `$1AAE4` | `$1AAEA` | 6 | Supported typed record layout |
+| `$1AAEA` | `$1AF0A` | 1056 | Recognized; semantic completeness unmeasured |
+| `$1AF0A` | `$1AF3A` | 48 | Unclassified by accepted ownership |
+| `$1AF3A` | `$1AFE4` | 170 | Recognized; semantic completeness unmeasured |
+| `$1AFE4` | `$1B4F2` | 1294 | Intentional packaged asset |
+| `$1B4F2` | `$1B7E4` | 754 | Recognized; semantic completeness unmeasured |
+| `$1B7E4` | `$1B988` | 420 | Supported typed record layout |
+| `$1B988` | `$1BBCC` | 580 | Unclassified by accepted ownership |
+| `$1BBCC` | `$1BD70` | 420 | Supported typed record layout |
+| `$1BD70` | `$1BFB4` | 580 | Unclassified by accepted ownership |
+| `$1BFB4` | `$1C6EC` | 1848 | Recognized; semantic completeness unmeasured |
+| `$1C6EC` | `$1C7E2` | 246 | Supported typed record layout |
+| `$1C7E2` | `$1C7E4` | 2 | Recognized; semantic completeness unmeasured |
+| `$1C7E4` | `$1C7E8` | 4 | Supported typed record layout |
+| `$1C7E8` | `$1C7F4` | 12 | Recognized; semantic completeness unmeasured |
+| `$1C7F4` | `$1C812` | 30 | Supported typed record layout |
+| `$1C812` | `$1C814` | 2 | Recognized; semantic completeness unmeasured |
+| `$1C814` | `$1C818` | 4 | Supported typed record layout |
+| `$1C818` | `$1C824` | 12 | Recognized; semantic completeness unmeasured |
+| `$1C824` | `$1C82A` | 6 | Supported typed record layout |
+| `$1C82A` | `$1C82C` | 2 | Recognized; semantic completeness unmeasured |
+| `$1C82C` | `$1C830` | 4 | Supported typed record layout |
+| `$1C830` | `$1C83C` | 12 | Recognized; semantic completeness unmeasured |
+| `$1C83C` | `$1C842` | 6 | Supported typed record layout |
+| `$1C842` | `$1C844` | 2 | Recognized; semantic completeness unmeasured |
+| `$1C844` | `$1C848` | 4 | Supported typed record layout |
+| `$1C848` | `$1C854` | 12 | Recognized; semantic completeness unmeasured |
+| `$1C854` | `$1C85A` | 6 | Supported typed record layout |
+| `$1C85A` | `$1C85C` | 2 | Recognized; semantic completeness unmeasured |
+| `$1C85C` | `$1C860` | 4 | Supported typed record layout |
+| `$1C860` | `$1C86C` | 12 | Recognized; semantic completeness unmeasured |
+| `$1C86C` | `$1C86E` | 2 | Supported typed record layout |
+| `$1C86E` | `$1C874` | 6 | Recognized; semantic completeness unmeasured |
+| `$1C874` | `$1C878` | 4 | Supported typed record layout |
+| `$1C878` | `$1C884` | 12 | Recognized; semantic completeness unmeasured |
+| `$1C884` | `$1C886` | 2 | Supported typed record layout |
+| `$1C886` | `$1C88C` | 6 | Recognized; semantic completeness unmeasured |
+| `$1C88C` | `$1C890` | 4 | Supported typed record layout |
+| `$1C890` | `$1C89C` | 12 | Recognized; semantic completeness unmeasured |
+| `$1C89C` | `$1C95E` | 194 | Supported typed record layout |
+| `$1C95E` | `$1C964` | 6 | Recognized; semantic completeness unmeasured |
+| `$1C964` | `$1C968` | 4 | Supported typed record layout |
+| `$1C968` | `$1C974` | 12 | Recognized; semantic completeness unmeasured |
+| `$1C974` | `$1C976` | 2 | Supported typed record layout |
+| `$1C976` | `$1C97C` | 6 | Recognized; semantic completeness unmeasured |
+| `$1C97C` | `$1C980` | 4 | Supported typed record layout |
+| `$1C980` | `$1C98C` | 12 | Recognized; semantic completeness unmeasured |
+| `$1C98C` | `$1CA7C` | 240 | Supported typed record layout |
+| `$1CA7C` | `$1CAAC` | 48 | Recognized; semantic completeness unmeasured |
+| `$1CAAC` | `$1CAE2` | 54 | Supported typed record layout |
+| `$1CAE2` | `$1CAE8` | 6 | Recognized; semantic completeness unmeasured |
+| `$1CAE8` | `$1CB00` | 24 | Supported typed record layout |
+| `$1CB00` | `$1CB10` | 16 | Unclassified by accepted ownership |
+| `$1CB10` | `$1CB60` | 80 | Recognized; semantic completeness unmeasured |
+| `$1CB60` | `$1CB70` | 16 | Unclassified by accepted ownership |
+| `$1CB70` | `$1CD1A` | 426 | Recognized; semantic completeness unmeasured |
+| `$1CD1A` | `$1CD6A` | 80 | Supported typed record layout |
+| `$1CD6A` | `$1CFCC` | 610 | Recognized; semantic completeness unmeasured |
+| `$1CFCC` | `$1CFCE` | 2 | Unclassified by accepted ownership |
+| `$1CFCE` | `$1CFD0` | 2 | Recognized; semantic completeness unmeasured |
+| `$1CFD0` | `$1CFD2` | 2 | Unclassified by accepted ownership |
+| `$1CFD2` | `$1CFD4` | 2 | Recognized; semantic completeness unmeasured |
+| `$1CFD4` | `$1CFD6` | 2 | Unclassified by accepted ownership |
+| `$1CFD6` | `$1DAB0` | 2778 | Recognized; semantic completeness unmeasured |
+| `$1DAB0` | `$1DAB6` | 6 | Supported typed record layout |
+| `$1DAB6` | `$1DAC0` | 10 | Unclassified by accepted ownership |
+| `$1DAC0` | `$1DACC` | 12 | Recognized; semantic completeness unmeasured |
+| `$1DACC` | `$1DAD6` | 10 | Unclassified by accepted ownership |
+| `$1DAD6` | `$1DB06` | 48 | Recognized; semantic completeness unmeasured |
+| `$1DB06` | `$1DB18` | 18 | Unclassified by accepted ownership |
+| `$1DB18` | `$1DB32` | 26 | Recognized; semantic completeness unmeasured |
+| `$1DB32` | `$1DB34` | 2 | Unclassified by accepted ownership |
+| `$1DB34` | `$1DB48` | 20 | Recognized; semantic completeness unmeasured |
+| `$1DB48` | `$1DB4A` | 2 | Unclassified by accepted ownership |
+| `$1DB4A` | `$1DB50` | 6 | Recognized; semantic completeness unmeasured |
+| `$1DB50` | `$1DB52` | 2 | Unclassified by accepted ownership |
+| `$1DB52` | `$1DB66` | 20 | Recognized; semantic completeness unmeasured |
+| `$1DB66` | `$1DF6A` | 1028 | Supported typed record layout |
+| `$1DF6A` | `$1E364` | 1018 | Recognized; semantic completeness unmeasured |
+| `$1E364` | `$1E3E4` | 128 | Supported typed record layout |
+| `$1E3E4` | `$1E596` | 434 | Recognized; semantic completeness unmeasured |
+| `$1E596` | `$1E5F0` | 90 | Supported typed record layout |
+| `$1E5F0` | `$1E5F4` | 4 | Unclassified by accepted ownership |
+| `$1E5F4` | `$1E608` | 20 | Supported typed record layout |
+| `$1E608` | `$1E60A` | 2 | Recognized; semantic completeness unmeasured |
+| `$1E60A` | `$1E60C` | 2 | Unclassified by accepted ownership |
+| `$1E60C` | `$1E6DE` | 210 | Recognized; semantic completeness unmeasured |
+| `$1E6DE` | `$1E6E0` | 2 | Unclassified by accepted ownership |
+| `$1E6E0` | `$1E6F8` | 24 | Recognized; semantic completeness unmeasured |
+| `$1E6F8` | `$1E6FE` | 6 | Unclassified by accepted ownership |
+| `$1E6FE` | `$1E76E` | 112 | Supported typed record layout |
+| `$1E76E` | `$1E86A` | 252 | Recognized; semantic completeness unmeasured |
+| `$1E86A` | `$1E89A` | 48 | Supported typed record layout |
+| `$1E89A` | `$1E8A2` | 8 | Unclassified by accepted ownership |
+| `$1E8A2` | `$1ECEC` | 1098 | Recognized; semantic completeness unmeasured |
+| `$1ECEC` | `$1F004` | 792 | Unclassified by accepted ownership |
+| `$1F004` | `$1F490` | 1164 | Recognized; semantic completeness unmeasured |
+| `$1F490` | `$1F4AE` | 30 | Unclassified by accepted ownership |
+| `$1F4AE` | `$1F4B2` | 4 | Recognized; semantic completeness unmeasured |
+| `$1F4B2` | `$1F550` | 158 | Unclassified by accepted ownership |
+| `$1F550` | `$1F5C4` | 116 | Recognized; semantic completeness unmeasured |
+| `$1F5C4` | `$1F5E4` | 32 | Unclassified by accepted ownership |
+| `$1F5E4` | `$1F63E` | 90 | Supported typed record layout |
+| `$1F63E` | `$1F684` | 70 | Unclassified by accepted ownership |
+| `$1F684` | `$1F6B6` | 50 | Recognized; semantic completeness unmeasured |
+| `$1F6B6` | `$1F6BC` | 6 | Unclassified by accepted ownership |
+| `$1F6BC` | `$1F6E6` | 42 | Supported typed record layout |
+| `$1F6E6` | `$1F99C` | 694 | Recognized; semantic completeness unmeasured |
+| `$1F99C` | `$1F9F2` | 86 | Supported typed record layout |
+| `$1F9F2` | `$1FE1A` | 1064 | Recognized; semantic completeness unmeasured |
+| `$1FE1A` | `$1FED8` | 190 | Supported typed record layout |
+| `$1FED8` | `$2013A` | 610 | Recognized; semantic completeness unmeasured |
+| `$2013A` | `$20194` | 90 | Supported typed record layout |
+| `$20194` | `$203BC` | 552 | Recognized; semantic completeness unmeasured |
+| `$203BC` | `$203FE` | 66 | Supported typed record layout |
+| `$203FE` | `$20776` | 888 | Recognized; semantic completeness unmeasured |
+| `$20776` | `$207F4` | 126 | Supported typed record layout |
+| `$207F4` | `$20976` | 386 | Unclassified by accepted ownership |
+| `$20976` | `$209E4` | 110 | Recognized; semantic completeness unmeasured |
+| `$209E4` | `$209EA` | 6 | Supported typed record layout |
+| `$209EA` | `$20C42` | 600 | Recognized; semantic completeness unmeasured |
+| `$20C42` | `$20CE0` | 158 | Supported typed record layout |
+| `$20CE0` | `$20E40` | 352 | Recognized; semantic completeness unmeasured |
+| `$20E40` | `$20E90` | 80 | Supported typed record layout |
+| `$20E90` | `$20FB2` | 290 | Recognized; semantic completeness unmeasured |
+| `$20FB2` | `$20FFE` | 76 | Supported typed record layout |
+| `$20FFE` | `$21216` | 536 | Recognized; semantic completeness unmeasured |
+| `$21216` | `$21274` | 94 | Supported typed record layout |
+| `$21274` | `$215E4` | 880 | Recognized; semantic completeness unmeasured |
+| `$215E4` | `$21686` | 162 | Supported typed record layout |
+| `$21686` | `$217C2` | 316 | Recognized; semantic completeness unmeasured |
+| `$217C2` | `$21808` | 70 | Supported typed record layout |
+| `$21808` | `$21B9C` | 916 | Recognized; semantic completeness unmeasured |
+| `$21B9C` | `$21BFE` | 98 | Supported typed record layout |
+| `$21BFE` | `$21FE8` | 1002 | Recognized; semantic completeness unmeasured |
+| `$21FE8` | `$220A2` | 186 | Supported typed record layout |
+| `$220A2` | `$224DA` | 1080 | Recognized; semantic completeness unmeasured |
+| `$224DA` | `$225A0` | 198 | Supported typed record layout |
+| `$225A0` | `$2288E` | 750 | Recognized; semantic completeness unmeasured |
+| `$2288E` | `$22912` | 132 | Supported typed record layout |
+| `$22912` | `$2293A` | 40 | Recognized; semantic completeness unmeasured |
+| `$2293A` | `$22940` | 6 | Supported typed record layout |
+| `$22940` | `$22BC0` | 640 | Recognized; semantic completeness unmeasured |
+| `$22BC0` | `$22C3A` | 122 | Supported typed record layout |
+| `$22C3A` | `$22F0E` | 724 | Recognized; semantic completeness unmeasured |
+| `$22F0E` | `$22F88` | 122 | Supported typed record layout |
+| `$22F88` | `$230C2` | 314 | Recognized; semantic completeness unmeasured |
+| `$230C2` | `$23124` | 98 | Supported typed record layout |
+| `$23124` | `$233A4` | 640 | Recognized; semantic completeness unmeasured |
+| `$233A4` | `$23442` | 158 | Supported typed record layout |
+| `$23442` | `$236F2` | 688 | Recognized; semantic completeness unmeasured |
+| `$236F2` | `$237B8` | 198 | Supported typed record layout |
+| `$237B8` | `$239FC` | 580 | Unclassified by accepted ownership |
+| `$239FC` | `$23A6C` | 112 | Recognized; semantic completeness unmeasured |
+| `$23A6C` | `$23A72` | 6 | Supported typed record layout |
+| `$23A72` | `$23D9C` | 810 | Recognized; semantic completeness unmeasured |
+| `$23D9C` | `$23F52` | 438 | Supported typed record layout |
+| `$23F52` | `$240BE` | 364 | Recognized; semantic completeness unmeasured |
+| `$240BE` | `$2410A` | 76 | Supported typed record layout |
+| `$2410A` | `$24352` | 584 | Recognized; semantic completeness unmeasured |
+| `$24352` | `$244D0` | 382 | Supported typed record layout |
+| `$244D0` | `$2474A` | 634 | Recognized; semantic completeness unmeasured |
+| `$2474A` | `$247D0` | 134 | Supported typed record layout |
+| `$247D0` | `$24A26` | 598 | Recognized; semantic completeness unmeasured |
+| `$24A26` | `$24AA4` | 126 | Supported typed record layout |
+| `$24AA4` | `$24D4E` | 682 | Recognized; semantic completeness unmeasured |
+| `$24D4E` | `$24DC8` | 122 | Supported typed record layout |
+| `$24DC8` | `$24FA4` | 476 | Recognized; semantic completeness unmeasured |
+| `$24FA4` | `$25012` | 110 | Supported typed record layout |
+| `$25012` | `$251E2` | 464 | Recognized; semantic completeness unmeasured |
+| `$251E2` | `$2524E` | 108 | Supported typed record layout |
+| `$2524E` | `$256D0` | 1154 | Recognized; semantic completeness unmeasured |
+| `$256D0` | `$25898` | 456 | Supported typed record layout |
+| `$25898` | `$258A0` | 8 | Recognized; semantic completeness unmeasured |
+| `$258A0` | `$258A6` | 6 | Supported typed record layout |
+| `$258A6` | `$25AA6` | 512 | Recognized; semantic completeness unmeasured |
+| `$25AA6` | `$25B04` | 94 | Supported typed record layout |
+| `$25B04` | `$25E3E` | 826 | Recognized; semantic completeness unmeasured |
+| `$25E3E` | `$25EFC` | 190 | Supported typed record layout |
+| `$25EFC` | `$26194` | 664 | Recognized; semantic completeness unmeasured |
+| `$26194` | `$2624A` | 182 | Supported typed record layout |
+| `$2624A` | `$264FC` | 690 | Unclassified by accepted ownership |
+| `$264FC` | `$26576` | 122 | Recognized; semantic completeness unmeasured |
+| `$26576` | `$2657C` | 6 | Supported typed record layout |
+| `$2657C` | `$267CE` | 594 | Recognized; semantic completeness unmeasured |
+| `$267CE` | `$26846` | 120 | Supported typed record layout |
+| `$26846` | `$26A7A` | 564 | Recognized; semantic completeness unmeasured |
+| `$26A7A` | `$26AB6` | 60 | Supported typed record layout |
+| `$26AB6` | `$26CEA` | 564 | Recognized; semantic completeness unmeasured |
+| `$26CEA` | `$26CF4` | 10 | Supported typed record layout |
+| `$26CF4` | `$27248` | 1364 | Recognized; semantic completeness unmeasured |
+| `$27248` | `$2731A` | 210 | Supported typed record layout |
+| `$2731A` | `$2750A` | 496 | Recognized; semantic completeness unmeasured |
+| `$2750A` | `$2759C` | 146 | Supported typed record layout |
+| `$2759C` | `$27806` | 618 | Recognized; semantic completeness unmeasured |
+| `$27806` | `$2787A` | 116 | Supported typed record layout |
+| `$2787A` | `$27B52` | 728 | Recognized; semantic completeness unmeasured |
+| `$27B52` | `$27BFC` | 170 | Supported typed record layout |
+| `$27BFC` | `$2815A` | 1374 | Recognized; semantic completeness unmeasured |
+| `$2815A` | `$28218` | 190 | Supported typed record layout |
+| `$28218` | `$284CC` | 692 | Recognized; semantic completeness unmeasured |
+| `$284CC` | `$2859A` | 206 | Supported typed record layout |
+| `$2859A` | `$28A36` | 1180 | Recognized; semantic completeness unmeasured |
+| `$28A36` | `$28B12` | 220 | Supported typed record layout |
+| `$28B12` | `$28E56` | 836 | Recognized; semantic completeness unmeasured |
+| `$28E56` | `$28EF2` | 156 | Supported typed record layout |
+| `$28EF2` | `$28EF8` | 6 | Recognized; semantic completeness unmeasured |
+| `$28EF8` | `$28EFE` | 6 | Supported typed record layout |
+| `$28EFE` | `$291C0` | 706 | Recognized; semantic completeness unmeasured |
+| `$291C0` | `$292A6` | 230 | Unclassified by accepted ownership |
+| `$292A6` | `$292FE` | 88 | Recognized; semantic completeness unmeasured |
+| `$292FE` | `$29302` | 4 | Unclassified by accepted ownership |
+| `$29302` | `$29304` | 2 | Recognized; semantic completeness unmeasured |
+| `$29304` | `$29308` | 4 | Unclassified by accepted ownership |
+| `$29308` | `$2930A` | 2 | Recognized; semantic completeness unmeasured |
+| `$2930A` | `$29316` | 12 | Supported typed record layout |
+| `$29316` | `$294D0` | 442 | Recognized; semantic completeness unmeasured |
+| `$294D0` | `$2953C` | 108 | Supported typed record layout |
+| `$2953C` | `$295F2` | 182 | Recognized; semantic completeness unmeasured |
+| `$295F2` | `$295F8` | 6 | Supported typed record layout |
+| `$295F8` | `$2AF04` | 6412 | Recognized; semantic completeness unmeasured |
+| `$2AF04` | `$2B184` | 640 | Supported typed record layout |
+| `$2B184` | `$2B190` | 12 | Recognized; semantic completeness unmeasured |
+| `$2B190` | `$2B194` | 4 | Unclassified by accepted ownership |
+| `$2B194` | `$2B1C6` | 50 | Supported typed record layout |
+| `$2B1C6` | `$2B394` | 462 | Unclassified by accepted ownership |
+| `$2B394` | `$2B3A0` | 12 | Supported typed record layout |
+| `$2B3A0` | `$2B3A8` | 8 | Unclassified by accepted ownership |
+| `$2B3A8` | `$2B3AA` | 2 | Recognized; semantic completeness unmeasured |
+| `$2B3AA` | `$2B3E6` | 60 | Unclassified by accepted ownership |
+| `$2B3E6` | `$2C700` | 4890 | Recognized; semantic completeness unmeasured |
+| `$2C700` | `$2C714` | 20 | Supported typed record layout |
+| `$2C714` | `$2C71E` | 10 | Recognized; semantic completeness unmeasured |
+| `$2C71E` | `$2CC1E` | 1280 | Supported typed record layout |
+| `$2CC1E` | `$2CE72` | 596 | Recognized; semantic completeness unmeasured |
+| `$2CE72` | `$2CEF2` | 128 | Supported typed record layout |
+| `$2CEF2` | `$2D17A` | 648 | Recognized; semantic completeness unmeasured |
+| `$2D17A` | `$2D19A` | 32 | Supported typed record layout |
+| `$2D19A` | `$2D310` | 374 | Recognized; semantic completeness unmeasured |
+| `$2D310` | `$2D312` | 2 | Unclassified by accepted ownership |
+| `$2D312` | `$2D4D0` | 446 | Recognized; semantic completeness unmeasured |
+| `$2D4D0` | `$2D4D8` | 8 | Unclassified by accepted ownership |
+| `$2D4D8` | `$2D582` | 170 | Recognized; semantic completeness unmeasured |
+| `$2D582` | `$2D58A` | 8 | Supported typed record layout |
+| `$2D58A` | `$2D656` | 204 | Recognized; semantic completeness unmeasured |
+| `$2D656` | `$2D65E` | 8 | Supported typed record layout |
+| `$2D65E` | `$2DD1C` | 1726 | Recognized; semantic completeness unmeasured |
+| `$2DD1C` | `$2DE1C` | 256 | Supported typed record layout |
+| `$2DE1C` | `$2DEF8` | 220 | Recognized; semantic completeness unmeasured |
+| `$2DEF8` | `$2DEFA` | 2 | Unclassified by accepted ownership |
+| `$2DEFA` | `$2E5EA` | 1776 | Recognized; semantic completeness unmeasured |
+| `$2E5EA` | `$2E5F0` | 6 | Supported typed record layout |
+| `$2E5F0` | `$2EC8E` | 1694 | Recognized; semantic completeness unmeasured |
+| `$2EC8E` | `$2EC92` | 4 | Supported typed record layout |
+| `$2EC92` | `$2ECA4` | 18 | Recognized; semantic completeness unmeasured |
+| `$2ECA4` | `$2ECA8` | 4 | Supported typed record layout |
+| `$2ECA8` | `$2ECB6` | 14 | Recognized; semantic completeness unmeasured |
+| `$2ECB6` | `$2ECBA` | 4 | Supported typed record layout |
+| `$2ECBA` | `$2ECE6` | 44 | Recognized; semantic completeness unmeasured |
+| `$2ECE6` | `$2ECEA` | 4 | Supported typed record layout |
+| `$2ECEA` | `$2ECFC` | 18 | Recognized; semantic completeness unmeasured |
+| `$2ECFC` | `$2ED00` | 4 | Supported typed record layout |
+| `$2ED00` | `$2ED1A` | 26 | Recognized; semantic completeness unmeasured |
+| `$2ED1A` | `$2ED1E` | 4 | Supported typed record layout |
+| `$2ED1E` | `$2ED36` | 24 | Recognized; semantic completeness unmeasured |
+| `$2ED36` | `$2ED3A` | 4 | Supported typed record layout |
+| `$2ED3A` | `$2ED54` | 26 | Recognized; semantic completeness unmeasured |
+| `$2ED54` | `$2ED58` | 4 | Supported typed record layout |
+| `$2ED58` | `$2ED6D` | 21 | Recognized; semantic completeness unmeasured |
+| `$2ED6D` | `$2ED6E` | 1 | Unclassified by accepted ownership |
+| `$2ED6E` | `$2ED72` | 4 | Supported typed record layout |
+| `$2ED72` | `$2ED88` | 22 | Recognized; semantic completeness unmeasured |
+| `$2ED88` | `$2ED8C` | 4 | Supported typed record layout |
+| `$2ED8C` | `$2ED98` | 12 | Recognized; semantic completeness unmeasured |
+| `$2ED98` | `$2ED9C` | 4 | Supported typed record layout |
+| `$2ED9C` | `$2EDA8` | 12 | Recognized; semantic completeness unmeasured |
+| `$2EDA8` | `$2EDAC` | 4 | Supported typed record layout |
+| `$2EDAC` | `$2EDB8` | 12 | Recognized; semantic completeness unmeasured |
+| `$2EDB8` | `$2EDBC` | 4 | Supported typed record layout |
+| `$2EDBC` | `$2EDC6` | 10 | Recognized; semantic completeness unmeasured |
+| `$2EDC6` | `$2EDCA` | 4 | Supported typed record layout |
+| `$2EDCA` | `$2EDD1` | 7 | Recognized; semantic completeness unmeasured |
+| `$2EDD1` | `$2EDD2` | 1 | Unclassified by accepted ownership |
+| `$2EDD2` | `$2EDD6` | 4 | Supported typed record layout |
+| `$2EDD6` | `$2EDE0` | 10 | Recognized; semantic completeness unmeasured |
+| `$2EDE0` | `$2EDE4` | 4 | Supported typed record layout |
+| `$2EDE4` | `$2EE10` | 44 | Recognized; semantic completeness unmeasured |
+| `$2EE10` | `$2EE58` | 72 | Supported typed record layout |
+| `$2EE58` | `$2F190` | 824 | Recognized; semantic completeness unmeasured |
+| `$2F190` | `$2F194` | 4 | Supported typed record layout |
+| `$2F194` | `$2F86C` | 1752 | Recognized; semantic completeness unmeasured |
+| `$2F86C` | `$2F926` | 186 | Supported typed record layout |
+| `$2F926` | `$2F9CC` | 166 | Recognized; semantic completeness unmeasured |
+| `$2F9CC` | `$2F9D8` | 12 | Unclassified by accepted ownership |
+| `$2F9D8` | `$2FAD8` | 256 | Recognized; semantic completeness unmeasured |
+| `$2FAD8` | `$2FB04` | 44 | Unclassified by accepted ownership |
+| `$2FB04` | `$2FC54` | 336 | Recognized; semantic completeness unmeasured |
+| `$2FC54` | `$2FC58` | 4 | Unclassified by accepted ownership |
+| `$2FC58` | `$2FD92` | 314 | Recognized; semantic completeness unmeasured |
+| `$2FD92` | `$2FD96` | 4 | Unclassified by accepted ownership |
+| `$2FD96` | `$2FDF9` | 99 | Recognized; semantic completeness unmeasured |
+| `$2FDF9` | `$2FDFA` | 1 | Unclassified by accepted ownership |
+| `$2FDFA` | `$2FE1E` | 36 | Recognized; semantic completeness unmeasured |
+| `$2FE1E` | `$2FE22` | 4 | Unclassified by accepted ownership |
+| `$2FE22` | `$2FF7D` | 347 | Recognized; semantic completeness unmeasured |
+| `$2FF7D` | `$2FF7E` | 1 | Unclassified by accepted ownership |
+| `$2FF7E` | `$2FFD2` | 84 | Recognized; semantic completeness unmeasured |
+| `$2FFD2` | `$2FFD6` | 4 | Unclassified by accepted ownership |
+| `$2FFD6` | `$2FFEC` | 22 | Recognized; semantic completeness unmeasured |
+| `$2FFEC` | `$2FFEE` | 2 | Unclassified by accepted ownership |
+| `$2FFEE` | `$30004` | 22 | Recognized; semantic completeness unmeasured |
+| `$30004` | `$30008` | 4 | Unclassified by accepted ownership |
+| `$30008` | `$30020` | 24 | Recognized; semantic completeness unmeasured |
+| `$30020` | `$30024` | 4 | Unclassified by accepted ownership |
+| `$30024` | `$3003C` | 24 | Recognized; semantic completeness unmeasured |
+| `$3003C` | `$30040` | 4 | Unclassified by accepted ownership |
+| `$30040` | `$30054` | 20 | Recognized; semantic completeness unmeasured |
+| `$30054` | `$30058` | 4 | Unclassified by accepted ownership |
+| `$30058` | `$304C0` | 1128 | Recognized; semantic completeness unmeasured |
+| `$304C0` | `$304D8` | 24 | Unclassified by accepted ownership |
+| `$304D8` | `$306E0` | 520 | Recognized; semantic completeness unmeasured |
+| `$306E0` | `$30700` | 32 | Unclassified by accepted ownership |
+| `$30700` | `$30704` | 4 | Recognized; semantic completeness unmeasured |
+| `$30704` | `$30724` | 32 | Unclassified by accepted ownership |
+| `$30724` | `$30728` | 4 | Recognized; semantic completeness unmeasured |
+| `$30728` | `$30748` | 32 | Unclassified by accepted ownership |
+| `$30748` | `$3074C` | 4 | Recognized; semantic completeness unmeasured |
+| `$3074C` | `$3078C` | 64 | Unclassified by accepted ownership |
+| `$3078C` | `$30878` | 236 | Recognized; semantic completeness unmeasured |
+| `$30878` | `$30894` | 28 | Unclassified by accepted ownership |
+| `$30894` | `$308F4` | 96 | Recognized; semantic completeness unmeasured |
+| `$308F4` | `$30934` | 64 | Unclassified by accepted ownership |
+| `$30934` | `$30A98` | 356 | Recognized; semantic completeness unmeasured |
+| `$30A98` | `$30B44` | 172 | Unclassified by accepted ownership |
+| `$30B44` | `$30FE9` | 1189 | Recognized; semantic completeness unmeasured |
+| `$30FE9` | `$30FEA` | 1 | Unclassified by accepted ownership |
+| `$30FEA` | `$31264` | 634 | Recognized; semantic completeness unmeasured |
+| `$31264` | `$31292` | 46 | Unclassified by accepted ownership |
+| `$31292` | `$312B0` | 30 | Recognized; semantic completeness unmeasured |
+| `$312B0` | `$312B6` | 6 | Unclassified by accepted ownership |
+| `$312B6` | `$31354` | 158 | Recognized; semantic completeness unmeasured |
+| `$31354` | `$31356` | 2 | Unclassified by accepted ownership |
+| `$31356` | `$315AE` | 600 | Recognized; semantic completeness unmeasured |
+| `$315AE` | `$315C2` | 20 | Unclassified by accepted ownership |
+| `$315C2` | `$31627` | 101 | Recognized; semantic completeness unmeasured |
+| `$31627` | `$31628` | 1 | Unclassified by accepted ownership |
+| `$31628` | `$31649` | 33 | Recognized; semantic completeness unmeasured |
+| `$31649` | `$3164A` | 1 | Unclassified by accepted ownership |
+| `$3164A` | `$31EED` | 2211 | Recognized; semantic completeness unmeasured |
+| `$31EED` | `$31EEE` | 1 | Unclassified by accepted ownership |
+| `$31EEE` | `$31F14` | 38 | Recognized; semantic completeness unmeasured |
+| `$31F14` | `$31F4C` | 56 | Supported typed record layout |
+| `$31F4C` | `$31F4E` | 2 | Unclassified by accepted ownership |
+| `$31F4E` | `$320B0` | 354 | Recognized; semantic completeness unmeasured |
+| `$320B0` | `$320B3` | 3 | Unclassified by accepted ownership |
+| `$320B3` | `$320D5` | 34 | Recognized; semantic completeness unmeasured |
+| `$320D5` | `$320D9` | 4 | Unclassified by accepted ownership |
+| `$320D9` | `$320FC` | 35 | Recognized; semantic completeness unmeasured |
+| `$320FC` | `$320FE` | 2 | Unclassified by accepted ownership |
+| `$320FE` | `$32136` | 56 | Supported typed record layout |
+| `$32136` | `$322B8` | 386 | Recognized; semantic completeness unmeasured |
+| `$322B8` | `$322BB` | 3 | Unclassified by accepted ownership |
+| `$322BB` | `$322DD` | 34 | Recognized; semantic completeness unmeasured |
+| `$322DD` | `$322E1` | 4 | Unclassified by accepted ownership |
+| `$322E1` | `$32304` | 35 | Recognized; semantic completeness unmeasured |
+| `$32304` | `$32306` | 2 | Unclassified by accepted ownership |
+| `$32306` | `$3233E` | 56 | Supported typed record layout |
+| `$3233E` | `$324A0` | 354 | Recognized; semantic completeness unmeasured |
+| `$324A0` | `$324A3` | 3 | Unclassified by accepted ownership |
+| `$324A3` | `$324C5` | 34 | Recognized; semantic completeness unmeasured |
+| `$324C5` | `$324C9` | 4 | Unclassified by accepted ownership |
+| `$324C9` | `$324EC` | 35 | Recognized; semantic completeness unmeasured |
+| `$324EC` | `$324EE` | 2 | Unclassified by accepted ownership |
+| `$324EE` | `$32526` | 56 | Supported typed record layout |
+| `$32526` | `$32548` | 34 | Recognized; semantic completeness unmeasured |
+| `$32548` | `$32657` | 271 | Unclassified by accepted ownership |
+| `$32657` | `$32679` | 34 | Recognized; semantic completeness unmeasured |
+| `$32679` | `$3267D` | 4 | Unclassified by accepted ownership |
+| `$3267D` | `$326A0` | 35 | Recognized; semantic completeness unmeasured |
+| `$326A0` | `$326D8` | 56 | Unclassified by accepted ownership |
+| `$326D8` | `$3283A` | 354 | Recognized; semantic completeness unmeasured |
+| `$3283A` | `$3283D` | 3 | Unclassified by accepted ownership |
+| `$3283D` | `$32860` | 35 | Recognized; semantic completeness unmeasured |
+| `$32860` | `$32863` | 3 | Unclassified by accepted ownership |
+| `$32863` | `$32888` | 37 | Recognized; semantic completeness unmeasured |
+| `$32888` | `$328C0` | 56 | Unclassified by accepted ownership |
+| `$328C0` | `$32CC0` | 1024 | Recognized; semantic completeness unmeasured |
+| `$32CC0` | `$32CC6` | 6 | Unclassified by accepted ownership |
+| `$32CC6` | `$32CFD` | 55 | Recognized; semantic completeness unmeasured |
+| `$32CFD` | `$32D01` | 4 | Unclassified by accepted ownership |
+| `$32D01` | `$32D1D` | 28 | Recognized; semantic completeness unmeasured |
+| `$32D1D` | `$32D1E` | 1 | Unclassified by accepted ownership |
+| `$32D1E` | `$32DC5` | 167 | Recognized; semantic completeness unmeasured |
+| `$32DC5` | `$32DC6` | 1 | Unclassified by accepted ownership |
+| `$32DC6` | `$32DE4` | 30 | Recognized; semantic completeness unmeasured |
+| `$32DE4` | `$32DF4` | 16 | Unclassified by accepted ownership |
+| `$32DF4` | `$32DF8` | 4 | Recognized; semantic completeness unmeasured |
+| `$32DF8` | `$32DFB` | 3 | Unclassified by accepted ownership |
+| `$32DFB` | `$32E0C` | 17 | Recognized; semantic completeness unmeasured |
+| `$32E0C` | `$32E0F` | 3 | Unclassified by accepted ownership |
+| `$32E0F` | `$32E42` | 51 | Recognized; semantic completeness unmeasured |
+| `$32E42` | `$32E7A` | 56 | Unclassified by accepted ownership |
+| `$32E7A` | `$331A8` | 814 | Recognized; semantic completeness unmeasured |
+| `$331A8` | `$331C0` | 24 | Unclassified by accepted ownership |
+| `$331C0` | `$33231` | 113 | Recognized; semantic completeness unmeasured |
+| `$33231` | `$33232` | 1 | Unclassified by accepted ownership |
+| `$33232` | `$33779` | 1351 | Recognized; semantic completeness unmeasured |
+| `$33779` | `$3377A` | 1 | Unclassified by accepted ownership |
+| `$3377A` | `$337A4` | 42 | Recognized; semantic completeness unmeasured |
+| `$337A4` | `$337A8` | 4 | Unclassified by accepted ownership |
+| `$337A8` | `$337B9` | 17 | Recognized; semantic completeness unmeasured |
+| `$337B9` | `$337BE` | 5 | Unclassified by accepted ownership |
+| `$337BE` | `$337D4` | 22 | Recognized; semantic completeness unmeasured |
+| `$337D4` | `$337D7` | 3 | Unclassified by accepted ownership |
+| `$337D7` | `$337EE` | 23 | Recognized; semantic completeness unmeasured |
+| `$337EE` | `$337F2` | 4 | Unclassified by accepted ownership |
+| `$337F2` | `$33834` | 66 | Recognized; semantic completeness unmeasured |
+| `$33834` | `$3384A` | 22 | Unclassified by accepted ownership |
+| `$3384A` | `$338B9` | 111 | Recognized; semantic completeness unmeasured |
+| `$338B9` | `$338BA` | 1 | Unclassified by accepted ownership |
+| `$338BA` | `$338D4` | 26 | Recognized; semantic completeness unmeasured |
+| `$338D4` | `$338D7` | 3 | Unclassified by accepted ownership |
+| `$338D7` | `$338EE` | 23 | Recognized; semantic completeness unmeasured |
+| `$338EE` | `$338F1` | 3 | Unclassified by accepted ownership |
+| `$338F1` | `$33908` | 23 | Recognized; semantic completeness unmeasured |
+| `$33908` | `$3390B` | 3 | Unclassified by accepted ownership |
+| `$3390B` | `$33922` | 23 | Recognized; semantic completeness unmeasured |
+| `$33922` | `$33925` | 3 | Unclassified by accepted ownership |
+| `$33925` | `$3393C` | 23 | Recognized; semantic completeness unmeasured |
+| `$3393C` | `$33950` | 20 | Unclassified by accepted ownership |
+| `$33950` | `$33981` | 49 | Recognized; semantic completeness unmeasured |
+| `$33981` | `$33982` | 1 | Unclassified by accepted ownership |
+| `$33982` | `$3399F` | 29 | Recognized; semantic completeness unmeasured |
+| `$3399F` | `$339A0` | 1 | Unclassified by accepted ownership |
+| `$339A0` | `$339BD` | 29 | Recognized; semantic completeness unmeasured |
+| `$339BD` | `$339BE` | 1 | Unclassified by accepted ownership |
+| `$339BE` | `$339FE` | 64 | Recognized; semantic completeness unmeasured |
+| `$339FE` | `$33A02` | 4 | Unclassified by accepted ownership |
+| `$33A02` | `$33A2F` | 45 | Recognized; semantic completeness unmeasured |
+| `$33A2F` | `$33A30` | 1 | Unclassified by accepted ownership |
+| `$33A30` | `$33A4D` | 29 | Recognized; semantic completeness unmeasured |
+| `$33A4D` | `$33A4E` | 1 | Unclassified by accepted ownership |
+| `$33A4E` | `$33A6B` | 29 | Recognized; semantic completeness unmeasured |
+| `$33A6B` | `$33A78` | 13 | Unclassified by accepted ownership |
+| `$33A78` | `$33A9D` | 37 | Recognized; semantic completeness unmeasured |
+| `$33A9D` | `$33A9E` | 1 | Unclassified by accepted ownership |
+| `$33A9E` | `$33ACC` | 46 | Recognized; semantic completeness unmeasured |
+| `$33ACC` | `$33ACF` | 3 | Unclassified by accepted ownership |
+| `$33ACF` | `$33AE1` | 18 | Recognized; semantic completeness unmeasured |
+| `$33AE1` | `$33AE5` | 4 | Unclassified by accepted ownership |
+| `$33AE5` | `$33AF4` | 15 | Recognized; semantic completeness unmeasured |
+| `$33AF4` | `$33AF7` | 3 | Unclassified by accepted ownership |
+| `$33AF7` | `$33B01` | 10 | Recognized; semantic completeness unmeasured |
+| `$33B01` | `$33B05` | 4 | Unclassified by accepted ownership |
+| `$33B05` | `$33B0E` | 9 | Recognized; semantic completeness unmeasured |
+| `$33B0E` | `$33B11` | 3 | Unclassified by accepted ownership |
+| `$33B11` | `$33B24` | 19 | Recognized; semantic completeness unmeasured |
+| `$33B24` | `$33B27` | 3 | Unclassified by accepted ownership |
+| `$33B27` | `$33C53` | 300 | Recognized; semantic completeness unmeasured |
+| `$33C53` | `$33C54` | 1 | Unclassified by accepted ownership |
+| `$33C54` | `$33C5F` | 11 | Recognized; semantic completeness unmeasured |
+| `$33C5F` | `$33C60` | 1 | Unclassified by accepted ownership |
+| `$33C60` | `$33C62` | 2 | Recognized; semantic completeness unmeasured |
+| `$33C62` | `$33C63` | 1 | Unclassified by accepted ownership |
+| `$33C63` | `$33C7C` | 25 | Recognized; semantic completeness unmeasured |
+| `$33C7C` | `$33C7F` | 3 | Unclassified by accepted ownership |
+| `$33C7F` | `$33C95` | 22 | Recognized; semantic completeness unmeasured |
+| `$33C95` | `$33C99` | 4 | Unclassified by accepted ownership |
+| `$33C99` | `$33CAC` | 19 | Recognized; semantic completeness unmeasured |
+| `$33CAC` | `$33CAF` | 3 | Unclassified by accepted ownership |
+| `$33CAF` | `$33CC1` | 18 | Recognized; semantic completeness unmeasured |
+| `$33CC1` | `$33CC2` | 1 | Unclassified by accepted ownership |
+| `$33CC2` | `$33CD8` | 22 | Recognized; semantic completeness unmeasured |
+| `$33CD8` | `$33CDB` | 3 | Unclassified by accepted ownership |
+| `$33CDB` | `$33CEC` | 17 | Recognized; semantic completeness unmeasured |
+| `$33CEC` | `$33CEF` | 3 | Unclassified by accepted ownership |
+| `$33CEF` | `$33D04` | 21 | Recognized; semantic completeness unmeasured |
+| `$33D04` | `$33D07` | 3 | Unclassified by accepted ownership |
+| `$33D07` | `$33D19` | 18 | Recognized; semantic completeness unmeasured |
+| `$33D19` | `$33D1D` | 4 | Unclassified by accepted ownership |
+| `$33D1D` | `$33D28` | 11 | Recognized; semantic completeness unmeasured |
+| `$33D28` | `$33D2B` | 3 | Unclassified by accepted ownership |
+| `$33D2B` | `$33D58` | 45 | Recognized; semantic completeness unmeasured |
+| `$33D58` | `$33D81` | 41 | Unclassified by accepted ownership |
+| `$33D81` | `$33D90` | 15 | Recognized; semantic completeness unmeasured |
+| `$33D90` | `$33D93` | 3 | Unclassified by accepted ownership |
+| `$33D93` | `$33DA4` | 17 | Recognized; semantic completeness unmeasured |
+| `$33DA4` | `$33DA7` | 3 | Unclassified by accepted ownership |
+| `$33DA7` | `$33DBA` | 19 | Recognized; semantic completeness unmeasured |
+| `$33DBA` | `$33DBD` | 3 | Unclassified by accepted ownership |
+| `$33DBD` | `$33DCC` | 15 | Recognized; semantic completeness unmeasured |
+| `$33DCC` | `$33DE9` | 29 | Unclassified by accepted ownership |
+| `$33DE9` | `$33DFD` | 20 | Recognized; semantic completeness unmeasured |
+| `$33DFD` | `$33E01` | 4 | Unclassified by accepted ownership |
+| `$33E01` | `$33E10` | 15 | Recognized; semantic completeness unmeasured |
+| `$33E10` | `$33E13` | 3 | Unclassified by accepted ownership |
+| `$33E13` | `$33E20` | 13 | Recognized; semantic completeness unmeasured |
+| `$33E20` | `$33E23` | 3 | Unclassified by accepted ownership |
+| `$33E23` | `$33E2C` | 9 | Recognized; semantic completeness unmeasured |
+| `$33E2C` | `$33E2F` | 3 | Unclassified by accepted ownership |
+| `$33E2F` | `$33E38` | 9 | Recognized; semantic completeness unmeasured |
+| `$33E38` | `$33E55` | 29 | Unclassified by accepted ownership |
+| `$33E55` | `$33E69` | 20 | Recognized; semantic completeness unmeasured |
+| `$33E69` | `$33E6D` | 4 | Unclassified by accepted ownership |
+| `$33E6D` | `$33E81` | 20 | Recognized; semantic completeness unmeasured |
+| `$33E81` | `$33E85` | 4 | Unclassified by accepted ownership |
+| `$33E85` | `$33E94` | 15 | Recognized; semantic completeness unmeasured |
+| `$33E94` | `$33E97` | 3 | Unclassified by accepted ownership |
+| `$33E97` | `$33EA9` | 18 | Recognized; semantic completeness unmeasured |
+| `$33EA9` | `$33EAD` | 4 | Unclassified by accepted ownership |
+| `$33EAD` | `$343CB` | 1310 | Recognized; semantic completeness unmeasured |
+| `$343CB` | `$343CC` | 1 | Unclassified by accepted ownership |
+| `$343CC` | `$34728` | 860 | Recognized; semantic completeness unmeasured |
+| `$34728` | `$3472A` | 2 | Unclassified by accepted ownership |
+| `$3472A` | `$34768` | 62 | Recognized; semantic completeness unmeasured |
+| `$34768` | `$347AA` | 66 | Supported typed record layout |
+| `$347AA` | `$34880` | 214 | Recognized; semantic completeness unmeasured |
+| `$34880` | `$34884` | 4 | Supported typed record layout |
+| `$34884` | `$348AE` | 42 | Recognized; semantic completeness unmeasured |
+| `$348AE` | `$348B2` | 4 | Supported typed record layout |
+| `$348B2` | `$348EA` | 56 | Recognized; semantic completeness unmeasured |
+| `$348EA` | `$348EE` | 4 | Supported typed record layout |
+| `$348EE` | `$34920` | 50 | Recognized; semantic completeness unmeasured |
+| `$34920` | `$34924` | 4 | Supported typed record layout |
+| `$34924` | `$34A9E` | 378 | Recognized; semantic completeness unmeasured |
+| `$34A9E` | `$34AA2` | 4 | Supported typed record layout |
+| `$34AA2` | `$34DC0` | 798 | Recognized; semantic completeness unmeasured |
+| `$34DC0` | `$34DC4` | 4 | Supported typed record layout |
+| `$34DC4` | `$34DE4` | 32 | Recognized; semantic completeness unmeasured |
+| `$34DE4` | `$34DE6` | 2 | Unclassified by accepted ownership |
+| `$34DE6` | `$34DEA` | 4 | Supported typed record layout |
+| `$34DEA` | `$34DF4` | 10 | Unclassified by accepted ownership |
+| `$34DF4` | `$34E0E` | 26 | Recognized; semantic completeness unmeasured |
+| `$34E0E` | `$34E12` | 4 | Supported typed record layout |
+| `$34E12` | `$34E82` | 112 | Recognized; semantic completeness unmeasured |
+| `$34E82` | `$34E86` | 4 | Supported typed record layout |
+| `$34E86` | `$34E88` | 2 | Recognized; semantic completeness unmeasured |
+| `$34E88` | `$34E8A` | 2 | Unclassified by accepted ownership |
+| `$34E8A` | `$34E9A` | 16 | Recognized; semantic completeness unmeasured |
+| `$34E9A` | `$34E9E` | 4 | Supported typed record layout |
+| `$34E9E` | `$34F64` | 198 | Recognized; semantic completeness unmeasured |
+| `$34F64` | `$34F68` | 4 | Supported typed record layout |
+| `$34F68` | `$34F79` | 17 | Recognized; semantic completeness unmeasured |
+| `$34F79` | `$34F7A` | 1 | Unclassified by accepted ownership |
+| `$34F7A` | `$34FDA` | 96 | Recognized; semantic completeness unmeasured |
+| `$34FDA` | `$34FDE` | 4 | Supported typed record layout |
+| `$34FDE` | `$34FE0` | 2 | Recognized; semantic completeness unmeasured |
+| `$34FE0` | `$34FE4` | 4 | Unclassified by accepted ownership |
+| `$34FE4` | `$35296` | 690 | Recognized; semantic completeness unmeasured |
+| `$35296` | `$3529A` | 4 | Supported typed record layout |
+| `$3529A` | `$3529E` | 4 | Recognized; semantic completeness unmeasured |
+| `$3529E` | `$352A2` | 4 | Supported typed record layout |
+| `$352A2` | `$35334` | 146 | Recognized; semantic completeness unmeasured |
+| `$35334` | `$35338` | 4 | Unclassified by accepted ownership |
+| `$35338` | `$35344` | 12 | Recognized; semantic completeness unmeasured |
+| `$35344` | `$35348` | 4 | Supported typed record layout |
+| `$35348` | `$35604` | 700 | Recognized; semantic completeness unmeasured |
+| `$35604` | `$35704` | 256 | Intentional packaged asset |
+| `$35704` | `$36126` | 2594 | Recognized; semantic completeness unmeasured |
+| `$36126` | `$3612A` | 4 | Unclassified by accepted ownership |
+| `$3612A` | `$361B2` | 136 | Recognized; semantic completeness unmeasured |
+| `$361B2` | `$361B4` | 2 | Unclassified by accepted ownership |
+| `$361B4` | `$361C4` | 16 | Supported typed record layout |
+| `$361C4` | `$3633E` | 378 | Recognized; semantic completeness unmeasured |
+| `$3633E` | `$363FE` | 192 | Supported typed record layout |
+| `$363FE` | `$36406` | 8 | Recognized; semantic completeness unmeasured |
+| `$36406` | `$364B2` | 172 | Supported typed record layout |
+| `$364B2` | `$364BA` | 8 | Unclassified by accepted ownership |
+| `$364BA` | `$3659A` | 224 | Supported typed record layout |
+| `$3659A` | `$365A2` | 8 | Recognized; semantic completeness unmeasured |
+| `$365A2` | `$365A8` | 6 | Supported typed record layout |
+| `$365A8` | `$365B0` | 8 | Recognized; semantic completeness unmeasured |
+| `$365B0` | `$3666C` | 188 | Supported typed record layout |
+| `$3666C` | `$36670` | 4 | Unclassified by accepted ownership |
+| `$36670` | `$36722` | 178 | Recognized; semantic completeness unmeasured |
+| `$36722` | `$36726` | 4 | Supported typed record layout |
+| `$36726` | `$36A6A` | 836 | Recognized; semantic completeness unmeasured |
+| `$36A6A` | `$36A6E` | 4 | Supported typed record layout |
+| `$36A6E` | `$36E3E` | 976 | Recognized; semantic completeness unmeasured |
+| `$36E3E` | `$36E42` | 4 | Supported typed record layout |
+| `$36E42` | `$37072` | 560 | Recognized; semantic completeness unmeasured |
+| `$37072` | `$37076` | 4 | Supported typed record layout |
+| `$37076` | `$37178` | 258 | Recognized; semantic completeness unmeasured |
+| `$37178` | `$3717A` | 2 | Unclassified by accepted ownership |
+| `$3717A` | `$3758C` | 1042 | Recognized; semantic completeness unmeasured |
+| `$3758C` | `$3758D` | 1 | Unclassified by accepted ownership |
+| `$3758D` | `$375E7` | 90 | Recognized; semantic completeness unmeasured |
+| `$375E7` | `$375EC` | 5 | Unclassified by accepted ownership |
+| `$375EC` | `$3767C` | 144 | Recognized; semantic completeness unmeasured |
+| `$3767C` | `$37680` | 4 | Supported typed record layout |
+| `$37680` | `$376CF` | 79 | Recognized; semantic completeness unmeasured |
+| `$376CF` | `$376D2` | 3 | Unclassified by accepted ownership |
+| `$376D2` | `$376D3` | 1 | Recognized; semantic completeness unmeasured |
+| `$376D3` | `$37754` | 129 | Unclassified by accepted ownership |
+| `$37754` | `$37756` | 2 | Recognized; semantic completeness unmeasured |
+| `$37756` | `$383DA` | 3204 | Unclassified by accepted ownership |
+| `$383DA` | `$38566` | 396 | Recognized; semantic completeness unmeasured |
+| `$38566` | `$386A6` | 320 | Unclassified by accepted ownership |
+| `$386A6` | `$386AA` | 4 | Recognized; semantic completeness unmeasured |
+| `$386AA` | `$3A5EA` | 8000 | Supported typed record layout |
+| `$3A5EA` | `$3A99A` | 944 | Recognized; semantic completeness unmeasured |
+| `$3A99A` | `$3AA1A` | 128 | Supported typed record layout |
+| `$3AA1A` | `$3AA41` | 39 | Recognized; semantic completeness unmeasured |
+| `$3AA41` | `$3AA42` | 1 | Unclassified by accepted ownership |
+| `$3AA42` | `$3AA94` | 82 | Recognized; semantic completeness unmeasured |
+| `$3AA94` | `$3AB34` | 160 | Unclassified by accepted ownership |
+| `$3AB34` | `$3AB85` | 81 | Recognized; semantic completeness unmeasured |
+| `$3AB85` | `$3AB86` | 1 | Unclassified by accepted ownership |
+| `$3AB86` | `$3ADB7` | 561 | Recognized; semantic completeness unmeasured |
+| `$3ADB7` | `$3ADB8` | 1 | Unclassified by accepted ownership |
+| `$3ADB8` | `$3AF00` | 328 | Recognized; semantic completeness unmeasured |
+| `$3AF00` | `$3AF02` | 2 | Unclassified by accepted ownership |
+| `$3AF02` | `$3C8AB` | 6569 | Recognized; semantic completeness unmeasured |
+| `$3C8AB` | `$3C8AC` | 1 | Unclassified by accepted ownership |
+| `$3C8AC` | `$3CBA9` | 765 | Recognized; semantic completeness unmeasured |
+| `$3CBA9` | `$3CBAA` | 1 | Unclassified by accepted ownership |
+| `$3CBAA` | `$3CC04` | 90 | Recognized; semantic completeness unmeasured |
+| `$3CC04` | `$3CC05` | 1 | Unclassified by accepted ownership |
+| `$3CC05` | `$3CC53` | 78 | Recognized; semantic completeness unmeasured |
+| `$3CC53` | `$3CC54` | 1 | Unclassified by accepted ownership |
+| `$3CC54` | `$3CD2F` | 219 | Recognized; semantic completeness unmeasured |
+| `$3CD2F` | `$3CD30` | 1 | Unclassified by accepted ownership |
+| `$3CD30` | `$3EC9D` | 8045 | Recognized; semantic completeness unmeasured |
+| `$3EC9D` | `$3EC9E` | 1 | Unclassified by accepted ownership |
+| `$3EC9E` | `$3ECB3` | 21 | Recognized; semantic completeness unmeasured |
+| `$3ECB3` | `$3ECB4` | 1 | Unclassified by accepted ownership |
+| `$3ECB4` | `$3ECC9` | 21 | Recognized; semantic completeness unmeasured |
+| `$3ECC9` | `$3ECCA` | 1 | Unclassified by accepted ownership |
+| `$3ECCA` | `$3ED09` | 63 | Recognized; semantic completeness unmeasured |
+| `$3ED09` | `$3ED0A` | 1 | Unclassified by accepted ownership |
+| `$3ED0A` | `$3EEEF` | 485 | Recognized; semantic completeness unmeasured |
+| `$3EEEF` | `$3F7AE` | 2239 | Unclassified by accepted ownership |
+| `$3F7AE` | `$3F7B0` | 2 | Recognized; semantic completeness unmeasured |
+| `$3F7B0` | `$3F850` | 160 | Unclassified by accepted ownership |
+| `$3F850` | `$3F856` | 6 | Supported typed record layout |
+| `$3F856` | `$3FBA0` | 842 | Recognized; semantic completeness unmeasured |
+| `$3FBA0` | `$3FC40` | 160 | Supported typed record layout |
+| `$3FC40` | `$44750` | 19216 | Recognized; semantic completeness unmeasured |
+| `$44750` | `$45E50` | 5888 | Intentional packaged asset |
+| `$45E50` | `$46024` | 468 | Recognized; semantic completeness unmeasured |
+| `$46024` | `$46066` | 66 | Unclassified by accepted ownership |
+| `$46066` | `$465CA` | 1380 | Recognized; semantic completeness unmeasured |
+| `$465CA` | `$465DA` | 16 | Supported typed record layout |
+| `$465DA` | `$466B3` | 217 | Recognized; semantic completeness unmeasured |
+| `$466B3` | `$466C8` | 21 | Unclassified by accepted ownership |
+| `$466C8` | `$467A6` | 222 | Recognized; semantic completeness unmeasured |
+| `$467A6` | `$467A8` | 2 | Unclassified by accepted ownership |
+| `$467A8` | `$467EC` | 68 | Recognized; semantic completeness unmeasured |
+| `$467EC` | `$46838` | 76 | Supported typed record layout |
+| `$46838` | `$46EAA` | 1650 | Recognized; semantic completeness unmeasured |
+| `$46EAA` | `$46ECA` | 32 | Supported typed record layout |
+| `$46ECA` | `$46F7E` | 180 | Recognized; semantic completeness unmeasured |
+| `$46F7E` | `$48C56` | 7384 | Intentional packaged asset |
+| `$48C56` | `$48DA6` | 336 | Recognized; semantic completeness unmeasured |
+| `$48DA6` | `$48DA8` | 2 | Unclassified by accepted ownership |
+| `$48DA8` | `$48DB6` | 14 | Recognized; semantic completeness unmeasured |
+| `$48DB6` | `$48DB8` | 2 | Unclassified by accepted ownership |
+| `$48DB8` | `$49354` | 1436 | Recognized; semantic completeness unmeasured |
+| `$49354` | `$4935E` | 10 | Unclassified by accepted ownership |
+| `$4935E` | `$49742` | 996 | Recognized; semantic completeness unmeasured |
+| `$49742` | `$49896` | 340 | Supported typed record layout |
+| `$49896` | `$49BA8` | 786 | Recognized; semantic completeness unmeasured |
+| `$49BA8` | `$49FA8` | 1024 | Supported typed record layout |
+| `$49FA8` | `$4A104` | 348 | Recognized; semantic completeness unmeasured |
+| `$4A104` | `$4A304` | 512 | Supported typed record layout |
+| `$4A304` | `$4A404` | 256 | Recognized; semantic completeness unmeasured |
+| `$4A404` | `$4A4B8` | 180 | Supported typed record layout |
+| `$4A4B8` | `$4B7F4` | 4924 | Recognized; semantic completeness unmeasured |
+| `$4B7F4` | `$4BB74` | 896 | Unclassified by accepted ownership |
+| `$4BB74` | `$4BCF4` | 384 | Recognized; semantic completeness unmeasured |
+| `$4BCF4` | `$4C4F4` | 2048 | Supported typed record layout |
+| `$4C4F4` | `$4DA0A` | 5398 | Recognized; semantic completeness unmeasured |
+| `$4DA0A` | `$4DA0E` | 4 | Supported typed record layout |
+| `$4DA0E` | `$4DAC6` | 184 | Recognized; semantic completeness unmeasured |
+| `$4DAC6` | `$4DAF6` | 48 | Supported typed record layout |
+| `$4DAF6` | `$4DAFC` | 6 | Unclassified by accepted ownership |
+| `$4DAFC` | `$4DB14` | 24 | Supported typed record layout |
+| `$4DB14` | `$4DB16` | 2 | Unclassified by accepted ownership |
+| `$4DB16` | `$4DB18` | 2 | Recognized; semantic completeness unmeasured |
+| `$4DB18` | `$4DB22` | 10 | Unclassified by accepted ownership |
+| `$4DB22` | `$4DB26` | 4 | Recognized; semantic completeness unmeasured |
+| `$4DB26` | `$4DB32` | 12 | Unclassified by accepted ownership |
+| `$4DB32` | `$4DB34` | 2 | Recognized; semantic completeness unmeasured |
+| `$4DB34` | `$4DB3A` | 6 | Unclassified by accepted ownership |
+| `$4DB3A` | `$4DB72` | 56 | Supported typed record layout |
+| `$4DB72` | `$4DB7E` | 12 | Recognized; semantic completeness unmeasured |
+| `$4DB7E` | `$4DB80` | 2 | Unclassified by accepted ownership |
+| `$4DB80` | `$4DB86` | 6 | Recognized; semantic completeness unmeasured |
+| `$4DB86` | `$4DE86` | 768 | Supported typed record layout |
+| `$4DE86` | `$4DE8E` | 8 | Recognized; semantic completeness unmeasured |
+| `$4DE8E` | `$4DE9A` | 12 | Unclassified by accepted ownership |
+| `$4DE9A` | `$4DE9C` | 2 | Recognized; semantic completeness unmeasured |
+| `$4DE9C` | `$4DEA0` | 4 | Unclassified by accepted ownership |
+| `$4DEA0` | `$4DEA6` | 6 | Supported typed record layout |
+| `$4DEA6` | `$4DEBE` | 24 | Unclassified by accepted ownership |
+| `$4DEBE` | `$4DEC2` | 4 | Recognized; semantic completeness unmeasured |
+| `$4DEC2` | `$4DEC8` | 6 | Unclassified by accepted ownership |
+| `$4DEC8` | `$4DECC` | 4 | Recognized; semantic completeness unmeasured |
+| `$4DECC` | `$4DF02` | 54 | Unclassified by accepted ownership |
+| `$4DF02` | `$4DF12` | 16 | Recognized; semantic completeness unmeasured |
+| `$4DF12` | `$4DF26` | 20 | Unclassified by accepted ownership |
+| `$4DF26` | `$4DF92` | 108 | Recognized; semantic completeness unmeasured |
+| `$4DF92` | `$4DF94` | 2 | Unclassified by accepted ownership |
+| `$4DF94` | `$4DFC4` | 48 | Recognized; semantic completeness unmeasured |
+| `$4DFC4` | `$4DFC6` | 2 | Unclassified by accepted ownership |
+| `$4DFC6` | `$4DFF6` | 48 | Recognized; semantic completeness unmeasured |
+| `$4DFF6` | `$4DFF8` | 2 | Unclassified by accepted ownership |
+| `$4DFF8` | `$4E018` | 32 | Recognized; semantic completeness unmeasured |
+| `$4E018` | `$4EA18` | 2560 | Supported typed record layout |
+| `$4EA18` | `$4EA1E` | 6 | Recognized; semantic completeness unmeasured |
+| `$4EA1E` | `$4EA2C` | 14 | Unclassified by accepted ownership |
+| `$4EA2C` | `$4EA50` | 36 | Recognized; semantic completeness unmeasured |
+| `$4EA50` | `$4EA78` | 40 | Supported typed record layout |
+| `$4EA78` | `$4EAA0` | 40 | Recognized; semantic completeness unmeasured |
+| `$4EAA0` | `$4EAC8` | 40 | Supported typed record layout |
+| `$4EAC8` | `$4EAFE` | 54 | Recognized; semantic completeness unmeasured |
+| `$4EAFE` | `$4EB08` | 10 | Unclassified by accepted ownership |
+| `$4EB08` | `$4EB0C` | 4 | Recognized; semantic completeness unmeasured |
+| `$4EB0C` | `$4EB12` | 6 | Unclassified by accepted ownership |
+| `$4EB12` | `$4EB36` | 36 | Recognized; semantic completeness unmeasured |
+| `$4EB36` | `$4EB56` | 32 | Supported typed record layout |
+| `$4EB56` | `$4EDB2` | 604 | Recognized; semantic completeness unmeasured |
+| `$4EDB2` | `$5315C` | 17322 | Intentional packaged asset |
+| `$5315C` | `$53162` | 6 | Recognized; semantic completeness unmeasured |
+| `$53162` | `$53598` | 1078 | Intentional packaged asset |
+| `$53598` | `$5359A` | 2 | Recognized; semantic completeness unmeasured |
+| `$5359A` | `$55AB8` | 9502 | Intentional packaged asset |
+| `$55AB8` | `$55ABA` | 2 | Recognized; semantic completeness unmeasured |
+| `$55ABA` | `$569E6` | 3884 | Intentional packaged asset |
+| `$569E6` | `$5780A` | 3620 | Recognized; semantic completeness unmeasured |
+| `$5780A` | `$5780E` | 4 | Unclassified by accepted ownership |
+| `$5780E` | `$57D0C` | 1278 | Recognized; semantic completeness unmeasured |
+| `$57D0C` | `$57D0E` | 2 | Unclassified by accepted ownership |
+| `$57D0E` | `$57D36` | 40 | Recognized; semantic completeness unmeasured |
+| `$57D36` | `$5812C` | 1014 | Supported typed record layout |
+| `$5812C` | `$5819C` | 112 | Recognized; semantic completeness unmeasured |
+| `$5819C` | `$581E0` | 68 | Unclassified by accepted ownership |
+| `$581E0` | `$581F0` | 16 | Recognized; semantic completeness unmeasured |
+| `$581F0` | `$58300` | 272 | Supported typed record layout |
+| `$58300` | `$5876E` | 1134 | Recognized; semantic completeness unmeasured |
+| `$5876E` | `$5880C` | 158 | Unclassified by accepted ownership |
+| `$5880C` | `$588D0` | 196 | Recognized; semantic completeness unmeasured |
+| `$588D0` | `$589B0` | 224 | Supported typed record layout |
+| `$589B0` | `$589B2` | 2 | Recognized; semantic completeness unmeasured |
+| `$589B2` | `$5DBBA` | 21000 | Intentional packaged asset |
+| `$5DBBA` | `$5DBC8` | 14 | Recognized; semantic completeness unmeasured |
+| `$5DBC8` | `$5EBA4` | 4060 | Intentional packaged asset |
+| `$5EBA4` | `$5EC62` | 190 | Recognized; semantic completeness unmeasured |
+| `$5EC62` | `$60A64` | 7682 | Intentional packaged asset |
+| `$60A64` | `$60A66` | 2 | Recognized; semantic completeness unmeasured |
+| `$60A66` | `$613D2` | 2412 | Intentional packaged asset |
+| `$613D2` | `$613D8` | 6 | Recognized; semantic completeness unmeasured |
+| `$613D8` | `$63694` | 8892 | Intentional packaged asset |
+| `$63694` | `$63B50` | 1212 | Recognized; semantic completeness unmeasured |
+| `$63B50` | `$6E800` | 44208 | Intentional packaged asset |
+| `$6E800` | `$6E84C` | 76 | Supported typed record layout |
+| `$6E84C` | `$77800` | 36788 | Recognized; semantic completeness unmeasured |
+
+No recorded synchronous inbound (not dead): `$10080`, `$102E4`, `$18C18`, `$2657C`, `$28EFE`, `$292A6`, `$29316`, `$2953C`, `$295F8`, `$326FA`, `$4EC58`, `$57CDE`.
+
+## music-5
+
+Revision `26de176cabc0c1a215b17285e7c99d55c4b63b88367970e4641164a6b112e003`; payload SHA-256 `3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190`.
+
+| Start | End | Bytes | Evidence |
+|---:|---:|---:|---|
+| `$0` | `$8` | 8 | Recognized; semantic completeness unmeasured |
+| `$8` | `$E` | 6 | Unclassified by accepted ownership |
+| `$E` | `$1F8` | 490 | Recognized; semantic completeness unmeasured |
+| `$1F8` | `$298` | 160 | Supported typed record layout |
+| `$298` | `$53B` | 675 | Recognized; semantic completeness unmeasured |
+| `$53B` | `$541` | 6 | Supported typed record layout |
+| `$541` | `$543` | 2 | Recognized; semantic completeness unmeasured |
+| `$543` | `$553` | 16 | Supported typed record layout |
+| `$553` | `$554` | 1 | Recognized; semantic completeness unmeasured |
+| `$554` | `$5C8` | 116 | Supported typed record layout |
+| `$5C8` | `$5C9` | 1 | Recognized; semantic completeness unmeasured |
+| `$5C9` | `$5CB` | 2 | Supported typed record layout |
+| `$5CB` | `$5CC` | 1 | Recognized; semantic completeness unmeasured |
+| `$5CC` | `$5EA` | 30 | Supported typed record layout |
+| `$5EA` | `$5EB` | 1 | Recognized; semantic completeness unmeasured |
+| `$5EB` | `$61F` | 52 | Supported typed record layout |
+| `$61F` | `$620` | 1 | Recognized; semantic completeness unmeasured |
+| `$620` | `$622` | 2 | Supported typed record layout |
+| `$622` | `$624` | 2 | Recognized; semantic completeness unmeasured |
+| `$624` | `$632` | 14 | Supported typed record layout |
+| `$632` | `$634` | 2 | Recognized; semantic completeness unmeasured |
+| `$634` | `$660` | 44 | Supported typed record layout |
+| `$660` | `$661` | 1 | Recognized; semantic completeness unmeasured |
+| `$661` | `$663` | 2 | Supported typed record layout |
+| `$663` | `$664` | 1 | Recognized; semantic completeness unmeasured |
+| `$664` | `$688` | 36 | Supported typed record layout |
+| `$688` | `$68A` | 2 | Recognized; semantic completeness unmeasured |
+| `$68A` | `$6CC` | 66 | Supported typed record layout |
+| `$6CC` | `$6CE` | 2 | Recognized; semantic completeness unmeasured |
+| `$6CE` | `$6D4` | 6 | Supported typed record layout |
+| `$6D4` | `$6D6` | 2 | Recognized; semantic completeness unmeasured |
+| `$6D6` | `$6F8` | 34 | Supported typed record layout |
+| `$6F8` | `$6F9` | 1 | Recognized; semantic completeness unmeasured |
+| `$6F9` | `$74F` | 86 | Supported typed record layout |
+| `$74F` | `$750` | 1 | Recognized; semantic completeness unmeasured |
+| `$750` | `$7C8` | 120 | Supported typed record layout |
+| `$7C8` | `$7CA` | 2 | Recognized; semantic completeness unmeasured |
+| `$7CA` | `$7D4` | 10 | Supported typed record layout |
+| `$7D4` | `$7D6` | 2 | Recognized; semantic completeness unmeasured |
+| `$7D6` | `$7E4` | 14 | Supported typed record layout |
+| `$7E4` | `$7E5` | 1 | Recognized; semantic completeness unmeasured |
+| `$7E5` | `$7EF` | 10 | Supported typed record layout |
+| `$7EF` | `$7F0` | 1 | Recognized; semantic completeness unmeasured |
+| `$7F0` | `$812` | 34 | Supported typed record layout |
+| `$812` | `$813` | 1 | Recognized; semantic completeness unmeasured |
+| `$813` | `$815` | 2 | Supported typed record layout |
+| `$815` | `$816` | 1 | Recognized; semantic completeness unmeasured |
+| `$816` | `$818` | 2 | Supported typed record layout |
+| `$818` | `$819` | 1 | Recognized; semantic completeness unmeasured |
+| `$819` | `$81B` | 2 | Supported typed record layout |
+| `$81B` | `$81C` | 1 | Recognized; semantic completeness unmeasured |
+| `$81C` | `$81E` | 2 | Supported typed record layout |
+| `$81E` | `$81F` | 1 | Recognized; semantic completeness unmeasured |
+| `$81F` | `$821` | 2 | Supported typed record layout |
+| `$821` | `$822` | 1 | Recognized; semantic completeness unmeasured |
+| `$822` | `$824` | 2 | Supported typed record layout |
+| `$824` | `$825` | 1 | Recognized; semantic completeness unmeasured |
+| `$825` | `$827` | 2 | Supported typed record layout |
+| `$827` | `$828` | 1 | Recognized; semantic completeness unmeasured |
+| `$828` | `$82A` | 2 | Supported typed record layout |
+| `$82A` | `$82B` | 1 | Recognized; semantic completeness unmeasured |
+| `$82B` | `$82D` | 2 | Supported typed record layout |
+| `$82D` | `$82E` | 1 | Recognized; semantic completeness unmeasured |
+| `$82E` | `$830` | 2 | Supported typed record layout |
+| `$830` | `$831` | 1 | Recognized; semantic completeness unmeasured |
+| `$831` | `$833` | 2 | Supported typed record layout |
+| `$833` | `$834` | 1 | Recognized; semantic completeness unmeasured |
+| `$834` | `$836` | 2 | Supported typed record layout |
+| `$836` | `$837` | 1 | Recognized; semantic completeness unmeasured |
+| `$837` | `$839` | 2 | Supported typed record layout |
+| `$839` | `$83A` | 1 | Recognized; semantic completeness unmeasured |
+| `$83A` | `$83C` | 2 | Supported typed record layout |
+| `$83C` | `$83D` | 1 | Recognized; semantic completeness unmeasured |
+| `$83D` | `$83F` | 2 | Supported typed record layout |
+| `$83F` | `$840` | 1 | Recognized; semantic completeness unmeasured |
+| `$840` | `$846` | 6 | Supported typed record layout |
+| `$846` | `$848` | 2 | Recognized; semantic completeness unmeasured |
+| `$848` | `$868` | 32 | Supported typed record layout |
+| `$868` | `$869` | 1 | Recognized; semantic completeness unmeasured |
+| `$869` | `$8A3` | 58 | Supported typed record layout |
+| `$8A3` | `$8A4` | 1 | Recognized; semantic completeness unmeasured |
+| `$8A4` | `$8A8` | 4 | Supported typed record layout |
+| `$8A8` | `$8A9` | 1 | Recognized; semantic completeness unmeasured |
+| `$8A9` | `$8AD` | 4 | Supported typed record layout |
+| `$8AD` | `$8AE` | 1 | Recognized; semantic completeness unmeasured |
+| `$8AE` | `$8B2` | 4 | Supported typed record layout |
+| `$8B2` | `$8B3` | 1 | Recognized; semantic completeness unmeasured |
+| `$8B3` | `$8B7` | 4 | Supported typed record layout |
+| `$8B7` | `$8B8` | 1 | Recognized; semantic completeness unmeasured |
+| `$8B8` | `$8BC` | 4 | Supported typed record layout |
+| `$8BC` | `$8BD` | 1 | Recognized; semantic completeness unmeasured |
+| `$8BD` | `$8BF` | 2 | Supported typed record layout |
+| `$8BF` | `$8C1` | 2 | Recognized; semantic completeness unmeasured |
+| `$8C1` | `$8DF` | 30 | Supported typed record layout |
+| `$8DF` | `$8E1` | 2 | Recognized; semantic completeness unmeasured |
+| `$8E1` | `$8F1` | 16 | Supported typed record layout |
+| `$8F1` | `$8F3` | 2 | Recognized; semantic completeness unmeasured |
+| `$8F3` | `$8F7` | 4 | Supported typed record layout |
+| `$8F7` | `$8F9` | 2 | Recognized; semantic completeness unmeasured |
+| `$8F9` | `$8FF` | 6 | Supported typed record layout |
+| `$8FF` | `$901` | 2 | Recognized; semantic completeness unmeasured |
+| `$901` | `$90F` | 14 | Supported typed record layout |
+| `$90F` | `$911` | 2 | Recognized; semantic completeness unmeasured |
+| `$911` | `$987` | 118 | Supported typed record layout |
+| `$987` | `$989` | 2 | Recognized; semantic completeness unmeasured |
+| `$989` | `$9B1` | 40 | Supported typed record layout |
+| `$9B1` | `$9B2` | 1 | Recognized; semantic completeness unmeasured |
+| `$9B2` | `$9C2` | 16 | Supported typed record layout |
+| `$9C2` | `$9C4` | 2 | Recognized; semantic completeness unmeasured |
+| `$9C4` | `$9E8` | 36 | Supported typed record layout |
+| `$9E8` | `$9E9` | 1 | Recognized; semantic completeness unmeasured |
+| `$9E9` | `$9F9` | 16 | Supported typed record layout |
+| `$9F9` | `$9FA` | 1 | Recognized; semantic completeness unmeasured |
+| `$9FA` | `$9FC` | 2 | Supported typed record layout |
+| `$9FC` | `$9FE` | 2 | Recognized; semantic completeness unmeasured |
+| `$9FE` | `$A88` | 138 | Supported typed record layout |
+| `$A88` | `$A8A` | 2 | Recognized; semantic completeness unmeasured |
+| `$A8A` | `$AA2` | 24 | Supported typed record layout |
+| `$AA2` | `$AA4` | 2 | Recognized; semantic completeness unmeasured |
+| `$AA4` | `$AAA` | 6 | Supported typed record layout |
+| `$AAA` | `$AAB` | 1 | Recognized; semantic completeness unmeasured |
+| `$AAB` | `$AAD` | 2 | Supported typed record layout |
+| `$AAD` | `$AAE` | 1 | Recognized; semantic completeness unmeasured |
+| `$AAE` | `$AB2` | 4 | Supported typed record layout |
+| `$AB2` | `$AB3` | 1 | Recognized; semantic completeness unmeasured |
+| `$AB3` | `$AB5` | 2 | Supported typed record layout |
+| `$AB5` | `$AB6` | 1 | Recognized; semantic completeness unmeasured |
+| `$AB6` | `$ABA` | 4 | Supported typed record layout |
+| `$ABA` | `$ABB` | 1 | Recognized; semantic completeness unmeasured |
+| `$ABB` | `$ABD` | 2 | Supported typed record layout |
+| `$ABD` | `$ABE` | 1 | Recognized; semantic completeness unmeasured |
+| `$ABE` | `$AC0` | 2 | Supported typed record layout |
+| `$AC0` | `$AC1` | 1 | Recognized; semantic completeness unmeasured |
+| `$AC1` | `$AC3` | 2 | Supported typed record layout |
+| `$AC3` | `$AC4` | 1 | Recognized; semantic completeness unmeasured |
+| `$AC4` | `$AC6` | 2 | Supported typed record layout |
+| `$AC6` | `$AC7` | 1 | Recognized; semantic completeness unmeasured |
+| `$AC7` | `$AC9` | 2 | Supported typed record layout |
+| `$AC9` | `$ACA` | 1 | Recognized; semantic completeness unmeasured |
+| `$ACA` | `$ACC` | 2 | Supported typed record layout |
+| `$ACC` | `$ACD` | 1 | Recognized; semantic completeness unmeasured |
+| `$ACD` | `$ACF` | 2 | Supported typed record layout |
+| `$ACF` | `$AD0` | 1 | Recognized; semantic completeness unmeasured |
+| `$AD0` | `$AD2` | 2 | Supported typed record layout |
+| `$AD2` | `$AD3` | 1 | Recognized; semantic completeness unmeasured |
+| `$AD3` | `$AD5` | 2 | Supported typed record layout |
+| `$AD5` | `$AD6` | 1 | Recognized; semantic completeness unmeasured |
+| `$AD6` | `$AD8` | 2 | Supported typed record layout |
+| `$AD8` | `$AD9` | 1 | Recognized; semantic completeness unmeasured |
+| `$AD9` | `$ADB` | 2 | Supported typed record layout |
+| `$ADB` | `$ADE` | 3 | Recognized; semantic completeness unmeasured |
+| `$ADE` | `$AF6` | 24 | Supported typed record layout |
+| `$AF6` | `$AF8` | 2 | Recognized; semantic completeness unmeasured |
+| `$AF8` | `$B80` | 136 | Supported typed record layout |
+| `$B80` | `$B82` | 2 | Recognized; semantic completeness unmeasured |
+| `$B82` | `$B84` | 2 | Supported typed record layout |
+| `$B84` | `$B85` | 1 | Recognized; semantic completeness unmeasured |
+| `$B85` | `$B87` | 2 | Supported typed record layout |
+| `$B87` | `$B88` | 1 | Recognized; semantic completeness unmeasured |
+| `$B88` | `$B8A` | 2 | Supported typed record layout |
+| `$B8A` | `$B8B` | 1 | Recognized; semantic completeness unmeasured |
+| `$B8B` | `$B8D` | 2 | Supported typed record layout |
+| `$B8D` | `$B8E` | 1 | Recognized; semantic completeness unmeasured |
+| `$B8E` | `$B90` | 2 | Supported typed record layout |
+| `$B90` | `$B91` | 1 | Recognized; semantic completeness unmeasured |
+| `$B91` | `$B93` | 2 | Supported typed record layout |
+| `$B93` | `$B94` | 1 | Recognized; semantic completeness unmeasured |
+| `$B94` | `$B96` | 2 | Supported typed record layout |
+| `$B96` | `$B97` | 1 | Recognized; semantic completeness unmeasured |
+| `$B97` | `$B99` | 2 | Supported typed record layout |
+| `$B99` | `$B9A` | 1 | Recognized; semantic completeness unmeasured |
+| `$B9A` | `$B9C` | 2 | Supported typed record layout |
+| `$B9C` | `$B9D` | 1 | Recognized; semantic completeness unmeasured |
+| `$B9D` | `$B9F` | 2 | Supported typed record layout |
+| `$B9F` | `$BA0` | 1 | Recognized; semantic completeness unmeasured |
+| `$BA0` | `$BA2` | 2 | Supported typed record layout |
+| `$BA2` | `$BA3` | 1 | Recognized; semantic completeness unmeasured |
+| `$BA3` | `$BA5` | 2 | Supported typed record layout |
+| `$BA5` | `$BA6` | 1 | Recognized; semantic completeness unmeasured |
+| `$BA6` | `$BA8` | 2 | Supported typed record layout |
+| `$BA8` | `$BA9` | 1 | Recognized; semantic completeness unmeasured |
+| `$BA9` | `$BAB` | 2 | Supported typed record layout |
+| `$BAB` | `$BAC` | 1 | Recognized; semantic completeness unmeasured |
+| `$BAC` | `$BAE` | 2 | Supported typed record layout |
+| `$BAE` | `$BAF` | 1 | Recognized; semantic completeness unmeasured |
+| `$BAF` | `$BB1` | 2 | Supported typed record layout |
+| `$BB1` | `$BB2` | 1 | Recognized; semantic completeness unmeasured |
+| `$BB2` | `$BB4` | 2 | Supported typed record layout |
+| `$BB4` | `$BB5` | 1 | Recognized; semantic completeness unmeasured |
+| `$BB5` | `$BB7` | 2 | Supported typed record layout |
+| `$BB7` | `$BB8` | 1 | Recognized; semantic completeness unmeasured |
+| `$BB8` | `$BBA` | 2 | Supported typed record layout |
+| `$BBA` | `$BBB` | 1 | Recognized; semantic completeness unmeasured |
+| `$BBB` | `$BBD` | 2 | Supported typed record layout |
+| `$BBD` | `$BBE` | 1 | Recognized; semantic completeness unmeasured |
+| `$BBE` | `$BC0` | 2 | Supported typed record layout |
+| `$BC0` | `$BC1` | 1 | Recognized; semantic completeness unmeasured |
+| `$BC1` | `$BC3` | 2 | Supported typed record layout |
+| `$BC3` | `$BC4` | 1 | Recognized; semantic completeness unmeasured |
+| `$BC4` | `$BC6` | 2 | Supported typed record layout |
+| `$BC6` | `$BC7` | 1 | Recognized; semantic completeness unmeasured |
+| `$BC7` | `$BC9` | 2 | Supported typed record layout |
+| `$BC9` | `$BCA` | 1 | Recognized; semantic completeness unmeasured |
+| `$BCA` | `$BCC` | 2 | Supported typed record layout |
+| `$BCC` | `$BCD` | 1 | Recognized; semantic completeness unmeasured |
+| `$BCD` | `$BCF` | 2 | Supported typed record layout |
+| `$BCF` | `$BD0` | 1 | Recognized; semantic completeness unmeasured |
+| `$BD0` | `$BD2` | 2 | Supported typed record layout |
+| `$BD2` | `$BD3` | 1 | Recognized; semantic completeness unmeasured |
+| `$BD3` | `$BD5` | 2 | Supported typed record layout |
+| `$BD5` | `$BD6` | 1 | Recognized; semantic completeness unmeasured |
+| `$BD6` | `$BD8` | 2 | Supported typed record layout |
+| `$BD8` | `$BD9` | 1 | Recognized; semantic completeness unmeasured |
+| `$BD9` | `$BDB` | 2 | Supported typed record layout |
+| `$BDB` | `$BDC` | 1 | Recognized; semantic completeness unmeasured |
+| `$BDC` | `$BDE` | 2 | Supported typed record layout |
+| `$BDE` | `$BDF` | 1 | Recognized; semantic completeness unmeasured |
+| `$BDF` | `$BE1` | 2 | Supported typed record layout |
+| `$BE1` | `$BE2` | 1 | Recognized; semantic completeness unmeasured |
+| `$BE2` | `$BE4` | 2 | Supported typed record layout |
+| `$BE4` | `$BE5` | 1 | Recognized; semantic completeness unmeasured |
+| `$BE5` | `$BE7` | 2 | Supported typed record layout |
+| `$BE7` | `$BE8` | 1 | Recognized; semantic completeness unmeasured |
+| `$BE8` | `$BEA` | 2 | Supported typed record layout |
+| `$BEA` | `$BEB` | 1 | Recognized; semantic completeness unmeasured |
+| `$BEB` | `$BED` | 2 | Supported typed record layout |
+| `$BED` | `$BEE` | 1 | Recognized; semantic completeness unmeasured |
+| `$BEE` | `$BF0` | 2 | Supported typed record layout |
+| `$BF0` | `$BF1` | 1 | Recognized; semantic completeness unmeasured |
+| `$BF1` | `$BF3` | 2 | Supported typed record layout |
+| `$BF3` | `$BF4` | 1 | Recognized; semantic completeness unmeasured |
+| `$BF4` | `$BF6` | 2 | Supported typed record layout |
+| `$BF6` | `$BF7` | 1 | Recognized; semantic completeness unmeasured |
+| `$BF7` | `$BF9` | 2 | Supported typed record layout |
+| `$BF9` | `$BFA` | 1 | Recognized; semantic completeness unmeasured |
+| `$BFA` | `$BFC` | 2 | Supported typed record layout |
+| `$BFC` | `$BFD` | 1 | Recognized; semantic completeness unmeasured |
+| `$BFD` | `$BFF` | 2 | Supported typed record layout |
+| `$BFF` | `$C00` | 1 | Recognized; semantic completeness unmeasured |
+| `$C00` | `$C02` | 2 | Supported typed record layout |
+| `$C02` | `$C03` | 1 | Recognized; semantic completeness unmeasured |
+| `$C03` | `$C05` | 2 | Supported typed record layout |
+| `$C05` | `$C06` | 1 | Recognized; semantic completeness unmeasured |
+| `$C06` | `$C0A` | 4 | Supported typed record layout |
+| `$C0A` | `$C0C` | 2 | Recognized; semantic completeness unmeasured |
+| `$C0C` | `$C0E` | 2 | Supported typed record layout |
+| `$C0E` | `$C0F` | 1 | Recognized; semantic completeness unmeasured |
+| `$C0F` | `$C11` | 2 | Supported typed record layout |
+| `$C11` | `$C12` | 1 | Recognized; semantic completeness unmeasured |
+| `$C12` | `$C14` | 2 | Supported typed record layout |
+| `$C14` | `$C15` | 1 | Recognized; semantic completeness unmeasured |
+| `$C15` | `$C17` | 2 | Supported typed record layout |
+| `$C17` | `$C18` | 1 | Recognized; semantic completeness unmeasured |
+| `$C18` | `$C1A` | 2 | Supported typed record layout |
+| `$C1A` | `$C1B` | 1 | Recognized; semantic completeness unmeasured |
+| `$C1B` | `$C1D` | 2 | Supported typed record layout |
+| `$C1D` | `$C1E` | 1 | Recognized; semantic completeness unmeasured |
+| `$C1E` | `$C20` | 2 | Supported typed record layout |
+| `$C20` | `$C21` | 1 | Recognized; semantic completeness unmeasured |
+| `$C21` | `$C23` | 2 | Supported typed record layout |
+| `$C23` | `$C24` | 1 | Recognized; semantic completeness unmeasured |
+| `$C24` | `$C26` | 2 | Supported typed record layout |
+| `$C26` | `$C27` | 1 | Recognized; semantic completeness unmeasured |
+| `$C27` | `$C29` | 2 | Supported typed record layout |
+| `$C29` | `$C2A` | 1 | Recognized; semantic completeness unmeasured |
+| `$C2A` | `$C2C` | 2 | Supported typed record layout |
+| `$C2C` | `$C2D` | 1 | Recognized; semantic completeness unmeasured |
+| `$C2D` | `$C2F` | 2 | Supported typed record layout |
+| `$C2F` | `$C30` | 1 | Recognized; semantic completeness unmeasured |
+| `$C30` | `$C32` | 2 | Supported typed record layout |
+| `$C32` | `$C33` | 1 | Recognized; semantic completeness unmeasured |
+| `$C33` | `$C35` | 2 | Supported typed record layout |
+| `$C35` | `$C36` | 1 | Recognized; semantic completeness unmeasured |
+| `$C36` | `$C38` | 2 | Supported typed record layout |
+| `$C38` | `$C39` | 1 | Recognized; semantic completeness unmeasured |
+| `$C39` | `$C3B` | 2 | Supported typed record layout |
+| `$C3B` | `$C3C` | 1 | Recognized; semantic completeness unmeasured |
+| `$C3C` | `$C3E` | 2 | Supported typed record layout |
+| `$C3E` | `$C3F` | 1 | Recognized; semantic completeness unmeasured |
+| `$C3F` | `$C41` | 2 | Supported typed record layout |
+| `$C41` | `$C42` | 1 | Recognized; semantic completeness unmeasured |
+| `$C42` | `$C44` | 2 | Supported typed record layout |
+| `$C44` | `$C45` | 1 | Recognized; semantic completeness unmeasured |
+| `$C45` | `$C47` | 2 | Supported typed record layout |
+| `$C47` | `$C48` | 1 | Recognized; semantic completeness unmeasured |
+| `$C48` | `$C4A` | 2 | Supported typed record layout |
+| `$C4A` | `$C4B` | 1 | Recognized; semantic completeness unmeasured |
+| `$C4B` | `$C4D` | 2 | Supported typed record layout |
+| `$C4D` | `$C4E` | 1 | Recognized; semantic completeness unmeasured |
+| `$C4E` | `$C50` | 2 | Supported typed record layout |
+| `$C50` | `$C51` | 1 | Recognized; semantic completeness unmeasured |
+| `$C51` | `$C53` | 2 | Supported typed record layout |
+| `$C53` | `$C54` | 1 | Recognized; semantic completeness unmeasured |
+| `$C54` | `$C56` | 2 | Supported typed record layout |
+| `$C56` | `$C57` | 1 | Recognized; semantic completeness unmeasured |
+| `$C57` | `$C59` | 2 | Supported typed record layout |
+| `$C59` | `$C5A` | 1 | Recognized; semantic completeness unmeasured |
+| `$C5A` | `$C5C` | 2 | Supported typed record layout |
+| `$C5C` | `$C5D` | 1 | Recognized; semantic completeness unmeasured |
+| `$C5D` | `$C61` | 4 | Supported typed record layout |
+| `$C61` | `$C62` | 1 | Recognized; semantic completeness unmeasured |
+| `$C62` | `$C64` | 2 | Supported typed record layout |
+| `$C64` | `$C65` | 1 | Recognized; semantic completeness unmeasured |
+| `$C65` | `$C67` | 2 | Supported typed record layout |
+| `$C67` | `$C68` | 1 | Recognized; semantic completeness unmeasured |
+| `$C68` | `$C6A` | 2 | Supported typed record layout |
+| `$C6A` | `$C6B` | 1 | Recognized; semantic completeness unmeasured |
+| `$C6B` | `$C6D` | 2 | Supported typed record layout |
+| `$C6D` | `$C6E` | 1 | Recognized; semantic completeness unmeasured |
+| `$C6E` | `$C72` | 4 | Supported typed record layout |
+| `$C72` | `$C73` | 1 | Recognized; semantic completeness unmeasured |
+| `$C73` | `$C75` | 2 | Supported typed record layout |
+| `$C75` | `$C76` | 1 | Recognized; semantic completeness unmeasured |
+| `$C76` | `$C78` | 2 | Supported typed record layout |
+| `$C78` | `$C79` | 1 | Recognized; semantic completeness unmeasured |
+| `$C79` | `$C7B` | 2 | Supported typed record layout |
+| `$C7B` | `$C7C` | 1 | Recognized; semantic completeness unmeasured |
+| `$C7C` | `$C7E` | 2 | Supported typed record layout |
+| `$C7E` | `$C7F` | 1 | Recognized; semantic completeness unmeasured |
+| `$C7F` | `$C81` | 2 | Supported typed record layout |
+| `$C81` | `$C82` | 1 | Recognized; semantic completeness unmeasured |
+| `$C82` | `$C84` | 2 | Supported typed record layout |
+| `$C84` | `$C85` | 1 | Recognized; semantic completeness unmeasured |
+| `$C85` | `$C87` | 2 | Supported typed record layout |
+| `$C87` | `$C88` | 1 | Recognized; semantic completeness unmeasured |
+| `$C88` | `$C8A` | 2 | Supported typed record layout |
+| `$C8A` | `$C8B` | 1 | Recognized; semantic completeness unmeasured |
+| `$C8B` | `$C8D` | 2 | Supported typed record layout |
+| `$C8D` | `$C8E` | 1 | Recognized; semantic completeness unmeasured |
+| `$C8E` | `$C92` | 4 | Supported typed record layout |
+| `$C92` | `$C97` | 5 | Recognized; semantic completeness unmeasured |
+| `$C97` | `$D0D` | 118 | Supported typed record layout |
+| `$D0D` | `$D0E` | 1 | Recognized; semantic completeness unmeasured |
+| `$D0E` | `$D20` | 18 | Supported typed record layout |
+| `$D20` | `$D21` | 1 | Recognized; semantic completeness unmeasured |
+| `$D21` | `$D33` | 18 | Supported typed record layout |
+| `$D33` | `$D35` | 2 | Recognized; semantic completeness unmeasured |
+| `$D35` | `$D55` | 32 | Supported typed record layout |
+| `$D55` | `$D57` | 2 | Recognized; semantic completeness unmeasured |
+| `$D57` | `$D5F` | 8 | Supported typed record layout |
+| `$D5F` | `$D60` | 1 | Recognized; semantic completeness unmeasured |
+| `$D60` | `$D6E` | 14 | Supported typed record layout |
+| `$D6E` | `$D6F` | 1 | Recognized; semantic completeness unmeasured |
+| `$D6F` | `$D70` | 1 | Unclassified by accepted ownership |
+| `$D70` | `$DDA` | 106 | Recognized; semantic completeness unmeasured |
+| `$DDA` | `$DDC` | 2 | Supported typed record layout |
+| `$DDC` | `$DE3` | 7 | Recognized; semantic completeness unmeasured |
+| `$DE3` | `$DE7` | 4 | Supported typed record layout |
+| `$DE7` | `$DEB` | 4 | Recognized; semantic completeness unmeasured |
+| `$DEB` | `$DED` | 2 | Supported typed record layout |
+| `$DED` | `$DF4` | 7 | Recognized; semantic completeness unmeasured |
+| `$DF4` | `$DF6` | 2 | Supported typed record layout |
+| `$DF6` | `$DF9` | 3 | Recognized; semantic completeness unmeasured |
+| `$DF9` | `$DFB` | 2 | Supported typed record layout |
+| `$DFB` | `$E02` | 7 | Recognized; semantic completeness unmeasured |
+| `$E02` | `$E04` | 2 | Supported typed record layout |
+| `$E04` | `$E05` | 1 | Recognized; semantic completeness unmeasured |
+| `$E05` | `$E07` | 2 | Supported typed record layout |
+| `$E07` | `$E0C` | 5 | Recognized; semantic completeness unmeasured |
+| `$E0C` | `$E0E` | 2 | Supported typed record layout |
+| `$E0E` | `$E0F` | 1 | Recognized; semantic completeness unmeasured |
+| `$E0F` | `$E11` | 2 | Supported typed record layout |
+| `$E11` | `$E13` | 2 | Recognized; semantic completeness unmeasured |
+| `$E13` | `$E15` | 2 | Supported typed record layout |
+| `$E15` | `$E16` | 1 | Recognized; semantic completeness unmeasured |
+| `$E16` | `$E18` | 2 | Supported typed record layout |
+| `$E18` | `$E1A` | 2 | Recognized; semantic completeness unmeasured |
+| `$E1A` | `$E1C` | 2 | Supported typed record layout |
+| `$E1C` | `$E1D` | 1 | Recognized; semantic completeness unmeasured |
+| `$E1D` | `$E1F` | 2 | Supported typed record layout |
+| `$E1F` | `$E20` | 1 | Recognized; semantic completeness unmeasured |
+| `$E20` | `$E22` | 2 | Supported typed record layout |
+| `$E22` | `$E23` | 1 | Recognized; semantic completeness unmeasured |
+| `$E23` | `$E25` | 2 | Supported typed record layout |
+| `$E25` | `$E26` | 1 | Recognized; semantic completeness unmeasured |
+| `$E26` | `$E28` | 2 | Supported typed record layout |
+| `$E28` | `$E29` | 1 | Recognized; semantic completeness unmeasured |
+| `$E29` | `$E2B` | 2 | Supported typed record layout |
+| `$E2B` | `$E2C` | 1 | Recognized; semantic completeness unmeasured |
+| `$E2C` | `$E2E` | 2 | Supported typed record layout |
+| `$E2E` | `$E2F` | 1 | Recognized; semantic completeness unmeasured |
+| `$E2F` | `$E31` | 2 | Supported typed record layout |
+| `$E31` | `$E33` | 2 | Recognized; semantic completeness unmeasured |
+| `$E33` | `$E35` | 2 | Supported typed record layout |
+| `$E35` | `$E3A` | 5 | Recognized; semantic completeness unmeasured |
+| `$E3A` | `$E3C` | 2 | Supported typed record layout |
+| `$E3C` | `$E42` | 6 | Recognized; semantic completeness unmeasured |
+| `$E42` | `$E44` | 2 | Supported typed record layout |
+| `$E44` | `$E45` | 1 | Recognized; semantic completeness unmeasured |
+| `$E45` | `$E47` | 2 | Supported typed record layout |
+| `$E47` | `$E48` | 1 | Recognized; semantic completeness unmeasured |
+| `$E48` | `$E4A` | 2 | Supported typed record layout |
+| `$E4A` | `$E4B` | 1 | Recognized; semantic completeness unmeasured |
+| `$E4B` | `$E4D` | 2 | Supported typed record layout |
+| `$E4D` | `$E4E` | 1 | Recognized; semantic completeness unmeasured |
+| `$E4E` | `$E50` | 2 | Supported typed record layout |
+| `$E50` | `$E55` | 5 | Recognized; semantic completeness unmeasured |
+| `$E55` | `$E57` | 2 | Supported typed record layout |
+| `$E57` | `$E5D` | 6 | Recognized; semantic completeness unmeasured |
+| `$E5D` | `$E5F` | 2 | Supported typed record layout |
+| `$E5F` | `$E64` | 5 | Recognized; semantic completeness unmeasured |
+| `$E64` | `$E66` | 2 | Supported typed record layout |
+| `$E66` | `$E68` | 2 | Recognized; semantic completeness unmeasured |
+| `$E68` | `$E6C` | 4 | Supported typed record layout |
+| `$E6C` | `$E70` | 4 | Recognized; semantic completeness unmeasured |
+| `$E70` | `$E72` | 2 | Supported typed record layout |
+| `$E72` | `$E77` | 5 | Recognized; semantic completeness unmeasured |
+| `$E77` | `$E79` | 2 | Supported typed record layout |
+| `$E79` | `$E7A` | 1 | Recognized; semantic completeness unmeasured |
+| `$E7A` | `$E7C` | 2 | Supported typed record layout |
+| `$E7C` | `$E82` | 6 | Recognized; semantic completeness unmeasured |
+| `$E82` | `$E84` | 2 | Supported typed record layout |
+| `$E84` | `$E87` | 3 | Recognized; semantic completeness unmeasured |
+| `$E87` | `$E8B` | 4 | Supported typed record layout |
+| `$E8B` | `$E8F` | 4 | Recognized; semantic completeness unmeasured |
+| `$E8F` | `$E91` | 2 | Supported typed record layout |
+| `$E91` | `$E94` | 3 | Recognized; semantic completeness unmeasured |
+| `$E94` | `$E96` | 2 | Supported typed record layout |
+| `$E96` | `$E97` | 1 | Recognized; semantic completeness unmeasured |
+| `$E97` | `$E99` | 2 | Supported typed record layout |
+| `$E99` | `$E9F` | 6 | Recognized; semantic completeness unmeasured |
+| `$E9F` | `$EA1` | 2 | Supported typed record layout |
+| `$EA1` | `$EA3` | 2 | Recognized; semantic completeness unmeasured |
+| `$EA3` | `$EA5` | 2 | Supported typed record layout |
+| `$EA5` | `$EA7` | 2 | Recognized; semantic completeness unmeasured |
+| `$EA7` | `$EA9` | 2 | Supported typed record layout |
+| `$EA9` | `$EB0` | 7 | Recognized; semantic completeness unmeasured |
+| `$EB0` | `$EF6` | 70 | Unclassified by accepted ownership |
+| `$EF6` | `$F3D` | 71 | Supported typed record layout |
+| `$F3D` | `$F3E` | 1 | Unclassified by accepted ownership |
+| `$F3E` | `$F85` | 71 | Supported typed record layout |
+| `$F85` | `$F86` | 1 | Unclassified by accepted ownership |
+| `$F86` | `$FCD` | 71 | Supported typed record layout |
+| `$FCD` | `$FCE` | 1 | Unclassified by accepted ownership |
+| `$FCE` | `$1015` | 71 | Supported typed record layout |
+| `$1015` | `$1035` | 32 | Recognized; semantic completeness unmeasured |
+| `$1035` | `$1036` | 1 | Unclassified by accepted ownership |
+| `$1036` | `$149E` | 1128 | Recognized; semantic completeness unmeasured |
+| `$149E` | `$153C` | 158 | Unclassified by accepted ownership |
+| `$153C` | `$1600` | 196 | Recognized; semantic completeness unmeasured |
+| `$1600` | `$16C4` | 196 | Supported typed record layout |
+| `$16C4` | `$16C6` | 2 | Unclassified by accepted ownership |
+| `$16C6` | `$3680` | 8122 | Intentional packaged asset |
+| `$3680` | `$37FA` | 378 | Unclassified by accepted ownership |
+| `$37FA` | `$629E` | 10916 | Intentional packaged asset |
+| `$629E` | `$62A0` | 2 | Unclassified by accepted ownership |
+| `$62A0` | `$7388` | 4328 | Intentional packaged asset |
+| `$7388` | `$738A` | 2 | Unclassified by accepted ownership |
+
+No recorded synchronous inbound (not dead): `$4`, `$E`, `$460`, `$510`.
+
+### boot tile 00000000
+
+Source `$0..$400`: unclassified=226, recognized=798, structure=0, assets=0.
+
+### boot tile 00000400
+
+Source `$400..$800`: unclassified=530, recognized=494, structure=0, assets=0.
+
+### boot tile 00000800
+
+Source `$800..$C00`: unclassified=788, recognized=236, structure=0, assets=0.
+
+### boot tile 00000C00
+
+Source `$C00..$FA0`: unclassified=928, recognized=0, structure=0, assets=0.
+
+### main tile 00005400
+
+Source `$5400..$5800`: unclassified=4, recognized=1020, structure=0, assets=0.
+
+### main tile 0000C800
+
+Source `$C800..$CC00`: unclassified=2, recognized=268, structure=290, assets=464.
+
+### main tile 0000FC00
+
+Source `$FC00..$10000`: unclassified=12, recognized=1012, structure=0, assets=0.
+
+### main tile 00010400
+
+Source `$10400..$10800`: unclassified=8, recognized=926, structure=90, assets=0.
+
+### main tile 00011400
+
+Source `$11400..$11800`: unclassified=22, recognized=1002, structure=0, assets=0.
+
+### main tile 00014800
+
+Source `$14800..$14C00`: unclassified=2, recognized=1022, structure=0, assets=0.
+
+### main tile 0001A800
+
+Source `$1A800..$1AC00`: unclassified=40, recognized=768, structure=216, assets=0.
+
+### main tile 0001AC00
+
+Source `$1AC00..$1B000`: unclassified=48, recognized=948, structure=0, assets=28.
+
+### main tile 0001B800
+
+Source `$1B800..$1BC00`: unclassified=580, recognized=0, structure=444, assets=0.
+
+### main tile 0001BC00
+
+Source `$1BC00..$1C000`: unclassified=580, recognized=76, structure=368, assets=0.
+
+### main tile 0001C800
+
+Source `$1C800..$1CC00`: unclassified=32, recognized=406, structure=586, assets=0.
+
+### main tile 0001CC00
+
+Source `$1CC00..$1D000`: unclassified=6, recognized=938, structure=80, assets=0.
+
+### main tile 0001D800
+
+Source `$1D800..$1DC00`: unclassified=44, recognized=820, structure=160, assets=0.
+
+### main tile 0001E400
+
+Source `$1E400..$1E800`: unclassified=14, recognized=788, structure=222, assets=0.
+
+### main tile 0001E800
+
+Source `$1E800..$1EC00`: unclassified=8, recognized=968, structure=48, assets=0.
+
+### main tile 0001EC00
+
+Source `$1EC00..$1F000`: unclassified=788, recognized=236, structure=0, assets=0.
+
+### main tile 0001F000
+
+Source `$1F000..$1F400`: unclassified=4, recognized=1020, structure=0, assets=0.
+
+### main tile 0001F400
+
+Source `$1F400..$1F800`: unclassified=296, recognized=596, structure=132, assets=0.
+
+### main tile 00020400
+
+Source `$20400..$20800`: unclassified=12, recognized=886, structure=126, assets=0.
+
+### main tile 00020800
+
+Source `$20800..$20C00`: unclassified=374, recognized=644, structure=6, assets=0.
+
+### main tile 00023400
+
+Source `$23400..$23800`: unclassified=72, recognized=688, structure=264, assets=0.
+
+### main tile 00023800
+
+Source `$23800..$23C00`: unclassified=508, recognized=510, structure=6, assets=0.
+
+### main tile 00026000
+
+Source `$26000..$26400`: unclassified=438, recognized=404, structure=182, assets=0.
+
+### main tile 00026400
+
+Source `$26400..$26800`: unclassified=252, recognized=716, structure=56, assets=0.
+
+### main tile 00029000
+
+Source `$29000..$29400`: unclassified=238, recognized=774, structure=12, assets=0.
+
+### main tile 0002B000
+
+Source `$2B000..$2B400`: unclassified=534, recognized=40, structure=450, assets=0.
+
+### main tile 0002D000
+
+Source `$2D000..$2D400`: unclassified=2, recognized=990, structure=32, assets=0.
+
+### main tile 0002D400
+
+Source `$2D400..$2D800`: unclassified=8, recognized=1000, structure=16, assets=0.
+
+### main tile 0002DC00
+
+Source `$2DC00..$2E000`: unclassified=2, recognized=766, structure=256, assets=0.
+
+### main tile 0002EC00
+
+Source `$2EC00..$2F000`: unclassified=2, recognized=886, structure=136, assets=0.
+
+### main tile 0002F800
+
+Source `$2F800..$2FC00`: unclassified=56, recognized=782, structure=186, assets=0.
+
+### main tile 0002FC00
+
+Source `$2FC00..$30000`: unclassified=20, recognized=1004, structure=0, assets=0.
+
+### main tile 00030000
+
+Source `$30000..$30400`: unclassified=16, recognized=1008, structure=0, assets=0.
+
+### main tile 00030400
+
+Source `$30400..$30800`: unclassified=184, recognized=840, structure=0, assets=0.
+
+### main tile 00030800
+
+Source `$30800..$30C00`: unclassified=264, recognized=760, structure=0, assets=0.
+
+### main tile 00030C00
+
+Source `$30C00..$31000`: unclassified=1, recognized=1023, structure=0, assets=0.
+
+### main tile 00031000
+
+Source `$31000..$31400`: unclassified=54, recognized=970, structure=0, assets=0.
+
+### main tile 00031400
+
+Source `$31400..$31800`: unclassified=22, recognized=1002, structure=0, assets=0.
+
+### main tile 00031C00
+
+Source `$31C00..$32000`: unclassified=3, recognized=965, structure=56, assets=0.
+
+### main tile 00032000
+
+Source `$32000..$32400`: unclassified=18, recognized=894, structure=112, assets=0.
+
+### main tile 00032400
+
+Source `$32400..$32800`: unclassified=340, recognized=628, structure=56, assets=0.
+
+### main tile 00032800
+
+Source `$32800..$32C00`: unclassified=62, recognized=962, structure=0, assets=0.
+
+### main tile 00032C00
+
+Source `$32C00..$33000`: unclassified=90, recognized=934, structure=0, assets=0.
+
+### main tile 00033000
+
+Source `$33000..$33400`: unclassified=25, recognized=999, structure=0, assets=0.
+
+### main tile 00033400
+
+Source `$33400..$33800`: unclassified=17, recognized=1007, structure=0, assets=0.
+
+### main tile 00033800
+
+Source `$33800..$33C00`: unclassified=98, recognized=926, structure=0, assets=0.
+
+### main tile 00033C00
+
+Source `$33C00..$34000`: unclassified=166, recognized=858, structure=0, assets=0.
+
+### main tile 00034000
+
+Source `$34000..$34400`: unclassified=1, recognized=1023, structure=0, assets=0.
+
+### main tile 00034400
+
+Source `$34400..$34800`: unclassified=2, recognized=956, structure=66, assets=0.
+
+### main tile 00034C00
+
+Source `$34C00..$35000`: unclassified=19, recognized=977, structure=28, assets=0.
+
+### main tile 00035000
+
+Source `$35000..$35400`: unclassified=4, recognized=1008, structure=12, assets=0.
+
+### main tile 00036000
+
+Source `$36000..$36400`: unclassified=6, recognized=810, structure=208, assets=0.
+
+### main tile 00036400
+
+Source `$36400..$36800`: unclassified=12, recognized=418, structure=594, assets=0.
+
+### main tile 00037000
+
+Source `$37000..$37400`: unclassified=2, recognized=1018, structure=4, assets=0.
+
+### main tile 00037400
+
+Source `$37400..$37800`: unclassified=308, recognized=712, structure=4, assets=0.
+
+### main tile 00037800
+
+Source `$37800..$37C00`: unclassified=1024, recognized=0, structure=0, assets=0.
+
+### main tile 00037C00
+
+Source `$37C00..$38000`: unclassified=1024, recognized=0, structure=0, assets=0.
+
+### main tile 00038000
+
+Source `$38000..$38400`: unclassified=986, recognized=38, structure=0, assets=0.
+
+### main tile 00038400
+
+Source `$38400..$38800`: unclassified=320, recognized=362, structure=342, assets=0.
+
+### main tile 0003A800
+
+Source `$3A800..$3AC00`: unclassified=162, recognized=734, structure=128, assets=0.
+
+### main tile 0003AC00
+
+Source `$3AC00..$3B000`: unclassified=3, recognized=1021, structure=0, assets=0.
+
+### main tile 0003C800
+
+Source `$3C800..$3CC00`: unclassified=2, recognized=1022, structure=0, assets=0.
+
+### main tile 0003CC00
+
+Source `$3CC00..$3D000`: unclassified=3, recognized=1021, structure=0, assets=0.
+
+### main tile 0003EC00
+
+Source `$3EC00..$3F000`: unclassified=277, recognized=747, structure=0, assets=0.
+
+### main tile 0003F000
+
+Source `$3F000..$3F400`: unclassified=1024, recognized=0, structure=0, assets=0.
+
+### main tile 0003F400
+
+Source `$3F400..$3F800`: unclassified=1022, recognized=2, structure=0, assets=0.
+
+### main tile 0003F800
+
+Source `$3F800..$3FC00`: unclassified=80, recognized=842, structure=102, assets=0.
+
+### main tile 00046000
+
+Source `$46000..$46400`: unclassified=66, recognized=958, structure=0, assets=0.
+
+### main tile 00046400
+
+Source `$46400..$46800`: unclassified=23, recognized=965, structure=36, assets=0.
+
+### main tile 00048C00
+
+Source `$48C00..$49000`: unclassified=4, recognized=934, structure=0, assets=86.
+
+### main tile 00049000
+
+Source `$49000..$49400`: unclassified=10, recognized=1014, structure=0, assets=0.
+
+### main tile 0004B400
+
+Source `$4B400..$4B800`: unclassified=12, recognized=1012, structure=0, assets=0.
+
+### main tile 0004B800
+
+Source `$4B800..$4BC00`: unclassified=884, recognized=140, structure=0, assets=0.
+
+### main tile 0004D800
+
+Source `$4D800..$4DC00`: unclassified=38, recognized=732, structure=254, assets=0.
+
+### main tile 0004DC00
+
+Source `$4DC00..$4E000`: unclassified=126, recognized=246, structure=652, assets=0.
+
+### main tile 0004E800
+
+Source `$4E800..$4EC00`: unclassified=30, recognized=346, structure=648, assets=0.
+
+### main tile 00057800
+
+Source `$57800..$57C00`: unclassified=4, recognized=1020, structure=0, assets=0.
+
+### main tile 00057C00
+
+Source `$57C00..$58000`: unclassified=2, recognized=308, structure=714, assets=0.
+
+### main tile 00058000
+
+Source `$58000..$58400`: unclassified=68, recognized=384, structure=572, assets=0.
+
+### main tile 00058400
+
+Source `$58400..$58800`: unclassified=146, recognized=878, structure=0, assets=0.
+
+### main tile 00058800
+
+Source `$58800..$58C00`: unclassified=12, recognized=198, structure=224, assets=590.
+
+### music-5 tile 00000000
+
+Source `$0..$400`: unclassified=6, recognized=858, structure=160, assets=0.
+
+### music-5 tile 00000C00
+
+Source `$C00..$1000`: unclassified=74, recognized=291, structure=659, assets=0.
+
+### music-5 tile 00001000
+
+Source `$1000..$1400`: unclassified=1, recognized=1002, structure=21, assets=0.
+
+### music-5 tile 00001400
+
+Source `$1400..$1800`: unclassified=160, recognized=354, structure=196, assets=314.
+
+### music-5 tile 00003400
+
+Source `$3400..$3800`: unclassified=378, recognized=0, structure=0, assets=646.
+
+### music-5 tile 00006000
+
+Source `$6000..$6400`: unclassified=2, recognized=0, structure=0, assets=1022.
+
+### music-5 tile 00007000
+
+Source `$7000..$738A`: unclassified=2, recognized=0, structure=0, assets=904.

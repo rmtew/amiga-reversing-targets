@@ -2895,67 +2895,325 @@ RebuildSystemCoordinateCatalogue:
 	addq.w #6,a1
 	bra.b .next_row
 systemCoordinateBaseSetPointers:
-	dc.l abs_0_00001DE0
-	dc.l abs_0_00001D1A
-	dc.l abs_0_00001EA6
-	dc.l abs_0_00001DE0
-	dc.l abs_0_00001D1A
-	dc.l abs_0_00001EA6
-	dc.l abs_0_00001DE0
-	dc.l abs_0_00001D1A
-	dc.l abs_0_00001EA6
-	dc.l abs_0_00001DE0
-	dc.l abs_0_00001D1A
-	dc.l abs_0_00001EA6
-	dc.l abs_0_00001DE0
-	dc.l abs_0_00001D1A
-	dc.l abs_0_00001EA6
-	dc.l abs_0_00001DE0
-	dc.l abs_0_00001D1A
-	dc.l abs_0_00001EA6
+	dc.l systemCoordinateBaseSet0
+	dc.l systemCoordinateBaseSet1
+	dc.l systemCoordinateBaseSet2
+	dc.l systemCoordinateBaseSet0
+	dc.l systemCoordinateBaseSet1
+	dc.l systemCoordinateBaseSet2
+	dc.l systemCoordinateBaseSet0
+	dc.l systemCoordinateBaseSet1
+	dc.l systemCoordinateBaseSet2
+	dc.l systemCoordinateBaseSet0
+	dc.l systemCoordinateBaseSet1
+	dc.l systemCoordinateBaseSet2
+	dc.l systemCoordinateBaseSet0
+	dc.l systemCoordinateBaseSet1
+	dc.l systemCoordinateBaseSet2
+	dc.l systemCoordinateBaseSet0
+	dc.l systemCoordinateBaseSet1
+	dc.l systemCoordinateBaseSet2
     ; Coordinate base set 1: 33 physical triples of WORD offsets. The generator forces this set; normal N uses at most its first 32 triples, each shared by (N>>5)+1 output coordinates.
-abs_0_00001D1A:
-	dc.w $000E,$0070,$0072,$0018,$0070,$005E,$002C,$0070
-	dc.w $004A,$0040,$0070,$0040,$0059,$0070,$0045,$006D
-	dc.w $0070,$0040,$007C,$0070,$004A,$008E,$0070,$006D
-	dc.w $008E,$0070,$007C,$0086,$0070,$008C,$007C,$0070
-	dc.w $0090,$0070,$0070,$008A,$0068,$0070,$0082,$0068
-	dc.w $0070,$0074,$006D,$0070,$0070,$0070,$0070,$0070
-	dc.w $0070,$0070,$0070,$00D2,$0070,$006E,$00C8,$0070
-	dc.w $0082,$00B4,$0070,$0096,$00A0,$0070,$00A0,$0087
-	dc.w $0070,$009B,$0073,$0070,$00A0,$0064,$0070,$0096
-	dc.w $0058,$0070,$0082,$0052,$0070,$0073,$0052,$0070
-	dc.w $0064,$005A,$0070,$0054,$0064,$0070,$0050,$0070
-	dc.w $0070,$0056,$0078,$0070,$005E,$0070,$0070,$0070
-	dc.w $0070,$0070,$0070
-abs_0_00001DE0:
-	dc.w $0070,$0070,$0070,$0077,$0070,$0070,$0070,$0077
-	dc.w $0070,$0070,$0070,$0077,$0077,$0077,$0070,$0077
-	dc.w $0070,$0077,$0070,$0077,$0077,$0077,$0077,$0077
-	dc.w $0066,$0070,$0070,$0070,$0066,$0070,$0070,$0070
-	dc.w $0066,$0066,$0070,$0066,$0070,$0066,$0066,$0066
-	dc.w $0066,$0070,$0066,$0066,$0066,$0066,$0077,$0070
-	dc.w $0070,$0077,$0066,$0070,$0066,$0070,$0066,$0070
-	dc.w $0077,$0077,$0066,$0070,$0077,$0070,$0066,$0064
-	dc.w $0070,$0064,$0064,$0070,$0070,$0070,$0070,$0064
-	dc.w $009C,$0070,$009C,$009C,$0070,$0070,$0070,$0070
-	dc.w $009C,$0064,$0070,$009C,$009C,$0070,$0064,$0056
-	dc.w $0070,$0070,$0070,$0070,$0056,$00AC,$0070,$0070
-	dc.w $0070,$0070,$00AC
-abs_0_00001EA6:
-	dc.w $0010,$0070,$0010,$0010,$0070,$0029,$0020,$0070
-	dc.w $0040,$0040,$0070,$0060,$0050,$0070,$0070,$0010
-	dc.w $0070,$00D0,$0030,$0070,$00C9,$0050,$0070,$00BD
-	dc.w $0063,$0070,$00A6,$0070,$0070,$0090,$00D0,$0070
-	dc.w $00D0,$00CC,$0070,$00B6,$00C3,$0070,$009D,$00B0
-	dc.w $0070,$007D,$0090,$0070,$0070,$00D0,$0070,$0010
-	dc.w $00B6,$0070,$0010,$0096,$0070,$0016,$007D,$0070
-	dc.w $0030,$0070,$0070,$0050,$0060,$0070,$0060,$0060
-	dc.w $0070,$0080,$0080,$0070,$0060,$0080,$0070,$0080
-	dc.w $0070,$0070,$0070,$0070,$0050,$0070,$0070,$0090
-	dc.w $0070,$0070,$0060,$0060,$0060,$0080,$0070,$0070
-	dc.w $0060,$0080,$0080,$0080,$0070,$002D,$0070,$0059
-	dc.w $002D,$0070,$0059
+systemCoordinateBaseSet1:
+	dc.w $000E	; x
+	dc.w $0070	; y
+	dc.w $0072	; z
+	dc.w $0018	; x
+	dc.w $0070	; y
+	dc.w $005E	; z
+	dc.w $002C	; x
+	dc.w $0070	; y
+	dc.w $004A	; z
+	dc.w $0040	; x
+	dc.w $0070	; y
+	dc.w $0040	; z
+	dc.w $0059	; x
+	dc.w $0070	; y
+	dc.w $0045	; z
+	dc.w $006D	; x
+	dc.w $0070	; y
+	dc.w $0040	; z
+	dc.w $007C	; x
+	dc.w $0070	; y
+	dc.w $004A	; z
+	dc.w $008E	; x
+	dc.w $0070	; y
+	dc.w $006D	; z
+	dc.w $008E	; x
+	dc.w $0070	; y
+	dc.w $007C	; z
+	dc.w $0086	; x
+	dc.w $0070	; y
+	dc.w $008C	; z
+	dc.w $007C	; x
+	dc.w $0070	; y
+	dc.w $0090	; z
+	dc.w $0070	; x
+	dc.w $0070	; y
+	dc.w $008A	; z
+	dc.w $0068	; x
+	dc.w $0070	; y
+	dc.w $0082	; z
+	dc.w $0068	; x
+	dc.w $0070	; y
+	dc.w $0074	; z
+	dc.w $006D	; x
+	dc.w $0070	; y
+	dc.w $0070	; z
+	dc.w $0070	; x
+	dc.w $0070	; y
+	dc.w $0070	; z
+	dc.w $0070	; x
+	dc.w $0070	; y
+	dc.w $0070	; z
+	dc.w $00D2	; x
+	dc.w $0070	; y
+	dc.w $006E	; z
+	dc.w $00C8	; x
+	dc.w $0070	; y
+	dc.w $0082	; z
+	dc.w $00B4	; x
+	dc.w $0070	; y
+	dc.w $0096	; z
+	dc.w $00A0	; x
+	dc.w $0070	; y
+	dc.w $00A0	; z
+	dc.w $0087	; x
+	dc.w $0070	; y
+	dc.w $009B	; z
+	dc.w $0073	; x
+	dc.w $0070	; y
+	dc.w $00A0	; z
+	dc.w $0064	; x
+	dc.w $0070	; y
+	dc.w $0096	; z
+	dc.w $0058	; x
+	dc.w $0070	; y
+	dc.w $0082	; z
+	dc.w $0052	; x
+	dc.w $0070	; y
+	dc.w $0073	; z
+	dc.w $0052	; x
+	dc.w $0070	; y
+	dc.w $0064	; z
+	dc.w $005A	; x
+	dc.w $0070	; y
+	dc.w $0054	; z
+	dc.w $0064	; x
+	dc.w $0070	; y
+	dc.w $0050	; z
+	dc.w $0070	; x
+	dc.w $0070	; y
+	dc.w $0056	; z
+	dc.w $0078	; x
+	dc.w $0070	; y
+	dc.w $005E	; z
+	dc.w $0070	; x
+	dc.w $0070	; y
+	dc.w $0070	; z
+	dc.w $0070	; x
+	dc.w $0070	; y
+	dc.w $0070	; z
+systemCoordinateBaseSet0:
+	dc.w $0070	; x
+	dc.w $0070	; y
+	dc.w $0070	; z
+	dc.w $0077	; x
+	dc.w $0070	; y
+	dc.w $0070	; z
+	dc.w $0070	; x
+	dc.w $0077	; y
+	dc.w $0070	; z
+	dc.w $0070	; x
+	dc.w $0070	; y
+	dc.w $0077	; z
+	dc.w $0077	; x
+	dc.w $0077	; y
+	dc.w $0070	; z
+	dc.w $0077	; x
+	dc.w $0070	; y
+	dc.w $0077	; z
+	dc.w $0070	; x
+	dc.w $0077	; y
+	dc.w $0077	; z
+	dc.w $0077	; x
+	dc.w $0077	; y
+	dc.w $0077	; z
+	dc.w $0066	; x
+	dc.w $0070	; y
+	dc.w $0070	; z
+	dc.w $0070	; x
+	dc.w $0066	; y
+	dc.w $0070	; z
+	dc.w $0070	; x
+	dc.w $0070	; y
+	dc.w $0066	; z
+	dc.w $0066	; x
+	dc.w $0070	; y
+	dc.w $0066	; z
+	dc.w $0070	; x
+	dc.w $0066	; y
+	dc.w $0066	; z
+	dc.w $0066	; x
+	dc.w $0066	; y
+	dc.w $0070	; z
+	dc.w $0066	; x
+	dc.w $0066	; y
+	dc.w $0066	; z
+	dc.w $0066	; x
+	dc.w $0077	; y
+	dc.w $0070	; z
+	dc.w $0070	; x
+	dc.w $0077	; y
+	dc.w $0066	; z
+	dc.w $0070	; x
+	dc.w $0066	; y
+	dc.w $0070	; z
+	dc.w $0066	; x
+	dc.w $0070	; y
+	dc.w $0077	; z
+	dc.w $0077	; x
+	dc.w $0066	; y
+	dc.w $0070	; z
+	dc.w $0077	; x
+	dc.w $0070	; y
+	dc.w $0066	; z
+	dc.w $0064	; x
+	dc.w $0070	; y
+	dc.w $0064	; z
+	dc.w $0064	; x
+	dc.w $0070	; y
+	dc.w $0070	; z
+	dc.w $0070	; x
+	dc.w $0070	; y
+	dc.w $0064	; z
+	dc.w $009C	; x
+	dc.w $0070	; y
+	dc.w $009C	; z
+	dc.w $009C	; x
+	dc.w $0070	; y
+	dc.w $0070	; z
+	dc.w $0070	; x
+	dc.w $0070	; y
+	dc.w $009C	; z
+	dc.w $0064	; x
+	dc.w $0070	; y
+	dc.w $009C	; z
+	dc.w $009C	; x
+	dc.w $0070	; y
+	dc.w $0064	; z
+	dc.w $0056	; x
+	dc.w $0070	; y
+	dc.w $0070	; z
+	dc.w $0070	; x
+	dc.w $0070	; y
+	dc.w $0056	; z
+	dc.w $00AC	; x
+	dc.w $0070	; y
+	dc.w $0070	; z
+	dc.w $0070	; x
+	dc.w $0070	; y
+	dc.w $00AC	; z
+systemCoordinateBaseSet2:
+	dc.w $0010	; x
+	dc.w $0070	; y
+	dc.w $0010	; z
+	dc.w $0010	; x
+	dc.w $0070	; y
+	dc.w $0029	; z
+	dc.w $0020	; x
+	dc.w $0070	; y
+	dc.w $0040	; z
+	dc.w $0040	; x
+	dc.w $0070	; y
+	dc.w $0060	; z
+	dc.w $0050	; x
+	dc.w $0070	; y
+	dc.w $0070	; z
+	dc.w $0010	; x
+	dc.w $0070	; y
+	dc.w $00D0	; z
+	dc.w $0030	; x
+	dc.w $0070	; y
+	dc.w $00C9	; z
+	dc.w $0050	; x
+	dc.w $0070	; y
+	dc.w $00BD	; z
+	dc.w $0063	; x
+	dc.w $0070	; y
+	dc.w $00A6	; z
+	dc.w $0070	; x
+	dc.w $0070	; y
+	dc.w $0090	; z
+	dc.w $00D0	; x
+	dc.w $0070	; y
+	dc.w $00D0	; z
+	dc.w $00CC	; x
+	dc.w $0070	; y
+	dc.w $00B6	; z
+	dc.w $00C3	; x
+	dc.w $0070	; y
+	dc.w $009D	; z
+	dc.w $00B0	; x
+	dc.w $0070	; y
+	dc.w $007D	; z
+	dc.w $0090	; x
+	dc.w $0070	; y
+	dc.w $0070	; z
+	dc.w $00D0	; x
+	dc.w $0070	; y
+	dc.w $0010	; z
+	dc.w $00B6	; x
+	dc.w $0070	; y
+	dc.w $0010	; z
+	dc.w $0096	; x
+	dc.w $0070	; y
+	dc.w $0016	; z
+	dc.w $007D	; x
+	dc.w $0070	; y
+	dc.w $0030	; z
+	dc.w $0070	; x
+	dc.w $0070	; y
+	dc.w $0050	; z
+	dc.w $0060	; x
+	dc.w $0070	; y
+	dc.w $0060	; z
+	dc.w $0060	; x
+	dc.w $0070	; y
+	dc.w $0080	; z
+	dc.w $0080	; x
+	dc.w $0070	; y
+	dc.w $0060	; z
+	dc.w $0080	; x
+	dc.w $0070	; y
+	dc.w $0080	; z
+	dc.w $0070	; x
+	dc.w $0070	; y
+	dc.w $0070	; z
+	dc.w $0070	; x
+	dc.w $0050	; y
+	dc.w $0070	; z
+	dc.w $0070	; x
+	dc.w $0090	; y
+	dc.w $0070	; z
+	dc.w $0070	; x
+	dc.w $0060	; y
+	dc.w $0060	; z
+	dc.w $0060	; x
+	dc.w $0080	; y
+	dc.w $0070	; z
+	dc.w $0070	; x
+	dc.w $0060	; y
+	dc.w $0080	; z
+	dc.w $0080	; x
+	dc.w $0080	; y
+	dc.w $0070	; z
+	dc.w $002D	; x
+	dc.w $0070	; y
+	dc.w $0059	; z
+	dc.w $002D	; x
+	dc.w $0070	; y
+	dc.w $0059	; z
     ; Arrival commits the destination index and its three coordinate bytes, reseeds procedural state, then rebuilds body placement. Preserve the ordinary main-loop refresh flags.
 InitializeDestinationSystemState:
 	bclr.b #0,abs_0_0004F304.l
@@ -22642,7 +22900,7 @@ abs_0_0001F500:
 	dcb.b $44,$00
 abs_0_0001F544:
 	dcb.b $2C0,$00
-    ; Generate shared system details after reseeding/advancing: name, point rows, parameters and flags for map, encounter, market and control. Preserve the original procedural call order.
+    ; Generate shared details from the supplied seed. Selection zero can retain diameter; some mask predicates read descriptor-pointer WORDs. Preserve these inputs and procedural call order.
 GenerateSystemDetailState:
 	movem.l d0-d7/a0-a6,-(a7)
 	jsr SeedProceduralSequenceAndNext.l
@@ -22787,9 +23045,10 @@ abs_0_0001F9D0:
 	subq.w #7,d0
 	move.w d0,gSystemLawLevel.l
 	tst.w d0
-	bpl.b abs_0_0001F9E6
+	bpl.b SystemDetailCheckTemporaryLawCap
 	clr.w gSystemLawLevel.l
-abs_0_0001F9E6:
+    ; Upper check changes only D0, not the stored law WORD; the following generator call replaces D0. The preceding negative-value arm separately clears the stored WORD.
+SystemDetailCheckTemporaryLawCap:
 	cmp.w #$9,d0
 	ble.b abs_0_0001F9EE
 	subq.w #4,d0
@@ -22802,18 +23061,20 @@ abs_0_0001F9EE:
 abs_0_0001FA00:
 	lsr.w #1,d0
 	addq.w #1,d0
-	lea.l abs_0_0001FC8C(pc),a0
+	lea.l systemTechLevelAdjustments(pc),a0
 	lea.l gSystemStarportTypeIndex(pc),a1
 	moveq.l #5,d7
-abs_0_0001FA0E:
+    ; Six rows use starport, diameter, atmosphere, unscaled water, population and government, in order. Each has 16 signed WORD adjustments; input and row advance separately.
+SystemDetailAccumulateTechAdjustment:
 	move.w (a1)+,d1
 	add.w d1,d1
 	add.w $0(a0,d1.w),d0
 	adda.w #$20,a0
-	dbf.w d7,abs_0_0001FA0E
+	dbf.w d7,SystemDetailAccumulateTechAdjustment
 	move.w d0,gSystemTechIndex.l
 	move.w gSystemFreeWaterPercent(pc),d0
 	mulu.w #$A,d0
+    ; Water is an unscaled 0..10 index for the normal six-row lookup above. Only afterward is it multiplied by 10 and stored as the displayed percentage; preserve this phase boundary.
 	move.w d0,gSystemFreeWaterPercent.l
     ; Clear the procedural panel mask before the predicate sequence. This is $1FA32; $1FA2C is the preceding attribute store, not the D6 clear.
 	clr.w d6
@@ -22892,6 +23153,7 @@ abs_0_0001FB6C:
 	bge.w abs_0_0001FBA0
 	cmpi.w #7,gSystemTechIndex.l
 	blt.w abs_0_0001FBA0
+    ; Range/parity predicates below read the first glyph-pointer WORD in descriptor table B, not atmosphere. Preserve the operands; the image initializer is not a runtime invariant.
 	cmpi.w #5,panelIndexedGlyphDescriptorsB.l
 	blt.w abs_0_0001FB9C
 	cmpi.w #8,panelIndexedGlyphDescriptorsB.l
@@ -22953,7 +23215,8 @@ abs_0_0001FC80:
 	move.w d6,gSystemPanelFlagMask.l
 	movem.l (a7)+,d0-d7/a0-a6
 	rts
-abs_0_0001FC8C:
+    ; Six 16-WORD technology adjustment rows in attribute order. Additions are WORD arithmetic; the government row includes -2. Physical lookup capacity does not bound every mutable input.
+systemTechLevelAdjustments:
 	dc.l $00060004
 	dc.b $00,$02
 	dcb.b $1B,$00

@@ -1,0 +1,84 @@
+# F.O.F.T. SPS 0613 reconstruction map
+
+Analysis: [7ee5fd8f](https://github.com/rmtew/amiga-reversing2/commit/7ee5fd8fc10d95756a271d97aa98100db6f9739b). Facts revision `26de176cabc0c1a215b17285e7c99d55c4b63b88367970e4641164a6b112e003`.
+
+This is a static evidence map, not a completion percentage. Byte-identical reconstruction, supported layouts, and runtime witnesses are different claims.
+
+## Disk, members and assets
+
+| Member | Stored bytes | Canonical owner / offset | Counting |
+|---|---:|---|---|
+| main | 489472 | main + `$0` | independent owner |
+| boot | 4000 | boot + `$0` | independent owner |
+| music-5 | 29578 | music-5 + `$0` | independent owner |
+| music-9 | 50000 | main + `$57800` | shared view; excluded from sum |
+
+Original game-disc: 995846 encoded bytes, SHA-256 `da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93`.
+
+| Physical placement | Member | Assembly owner | Bytes | Physical spans |
+|---|---|---|---:|---:|
+| 1 | main | main | 489472 | 82 |
+| 2 | music-9 | main | 50000 | 9 |
+| 3 | boot | boot | 4000 | 1 |
+| 4 | music-5 | music-5 | 29578 | 5 |
+
+Unique decoded owner bytes: **523050**. The physical IPF is a different encoded domain; no percentage uses that denominator.
+**37 unchanged required INCBIN assets**. Exact paths, hashes, ranges and placements: [summary JSON](reports/summary.json).
+
+Music-9 is a 50,000-byte view at main source `$57800`; it has no independent build/heatmap and is not counted twice. Only members evidenced by this disk manifest are listed.
+
+## Offset-aligned maps
+
+Legend: gray = unclassified; blue = recognized with semantic completeness unmeasured; teal = supported typed record layout; amber = intentional packaged asset. Tiles show stacked byte shares, not a threshold-selected winning color. A corner marker locates every tile with unclassified bytes, including tiny shares. SVGs support light/dark backgrounds and exact tile tooltips.
+
+| Member | Unclassified | Recognized | Record layout | Assets |
+|---|---:|---:|---:|---:|
+| boot | 2472 | 1528 | 0 | 0 |
+| main | 14074 | 275841 | 43862 | 155695 |
+| music-5 | 623 | 2961 | 2628 | 23366 |
+
+[Accessible complete ranges and no-inbound lists](reports/ranges.md). Recognized code is never promoted to supported structure merely by renaming a label. Unresolved control flow is recorded separately; no-inbound does not mean dead.
+
+### boot
+
+![boot source evidence heatmap](reports/boot.svg)
+
+Unclassified tiles: [00000000 (226 B)](reports/ranges.md#boot-tile-00000000), [00000400 (530 B)](reports/ranges.md#boot-tile-00000400), [00000800 (788 B)](reports/ranges.md#boot-tile-00000800), [00000C00 (928 B)](reports/ranges.md#boot-tile-00000c00).
+
+### main
+
+![main source evidence heatmap](reports/main.svg)
+
+Unclassified tiles: [00005400 (4 B)](reports/ranges.md#main-tile-00005400), [0000C800 (2 B)](reports/ranges.md#main-tile-0000c800), [0000FC00 (12 B)](reports/ranges.md#main-tile-0000fc00), [00010400 (8 B)](reports/ranges.md#main-tile-00010400), [00011400 (22 B)](reports/ranges.md#main-tile-00011400), [00014800 (2 B)](reports/ranges.md#main-tile-00014800), [0001A800 (40 B)](reports/ranges.md#main-tile-0001a800), [0001AC00 (48 B)](reports/ranges.md#main-tile-0001ac00), [0001B800 (580 B)](reports/ranges.md#main-tile-0001b800), [0001BC00 (580 B)](reports/ranges.md#main-tile-0001bc00), [0001C800 (32 B)](reports/ranges.md#main-tile-0001c800), [0001CC00 (6 B)](reports/ranges.md#main-tile-0001cc00), [0001D800 (44 B)](reports/ranges.md#main-tile-0001d800), [0001E400 (14 B)](reports/ranges.md#main-tile-0001e400), [0001E800 (8 B)](reports/ranges.md#main-tile-0001e800), [0001EC00 (788 B)](reports/ranges.md#main-tile-0001ec00), [0001F000 (4 B)](reports/ranges.md#main-tile-0001f000), [0001F400 (296 B)](reports/ranges.md#main-tile-0001f400), [00020400 (12 B)](reports/ranges.md#main-tile-00020400), [00020800 (374 B)](reports/ranges.md#main-tile-00020800), [00023400 (72 B)](reports/ranges.md#main-tile-00023400), [00023800 (508 B)](reports/ranges.md#main-tile-00023800), [00026000 (438 B)](reports/ranges.md#main-tile-00026000), [00026400 (252 B)](reports/ranges.md#main-tile-00026400), [00029000 (238 B)](reports/ranges.md#main-tile-00029000), [0002B000 (534 B)](reports/ranges.md#main-tile-0002b000), [0002D000 (2 B)](reports/ranges.md#main-tile-0002d000), [0002D400 (8 B)](reports/ranges.md#main-tile-0002d400), [0002DC00 (2 B)](reports/ranges.md#main-tile-0002dc00), [0002EC00 (2 B)](reports/ranges.md#main-tile-0002ec00), [0002F800 (56 B)](reports/ranges.md#main-tile-0002f800), [0002FC00 (20 B)](reports/ranges.md#main-tile-0002fc00), [00030000 (16 B)](reports/ranges.md#main-tile-00030000), [00030400 (184 B)](reports/ranges.md#main-tile-00030400), [00030800 (264 B)](reports/ranges.md#main-tile-00030800), [00030C00 (1 B)](reports/ranges.md#main-tile-00030c00), [00031000 (54 B)](reports/ranges.md#main-tile-00031000), [00031400 (22 B)](reports/ranges.md#main-tile-00031400), [00031C00 (3 B)](reports/ranges.md#main-tile-00031c00), [00032000 (18 B)](reports/ranges.md#main-tile-00032000), [00032400 (340 B)](reports/ranges.md#main-tile-00032400), [00032800 (62 B)](reports/ranges.md#main-tile-00032800), [00032C00 (90 B)](reports/ranges.md#main-tile-00032c00), [00033000 (25 B)](reports/ranges.md#main-tile-00033000), [00033400 (17 B)](reports/ranges.md#main-tile-00033400), [00033800 (98 B)](reports/ranges.md#main-tile-00033800), [00033C00 (166 B)](reports/ranges.md#main-tile-00033c00), [00034000 (1 B)](reports/ranges.md#main-tile-00034000), [00034400 (2 B)](reports/ranges.md#main-tile-00034400), [00034C00 (19 B)](reports/ranges.md#main-tile-00034c00), [00035000 (4 B)](reports/ranges.md#main-tile-00035000), [00036000 (6 B)](reports/ranges.md#main-tile-00036000), [00036400 (12 B)](reports/ranges.md#main-tile-00036400), [00037000 (2 B)](reports/ranges.md#main-tile-00037000), [00037400 (308 B)](reports/ranges.md#main-tile-00037400), [00037800 (1024 B)](reports/ranges.md#main-tile-00037800), [00037C00 (1024 B)](reports/ranges.md#main-tile-00037c00), [00038000 (986 B)](reports/ranges.md#main-tile-00038000), [00038400 (320 B)](reports/ranges.md#main-tile-00038400), [0003A800 (162 B)](reports/ranges.md#main-tile-0003a800), [0003AC00 (3 B)](reports/ranges.md#main-tile-0003ac00), [0003C800 (2 B)](reports/ranges.md#main-tile-0003c800), [0003CC00 (3 B)](reports/ranges.md#main-tile-0003cc00), [0003EC00 (277 B)](reports/ranges.md#main-tile-0003ec00), [0003F000 (1024 B)](reports/ranges.md#main-tile-0003f000), [0003F400 (1022 B)](reports/ranges.md#main-tile-0003f400), [0003F800 (80 B)](reports/ranges.md#main-tile-0003f800), [00046000 (66 B)](reports/ranges.md#main-tile-00046000), [00046400 (23 B)](reports/ranges.md#main-tile-00046400), [00048C00 (4 B)](reports/ranges.md#main-tile-00048c00), [00049000 (10 B)](reports/ranges.md#main-tile-00049000), [0004B400 (12 B)](reports/ranges.md#main-tile-0004b400), [0004B800 (884 B)](reports/ranges.md#main-tile-0004b800), [0004D800 (38 B)](reports/ranges.md#main-tile-0004d800), [0004DC00 (126 B)](reports/ranges.md#main-tile-0004dc00), [0004E800 (30 B)](reports/ranges.md#main-tile-0004e800), [00057800 (4 B)](reports/ranges.md#main-tile-00057800), [00057C00 (2 B)](reports/ranges.md#main-tile-00057c00), [00058000 (68 B)](reports/ranges.md#main-tile-00058000), [00058400 (146 B)](reports/ranges.md#main-tile-00058400), [00058800 (12 B)](reports/ranges.md#main-tile-00058800).
+
+### music-5
+
+![music-5 source evidence heatmap](reports/music-5.svg)
+
+Unclassified tiles: [00000000 (6 B)](reports/ranges.md#music-5-tile-00000000), [00000C00 (74 B)](reports/ranges.md#music-5-tile-00000c00), [00001000 (1 B)](reports/ranges.md#music-5-tile-00001000), [00001400 (160 B)](reports/ranges.md#music-5-tile-00001400), [00003400 (378 B)](reports/ranges.md#music-5-tile-00003400), [00006000 (2 B)](reports/ranges.md#music-5-tile-00006000), [00007000 (2 B)](reports/ranges.md#music-5-tile-00007000).
+
+## Publication history and comparison
+
+![Publication history](reports/history.svg)
+
+First exact native map point retained by this export workflow. The earlier project tally is historical; an immediately preceding native preimage is unavailable, so there is no fabricated trend. Future comparisons require equal payload, analyzer, metric and map-policy identities.
+
+The immediately preceding publication has no comparable full native snapshot. Its gap/label/block deltas are unavailable, not zero. The retained pre-edit profile provides the accepted-instruction control only. Scoped changes remain separate in the analysis receipt.
+
+## Verification
+
+Independent native/vasm, five disk placements and exact IPF reconstruction: receipt `4b435e9a23a55cc6d0bcc090502c4c61b122d598afd6683042ebeed567d57aa0`. No emulator run is implied. See [provenance](../PROVENANCE.md) and the [analysis receipt](https://github.com/rmtew/amiga-reversing2/blob/7ee5fd8fc10d95756a271d97aa98100db6f9739b/docs/validation/foft-navigation-detail-tables.json).
+
+## Native publication counts
+
+| Member | Unclassified ranges | Unclassified bytes | Blocks with no recorded inbound | Generic nonlocal labels |
+|---|---:|---:|---:|---:|
+| boot | 6 | 2472 | 0 | 60 |
+| main | 219 | 14074 | 12 | 1546 |
+| music-5 | 12 | 623 | 4 | 56 |
+
+Primitive-only versus semantically complete data is not an exported native measure. The maps' record-layout subset is narrower and does not turn the other data into proven primitive-only semantics.
+
+| Publication | Main unclassified bytes | Comparison |
+|---|---:|---|
+| [7ee5fd8f](https://github.com/rmtew/amiga-reversing2/commit/7ee5fd8fc10d95756a271d97aa98100db6f9739b) | 14074 | first retained point |

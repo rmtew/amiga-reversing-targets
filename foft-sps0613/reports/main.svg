@@ -1,0 +1,1773 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="354" viewBox="0 0 720 354" role="img" aria-labelledby="title desc">
+<title id="title">main source evidence map</title>
+<desc id="desc">Offset-aligned tiles. Stacked byte shares for unclassified, recognized, record layout and assets. Full text ranges are linked from the README.</desc>
+<style>text{fill:#20232a;font:11px monospace}.border{stroke:#56606d;stroke-width:.5}@media(prefers-color-scheme:dark){text{fill:#e3e7ed}.border{stroke:#c0c7d0}}</style>
+<text x="4" y="14">main: 489472 stored bytes; 1024 bytes/tile (last may be partial)</text>
+<g><title>00000000..00000400: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="65" y="34.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="65" y="34" width="18" height="18" fill="none"/></g>
+<text x="0" y="46">000000</text>
+<g><title>00000400..00000800: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="85" y="34.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="85" y="34" width="18" height="18" fill="none"/></g>
+<g><title>00000800..00000C00: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="105" y="34.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="105" y="34" width="18" height="18" fill="none"/></g>
+<g><title>00000C00..00001000: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="125" y="34.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="125" y="34" width="18" height="18" fill="none"/></g>
+<g><title>00001000..00001400: unclassified=0, recognized=992, structure=32, assets=0</title>
+<rect x="145" y="34.00000" width="18" height="17.43750" fill="#547fbd"/>
+<rect x="145" y="51.43750" width="18" height="0.56250" fill="#14866f"/>
+<rect class="border" x="145" y="34" width="18" height="18" fill="none"/></g>
+<g><title>00001400..00001800: unclassified=0, recognized=430, structure=594, assets=0</title>
+<rect x="165" y="34.00000" width="18" height="7.55859" fill="#547fbd"/>
+<rect x="165" y="41.55859" width="18" height="10.44141" fill="#14866f"/>
+<rect class="border" x="165" y="34" width="18" height="18" fill="none"/></g>
+<g><title>00001800..00001C00: unclassified=0, recognized=896, structure=128, assets=0</title>
+<rect x="185" y="34.00000" width="18" height="15.75000" fill="#547fbd"/>
+<rect x="185" y="49.75000" width="18" height="2.25000" fill="#14866f"/>
+<rect class="border" x="185" y="34" width="18" height="18" fill="none"/></g>
+<g><title>00001C00..00002000: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="205" y="34.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="205" y="34" width="18" height="18" fill="none"/></g>
+<g><title>00002000..00002400: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="225" y="34.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="225" y="34" width="18" height="18" fill="none"/></g>
+<g><title>00002400..00002800: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="245" y="34.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="245" y="34" width="18" height="18" fill="none"/></g>
+<g><title>00002800..00002C00: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="265" y="34.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="265" y="34" width="18" height="18" fill="none"/></g>
+<g><title>00002C00..00003000: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="285" y="34.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="285" y="34" width="18" height="18" fill="none"/></g>
+<g><title>00003000..00003400: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="305" y="34.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="305" y="34" width="18" height="18" fill="none"/></g>
+<g><title>00003400..00003800: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="325" y="34.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="325" y="34" width="18" height="18" fill="none"/></g>
+<g><title>00003800..00003C00: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="345" y="34.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="345" y="34" width="18" height="18" fill="none"/></g>
+<g><title>00003C00..00004000: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="365" y="34.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="365" y="34" width="18" height="18" fill="none"/></g>
+<g><title>00004000..00004400: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="385" y="34.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="385" y="34" width="18" height="18" fill="none"/></g>
+<g><title>00004400..00004800: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="405" y="34.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="405" y="34" width="18" height="18" fill="none"/></g>
+<g><title>00004800..00004C00: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="425" y="34.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="425" y="34" width="18" height="18" fill="none"/></g>
+<g><title>00004C00..00005000: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="445" y="34.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="445" y="34" width="18" height="18" fill="none"/></g>
+<g><title>00005000..00005400: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="465" y="34.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="465" y="34" width="18" height="18" fill="none"/></g>
+<g><title>00005400..00005800: unclassified=4, recognized=1020, structure=0, assets=0</title>
+<rect x="485" y="34.00000" width="18" height="0.07031" fill="#969ca8"/>
+<rect x="485" y="34.07031" width="18" height="17.92969" fill="#547fbd"/>
+<path d="M485,34h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="485" y="34" width="18" height="18" fill="none"/></g>
+<g><title>00005800..00005C00: unclassified=0, recognized=138, structure=886, assets=0</title>
+<rect x="505" y="34.00000" width="18" height="2.42578" fill="#547fbd"/>
+<rect x="505" y="36.42578" width="18" height="15.57422" fill="#14866f"/>
+<rect class="border" x="505" y="34" width="18" height="18" fill="none"/></g>
+<g><title>00005C00..00006000: unclassified=0, recognized=110, structure=914, assets=0</title>
+<rect x="525" y="34.00000" width="18" height="1.93359" fill="#547fbd"/>
+<rect x="525" y="35.93359" width="18" height="16.06641" fill="#14866f"/>
+<rect class="border" x="525" y="34" width="18" height="18" fill="none"/></g>
+<g><title>00006000..00006400: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="545" y="34.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="545" y="34" width="18" height="18" fill="none"/></g>
+<g><title>00006400..00006800: unclassified=0, recognized=968, structure=0, assets=56</title>
+<rect x="565" y="34.00000" width="18" height="17.01562" fill="#547fbd"/>
+<rect x="565" y="51.01562" width="18" height="0.98438" fill="#b46b16"/>
+<rect class="border" x="565" y="34" width="18" height="18" fill="none"/></g>
+<g><title>00006800..00006C00: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="585" y="34.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="585" y="34" width="18" height="18" fill="none"/></g>
+<g><title>00006C00..00007000: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="605" y="34.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="605" y="34" width="18" height="18" fill="none"/></g>
+<g><title>00007000..00007400: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="625" y="34.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="625" y="34" width="18" height="18" fill="none"/></g>
+<g><title>00007400..00007800: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="645" y="34.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="645" y="34" width="18" height="18" fill="none"/></g>
+<g><title>00007800..00007C00: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="665" y="34.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="665" y="34" width="18" height="18" fill="none"/></g>
+<g><title>00007C00..00008000: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="685" y="34.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="685" y="34" width="18" height="18" fill="none"/></g>
+<g><title>00008000..00008400: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="65" y="54.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="65" y="54" width="18" height="18" fill="none"/></g>
+<text x="0" y="66">008000</text>
+<g><title>00008400..00008800: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="85" y="54.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="85" y="54" width="18" height="18" fill="none"/></g>
+<g><title>00008800..00008C00: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="105" y="54.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="105" y="54" width="18" height="18" fill="none"/></g>
+<g><title>00008C00..00009000: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="125" y="54.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="125" y="54" width="18" height="18" fill="none"/></g>
+<g><title>00009000..00009400: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="145" y="54.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="145" y="54" width="18" height="18" fill="none"/></g>
+<g><title>00009400..00009800: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="165" y="54.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="165" y="54" width="18" height="18" fill="none"/></g>
+<g><title>00009800..00009C00: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="185" y="54.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="185" y="54" width="18" height="18" fill="none"/></g>
+<g><title>00009C00..0000A000: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="205" y="54.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="205" y="54" width="18" height="18" fill="none"/></g>
+<g><title>0000A000..0000A400: unclassified=0, recognized=872, structure=0, assets=152</title>
+<rect x="225" y="54.00000" width="18" height="15.32812" fill="#547fbd"/>
+<rect x="225" y="69.32812" width="18" height="2.67188" fill="#b46b16"/>
+<rect class="border" x="225" y="54" width="18" height="18" fill="none"/></g>
+<g><title>0000A400..0000A800: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="245" y="54.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="245" y="54" width="18" height="18" fill="none"/></g>
+<g><title>0000A800..0000AC00: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="265" y="54.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="265" y="54" width="18" height="18" fill="none"/></g>
+<g><title>0000AC00..0000B000: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="285" y="54.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="285" y="54" width="18" height="18" fill="none"/></g>
+<g><title>0000B000..0000B400: unclassified=0, recognized=434, structure=0, assets=590</title>
+<rect x="305" y="54.00000" width="18" height="7.62891" fill="#547fbd"/>
+<rect x="305" y="61.62891" width="18" height="10.37109" fill="#b46b16"/>
+<rect class="border" x="305" y="54" width="18" height="18" fill="none"/></g>
+<g><title>0000B400..0000B800: unclassified=0, recognized=854, structure=0, assets=170</title>
+<rect x="325" y="54.00000" width="18" height="15.01172" fill="#547fbd"/>
+<rect x="325" y="69.01172" width="18" height="2.98828" fill="#b46b16"/>
+<rect class="border" x="325" y="54" width="18" height="18" fill="none"/></g>
+<g><title>0000B800..0000BC00: unclassified=0, recognized=992, structure=32, assets=0</title>
+<rect x="345" y="54.00000" width="18" height="17.43750" fill="#547fbd"/>
+<rect x="345" y="71.43750" width="18" height="0.56250" fill="#14866f"/>
+<rect class="border" x="345" y="54" width="18" height="18" fill="none"/></g>
+<g><title>0000BC00..0000C000: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="365" y="54.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="365" y="54" width="18" height="18" fill="none"/></g>
+<g><title>0000C000..0000C400: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="385" y="54.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="385" y="54" width="18" height="18" fill="none"/></g>
+<g><title>0000C400..0000C800: unclassified=0, recognized=656, structure=16, assets=352</title>
+<rect x="405" y="54.00000" width="18" height="11.53125" fill="#547fbd"/>
+<rect x="405" y="65.53125" width="18" height="0.28125" fill="#14866f"/>
+<rect x="405" y="65.81250" width="18" height="6.18750" fill="#b46b16"/>
+<rect class="border" x="405" y="54" width="18" height="18" fill="none"/></g>
+<g><title>0000C800..0000CC00: unclassified=2, recognized=268, structure=290, assets=464</title>
+<rect x="425" y="54.00000" width="18" height="0.03516" fill="#969ca8"/>
+<rect x="425" y="54.03516" width="18" height="4.71094" fill="#547fbd"/>
+<rect x="425" y="58.74609" width="18" height="5.09766" fill="#14866f"/>
+<rect x="425" y="63.84375" width="18" height="8.15625" fill="#b46b16"/>
+<path d="M425,54h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="425" y="54" width="18" height="18" fill="none"/></g>
+<g><title>0000CC00..0000D000: unclassified=0, recognized=234, structure=526, assets=264</title>
+<rect x="445" y="54.00000" width="18" height="4.11328" fill="#547fbd"/>
+<rect x="445" y="58.11328" width="18" height="9.24609" fill="#14866f"/>
+<rect x="445" y="67.35938" width="18" height="4.64062" fill="#b46b16"/>
+<rect class="border" x="445" y="54" width="18" height="18" fill="none"/></g>
+<g><title>0000D000..0000D400: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="465" y="54.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="465" y="54" width="18" height="18" fill="none"/></g>
+<g><title>0000D400..0000D800: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="485" y="54.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="485" y="54" width="18" height="18" fill="none"/></g>
+<g><title>0000D800..0000DC00: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="505" y="54.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="505" y="54" width="18" height="18" fill="none"/></g>
+<g><title>0000DC00..0000E000: unclassified=0, recognized=664, structure=4, assets=356</title>
+<rect x="525" y="54.00000" width="18" height="11.67188" fill="#547fbd"/>
+<rect x="525" y="65.67188" width="18" height="0.07031" fill="#14866f"/>
+<rect x="525" y="65.74219" width="18" height="6.25781" fill="#b46b16"/>
+<rect class="border" x="525" y="54" width="18" height="18" fill="none"/></g>
+<g><title>0000E000..0000E400: unclassified=0, recognized=256, structure=768, assets=0</title>
+<rect x="545" y="54.00000" width="18" height="4.50000" fill="#547fbd"/>
+<rect x="545" y="58.50000" width="18" height="13.50000" fill="#14866f"/>
+<rect class="border" x="545" y="54" width="18" height="18" fill="none"/></g>
+<g><title>0000E400..0000E800: unclassified=0, recognized=772, structure=252, assets=0</title>
+<rect x="565" y="54.00000" width="18" height="13.57031" fill="#547fbd"/>
+<rect x="565" y="67.57031" width="18" height="4.42969" fill="#14866f"/>
+<rect class="border" x="565" y="54" width="18" height="18" fill="none"/></g>
+<g><title>0000E800..0000EC00: unclassified=0, recognized=1020, structure=4, assets=0</title>
+<rect x="585" y="54.00000" width="18" height="17.92969" fill="#547fbd"/>
+<rect x="585" y="71.92969" width="18" height="0.07031" fill="#14866f"/>
+<rect class="border" x="585" y="54" width="18" height="18" fill="none"/></g>
+<g><title>0000EC00..0000F000: unclassified=0, recognized=512, structure=512, assets=0</title>
+<rect x="605" y="54.00000" width="18" height="9.00000" fill="#547fbd"/>
+<rect x="605" y="63.00000" width="18" height="9.00000" fill="#14866f"/>
+<rect class="border" x="605" y="54" width="18" height="18" fill="none"/></g>
+<g><title>0000F000..0000F400: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="625" y="54.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="625" y="54" width="18" height="18" fill="none"/></g>
+<g><title>0000F400..0000F800: unclassified=0, recognized=942, structure=82, assets=0</title>
+<rect x="645" y="54.00000" width="18" height="16.55859" fill="#547fbd"/>
+<rect x="645" y="70.55859" width="18" height="1.44141" fill="#14866f"/>
+<rect class="border" x="645" y="54" width="18" height="18" fill="none"/></g>
+<g><title>0000F800..0000FC00: unclassified=0, recognized=724, structure=300, assets=0</title>
+<rect x="665" y="54.00000" width="18" height="12.72656" fill="#547fbd"/>
+<rect x="665" y="66.72656" width="18" height="5.27344" fill="#14866f"/>
+<rect class="border" x="665" y="54" width="18" height="18" fill="none"/></g>
+<g><title>0000FC00..00010000: unclassified=12, recognized=1012, structure=0, assets=0</title>
+<rect x="685" y="54.00000" width="18" height="0.21094" fill="#969ca8"/>
+<rect x="685" y="54.21094" width="18" height="17.78906" fill="#547fbd"/>
+<path d="M685,54h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="685" y="54" width="18" height="18" fill="none"/></g>
+<g><title>00010000..00010400: unclassified=0, recognized=992, structure=32, assets=0</title>
+<rect x="65" y="74.00000" width="18" height="17.43750" fill="#547fbd"/>
+<rect x="65" y="91.43750" width="18" height="0.56250" fill="#14866f"/>
+<rect class="border" x="65" y="74" width="18" height="18" fill="none"/></g>
+<text x="0" y="86">010000</text>
+<g><title>00010400..00010800: unclassified=8, recognized=926, structure=90, assets=0</title>
+<rect x="85" y="74.00000" width="18" height="0.14062" fill="#969ca8"/>
+<rect x="85" y="74.14062" width="18" height="16.27734" fill="#547fbd"/>
+<rect x="85" y="90.41797" width="18" height="1.58203" fill="#14866f"/>
+<path d="M85,74h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="85" y="74" width="18" height="18" fill="none"/></g>
+<g><title>00010800..00010C00: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="105" y="74.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="105" y="74" width="18" height="18" fill="none"/></g>
+<g><title>00010C00..00011000: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="125" y="74.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="125" y="74" width="18" height="18" fill="none"/></g>
+<g><title>00011000..00011400: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="145" y="74.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="145" y="74" width="18" height="18" fill="none"/></g>
+<g><title>00011400..00011800: unclassified=22, recognized=1002, structure=0, assets=0</title>
+<rect x="165" y="74.00000" width="18" height="0.38672" fill="#969ca8"/>
+<rect x="165" y="74.38672" width="18" height="17.61328" fill="#547fbd"/>
+<path d="M165,74h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="165" y="74" width="18" height="18" fill="none"/></g>
+<g><title>00011800..00011C00: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="185" y="74.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="185" y="74" width="18" height="18" fill="none"/></g>
+<g><title>00011C00..00012000: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="205" y="74.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="205" y="74" width="18" height="18" fill="none"/></g>
+<g><title>00012000..00012400: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="225" y="74.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="225" y="74" width="18" height="18" fill="none"/></g>
+<g><title>00012400..00012800: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="245" y="74.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="245" y="74" width="18" height="18" fill="none"/></g>
+<g><title>00012800..00012C00: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="265" y="74.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="265" y="74" width="18" height="18" fill="none"/></g>
+<g><title>00012C00..00013000: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="285" y="74.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="285" y="74" width="18" height="18" fill="none"/></g>
+<g><title>00013000..00013400: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="305" y="74.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="305" y="74" width="18" height="18" fill="none"/></g>
+<g><title>00013400..00013800: unclassified=0, recognized=292, structure=0, assets=732</title>
+<rect x="325" y="74.00000" width="18" height="5.13281" fill="#547fbd"/>
+<rect x="325" y="79.13281" width="18" height="12.86719" fill="#b46b16"/>
+<rect class="border" x="325" y="74" width="18" height="18" fill="none"/></g>
+<g><title>00013800..00013C00: unclassified=0, recognized=735, structure=0, assets=289</title>
+<rect x="345" y="74.00000" width="18" height="12.91992" fill="#547fbd"/>
+<rect x="345" y="86.91992" width="18" height="5.08008" fill="#b46b16"/>
+<rect class="border" x="345" y="74" width="18" height="18" fill="none"/></g>
+<g><title>00013C00..00014000: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="365" y="74.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="365" y="74" width="18" height="18" fill="none"/></g>
+<g><title>00014000..00014400: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="385" y="74.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="385" y="74" width="18" height="18" fill="none"/></g>
+<g><title>00014400..00014800: unclassified=0, recognized=1018, structure=6, assets=0</title>
+<rect x="405" y="74.00000" width="18" height="17.89453" fill="#547fbd"/>
+<rect x="405" y="91.89453" width="18" height="0.10547" fill="#14866f"/>
+<rect class="border" x="405" y="74" width="18" height="18" fill="none"/></g>
+<g><title>00014800..00014C00: unclassified=2, recognized=1022, structure=0, assets=0</title>
+<rect x="425" y="74.00000" width="18" height="0.03516" fill="#969ca8"/>
+<rect x="425" y="74.03516" width="18" height="17.96484" fill="#547fbd"/>
+<path d="M425,74h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="425" y="74" width="18" height="18" fill="none"/></g>
+<g><title>00014C00..00015000: unclassified=0, recognized=174, structure=850, assets=0</title>
+<rect x="445" y="74.00000" width="18" height="3.05859" fill="#547fbd"/>
+<rect x="445" y="77.05859" width="18" height="14.94141" fill="#14866f"/>
+<rect class="border" x="445" y="74" width="18" height="18" fill="none"/></g>
+<g><title>00015000..00015400: unclassified=0, recognized=424, structure=600, assets=0</title>
+<rect x="465" y="74.00000" width="18" height="7.45312" fill="#547fbd"/>
+<rect x="465" y="81.45312" width="18" height="10.54688" fill="#14866f"/>
+<rect class="border" x="465" y="74" width="18" height="18" fill="none"/></g>
+<g><title>00015400..00015800: unclassified=0, recognized=752, structure=272, assets=0</title>
+<rect x="485" y="74.00000" width="18" height="13.21875" fill="#547fbd"/>
+<rect x="485" y="87.21875" width="18" height="4.78125" fill="#14866f"/>
+<rect class="border" x="485" y="74" width="18" height="18" fill="none"/></g>
+<g><title>00015800..00015C00: unclassified=0, recognized=524, structure=500, assets=0</title>
+<rect x="505" y="74.00000" width="18" height="9.21094" fill="#547fbd"/>
+<rect x="505" y="83.21094" width="18" height="8.78906" fill="#14866f"/>
+<rect class="border" x="505" y="74" width="18" height="18" fill="none"/></g>
+<g><title>00015C00..00016000: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="525" y="74.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="525" y="74" width="18" height="18" fill="none"/></g>
+<g><title>00016000..00016400: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="545" y="74.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="545" y="74" width="18" height="18" fill="none"/></g>
+<g><title>00016400..00016800: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="565" y="74.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="565" y="74" width="18" height="18" fill="none"/></g>
+<g><title>00016800..00016C00: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="585" y="74.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="585" y="74" width="18" height="18" fill="none"/></g>
+<g><title>00016C00..00017000: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="605" y="74.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="605" y="74" width="18" height="18" fill="none"/></g>
+<g><title>00017000..00017400: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="625" y="74.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="625" y="74" width="18" height="18" fill="none"/></g>
+<g><title>00017400..00017800: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="645" y="74.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="645" y="74" width="18" height="18" fill="none"/></g>
+<g><title>00017800..00017C00: unclassified=0, recognized=1016, structure=8, assets=0</title>
+<rect x="665" y="74.00000" width="18" height="17.85938" fill="#547fbd"/>
+<rect x="665" y="91.85938" width="18" height="0.14062" fill="#14866f"/>
+<rect class="border" x="665" y="74" width="18" height="18" fill="none"/></g>
+<g><title>00017C00..00018000: unclassified=0, recognized=604, structure=420, assets=0</title>
+<rect x="685" y="74.00000" width="18" height="10.61719" fill="#547fbd"/>
+<rect x="685" y="84.61719" width="18" height="7.38281" fill="#14866f"/>
+<rect class="border" x="685" y="74" width="18" height="18" fill="none"/></g>
+<g><title>00018000..00018400: unclassified=0, recognized=0, structure=1024, assets=0</title>
+<rect x="65" y="94.00000" width="18" height="18.00000" fill="#14866f"/>
+<rect class="border" x="65" y="94" width="18" height="18" fill="none"/></g>
+<text x="0" y="106">018000</text>
+<g><title>00018400..00018800: unclassified=0, recognized=0, structure=1024, assets=0</title>
+<rect x="85" y="94.00000" width="18" height="18.00000" fill="#14866f"/>
+<rect class="border" x="85" y="94" width="18" height="18" fill="none"/></g>
+<g><title>00018800..00018C00: unclassified=0, recognized=780, structure=244, assets=0</title>
+<rect x="105" y="94.00000" width="18" height="13.71094" fill="#547fbd"/>
+<rect x="105" y="107.71094" width="18" height="4.28906" fill="#14866f"/>
+<rect class="border" x="105" y="94" width="18" height="18" fill="none"/></g>
+<g><title>00018C00..00019000: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="125" y="94.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="125" y="94" width="18" height="18" fill="none"/></g>
+<g><title>00019000..00019400: unclassified=0, recognized=1018, structure=6, assets=0</title>
+<rect x="145" y="94.00000" width="18" height="17.89453" fill="#547fbd"/>
+<rect x="145" y="111.89453" width="18" height="0.10547" fill="#14866f"/>
+<rect class="border" x="145" y="94" width="18" height="18" fill="none"/></g>
+<g><title>00019400..00019800: unclassified=0, recognized=764, structure=260, assets=0</title>
+<rect x="165" y="94.00000" width="18" height="13.42969" fill="#547fbd"/>
+<rect x="165" y="107.42969" width="18" height="4.57031" fill="#14866f"/>
+<rect class="border" x="165" y="94" width="18" height="18" fill="none"/></g>
+<g><title>00019800..00019C00: unclassified=0, recognized=878, structure=146, assets=0</title>
+<rect x="185" y="94.00000" width="18" height="15.43359" fill="#547fbd"/>
+<rect x="185" y="109.43359" width="18" height="2.56641" fill="#14866f"/>
+<rect class="border" x="185" y="94" width="18" height="18" fill="none"/></g>
+<g><title>00019C00..0001A000: unclassified=0, recognized=836, structure=188, assets=0</title>
+<rect x="205" y="94.00000" width="18" height="14.69531" fill="#547fbd"/>
+<rect x="205" y="108.69531" width="18" height="3.30469" fill="#14866f"/>
+<rect class="border" x="205" y="94" width="18" height="18" fill="none"/></g>
+<g><title>0001A000..0001A400: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="225" y="94.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="225" y="94" width="18" height="18" fill="none"/></g>
+<g><title>0001A400..0001A800: unclassified=0, recognized=34, structure=990, assets=0</title>
+<rect x="245" y="94.00000" width="18" height="0.59766" fill="#547fbd"/>
+<rect x="245" y="94.59766" width="18" height="17.40234" fill="#14866f"/>
+<rect class="border" x="245" y="94" width="18" height="18" fill="none"/></g>
+<g><title>0001A800..0001AC00: unclassified=40, recognized=768, structure=216, assets=0</title>
+<rect x="265" y="94.00000" width="18" height="0.70312" fill="#969ca8"/>
+<rect x="265" y="94.70312" width="18" height="13.50000" fill="#547fbd"/>
+<rect x="265" y="108.20312" width="18" height="3.79688" fill="#14866f"/>
+<path d="M265,94h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="265" y="94" width="18" height="18" fill="none"/></g>
+<g><title>0001AC00..0001B000: unclassified=48, recognized=948, structure=0, assets=28</title>
+<rect x="285" y="94.00000" width="18" height="0.84375" fill="#969ca8"/>
+<rect x="285" y="94.84375" width="18" height="16.66406" fill="#547fbd"/>
+<rect x="285" y="111.50781" width="18" height="0.49219" fill="#b46b16"/>
+<path d="M285,94h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="285" y="94" width="18" height="18" fill="none"/></g>
+<g><title>0001B000..0001B400: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="305" y="94.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="305" y="94" width="18" height="18" fill="none"/></g>
+<g><title>0001B400..0001B800: unclassified=0, recognized=754, structure=28, assets=242</title>
+<rect x="325" y="94.00000" width="18" height="13.25391" fill="#547fbd"/>
+<rect x="325" y="107.25391" width="18" height="0.49219" fill="#14866f"/>
+<rect x="325" y="107.74609" width="18" height="4.25391" fill="#b46b16"/>
+<rect class="border" x="325" y="94" width="18" height="18" fill="none"/></g>
+<g><title>0001B800..0001BC00: unclassified=580, recognized=0, structure=444, assets=0</title>
+<rect x="345" y="94.00000" width="18" height="10.19531" fill="#969ca8"/>
+<rect x="345" y="104.19531" width="18" height="7.80469" fill="#14866f"/>
+<path d="M345,94h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="345" y="94" width="18" height="18" fill="none"/></g>
+<g><title>0001BC00..0001C000: unclassified=580, recognized=76, structure=368, assets=0</title>
+<rect x="365" y="94.00000" width="18" height="10.19531" fill="#969ca8"/>
+<rect x="365" y="104.19531" width="18" height="1.33594" fill="#547fbd"/>
+<rect x="365" y="105.53125" width="18" height="6.46875" fill="#14866f"/>
+<path d="M365,94h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="365" y="94" width="18" height="18" fill="none"/></g>
+<g><title>0001C000..0001C400: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="385" y="94.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="385" y="94" width="18" height="18" fill="none"/></g>
+<g><title>0001C400..0001C800: unclassified=0, recognized=762, structure=262, assets=0</title>
+<rect x="405" y="94.00000" width="18" height="13.39453" fill="#547fbd"/>
+<rect x="405" y="107.39453" width="18" height="4.60547" fill="#14866f"/>
+<rect class="border" x="405" y="94" width="18" height="18" fill="none"/></g>
+<g><title>0001C800..0001CC00: unclassified=32, recognized=406, structure=586, assets=0</title>
+<rect x="425" y="94.00000" width="18" height="0.56250" fill="#969ca8"/>
+<rect x="425" y="94.56250" width="18" height="7.13672" fill="#547fbd"/>
+<rect x="425" y="101.69922" width="18" height="10.30078" fill="#14866f"/>
+<path d="M425,94h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="425" y="94" width="18" height="18" fill="none"/></g>
+<g><title>0001CC00..0001D000: unclassified=6, recognized=938, structure=80, assets=0</title>
+<rect x="445" y="94.00000" width="18" height="0.10547" fill="#969ca8"/>
+<rect x="445" y="94.10547" width="18" height="16.48828" fill="#547fbd"/>
+<rect x="445" y="110.59375" width="18" height="1.40625" fill="#14866f"/>
+<path d="M445,94h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="445" y="94" width="18" height="18" fill="none"/></g>
+<g><title>0001D000..0001D400: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="465" y="94.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="465" y="94" width="18" height="18" fill="none"/></g>
+<g><title>0001D400..0001D800: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="485" y="94.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="485" y="94" width="18" height="18" fill="none"/></g>
+<g><title>0001D800..0001DC00: unclassified=44, recognized=820, structure=160, assets=0</title>
+<rect x="505" y="94.00000" width="18" height="0.77344" fill="#969ca8"/>
+<rect x="505" y="94.77344" width="18" height="14.41406" fill="#547fbd"/>
+<rect x="505" y="109.18750" width="18" height="2.81250" fill="#14866f"/>
+<path d="M505,94h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="505" y="94" width="18" height="18" fill="none"/></g>
+<g><title>0001DC00..0001E000: unclassified=0, recognized=150, structure=874, assets=0</title>
+<rect x="525" y="94.00000" width="18" height="2.63672" fill="#547fbd"/>
+<rect x="525" y="96.63672" width="18" height="15.36328" fill="#14866f"/>
+<rect class="border" x="525" y="94" width="18" height="18" fill="none"/></g>
+<g><title>0001E000..0001E400: unclassified=0, recognized=896, structure=128, assets=0</title>
+<rect x="545" y="94.00000" width="18" height="15.75000" fill="#547fbd"/>
+<rect x="545" y="109.75000" width="18" height="2.25000" fill="#14866f"/>
+<rect class="border" x="545" y="94" width="18" height="18" fill="none"/></g>
+<g><title>0001E400..0001E800: unclassified=14, recognized=788, structure=222, assets=0</title>
+<rect x="565" y="94.00000" width="18" height="0.24609" fill="#969ca8"/>
+<rect x="565" y="94.24609" width="18" height="13.85156" fill="#547fbd"/>
+<rect x="565" y="108.09766" width="18" height="3.90234" fill="#14866f"/>
+<path d="M565,94h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="565" y="94" width="18" height="18" fill="none"/></g>
+<g><title>0001E800..0001EC00: unclassified=8, recognized=968, structure=48, assets=0</title>
+<rect x="585" y="94.00000" width="18" height="0.14062" fill="#969ca8"/>
+<rect x="585" y="94.14062" width="18" height="17.01562" fill="#547fbd"/>
+<rect x="585" y="111.15625" width="18" height="0.84375" fill="#14866f"/>
+<path d="M585,94h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="585" y="94" width="18" height="18" fill="none"/></g>
+<g><title>0001EC00..0001F000: unclassified=788, recognized=236, structure=0, assets=0</title>
+<rect x="605" y="94.00000" width="18" height="13.85156" fill="#969ca8"/>
+<rect x="605" y="107.85156" width="18" height="4.14844" fill="#547fbd"/>
+<path d="M605,94h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="605" y="94" width="18" height="18" fill="none"/></g>
+<g><title>0001F000..0001F400: unclassified=4, recognized=1020, structure=0, assets=0</title>
+<rect x="625" y="94.00000" width="18" height="0.07031" fill="#969ca8"/>
+<rect x="625" y="94.07031" width="18" height="17.92969" fill="#547fbd"/>
+<path d="M625,94h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="625" y="94" width="18" height="18" fill="none"/></g>
+<g><title>0001F400..0001F800: unclassified=296, recognized=596, structure=132, assets=0</title>
+<rect x="645" y="94.00000" width="18" height="5.20312" fill="#969ca8"/>
+<rect x="645" y="99.20312" width="18" height="10.47656" fill="#547fbd"/>
+<rect x="645" y="109.67969" width="18" height="2.32031" fill="#14866f"/>
+<path d="M645,94h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="645" y="94" width="18" height="18" fill="none"/></g>
+<g><title>0001F800..0001FC00: unclassified=0, recognized=938, structure=86, assets=0</title>
+<rect x="665" y="94.00000" width="18" height="16.48828" fill="#547fbd"/>
+<rect x="665" y="110.48828" width="18" height="1.51172" fill="#14866f"/>
+<rect class="border" x="665" y="94" width="18" height="18" fill="none"/></g>
+<g><title>0001FC00..00020000: unclassified=0, recognized=834, structure=190, assets=0</title>
+<rect x="685" y="94.00000" width="18" height="14.66016" fill="#547fbd"/>
+<rect x="685" y="108.66016" width="18" height="3.33984" fill="#14866f"/>
+<rect class="border" x="685" y="94" width="18" height="18" fill="none"/></g>
+<g><title>00020000..00020400: unclassified=0, recognized=868, structure=156, assets=0</title>
+<rect x="65" y="114.00000" width="18" height="15.25781" fill="#547fbd"/>
+<rect x="65" y="129.25781" width="18" height="2.74219" fill="#14866f"/>
+<rect class="border" x="65" y="114" width="18" height="18" fill="none"/></g>
+<text x="0" y="126">020000</text>
+<g><title>00020400..00020800: unclassified=12, recognized=886, structure=126, assets=0</title>
+<rect x="85" y="114.00000" width="18" height="0.21094" fill="#969ca8"/>
+<rect x="85" y="114.21094" width="18" height="15.57422" fill="#547fbd"/>
+<rect x="85" y="129.78516" width="18" height="2.21484" fill="#14866f"/>
+<path d="M85,114h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="85" y="114" width="18" height="18" fill="none"/></g>
+<g><title>00020800..00020C00: unclassified=374, recognized=644, structure=6, assets=0</title>
+<rect x="105" y="114.00000" width="18" height="6.57422" fill="#969ca8"/>
+<rect x="105" y="120.57422" width="18" height="11.32031" fill="#547fbd"/>
+<rect x="105" y="131.89453" width="18" height="0.10547" fill="#14866f"/>
+<path d="M105,114h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="105" y="114" width="18" height="18" fill="none"/></g>
+<g><title>00020C00..00021000: unclassified=0, recognized=710, structure=314, assets=0</title>
+<rect x="125" y="114.00000" width="18" height="12.48047" fill="#547fbd"/>
+<rect x="125" y="126.48047" width="18" height="5.51953" fill="#14866f"/>
+<rect class="border" x="125" y="114" width="18" height="18" fill="none"/></g>
+<g><title>00021000..00021400: unclassified=0, recognized=930, structure=94, assets=0</title>
+<rect x="145" y="114.00000" width="18" height="16.34766" fill="#547fbd"/>
+<rect x="145" y="130.34766" width="18" height="1.65234" fill="#14866f"/>
+<rect class="border" x="145" y="114" width="18" height="18" fill="none"/></g>
+<g><title>00021400..00021800: unclassified=0, recognized=800, structure=224, assets=0</title>
+<rect x="165" y="114.00000" width="18" height="14.06250" fill="#547fbd"/>
+<rect x="165" y="128.06250" width="18" height="3.93750" fill="#14866f"/>
+<rect class="border" x="165" y="114" width="18" height="18" fill="none"/></g>
+<g><title>00021800..00021C00: unclassified=0, recognized=918, structure=106, assets=0</title>
+<rect x="185" y="114.00000" width="18" height="16.13672" fill="#547fbd"/>
+<rect x="185" y="130.13672" width="18" height="1.86328" fill="#14866f"/>
+<rect class="border" x="185" y="114" width="18" height="18" fill="none"/></g>
+<g><title>00021C00..00022000: unclassified=0, recognized=1000, structure=24, assets=0</title>
+<rect x="205" y="114.00000" width="18" height="17.57812" fill="#547fbd"/>
+<rect x="205" y="131.57812" width="18" height="0.42188" fill="#14866f"/>
+<rect class="border" x="205" y="114" width="18" height="18" fill="none"/></g>
+<g><title>00022000..00022400: unclassified=0, recognized=862, structure=162, assets=0</title>
+<rect x="225" y="114.00000" width="18" height="15.15234" fill="#547fbd"/>
+<rect x="225" y="129.15234" width="18" height="2.84766" fill="#14866f"/>
+<rect class="border" x="225" y="114" width="18" height="18" fill="none"/></g>
+<g><title>00022400..00022800: unclassified=0, recognized=826, structure=198, assets=0</title>
+<rect x="245" y="114.00000" width="18" height="14.51953" fill="#547fbd"/>
+<rect x="245" y="128.51953" width="18" height="3.48047" fill="#14866f"/>
+<rect class="border" x="245" y="114" width="18" height="18" fill="none"/></g>
+<g><title>00022800..00022C00: unclassified=0, recognized=822, structure=202, assets=0</title>
+<rect x="265" y="114.00000" width="18" height="14.44922" fill="#547fbd"/>
+<rect x="265" y="128.44922" width="18" height="3.55078" fill="#14866f"/>
+<rect class="border" x="265" y="114" width="18" height="18" fill="none"/></g>
+<g><title>00022C00..00023000: unclassified=0, recognized=844, structure=180, assets=0</title>
+<rect x="285" y="114.00000" width="18" height="14.83594" fill="#547fbd"/>
+<rect x="285" y="128.83594" width="18" height="3.16406" fill="#14866f"/>
+<rect class="border" x="285" y="114" width="18" height="18" fill="none"/></g>
+<g><title>00023000..00023400: unclassified=0, recognized=834, structure=190, assets=0</title>
+<rect x="305" y="114.00000" width="18" height="14.66016" fill="#547fbd"/>
+<rect x="305" y="128.66016" width="18" height="3.33984" fill="#14866f"/>
+<rect class="border" x="305" y="114" width="18" height="18" fill="none"/></g>
+<g><title>00023400..00023800: unclassified=72, recognized=688, structure=264, assets=0</title>
+<rect x="325" y="114.00000" width="18" height="1.26562" fill="#969ca8"/>
+<rect x="325" y="115.26562" width="18" height="12.09375" fill="#547fbd"/>
+<rect x="325" y="127.35938" width="18" height="4.64062" fill="#14866f"/>
+<path d="M325,114h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="325" y="114" width="18" height="18" fill="none"/></g>
+<g><title>00023800..00023C00: unclassified=508, recognized=510, structure=6, assets=0</title>
+<rect x="345" y="114.00000" width="18" height="8.92969" fill="#969ca8"/>
+<rect x="345" y="122.92969" width="18" height="8.96484" fill="#547fbd"/>
+<rect x="345" y="131.89453" width="18" height="0.10547" fill="#14866f"/>
+<path d="M345,114h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="345" y="114" width="18" height="18" fill="none"/></g>
+<g><title>00023C00..00024000: unclassified=0, recognized=586, structure=438, assets=0</title>
+<rect x="365" y="114.00000" width="18" height="10.30078" fill="#547fbd"/>
+<rect x="365" y="124.30078" width="18" height="7.69922" fill="#14866f"/>
+<rect class="border" x="365" y="114" width="18" height="18" fill="none"/></g>
+<g><title>00024000..00024400: unclassified=0, recognized=774, structure=250, assets=0</title>
+<rect x="385" y="114.00000" width="18" height="13.60547" fill="#547fbd"/>
+<rect x="385" y="127.60547" width="18" height="4.39453" fill="#14866f"/>
+<rect class="border" x="385" y="114" width="18" height="18" fill="none"/></g>
+<g><title>00024400..00024800: unclassified=0, recognized=682, structure=342, assets=0</title>
+<rect x="405" y="114.00000" width="18" height="11.98828" fill="#547fbd"/>
+<rect x="405" y="125.98828" width="18" height="6.01172" fill="#14866f"/>
+<rect class="border" x="405" y="114" width="18" height="18" fill="none"/></g>
+<g><title>00024800..00024C00: unclassified=0, recognized=898, structure=126, assets=0</title>
+<rect x="425" y="114.00000" width="18" height="15.78516" fill="#547fbd"/>
+<rect x="425" y="129.78516" width="18" height="2.21484" fill="#14866f"/>
+<rect class="border" x="425" y="114" width="18" height="18" fill="none"/></g>
+<g><title>00024C00..00025000: unclassified=0, recognized=810, structure=214, assets=0</title>
+<rect x="445" y="114.00000" width="18" height="14.23828" fill="#547fbd"/>
+<rect x="445" y="128.23828" width="18" height="3.76172" fill="#14866f"/>
+<rect class="border" x="445" y="114" width="18" height="18" fill="none"/></g>
+<g><title>00025000..00025400: unclassified=0, recognized=898, structure=126, assets=0</title>
+<rect x="465" y="114.00000" width="18" height="15.78516" fill="#547fbd"/>
+<rect x="465" y="129.78516" width="18" height="2.21484" fill="#14866f"/>
+<rect class="border" x="465" y="114" width="18" height="18" fill="none"/></g>
+<g><title>00025400..00025800: unclassified=0, recognized=720, structure=304, assets=0</title>
+<rect x="485" y="114.00000" width="18" height="12.65625" fill="#547fbd"/>
+<rect x="485" y="126.65625" width="18" height="5.34375" fill="#14866f"/>
+<rect class="border" x="485" y="114" width="18" height="18" fill="none"/></g>
+<g><title>00025800..00025C00: unclassified=0, recognized=772, structure=252, assets=0</title>
+<rect x="505" y="114.00000" width="18" height="13.57031" fill="#547fbd"/>
+<rect x="505" y="127.57031" width="18" height="4.42969" fill="#14866f"/>
+<rect class="border" x="505" y="114" width="18" height="18" fill="none"/></g>
+<g><title>00025C00..00026000: unclassified=0, recognized=834, structure=190, assets=0</title>
+<rect x="525" y="114.00000" width="18" height="14.66016" fill="#547fbd"/>
+<rect x="525" y="128.66016" width="18" height="3.33984" fill="#14866f"/>
+<rect class="border" x="525" y="114" width="18" height="18" fill="none"/></g>
+<g><title>00026000..00026400: unclassified=438, recognized=404, structure=182, assets=0</title>
+<rect x="545" y="114.00000" width="18" height="7.69922" fill="#969ca8"/>
+<rect x="545" y="121.69922" width="18" height="7.10156" fill="#547fbd"/>
+<rect x="545" y="128.80078" width="18" height="3.19922" fill="#14866f"/>
+<path d="M545,114h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="545" y="114" width="18" height="18" fill="none"/></g>
+<g><title>00026400..00026800: unclassified=252, recognized=716, structure=56, assets=0</title>
+<rect x="565" y="114.00000" width="18" height="4.42969" fill="#969ca8"/>
+<rect x="565" y="118.42969" width="18" height="12.58594" fill="#547fbd"/>
+<rect x="565" y="131.01562" width="18" height="0.98438" fill="#14866f"/>
+<path d="M565,114h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="565" y="114" width="18" height="18" fill="none"/></g>
+<g><title>00026800..00026C00: unclassified=0, recognized=894, structure=130, assets=0</title>
+<rect x="585" y="114.00000" width="18" height="15.71484" fill="#547fbd"/>
+<rect x="585" y="129.71484" width="18" height="2.28516" fill="#14866f"/>
+<rect class="border" x="585" y="114" width="18" height="18" fill="none"/></g>
+<g><title>00026C00..00027000: unclassified=0, recognized=1014, structure=10, assets=0</title>
+<rect x="605" y="114.00000" width="18" height="17.82422" fill="#547fbd"/>
+<rect x="605" y="131.82422" width="18" height="0.17578" fill="#14866f"/>
+<rect class="border" x="605" y="114" width="18" height="18" fill="none"/></g>
+<g><title>00027000..00027400: unclassified=0, recognized=814, structure=210, assets=0</title>
+<rect x="625" y="114.00000" width="18" height="14.30859" fill="#547fbd"/>
+<rect x="625" y="128.30859" width="18" height="3.69141" fill="#14866f"/>
+<rect class="border" x="625" y="114" width="18" height="18" fill="none"/></g>
+<g><title>00027400..00027800: unclassified=0, recognized=878, structure=146, assets=0</title>
+<rect x="645" y="114.00000" width="18" height="15.43359" fill="#547fbd"/>
+<rect x="645" y="129.43359" width="18" height="2.56641" fill="#14866f"/>
+<rect class="border" x="645" y="114" width="18" height="18" fill="none"/></g>
+<g><title>00027800..00027C00: unclassified=0, recognized=738, structure=286, assets=0</title>
+<rect x="665" y="114.00000" width="18" height="12.97266" fill="#547fbd"/>
+<rect x="665" y="126.97266" width="18" height="5.02734" fill="#14866f"/>
+<rect class="border" x="665" y="114" width="18" height="18" fill="none"/></g>
+<g><title>00027C00..00028000: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="685" y="114.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="685" y="114" width="18" height="18" fill="none"/></g>
+<g><title>00028000..00028400: unclassified=0, recognized=834, structure=190, assets=0</title>
+<rect x="65" y="134.00000" width="18" height="14.66016" fill="#547fbd"/>
+<rect x="65" y="148.66016" width="18" height="3.33984" fill="#14866f"/>
+<rect class="border" x="65" y="134" width="18" height="18" fill="none"/></g>
+<text x="0" y="146">028000</text>
+<g><title>00028400..00028800: unclassified=0, recognized=818, structure=206, assets=0</title>
+<rect x="85" y="134.00000" width="18" height="14.37891" fill="#547fbd"/>
+<rect x="85" y="148.37891" width="18" height="3.62109" fill="#14866f"/>
+<rect class="border" x="85" y="134" width="18" height="18" fill="none"/></g>
+<g><title>00028800..00028C00: unclassified=0, recognized=804, structure=220, assets=0</title>
+<rect x="105" y="134.00000" width="18" height="14.13281" fill="#547fbd"/>
+<rect x="105" y="148.13281" width="18" height="3.86719" fill="#14866f"/>
+<rect class="border" x="105" y="134" width="18" height="18" fill="none"/></g>
+<g><title>00028C00..00029000: unclassified=0, recognized=862, structure=162, assets=0</title>
+<rect x="125" y="134.00000" width="18" height="15.15234" fill="#547fbd"/>
+<rect x="125" y="149.15234" width="18" height="2.84766" fill="#14866f"/>
+<rect class="border" x="125" y="134" width="18" height="18" fill="none"/></g>
+<g><title>00029000..00029400: unclassified=238, recognized=774, structure=12, assets=0</title>
+<rect x="145" y="134.00000" width="18" height="4.18359" fill="#969ca8"/>
+<rect x="145" y="138.18359" width="18" height="13.60547" fill="#547fbd"/>
+<rect x="145" y="151.78906" width="18" height="0.21094" fill="#14866f"/>
+<path d="M145,134h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="145" y="134" width="18" height="18" fill="none"/></g>
+<g><title>00029400..00029800: unclassified=0, recognized=910, structure=114, assets=0</title>
+<rect x="165" y="134.00000" width="18" height="15.99609" fill="#547fbd"/>
+<rect x="165" y="149.99609" width="18" height="2.00391" fill="#14866f"/>
+<rect class="border" x="165" y="134" width="18" height="18" fill="none"/></g>
+<g><title>00029800..00029C00: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="185" y="134.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="185" y="134" width="18" height="18" fill="none"/></g>
+<g><title>00029C00..0002A000: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="205" y="134.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="205" y="134" width="18" height="18" fill="none"/></g>
+<g><title>0002A000..0002A400: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="225" y="134.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="225" y="134" width="18" height="18" fill="none"/></g>
+<g><title>0002A400..0002A800: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="245" y="134.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="245" y="134" width="18" height="18" fill="none"/></g>
+<g><title>0002A800..0002AC00: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="265" y="134.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="265" y="134" width="18" height="18" fill="none"/></g>
+<g><title>0002AC00..0002B000: unclassified=0, recognized=772, structure=252, assets=0</title>
+<rect x="285" y="134.00000" width="18" height="13.57031" fill="#547fbd"/>
+<rect x="285" y="147.57031" width="18" height="4.42969" fill="#14866f"/>
+<rect class="border" x="285" y="134" width="18" height="18" fill="none"/></g>
+<g><title>0002B000..0002B400: unclassified=534, recognized=40, structure=450, assets=0</title>
+<rect x="305" y="134.00000" width="18" height="9.38672" fill="#969ca8"/>
+<rect x="305" y="143.38672" width="18" height="0.70312" fill="#547fbd"/>
+<rect x="305" y="144.08984" width="18" height="7.91016" fill="#14866f"/>
+<path d="M305,134h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="305" y="134" width="18" height="18" fill="none"/></g>
+<g><title>0002B400..0002B800: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="325" y="134.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="325" y="134" width="18" height="18" fill="none"/></g>
+<g><title>0002B800..0002BC00: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="345" y="134.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="345" y="134" width="18" height="18" fill="none"/></g>
+<g><title>0002BC00..0002C000: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="365" y="134.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="365" y="134" width="18" height="18" fill="none"/></g>
+<g><title>0002C000..0002C400: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="385" y="134.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="385" y="134" width="18" height="18" fill="none"/></g>
+<g><title>0002C400..0002C800: unclassified=0, recognized=778, structure=246, assets=0</title>
+<rect x="405" y="134.00000" width="18" height="13.67578" fill="#547fbd"/>
+<rect x="405" y="147.67578" width="18" height="4.32422" fill="#14866f"/>
+<rect class="border" x="405" y="134" width="18" height="18" fill="none"/></g>
+<g><title>0002C800..0002CC00: unclassified=0, recognized=0, structure=1024, assets=0</title>
+<rect x="425" y="134.00000" width="18" height="18.00000" fill="#14866f"/>
+<rect class="border" x="425" y="134" width="18" height="18" fill="none"/></g>
+<g><title>0002CC00..0002D000: unclassified=0, recognized=866, structure=158, assets=0</title>
+<rect x="445" y="134.00000" width="18" height="15.22266" fill="#547fbd"/>
+<rect x="445" y="149.22266" width="18" height="2.77734" fill="#14866f"/>
+<rect class="border" x="445" y="134" width="18" height="18" fill="none"/></g>
+<g><title>0002D000..0002D400: unclassified=2, recognized=990, structure=32, assets=0</title>
+<rect x="465" y="134.00000" width="18" height="0.03516" fill="#969ca8"/>
+<rect x="465" y="134.03516" width="18" height="17.40234" fill="#547fbd"/>
+<rect x="465" y="151.43750" width="18" height="0.56250" fill="#14866f"/>
+<path d="M465,134h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="465" y="134" width="18" height="18" fill="none"/></g>
+<g><title>0002D400..0002D800: unclassified=8, recognized=1000, structure=16, assets=0</title>
+<rect x="485" y="134.00000" width="18" height="0.14062" fill="#969ca8"/>
+<rect x="485" y="134.14062" width="18" height="17.57812" fill="#547fbd"/>
+<rect x="485" y="151.71875" width="18" height="0.28125" fill="#14866f"/>
+<path d="M485,134h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="485" y="134" width="18" height="18" fill="none"/></g>
+<g><title>0002D800..0002DC00: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="505" y="134.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="505" y="134" width="18" height="18" fill="none"/></g>
+<g><title>0002DC00..0002E000: unclassified=2, recognized=766, structure=256, assets=0</title>
+<rect x="525" y="134.00000" width="18" height="0.03516" fill="#969ca8"/>
+<rect x="525" y="134.03516" width="18" height="13.46484" fill="#547fbd"/>
+<rect x="525" y="147.50000" width="18" height="4.50000" fill="#14866f"/>
+<path d="M525,134h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="525" y="134" width="18" height="18" fill="none"/></g>
+<g><title>0002E000..0002E400: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="545" y="134.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="545" y="134" width="18" height="18" fill="none"/></g>
+<g><title>0002E400..0002E800: unclassified=0, recognized=1018, structure=6, assets=0</title>
+<rect x="565" y="134.00000" width="18" height="17.89453" fill="#547fbd"/>
+<rect x="565" y="151.89453" width="18" height="0.10547" fill="#14866f"/>
+<rect class="border" x="565" y="134" width="18" height="18" fill="none"/></g>
+<g><title>0002E800..0002EC00: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="585" y="134.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="585" y="134" width="18" height="18" fill="none"/></g>
+<g><title>0002EC00..0002F000: unclassified=2, recognized=886, structure=136, assets=0</title>
+<rect x="605" y="134.00000" width="18" height="0.03516" fill="#969ca8"/>
+<rect x="605" y="134.03516" width="18" height="15.57422" fill="#547fbd"/>
+<rect x="605" y="149.60938" width="18" height="2.39062" fill="#14866f"/>
+<path d="M605,134h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="605" y="134" width="18" height="18" fill="none"/></g>
+<g><title>0002F000..0002F400: unclassified=0, recognized=1020, structure=4, assets=0</title>
+<rect x="625" y="134.00000" width="18" height="17.92969" fill="#547fbd"/>
+<rect x="625" y="151.92969" width="18" height="0.07031" fill="#14866f"/>
+<rect class="border" x="625" y="134" width="18" height="18" fill="none"/></g>
+<g><title>0002F400..0002F800: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="645" y="134.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="645" y="134" width="18" height="18" fill="none"/></g>
+<g><title>0002F800..0002FC00: unclassified=56, recognized=782, structure=186, assets=0</title>
+<rect x="665" y="134.00000" width="18" height="0.98438" fill="#969ca8"/>
+<rect x="665" y="134.98438" width="18" height="13.74609" fill="#547fbd"/>
+<rect x="665" y="148.73047" width="18" height="3.26953" fill="#14866f"/>
+<path d="M665,134h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="665" y="134" width="18" height="18" fill="none"/></g>
+<g><title>0002FC00..00030000: unclassified=20, recognized=1004, structure=0, assets=0</title>
+<rect x="685" y="134.00000" width="18" height="0.35156" fill="#969ca8"/>
+<rect x="685" y="134.35156" width="18" height="17.64844" fill="#547fbd"/>
+<path d="M685,134h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="685" y="134" width="18" height="18" fill="none"/></g>
+<g><title>00030000..00030400: unclassified=16, recognized=1008, structure=0, assets=0</title>
+<rect x="65" y="154.00000" width="18" height="0.28125" fill="#969ca8"/>
+<rect x="65" y="154.28125" width="18" height="17.71875" fill="#547fbd"/>
+<path d="M65,154h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="65" y="154" width="18" height="18" fill="none"/></g>
+<text x="0" y="166">030000</text>
+<g><title>00030400..00030800: unclassified=184, recognized=840, structure=0, assets=0</title>
+<rect x="85" y="154.00000" width="18" height="3.23438" fill="#969ca8"/>
+<rect x="85" y="157.23438" width="18" height="14.76562" fill="#547fbd"/>
+<path d="M85,154h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="85" y="154" width="18" height="18" fill="none"/></g>
+<g><title>00030800..00030C00: unclassified=264, recognized=760, structure=0, assets=0</title>
+<rect x="105" y="154.00000" width="18" height="4.64062" fill="#969ca8"/>
+<rect x="105" y="158.64062" width="18" height="13.35938" fill="#547fbd"/>
+<path d="M105,154h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="105" y="154" width="18" height="18" fill="none"/></g>
+<g><title>00030C00..00031000: unclassified=1, recognized=1023, structure=0, assets=0</title>
+<rect x="125" y="154.00000" width="18" height="0.01758" fill="#969ca8"/>
+<rect x="125" y="154.01758" width="18" height="17.98242" fill="#547fbd"/>
+<path d="M125,154h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="125" y="154" width="18" height="18" fill="none"/></g>
+<g><title>00031000..00031400: unclassified=54, recognized=970, structure=0, assets=0</title>
+<rect x="145" y="154.00000" width="18" height="0.94922" fill="#969ca8"/>
+<rect x="145" y="154.94922" width="18" height="17.05078" fill="#547fbd"/>
+<path d="M145,154h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="145" y="154" width="18" height="18" fill="none"/></g>
+<g><title>00031400..00031800: unclassified=22, recognized=1002, structure=0, assets=0</title>
+<rect x="165" y="154.00000" width="18" height="0.38672" fill="#969ca8"/>
+<rect x="165" y="154.38672" width="18" height="17.61328" fill="#547fbd"/>
+<path d="M165,154h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="165" y="154" width="18" height="18" fill="none"/></g>
+<g><title>00031800..00031C00: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="185" y="154.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="185" y="154" width="18" height="18" fill="none"/></g>
+<g><title>00031C00..00032000: unclassified=3, recognized=965, structure=56, assets=0</title>
+<rect x="205" y="154.00000" width="18" height="0.05273" fill="#969ca8"/>
+<rect x="205" y="154.05273" width="18" height="16.96289" fill="#547fbd"/>
+<rect x="205" y="171.01562" width="18" height="0.98438" fill="#14866f"/>
+<path d="M205,154h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="205" y="154" width="18" height="18" fill="none"/></g>
+<g><title>00032000..00032400: unclassified=18, recognized=894, structure=112, assets=0</title>
+<rect x="225" y="154.00000" width="18" height="0.31641" fill="#969ca8"/>
+<rect x="225" y="154.31641" width="18" height="15.71484" fill="#547fbd"/>
+<rect x="225" y="170.03125" width="18" height="1.96875" fill="#14866f"/>
+<path d="M225,154h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="225" y="154" width="18" height="18" fill="none"/></g>
+<g><title>00032400..00032800: unclassified=340, recognized=628, structure=56, assets=0</title>
+<rect x="245" y="154.00000" width="18" height="5.97656" fill="#969ca8"/>
+<rect x="245" y="159.97656" width="18" height="11.03906" fill="#547fbd"/>
+<rect x="245" y="171.01562" width="18" height="0.98438" fill="#14866f"/>
+<path d="M245,154h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="245" y="154" width="18" height="18" fill="none"/></g>
+<g><title>00032800..00032C00: unclassified=62, recognized=962, structure=0, assets=0</title>
+<rect x="265" y="154.00000" width="18" height="1.08984" fill="#969ca8"/>
+<rect x="265" y="155.08984" width="18" height="16.91016" fill="#547fbd"/>
+<path d="M265,154h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="265" y="154" width="18" height="18" fill="none"/></g>
+<g><title>00032C00..00033000: unclassified=90, recognized=934, structure=0, assets=0</title>
+<rect x="285" y="154.00000" width="18" height="1.58203" fill="#969ca8"/>
+<rect x="285" y="155.58203" width="18" height="16.41797" fill="#547fbd"/>
+<path d="M285,154h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="285" y="154" width="18" height="18" fill="none"/></g>
+<g><title>00033000..00033400: unclassified=25, recognized=999, structure=0, assets=0</title>
+<rect x="305" y="154.00000" width="18" height="0.43945" fill="#969ca8"/>
+<rect x="305" y="154.43945" width="18" height="17.56055" fill="#547fbd"/>
+<path d="M305,154h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="305" y="154" width="18" height="18" fill="none"/></g>
+<g><title>00033400..00033800: unclassified=17, recognized=1007, structure=0, assets=0</title>
+<rect x="325" y="154.00000" width="18" height="0.29883" fill="#969ca8"/>
+<rect x="325" y="154.29883" width="18" height="17.70117" fill="#547fbd"/>
+<path d="M325,154h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="325" y="154" width="18" height="18" fill="none"/></g>
+<g><title>00033800..00033C00: unclassified=98, recognized=926, structure=0, assets=0</title>
+<rect x="345" y="154.00000" width="18" height="1.72266" fill="#969ca8"/>
+<rect x="345" y="155.72266" width="18" height="16.27734" fill="#547fbd"/>
+<path d="M345,154h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="345" y="154" width="18" height="18" fill="none"/></g>
+<g><title>00033C00..00034000: unclassified=166, recognized=858, structure=0, assets=0</title>
+<rect x="365" y="154.00000" width="18" height="2.91797" fill="#969ca8"/>
+<rect x="365" y="156.91797" width="18" height="15.08203" fill="#547fbd"/>
+<path d="M365,154h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="365" y="154" width="18" height="18" fill="none"/></g>
+<g><title>00034000..00034400: unclassified=1, recognized=1023, structure=0, assets=0</title>
+<rect x="385" y="154.00000" width="18" height="0.01758" fill="#969ca8"/>
+<rect x="385" y="154.01758" width="18" height="17.98242" fill="#547fbd"/>
+<path d="M385,154h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="385" y="154" width="18" height="18" fill="none"/></g>
+<g><title>00034400..00034800: unclassified=2, recognized=956, structure=66, assets=0</title>
+<rect x="405" y="154.00000" width="18" height="0.03516" fill="#969ca8"/>
+<rect x="405" y="154.03516" width="18" height="16.80469" fill="#547fbd"/>
+<rect x="405" y="170.83984" width="18" height="1.16016" fill="#14866f"/>
+<path d="M405,154h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="405" y="154" width="18" height="18" fill="none"/></g>
+<g><title>00034800..00034C00: unclassified=0, recognized=1004, structure=20, assets=0</title>
+<rect x="425" y="154.00000" width="18" height="17.64844" fill="#547fbd"/>
+<rect x="425" y="171.64844" width="18" height="0.35156" fill="#14866f"/>
+<rect class="border" x="425" y="154" width="18" height="18" fill="none"/></g>
+<g><title>00034C00..00035000: unclassified=19, recognized=977, structure=28, assets=0</title>
+<rect x="445" y="154.00000" width="18" height="0.33398" fill="#969ca8"/>
+<rect x="445" y="154.33398" width="18" height="17.17383" fill="#547fbd"/>
+<rect x="445" y="171.50781" width="18" height="0.49219" fill="#14866f"/>
+<path d="M445,154h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="445" y="154" width="18" height="18" fill="none"/></g>
+<g><title>00035000..00035400: unclassified=4, recognized=1008, structure=12, assets=0</title>
+<rect x="465" y="154.00000" width="18" height="0.07031" fill="#969ca8"/>
+<rect x="465" y="154.07031" width="18" height="17.71875" fill="#547fbd"/>
+<rect x="465" y="171.78906" width="18" height="0.21094" fill="#14866f"/>
+<path d="M465,154h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="465" y="154" width="18" height="18" fill="none"/></g>
+<g><title>00035400..00035800: unclassified=0, recognized=768, structure=0, assets=256</title>
+<rect x="485" y="154.00000" width="18" height="13.50000" fill="#547fbd"/>
+<rect x="485" y="167.50000" width="18" height="4.50000" fill="#b46b16"/>
+<rect class="border" x="485" y="154" width="18" height="18" fill="none"/></g>
+<g><title>00035800..00035C00: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="505" y="154.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="505" y="154" width="18" height="18" fill="none"/></g>
+<g><title>00035C00..00036000: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="525" y="154.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="525" y="154" width="18" height="18" fill="none"/></g>
+<g><title>00036000..00036400: unclassified=6, recognized=810, structure=208, assets=0</title>
+<rect x="545" y="154.00000" width="18" height="0.10547" fill="#969ca8"/>
+<rect x="545" y="154.10547" width="18" height="14.23828" fill="#547fbd"/>
+<rect x="545" y="168.34375" width="18" height="3.65625" fill="#14866f"/>
+<path d="M545,154h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="545" y="154" width="18" height="18" fill="none"/></g>
+<g><title>00036400..00036800: unclassified=12, recognized=418, structure=594, assets=0</title>
+<rect x="565" y="154.00000" width="18" height="0.21094" fill="#969ca8"/>
+<rect x="565" y="154.21094" width="18" height="7.34766" fill="#547fbd"/>
+<rect x="565" y="161.55859" width="18" height="10.44141" fill="#14866f"/>
+<path d="M565,154h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="565" y="154" width="18" height="18" fill="none"/></g>
+<g><title>00036800..00036C00: unclassified=0, recognized=1020, structure=4, assets=0</title>
+<rect x="585" y="154.00000" width="18" height="17.92969" fill="#547fbd"/>
+<rect x="585" y="171.92969" width="18" height="0.07031" fill="#14866f"/>
+<rect class="border" x="585" y="154" width="18" height="18" fill="none"/></g>
+<g><title>00036C00..00037000: unclassified=0, recognized=1020, structure=4, assets=0</title>
+<rect x="605" y="154.00000" width="18" height="17.92969" fill="#547fbd"/>
+<rect x="605" y="171.92969" width="18" height="0.07031" fill="#14866f"/>
+<rect class="border" x="605" y="154" width="18" height="18" fill="none"/></g>
+<g><title>00037000..00037400: unclassified=2, recognized=1018, structure=4, assets=0</title>
+<rect x="625" y="154.00000" width="18" height="0.03516" fill="#969ca8"/>
+<rect x="625" y="154.03516" width="18" height="17.89453" fill="#547fbd"/>
+<rect x="625" y="171.92969" width="18" height="0.07031" fill="#14866f"/>
+<path d="M625,154h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="625" y="154" width="18" height="18" fill="none"/></g>
+<g><title>00037400..00037800: unclassified=308, recognized=712, structure=4, assets=0</title>
+<rect x="645" y="154.00000" width="18" height="5.41406" fill="#969ca8"/>
+<rect x="645" y="159.41406" width="18" height="12.51562" fill="#547fbd"/>
+<rect x="645" y="171.92969" width="18" height="0.07031" fill="#14866f"/>
+<path d="M645,154h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="645" y="154" width="18" height="18" fill="none"/></g>
+<g><title>00037800..00037C00: unclassified=1024, recognized=0, structure=0, assets=0</title>
+<rect x="665" y="154.00000" width="18" height="18.00000" fill="#969ca8"/>
+<path d="M665,154h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="665" y="154" width="18" height="18" fill="none"/></g>
+<g><title>00037C00..00038000: unclassified=1024, recognized=0, structure=0, assets=0</title>
+<rect x="685" y="154.00000" width="18" height="18.00000" fill="#969ca8"/>
+<path d="M685,154h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="685" y="154" width="18" height="18" fill="none"/></g>
+<g><title>00038000..00038400: unclassified=986, recognized=38, structure=0, assets=0</title>
+<rect x="65" y="174.00000" width="18" height="17.33203" fill="#969ca8"/>
+<rect x="65" y="191.33203" width="18" height="0.66797" fill="#547fbd"/>
+<path d="M65,174h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="65" y="174" width="18" height="18" fill="none"/></g>
+<text x="0" y="186">038000</text>
+<g><title>00038400..00038800: unclassified=320, recognized=362, structure=342, assets=0</title>
+<rect x="85" y="174.00000" width="18" height="5.62500" fill="#969ca8"/>
+<rect x="85" y="179.62500" width="18" height="6.36328" fill="#547fbd"/>
+<rect x="85" y="185.98828" width="18" height="6.01172" fill="#14866f"/>
+<path d="M85,174h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="85" y="174" width="18" height="18" fill="none"/></g>
+<g><title>00038800..00038C00: unclassified=0, recognized=0, structure=1024, assets=0</title>
+<rect x="105" y="174.00000" width="18" height="18.00000" fill="#14866f"/>
+<rect class="border" x="105" y="174" width="18" height="18" fill="none"/></g>
+<g><title>00038C00..00039000: unclassified=0, recognized=0, structure=1024, assets=0</title>
+<rect x="125" y="174.00000" width="18" height="18.00000" fill="#14866f"/>
+<rect class="border" x="125" y="174" width="18" height="18" fill="none"/></g>
+<g><title>00039000..00039400: unclassified=0, recognized=0, structure=1024, assets=0</title>
+<rect x="145" y="174.00000" width="18" height="18.00000" fill="#14866f"/>
+<rect class="border" x="145" y="174" width="18" height="18" fill="none"/></g>
+<g><title>00039400..00039800: unclassified=0, recognized=0, structure=1024, assets=0</title>
+<rect x="165" y="174.00000" width="18" height="18.00000" fill="#14866f"/>
+<rect class="border" x="165" y="174" width="18" height="18" fill="none"/></g>
+<g><title>00039800..00039C00: unclassified=0, recognized=0, structure=1024, assets=0</title>
+<rect x="185" y="174.00000" width="18" height="18.00000" fill="#14866f"/>
+<rect class="border" x="185" y="174" width="18" height="18" fill="none"/></g>
+<g><title>00039C00..0003A000: unclassified=0, recognized=0, structure=1024, assets=0</title>
+<rect x="205" y="174.00000" width="18" height="18.00000" fill="#14866f"/>
+<rect class="border" x="205" y="174" width="18" height="18" fill="none"/></g>
+<g><title>0003A000..0003A400: unclassified=0, recognized=0, structure=1024, assets=0</title>
+<rect x="225" y="174.00000" width="18" height="18.00000" fill="#14866f"/>
+<rect class="border" x="225" y="174" width="18" height="18" fill="none"/></g>
+<g><title>0003A400..0003A800: unclassified=0, recognized=534, structure=490, assets=0</title>
+<rect x="245" y="174.00000" width="18" height="9.38672" fill="#547fbd"/>
+<rect x="245" y="183.38672" width="18" height="8.61328" fill="#14866f"/>
+<rect class="border" x="245" y="174" width="18" height="18" fill="none"/></g>
+<g><title>0003A800..0003AC00: unclassified=162, recognized=734, structure=128, assets=0</title>
+<rect x="265" y="174.00000" width="18" height="2.84766" fill="#969ca8"/>
+<rect x="265" y="176.84766" width="18" height="12.90234" fill="#547fbd"/>
+<rect x="265" y="189.75000" width="18" height="2.25000" fill="#14866f"/>
+<path d="M265,174h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="265" y="174" width="18" height="18" fill="none"/></g>
+<g><title>0003AC00..0003B000: unclassified=3, recognized=1021, structure=0, assets=0</title>
+<rect x="285" y="174.00000" width="18" height="0.05273" fill="#969ca8"/>
+<rect x="285" y="174.05273" width="18" height="17.94727" fill="#547fbd"/>
+<path d="M285,174h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="285" y="174" width="18" height="18" fill="none"/></g>
+<g><title>0003B000..0003B400: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="305" y="174.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="305" y="174" width="18" height="18" fill="none"/></g>
+<g><title>0003B400..0003B800: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="325" y="174.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="325" y="174" width="18" height="18" fill="none"/></g>
+<g><title>0003B800..0003BC00: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="345" y="174.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="345" y="174" width="18" height="18" fill="none"/></g>
+<g><title>0003BC00..0003C000: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="365" y="174.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="365" y="174" width="18" height="18" fill="none"/></g>
+<g><title>0003C000..0003C400: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="385" y="174.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="385" y="174" width="18" height="18" fill="none"/></g>
+<g><title>0003C400..0003C800: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="405" y="174.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="405" y="174" width="18" height="18" fill="none"/></g>
+<g><title>0003C800..0003CC00: unclassified=2, recognized=1022, structure=0, assets=0</title>
+<rect x="425" y="174.00000" width="18" height="0.03516" fill="#969ca8"/>
+<rect x="425" y="174.03516" width="18" height="17.96484" fill="#547fbd"/>
+<path d="M425,174h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="425" y="174" width="18" height="18" fill="none"/></g>
+<g><title>0003CC00..0003D000: unclassified=3, recognized=1021, structure=0, assets=0</title>
+<rect x="445" y="174.00000" width="18" height="0.05273" fill="#969ca8"/>
+<rect x="445" y="174.05273" width="18" height="17.94727" fill="#547fbd"/>
+<path d="M445,174h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="445" y="174" width="18" height="18" fill="none"/></g>
+<g><title>0003D000..0003D400: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="465" y="174.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="465" y="174" width="18" height="18" fill="none"/></g>
+<g><title>0003D400..0003D800: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="485" y="174.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="485" y="174" width="18" height="18" fill="none"/></g>
+<g><title>0003D800..0003DC00: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="505" y="174.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="505" y="174" width="18" height="18" fill="none"/></g>
+<g><title>0003DC00..0003E000: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="525" y="174.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="525" y="174" width="18" height="18" fill="none"/></g>
+<g><title>0003E000..0003E400: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="545" y="174.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="545" y="174" width="18" height="18" fill="none"/></g>
+<g><title>0003E400..0003E800: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="565" y="174.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="565" y="174" width="18" height="18" fill="none"/></g>
+<g><title>0003E800..0003EC00: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="585" y="174.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="585" y="174" width="18" height="18" fill="none"/></g>
+<g><title>0003EC00..0003F000: unclassified=277, recognized=747, structure=0, assets=0</title>
+<rect x="605" y="174.00000" width="18" height="4.86914" fill="#969ca8"/>
+<rect x="605" y="178.86914" width="18" height="13.13086" fill="#547fbd"/>
+<path d="M605,174h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="605" y="174" width="18" height="18" fill="none"/></g>
+<g><title>0003F000..0003F400: unclassified=1024, recognized=0, structure=0, assets=0</title>
+<rect x="625" y="174.00000" width="18" height="18.00000" fill="#969ca8"/>
+<path d="M625,174h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="625" y="174" width="18" height="18" fill="none"/></g>
+<g><title>0003F400..0003F800: unclassified=1022, recognized=2, structure=0, assets=0</title>
+<rect x="645" y="174.00000" width="18" height="17.96484" fill="#969ca8"/>
+<rect x="645" y="191.96484" width="18" height="0.03516" fill="#547fbd"/>
+<path d="M645,174h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="645" y="174" width="18" height="18" fill="none"/></g>
+<g><title>0003F800..0003FC00: unclassified=80, recognized=842, structure=102, assets=0</title>
+<rect x="665" y="174.00000" width="18" height="1.40625" fill="#969ca8"/>
+<rect x="665" y="175.40625" width="18" height="14.80078" fill="#547fbd"/>
+<rect x="665" y="190.20703" width="18" height="1.79297" fill="#14866f"/>
+<path d="M665,174h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="665" y="174" width="18" height="18" fill="none"/></g>
+<g><title>0003FC00..00040000: unclassified=0, recognized=960, structure=64, assets=0</title>
+<rect x="685" y="174.00000" width="18" height="16.87500" fill="#547fbd"/>
+<rect x="685" y="190.87500" width="18" height="1.12500" fill="#14866f"/>
+<rect class="border" x="685" y="174" width="18" height="18" fill="none"/></g>
+<g><title>00040000..00040400: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="65" y="194.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="65" y="194" width="18" height="18" fill="none"/></g>
+<text x="0" y="206">040000</text>
+<g><title>00040400..00040800: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="85" y="194.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="85" y="194" width="18" height="18" fill="none"/></g>
+<g><title>00040800..00040C00: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="105" y="194.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="105" y="194" width="18" height="18" fill="none"/></g>
+<g><title>00040C00..00041000: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="125" y="194.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="125" y="194" width="18" height="18" fill="none"/></g>
+<g><title>00041000..00041400: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="145" y="194.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="145" y="194" width="18" height="18" fill="none"/></g>
+<g><title>00041400..00041800: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="165" y="194.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="165" y="194" width="18" height="18" fill="none"/></g>
+<g><title>00041800..00041C00: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="185" y="194.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="185" y="194" width="18" height="18" fill="none"/></g>
+<g><title>00041C00..00042000: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="205" y="194.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="205" y="194" width="18" height="18" fill="none"/></g>
+<g><title>00042000..00042400: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="225" y="194.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="225" y="194" width="18" height="18" fill="none"/></g>
+<g><title>00042400..00042800: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="245" y="194.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="245" y="194" width="18" height="18" fill="none"/></g>
+<g><title>00042800..00042C00: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="265" y="194.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="265" y="194" width="18" height="18" fill="none"/></g>
+<g><title>00042C00..00043000: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="285" y="194.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="285" y="194" width="18" height="18" fill="none"/></g>
+<g><title>00043000..00043400: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="305" y="194.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="305" y="194" width="18" height="18" fill="none"/></g>
+<g><title>00043400..00043800: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="325" y="194.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="325" y="194" width="18" height="18" fill="none"/></g>
+<g><title>00043800..00043C00: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="345" y="194.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="345" y="194" width="18" height="18" fill="none"/></g>
+<g><title>00043C00..00044000: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="365" y="194.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="365" y="194" width="18" height="18" fill="none"/></g>
+<g><title>00044000..00044400: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="385" y="194.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="385" y="194" width="18" height="18" fill="none"/></g>
+<g><title>00044400..00044800: unclassified=0, recognized=848, structure=0, assets=176</title>
+<rect x="405" y="194.00000" width="18" height="14.90625" fill="#547fbd"/>
+<rect x="405" y="208.90625" width="18" height="3.09375" fill="#b46b16"/>
+<rect class="border" x="405" y="194" width="18" height="18" fill="none"/></g>
+<g><title>00044800..00044C00: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="425" y="194.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="425" y="194" width="18" height="18" fill="none"/></g>
+<g><title>00044C00..00045000: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="445" y="194.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="445" y="194" width="18" height="18" fill="none"/></g>
+<g><title>00045000..00045400: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="465" y="194.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="465" y="194" width="18" height="18" fill="none"/></g>
+<g><title>00045400..00045800: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="485" y="194.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="485" y="194" width="18" height="18" fill="none"/></g>
+<g><title>00045800..00045C00: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="505" y="194.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="505" y="194" width="18" height="18" fill="none"/></g>
+<g><title>00045C00..00046000: unclassified=0, recognized=432, structure=0, assets=592</title>
+<rect x="525" y="194.00000" width="18" height="7.59375" fill="#547fbd"/>
+<rect x="525" y="201.59375" width="18" height="10.40625" fill="#b46b16"/>
+<rect class="border" x="525" y="194" width="18" height="18" fill="none"/></g>
+<g><title>00046000..00046400: unclassified=66, recognized=958, structure=0, assets=0</title>
+<rect x="545" y="194.00000" width="18" height="1.16016" fill="#969ca8"/>
+<rect x="545" y="195.16016" width="18" height="16.83984" fill="#547fbd"/>
+<path d="M545,194h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="545" y="194" width="18" height="18" fill="none"/></g>
+<g><title>00046400..00046800: unclassified=23, recognized=965, structure=36, assets=0</title>
+<rect x="565" y="194.00000" width="18" height="0.40430" fill="#969ca8"/>
+<rect x="565" y="194.40430" width="18" height="16.96289" fill="#547fbd"/>
+<rect x="565" y="211.36719" width="18" height="0.63281" fill="#14866f"/>
+<path d="M565,194h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="565" y="194" width="18" height="18" fill="none"/></g>
+<g><title>00046800..00046C00: unclassified=0, recognized=968, structure=56, assets=0</title>
+<rect x="585" y="194.00000" width="18" height="17.01562" fill="#547fbd"/>
+<rect x="585" y="211.01562" width="18" height="0.98438" fill="#14866f"/>
+<rect class="border" x="585" y="194" width="18" height="18" fill="none"/></g>
+<g><title>00046C00..00047000: unclassified=0, recognized=862, structure=32, assets=130</title>
+<rect x="605" y="194.00000" width="18" height="15.15234" fill="#547fbd"/>
+<rect x="605" y="209.15234" width="18" height="0.56250" fill="#14866f"/>
+<rect x="605" y="209.71484" width="18" height="2.28516" fill="#b46b16"/>
+<rect class="border" x="605" y="194" width="18" height="18" fill="none"/></g>
+<g><title>00047000..00047400: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="625" y="194.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="625" y="194" width="18" height="18" fill="none"/></g>
+<g><title>00047400..00047800: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="645" y="194.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="645" y="194" width="18" height="18" fill="none"/></g>
+<g><title>00047800..00047C00: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="665" y="194.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="665" y="194" width="18" height="18" fill="none"/></g>
+<g><title>00047C00..00048000: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="685" y="194.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="685" y="194" width="18" height="18" fill="none"/></g>
+<g><title>00048000..00048400: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="65" y="214.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="65" y="214" width="18" height="18" fill="none"/></g>
+<text x="0" y="226">048000</text>
+<g><title>00048400..00048800: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="85" y="214.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="85" y="214" width="18" height="18" fill="none"/></g>
+<g><title>00048800..00048C00: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="105" y="214.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="105" y="214" width="18" height="18" fill="none"/></g>
+<g><title>00048C00..00049000: unclassified=4, recognized=934, structure=0, assets=86</title>
+<rect x="125" y="214.00000" width="18" height="0.07031" fill="#969ca8"/>
+<rect x="125" y="214.07031" width="18" height="16.41797" fill="#547fbd"/>
+<rect x="125" y="230.48828" width="18" height="1.51172" fill="#b46b16"/>
+<path d="M125,214h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="125" y="214" width="18" height="18" fill="none"/></g>
+<g><title>00049000..00049400: unclassified=10, recognized=1014, structure=0, assets=0</title>
+<rect x="145" y="214.00000" width="18" height="0.17578" fill="#969ca8"/>
+<rect x="145" y="214.17578" width="18" height="17.82422" fill="#547fbd"/>
+<path d="M145,214h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="145" y="214" width="18" height="18" fill="none"/></g>
+<g><title>00049400..00049800: unclassified=0, recognized=834, structure=190, assets=0</title>
+<rect x="165" y="214.00000" width="18" height="14.66016" fill="#547fbd"/>
+<rect x="165" y="228.66016" width="18" height="3.33984" fill="#14866f"/>
+<rect class="border" x="165" y="214" width="18" height="18" fill="none"/></g>
+<g><title>00049800..00049C00: unclassified=0, recognized=786, structure=238, assets=0</title>
+<rect x="185" y="214.00000" width="18" height="13.81641" fill="#547fbd"/>
+<rect x="185" y="227.81641" width="18" height="4.18359" fill="#14866f"/>
+<rect class="border" x="185" y="214" width="18" height="18" fill="none"/></g>
+<g><title>00049C00..0004A000: unclassified=0, recognized=88, structure=936, assets=0</title>
+<rect x="205" y="214.00000" width="18" height="1.54688" fill="#547fbd"/>
+<rect x="205" y="215.54688" width="18" height="16.45312" fill="#14866f"/>
+<rect class="border" x="205" y="214" width="18" height="18" fill="none"/></g>
+<g><title>0004A000..0004A400: unclassified=0, recognized=512, structure=512, assets=0</title>
+<rect x="225" y="214.00000" width="18" height="9.00000" fill="#547fbd"/>
+<rect x="225" y="223.00000" width="18" height="9.00000" fill="#14866f"/>
+<rect class="border" x="225" y="214" width="18" height="18" fill="none"/></g>
+<g><title>0004A400..0004A800: unclassified=0, recognized=844, structure=180, assets=0</title>
+<rect x="245" y="214.00000" width="18" height="14.83594" fill="#547fbd"/>
+<rect x="245" y="228.83594" width="18" height="3.16406" fill="#14866f"/>
+<rect class="border" x="245" y="214" width="18" height="18" fill="none"/></g>
+<g><title>0004A800..0004AC00: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="265" y="214.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="265" y="214" width="18" height="18" fill="none"/></g>
+<g><title>0004AC00..0004B000: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="285" y="214.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="285" y="214" width="18" height="18" fill="none"/></g>
+<g><title>0004B000..0004B400: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="305" y="214.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="305" y="214" width="18" height="18" fill="none"/></g>
+<g><title>0004B400..0004B800: unclassified=12, recognized=1012, structure=0, assets=0</title>
+<rect x="325" y="214.00000" width="18" height="0.21094" fill="#969ca8"/>
+<rect x="325" y="214.21094" width="18" height="17.78906" fill="#547fbd"/>
+<path d="M325,214h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="325" y="214" width="18" height="18" fill="none"/></g>
+<g><title>0004B800..0004BC00: unclassified=884, recognized=140, structure=0, assets=0</title>
+<rect x="345" y="214.00000" width="18" height="15.53906" fill="#969ca8"/>
+<rect x="345" y="229.53906" width="18" height="2.46094" fill="#547fbd"/>
+<path d="M345,214h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="345" y="214" width="18" height="18" fill="none"/></g>
+<g><title>0004BC00..0004C000: unclassified=0, recognized=244, structure=780, assets=0</title>
+<rect x="365" y="214.00000" width="18" height="4.28906" fill="#547fbd"/>
+<rect x="365" y="218.28906" width="18" height="13.71094" fill="#14866f"/>
+<rect class="border" x="365" y="214" width="18" height="18" fill="none"/></g>
+<g><title>0004C000..0004C400: unclassified=0, recognized=0, structure=1024, assets=0</title>
+<rect x="385" y="214.00000" width="18" height="18.00000" fill="#14866f"/>
+<rect class="border" x="385" y="214" width="18" height="18" fill="none"/></g>
+<g><title>0004C400..0004C800: unclassified=0, recognized=780, structure=244, assets=0</title>
+<rect x="405" y="214.00000" width="18" height="13.71094" fill="#547fbd"/>
+<rect x="405" y="227.71094" width="18" height="4.28906" fill="#14866f"/>
+<rect class="border" x="405" y="214" width="18" height="18" fill="none"/></g>
+<g><title>0004C800..0004CC00: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="425" y="214.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="425" y="214" width="18" height="18" fill="none"/></g>
+<g><title>0004CC00..0004D000: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="445" y="214.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="445" y="214" width="18" height="18" fill="none"/></g>
+<g><title>0004D000..0004D400: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="465" y="214.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="465" y="214" width="18" height="18" fill="none"/></g>
+<g><title>0004D400..0004D800: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="485" y="214.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="485" y="214" width="18" height="18" fill="none"/></g>
+<g><title>0004D800..0004DC00: unclassified=38, recognized=732, structure=254, assets=0</title>
+<rect x="505" y="214.00000" width="18" height="0.66797" fill="#969ca8"/>
+<rect x="505" y="214.66797" width="18" height="12.86719" fill="#547fbd"/>
+<rect x="505" y="227.53516" width="18" height="4.46484" fill="#14866f"/>
+<path d="M505,214h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="505" y="214" width="18" height="18" fill="none"/></g>
+<g><title>0004DC00..0004E000: unclassified=126, recognized=246, structure=652, assets=0</title>
+<rect x="525" y="214.00000" width="18" height="2.21484" fill="#969ca8"/>
+<rect x="525" y="216.21484" width="18" height="4.32422" fill="#547fbd"/>
+<rect x="525" y="220.53906" width="18" height="11.46094" fill="#14866f"/>
+<path d="M525,214h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="525" y="214" width="18" height="18" fill="none"/></g>
+<g><title>0004E000..0004E400: unclassified=0, recognized=24, structure=1000, assets=0</title>
+<rect x="545" y="214.00000" width="18" height="0.42188" fill="#547fbd"/>
+<rect x="545" y="214.42188" width="18" height="17.57812" fill="#14866f"/>
+<rect class="border" x="545" y="214" width="18" height="18" fill="none"/></g>
+<g><title>0004E400..0004E800: unclassified=0, recognized=0, structure=1024, assets=0</title>
+<rect x="565" y="214.00000" width="18" height="18.00000" fill="#14866f"/>
+<rect class="border" x="565" y="214" width="18" height="18" fill="none"/></g>
+<g><title>0004E800..0004EC00: unclassified=30, recognized=346, structure=648, assets=0</title>
+<rect x="585" y="214.00000" width="18" height="0.52734" fill="#969ca8"/>
+<rect x="585" y="214.52734" width="18" height="6.08203" fill="#547fbd"/>
+<rect x="585" y="220.60938" width="18" height="11.39062" fill="#14866f"/>
+<path d="M585,214h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="585" y="214" width="18" height="18" fill="none"/></g>
+<g><title>0004EC00..0004F000: unclassified=0, recognized=434, structure=0, assets=590</title>
+<rect x="605" y="214.00000" width="18" height="7.62891" fill="#547fbd"/>
+<rect x="605" y="221.62891" width="18" height="10.37109" fill="#b46b16"/>
+<rect class="border" x="605" y="214" width="18" height="18" fill="none"/></g>
+<g><title>0004F000..0004F400: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="625" y="214.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="625" y="214" width="18" height="18" fill="none"/></g>
+<g><title>0004F400..0004F800: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="645" y="214.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="645" y="214" width="18" height="18" fill="none"/></g>
+<g><title>0004F800..0004FC00: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="665" y="214.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="665" y="214" width="18" height="18" fill="none"/></g>
+<g><title>0004FC00..00050000: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="685" y="214.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="685" y="214" width="18" height="18" fill="none"/></g>
+<g><title>00050000..00050400: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="65" y="234.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="65" y="234" width="18" height="18" fill="none"/></g>
+<text x="0" y="246">050000</text>
+<g><title>00050400..00050800: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="85" y="234.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="85" y="234" width="18" height="18" fill="none"/></g>
+<g><title>00050800..00050C00: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="105" y="234.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="105" y="234" width="18" height="18" fill="none"/></g>
+<g><title>00050C00..00051000: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="125" y="234.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="125" y="234" width="18" height="18" fill="none"/></g>
+<g><title>00051000..00051400: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="145" y="234.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="145" y="234" width="18" height="18" fill="none"/></g>
+<g><title>00051400..00051800: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="165" y="234.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="165" y="234" width="18" height="18" fill="none"/></g>
+<g><title>00051800..00051C00: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="185" y="234.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="185" y="234" width="18" height="18" fill="none"/></g>
+<g><title>00051C00..00052000: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="205" y="234.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="205" y="234" width="18" height="18" fill="none"/></g>
+<g><title>00052000..00052400: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="225" y="234.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="225" y="234" width="18" height="18" fill="none"/></g>
+<g><title>00052400..00052800: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="245" y="234.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="245" y="234" width="18" height="18" fill="none"/></g>
+<g><title>00052800..00052C00: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="265" y="234.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="265" y="234" width="18" height="18" fill="none"/></g>
+<g><title>00052C00..00053000: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="285" y="234.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="285" y="234" width="18" height="18" fill="none"/></g>
+<g><title>00053000..00053400: unclassified=0, recognized=6, structure=0, assets=1018</title>
+<rect x="305" y="234.00000" width="18" height="0.10547" fill="#547fbd"/>
+<rect x="305" y="234.10547" width="18" height="17.89453" fill="#b46b16"/>
+<rect class="border" x="305" y="234" width="18" height="18" fill="none"/></g>
+<g><title>00053400..00053800: unclassified=0, recognized=2, structure=0, assets=1022</title>
+<rect x="325" y="234.00000" width="18" height="0.03516" fill="#547fbd"/>
+<rect x="325" y="234.03516" width="18" height="17.96484" fill="#b46b16"/>
+<rect class="border" x="325" y="234" width="18" height="18" fill="none"/></g>
+<g><title>00053800..00053C00: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="345" y="234.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="345" y="234" width="18" height="18" fill="none"/></g>
+<g><title>00053C00..00054000: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="365" y="234.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="365" y="234" width="18" height="18" fill="none"/></g>
+<g><title>00054000..00054400: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="385" y="234.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="385" y="234" width="18" height="18" fill="none"/></g>
+<g><title>00054400..00054800: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="405" y="234.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="405" y="234" width="18" height="18" fill="none"/></g>
+<g><title>00054800..00054C00: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="425" y="234.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="425" y="234" width="18" height="18" fill="none"/></g>
+<g><title>00054C00..00055000: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="445" y="234.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="445" y="234" width="18" height="18" fill="none"/></g>
+<g><title>00055000..00055400: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="465" y="234.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="465" y="234" width="18" height="18" fill="none"/></g>
+<g><title>00055400..00055800: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="485" y="234.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="485" y="234" width="18" height="18" fill="none"/></g>
+<g><title>00055800..00055C00: unclassified=0, recognized=2, structure=0, assets=1022</title>
+<rect x="505" y="234.00000" width="18" height="0.03516" fill="#547fbd"/>
+<rect x="505" y="234.03516" width="18" height="17.96484" fill="#b46b16"/>
+<rect class="border" x="505" y="234" width="18" height="18" fill="none"/></g>
+<g><title>00055C00..00056000: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="525" y="234.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="525" y="234" width="18" height="18" fill="none"/></g>
+<g><title>00056000..00056400: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="545" y="234.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="545" y="234" width="18" height="18" fill="none"/></g>
+<g><title>00056400..00056800: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="565" y="234.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="565" y="234" width="18" height="18" fill="none"/></g>
+<g><title>00056800..00056C00: unclassified=0, recognized=538, structure=0, assets=486</title>
+<rect x="585" y="234.00000" width="18" height="9.45703" fill="#547fbd"/>
+<rect x="585" y="243.45703" width="18" height="8.54297" fill="#b46b16"/>
+<rect class="border" x="585" y="234" width="18" height="18" fill="none"/></g>
+<g><title>00056C00..00057000: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="605" y="234.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="605" y="234" width="18" height="18" fill="none"/></g>
+<g><title>00057000..00057400: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="625" y="234.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="625" y="234" width="18" height="18" fill="none"/></g>
+<g><title>00057400..00057800: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="645" y="234.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="645" y="234" width="18" height="18" fill="none"/></g>
+<g><title>00057800..00057C00: unclassified=4, recognized=1020, structure=0, assets=0</title>
+<rect x="665" y="234.00000" width="18" height="0.07031" fill="#969ca8"/>
+<rect x="665" y="234.07031" width="18" height="17.92969" fill="#547fbd"/>
+<path d="M665,234h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="665" y="234" width="18" height="18" fill="none"/></g>
+<g><title>00057C00..00058000: unclassified=2, recognized=308, structure=714, assets=0</title>
+<rect x="685" y="234.00000" width="18" height="0.03516" fill="#969ca8"/>
+<rect x="685" y="234.03516" width="18" height="5.41406" fill="#547fbd"/>
+<rect x="685" y="239.44922" width="18" height="12.55078" fill="#14866f"/>
+<path d="M685,234h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="685" y="234" width="18" height="18" fill="none"/></g>
+<g><title>00058000..00058400: unclassified=68, recognized=384, structure=572, assets=0</title>
+<rect x="65" y="254.00000" width="18" height="1.19531" fill="#969ca8"/>
+<rect x="65" y="255.19531" width="18" height="6.75000" fill="#547fbd"/>
+<rect x="65" y="261.94531" width="18" height="10.05469" fill="#14866f"/>
+<path d="M65,254h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="65" y="254" width="18" height="18" fill="none"/></g>
+<text x="0" y="266">058000</text>
+<g><title>00058400..00058800: unclassified=146, recognized=878, structure=0, assets=0</title>
+<rect x="85" y="254.00000" width="18" height="2.56641" fill="#969ca8"/>
+<rect x="85" y="256.56641" width="18" height="15.43359" fill="#547fbd"/>
+<path d="M85,254h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="85" y="254" width="18" height="18" fill="none"/></g>
+<g><title>00058800..00058C00: unclassified=12, recognized=198, structure=224, assets=590</title>
+<rect x="105" y="254.00000" width="18" height="0.21094" fill="#969ca8"/>
+<rect x="105" y="254.21094" width="18" height="3.48047" fill="#547fbd"/>
+<rect x="105" y="257.69141" width="18" height="3.93750" fill="#14866f"/>
+<rect x="105" y="261.62891" width="18" height="10.37109" fill="#b46b16"/>
+<path d="M105,254h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<rect class="border" x="105" y="254" width="18" height="18" fill="none"/></g>
+<g><title>00058C00..00059000: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="125" y="254.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="125" y="254" width="18" height="18" fill="none"/></g>
+<g><title>00059000..00059400: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="145" y="254.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="145" y="254" width="18" height="18" fill="none"/></g>
+<g><title>00059400..00059800: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="165" y="254.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="165" y="254" width="18" height="18" fill="none"/></g>
+<g><title>00059800..00059C00: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="185" y="254.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="185" y="254" width="18" height="18" fill="none"/></g>
+<g><title>00059C00..0005A000: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="205" y="254.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="205" y="254" width="18" height="18" fill="none"/></g>
+<g><title>0005A000..0005A400: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="225" y="254.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="225" y="254" width="18" height="18" fill="none"/></g>
+<g><title>0005A400..0005A800: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="245" y="254.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="245" y="254" width="18" height="18" fill="none"/></g>
+<g><title>0005A800..0005AC00: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="265" y="254.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="265" y="254" width="18" height="18" fill="none"/></g>
+<g><title>0005AC00..0005B000: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="285" y="254.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="285" y="254" width="18" height="18" fill="none"/></g>
+<g><title>0005B000..0005B400: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="305" y="254.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="305" y="254" width="18" height="18" fill="none"/></g>
+<g><title>0005B400..0005B800: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="325" y="254.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="325" y="254" width="18" height="18" fill="none"/></g>
+<g><title>0005B800..0005BC00: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="345" y="254.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="345" y="254" width="18" height="18" fill="none"/></g>
+<g><title>0005BC00..0005C000: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="365" y="254.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="365" y="254" width="18" height="18" fill="none"/></g>
+<g><title>0005C000..0005C400: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="385" y="254.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="385" y="254" width="18" height="18" fill="none"/></g>
+<g><title>0005C400..0005C800: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="405" y="254.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="405" y="254" width="18" height="18" fill="none"/></g>
+<g><title>0005C800..0005CC00: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="425" y="254.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="425" y="254" width="18" height="18" fill="none"/></g>
+<g><title>0005CC00..0005D000: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="445" y="254.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="445" y="254" width="18" height="18" fill="none"/></g>
+<g><title>0005D000..0005D400: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="465" y="254.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="465" y="254" width="18" height="18" fill="none"/></g>
+<g><title>0005D400..0005D800: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="485" y="254.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="485" y="254" width="18" height="18" fill="none"/></g>
+<g><title>0005D800..0005DC00: unclassified=0, recognized=14, structure=0, assets=1010</title>
+<rect x="505" y="254.00000" width="18" height="0.24609" fill="#547fbd"/>
+<rect x="505" y="254.24609" width="18" height="17.75391" fill="#b46b16"/>
+<rect class="border" x="505" y="254" width="18" height="18" fill="none"/></g>
+<g><title>0005DC00..0005E000: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="525" y="254.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="525" y="254" width="18" height="18" fill="none"/></g>
+<g><title>0005E000..0005E400: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="545" y="254.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="545" y="254" width="18" height="18" fill="none"/></g>
+<g><title>0005E400..0005E800: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="565" y="254.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="565" y="254" width="18" height="18" fill="none"/></g>
+<g><title>0005E800..0005EC00: unclassified=0, recognized=92, structure=0, assets=932</title>
+<rect x="585" y="254.00000" width="18" height="1.61719" fill="#547fbd"/>
+<rect x="585" y="255.61719" width="18" height="16.38281" fill="#b46b16"/>
+<rect class="border" x="585" y="254" width="18" height="18" fill="none"/></g>
+<g><title>0005EC00..0005F000: unclassified=0, recognized=98, structure=0, assets=926</title>
+<rect x="605" y="254.00000" width="18" height="1.72266" fill="#547fbd"/>
+<rect x="605" y="255.72266" width="18" height="16.27734" fill="#b46b16"/>
+<rect class="border" x="605" y="254" width="18" height="18" fill="none"/></g>
+<g><title>0005F000..0005F400: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="625" y="254.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="625" y="254" width="18" height="18" fill="none"/></g>
+<g><title>0005F400..0005F800: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="645" y="254.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="645" y="254" width="18" height="18" fill="none"/></g>
+<g><title>0005F800..0005FC00: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="665" y="254.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="665" y="254" width="18" height="18" fill="none"/></g>
+<g><title>0005FC00..00060000: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="685" y="254.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="685" y="254" width="18" height="18" fill="none"/></g>
+<g><title>00060000..00060400: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="65" y="274.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="65" y="274" width="18" height="18" fill="none"/></g>
+<text x="0" y="286">060000</text>
+<g><title>00060400..00060800: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="85" y="274.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="85" y="274" width="18" height="18" fill="none"/></g>
+<g><title>00060800..00060C00: unclassified=0, recognized=2, structure=0, assets=1022</title>
+<rect x="105" y="274.00000" width="18" height="0.03516" fill="#547fbd"/>
+<rect x="105" y="274.03516" width="18" height="17.96484" fill="#b46b16"/>
+<rect class="border" x="105" y="274" width="18" height="18" fill="none"/></g>
+<g><title>00060C00..00061000: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="125" y="274.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="125" y="274" width="18" height="18" fill="none"/></g>
+<g><title>00061000..00061400: unclassified=0, recognized=6, structure=0, assets=1018</title>
+<rect x="145" y="274.00000" width="18" height="0.10547" fill="#547fbd"/>
+<rect x="145" y="274.10547" width="18" height="17.89453" fill="#b46b16"/>
+<rect class="border" x="145" y="274" width="18" height="18" fill="none"/></g>
+<g><title>00061400..00061800: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="165" y="274.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="165" y="274" width="18" height="18" fill="none"/></g>
+<g><title>00061800..00061C00: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="185" y="274.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="185" y="274" width="18" height="18" fill="none"/></g>
+<g><title>00061C00..00062000: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="205" y="274.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="205" y="274" width="18" height="18" fill="none"/></g>
+<g><title>00062000..00062400: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="225" y="274.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="225" y="274" width="18" height="18" fill="none"/></g>
+<g><title>00062400..00062800: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="245" y="274.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="245" y="274" width="18" height="18" fill="none"/></g>
+<g><title>00062800..00062C00: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="265" y="274.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="265" y="274" width="18" height="18" fill="none"/></g>
+<g><title>00062C00..00063000: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="285" y="274.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="285" y="274" width="18" height="18" fill="none"/></g>
+<g><title>00063000..00063400: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="305" y="274.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="305" y="274" width="18" height="18" fill="none"/></g>
+<g><title>00063400..00063800: unclassified=0, recognized=364, structure=0, assets=660</title>
+<rect x="325" y="274.00000" width="18" height="6.39844" fill="#547fbd"/>
+<rect x="325" y="280.39844" width="18" height="11.60156" fill="#b46b16"/>
+<rect class="border" x="325" y="274" width="18" height="18" fill="none"/></g>
+<g><title>00063800..00063C00: unclassified=0, recognized=848, structure=0, assets=176</title>
+<rect x="345" y="274.00000" width="18" height="14.90625" fill="#547fbd"/>
+<rect x="345" y="288.90625" width="18" height="3.09375" fill="#b46b16"/>
+<rect class="border" x="345" y="274" width="18" height="18" fill="none"/></g>
+<g><title>00063C00..00064000: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="365" y="274.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="365" y="274" width="18" height="18" fill="none"/></g>
+<g><title>00064000..00064400: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="385" y="274.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="385" y="274" width="18" height="18" fill="none"/></g>
+<g><title>00064400..00064800: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="405" y="274.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="405" y="274" width="18" height="18" fill="none"/></g>
+<g><title>00064800..00064C00: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="425" y="274.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="425" y="274" width="18" height="18" fill="none"/></g>
+<g><title>00064C00..00065000: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="445" y="274.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="445" y="274" width="18" height="18" fill="none"/></g>
+<g><title>00065000..00065400: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="465" y="274.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="465" y="274" width="18" height="18" fill="none"/></g>
+<g><title>00065400..00065800: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="485" y="274.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="485" y="274" width="18" height="18" fill="none"/></g>
+<g><title>00065800..00065C00: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="505" y="274.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="505" y="274" width="18" height="18" fill="none"/></g>
+<g><title>00065C00..00066000: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="525" y="274.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="525" y="274" width="18" height="18" fill="none"/></g>
+<g><title>00066000..00066400: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="545" y="274.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="545" y="274" width="18" height="18" fill="none"/></g>
+<g><title>00066400..00066800: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="565" y="274.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="565" y="274" width="18" height="18" fill="none"/></g>
+<g><title>00066800..00066C00: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="585" y="274.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="585" y="274" width="18" height="18" fill="none"/></g>
+<g><title>00066C00..00067000: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="605" y="274.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="605" y="274" width="18" height="18" fill="none"/></g>
+<g><title>00067000..00067400: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="625" y="274.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="625" y="274" width="18" height="18" fill="none"/></g>
+<g><title>00067400..00067800: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="645" y="274.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="645" y="274" width="18" height="18" fill="none"/></g>
+<g><title>00067800..00067C00: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="665" y="274.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="665" y="274" width="18" height="18" fill="none"/></g>
+<g><title>00067C00..00068000: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="685" y="274.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="685" y="274" width="18" height="18" fill="none"/></g>
+<g><title>00068000..00068400: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="65" y="294.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="65" y="294" width="18" height="18" fill="none"/></g>
+<text x="0" y="306">068000</text>
+<g><title>00068400..00068800: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="85" y="294.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="85" y="294" width="18" height="18" fill="none"/></g>
+<g><title>00068800..00068C00: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="105" y="294.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="105" y="294" width="18" height="18" fill="none"/></g>
+<g><title>00068C00..00069000: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="125" y="294.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="125" y="294" width="18" height="18" fill="none"/></g>
+<g><title>00069000..00069400: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="145" y="294.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="145" y="294" width="18" height="18" fill="none"/></g>
+<g><title>00069400..00069800: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="165" y="294.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="165" y="294" width="18" height="18" fill="none"/></g>
+<g><title>00069800..00069C00: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="185" y="294.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="185" y="294" width="18" height="18" fill="none"/></g>
+<g><title>00069C00..0006A000: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="205" y="294.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="205" y="294" width="18" height="18" fill="none"/></g>
+<g><title>0006A000..0006A400: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="225" y="294.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="225" y="294" width="18" height="18" fill="none"/></g>
+<g><title>0006A400..0006A800: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="245" y="294.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="245" y="294" width="18" height="18" fill="none"/></g>
+<g><title>0006A800..0006AC00: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="265" y="294.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="265" y="294" width="18" height="18" fill="none"/></g>
+<g><title>0006AC00..0006B000: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="285" y="294.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="285" y="294" width="18" height="18" fill="none"/></g>
+<g><title>0006B000..0006B400: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="305" y="294.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="305" y="294" width="18" height="18" fill="none"/></g>
+<g><title>0006B400..0006B800: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="325" y="294.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="325" y="294" width="18" height="18" fill="none"/></g>
+<g><title>0006B800..0006BC00: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="345" y="294.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="345" y="294" width="18" height="18" fill="none"/></g>
+<g><title>0006BC00..0006C000: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="365" y="294.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="365" y="294" width="18" height="18" fill="none"/></g>
+<g><title>0006C000..0006C400: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="385" y="294.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="385" y="294" width="18" height="18" fill="none"/></g>
+<g><title>0006C400..0006C800: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="405" y="294.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="405" y="294" width="18" height="18" fill="none"/></g>
+<g><title>0006C800..0006CC00: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="425" y="294.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="425" y="294" width="18" height="18" fill="none"/></g>
+<g><title>0006CC00..0006D000: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="445" y="294.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="445" y="294" width="18" height="18" fill="none"/></g>
+<g><title>0006D000..0006D400: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="465" y="294.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="465" y="294" width="18" height="18" fill="none"/></g>
+<g><title>0006D400..0006D800: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="485" y="294.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="485" y="294" width="18" height="18" fill="none"/></g>
+<g><title>0006D800..0006DC00: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="505" y="294.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="505" y="294" width="18" height="18" fill="none"/></g>
+<g><title>0006DC00..0006E000: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="525" y="294.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="525" y="294" width="18" height="18" fill="none"/></g>
+<g><title>0006E000..0006E400: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="545" y="294.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="545" y="294" width="18" height="18" fill="none"/></g>
+<g><title>0006E400..0006E800: unclassified=0, recognized=0, structure=0, assets=1024</title>
+<rect x="565" y="294.00000" width="18" height="18.00000" fill="#b46b16"/>
+<rect class="border" x="565" y="294" width="18" height="18" fill="none"/></g>
+<g><title>0006E800..0006EC00: unclassified=0, recognized=948, structure=76, assets=0</title>
+<rect x="585" y="294.00000" width="18" height="16.66406" fill="#547fbd"/>
+<rect x="585" y="310.66406" width="18" height="1.33594" fill="#14866f"/>
+<rect class="border" x="585" y="294" width="18" height="18" fill="none"/></g>
+<g><title>0006EC00..0006F000: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="605" y="294.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="605" y="294" width="18" height="18" fill="none"/></g>
+<g><title>0006F000..0006F400: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="625" y="294.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="625" y="294" width="18" height="18" fill="none"/></g>
+<g><title>0006F400..0006F800: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="645" y="294.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="645" y="294" width="18" height="18" fill="none"/></g>
+<g><title>0006F800..0006FC00: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="665" y="294.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="665" y="294" width="18" height="18" fill="none"/></g>
+<g><title>0006FC00..00070000: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="685" y="294.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="685" y="294" width="18" height="18" fill="none"/></g>
+<g><title>00070000..00070400: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="65" y="314.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="65" y="314" width="18" height="18" fill="none"/></g>
+<text x="0" y="326">070000</text>
+<g><title>00070400..00070800: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="85" y="314.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="85" y="314" width="18" height="18" fill="none"/></g>
+<g><title>00070800..00070C00: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="105" y="314.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="105" y="314" width="18" height="18" fill="none"/></g>
+<g><title>00070C00..00071000: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="125" y="314.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="125" y="314" width="18" height="18" fill="none"/></g>
+<g><title>00071000..00071400: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="145" y="314.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="145" y="314" width="18" height="18" fill="none"/></g>
+<g><title>00071400..00071800: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="165" y="314.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="165" y="314" width="18" height="18" fill="none"/></g>
+<g><title>00071800..00071C00: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="185" y="314.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="185" y="314" width="18" height="18" fill="none"/></g>
+<g><title>00071C00..00072000: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="205" y="314.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="205" y="314" width="18" height="18" fill="none"/></g>
+<g><title>00072000..00072400: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="225" y="314.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="225" y="314" width="18" height="18" fill="none"/></g>
+<g><title>00072400..00072800: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="245" y="314.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="245" y="314" width="18" height="18" fill="none"/></g>
+<g><title>00072800..00072C00: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="265" y="314.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="265" y="314" width="18" height="18" fill="none"/></g>
+<g><title>00072C00..00073000: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="285" y="314.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="285" y="314" width="18" height="18" fill="none"/></g>
+<g><title>00073000..00073400: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="305" y="314.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="305" y="314" width="18" height="18" fill="none"/></g>
+<g><title>00073400..00073800: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="325" y="314.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="325" y="314" width="18" height="18" fill="none"/></g>
+<g><title>00073800..00073C00: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="345" y="314.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="345" y="314" width="18" height="18" fill="none"/></g>
+<g><title>00073C00..00074000: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="365" y="314.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="365" y="314" width="18" height="18" fill="none"/></g>
+<g><title>00074000..00074400: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="385" y="314.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="385" y="314" width="18" height="18" fill="none"/></g>
+<g><title>00074400..00074800: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="405" y="314.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="405" y="314" width="18" height="18" fill="none"/></g>
+<g><title>00074800..00074C00: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="425" y="314.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="425" y="314" width="18" height="18" fill="none"/></g>
+<g><title>00074C00..00075000: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="445" y="314.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="445" y="314" width="18" height="18" fill="none"/></g>
+<g><title>00075000..00075400: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="465" y="314.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="465" y="314" width="18" height="18" fill="none"/></g>
+<g><title>00075400..00075800: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="485" y="314.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="485" y="314" width="18" height="18" fill="none"/></g>
+<g><title>00075800..00075C00: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="505" y="314.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="505" y="314" width="18" height="18" fill="none"/></g>
+<g><title>00075C00..00076000: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="525" y="314.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="525" y="314" width="18" height="18" fill="none"/></g>
+<g><title>00076000..00076400: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="545" y="314.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="545" y="314" width="18" height="18" fill="none"/></g>
+<g><title>00076400..00076800: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="565" y="314.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="565" y="314" width="18" height="18" fill="none"/></g>
+<g><title>00076800..00076C00: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="585" y="314.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="585" y="314" width="18" height="18" fill="none"/></g>
+<g><title>00076C00..00077000: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="605" y="314.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="605" y="314" width="18" height="18" fill="none"/></g>
+<g><title>00077000..00077400: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="625" y="314.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="625" y="314" width="18" height="18" fill="none"/></g>
+<g><title>00077400..00077800: unclassified=0, recognized=1024, structure=0, assets=0</title>
+<rect x="645" y="314.00000" width="18" height="18.00000" fill="#547fbd"/>
+<rect class="border" x="645" y="314" width="18" height="18" fill="none"/></g>
+</svg>

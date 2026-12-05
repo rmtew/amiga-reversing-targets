@@ -2,6 +2,10 @@
 
 Fresh rendered outputs for Federation of Free Traders SPS 0613, retail Conqueror SPS 1275, Starglider II retail Amiga/Atari ST, and Pandora (1988 Firebird) Amiga. Analysis journals, annotations as structured facts, and original-media recovery recipes live in [amiga-reversing2](https://github.com/rmtew/amiga-reversing2/tree/9269d4a3f7893ae6139e64f7e811c5e2329a3ede).
 
+## F.O.F.T. reconstruction map
+
+[F.O.F.T. reconstruction map](foft-sps0613/README.md): disk members and shared spans, offset-aligned evidence heatmaps, exact text ranges and revision-bound native counts. Recognition, supported layouts and runtime proof remain separate.
+
 ## Build and verify
 
 Install Python 3.10+ and the [vasm assembler](http://sun.hasenbraten.de/vasm/) with the Motorola syntax / 68000 backend. The tested assembler is vasm 2.0e, m68k backend 2.8, Motorola syntax module 3.19d. Follow the tool's own license and build instructions; no assembler binary/source or SDK is vendored here.

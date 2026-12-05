@@ -626,3 +626,32 @@ placements, independent re-decode of 287 sectors and an original-identical IPF.
 All 37 INCBIN assets and other member sources are unchanged. The existing
 seven-SDK-INCLUDE normalization is the only export transformation; original
 media, raw captures and private states are not included.
+
+
+## FOFT navigation-data reconstruction and first native maps
+
+Canonical source at [7ee5fd8fc10d95756a271d97aa98100db6f9739b](https://github.com/rmtew/amiga-reversing2/commit/7ee5fd8fc10d95756a271d97aa98100db6f9739b)
+binds three existing coordinate-base owners as 99 CoordinateTripleWordRecord
+records (297 WORD fields), explicitly names their roots, and preserves the fixed
+pointer slot, all sharing and the distinction between physical and accessed rows.
+The connected system-detail pass names the 192-byte technology lookup and
+accumulation loop, documents the unscaled-water phase, stored-law versus
+temporary-cap distinction, and the descriptor-pointer WORD predicates. Original
+mixed lookup packing, all instructions and all game bytes are preserved.
+
+The [F.O.F.T. README](foft-sps0613/README.md) is generated from facts retained by
+the required independent verifier, using the existing native scorecard/inventory.
+It partitions 523,050 unique decoded-owner bytes across 511 tiles. Embedded
+music-9 is not added twice. The native preimage for the immediately prior
+publication was not retained, so no gap/block/label trend is invented. Supported
+record layout does not mean behavioral completeness; no-inbound is not dead.
+Only filtered summary facts, ranges and static diagrams are exported; native
+JSON, original media and private input/state remain private.
+
+One final compatible source apply and one independent media gate verified revision
+`26de176cabc0c1a215b17285e7c99d55c4b63b88367970e4641164a6b112e003`. Native/vasm identity, deterministic regeneration, all four
+direct plus one embedded placements, independent re-decode of 287 sectors and
+original-identical IPF reconstruction pass. All 37 required FoFT INCBIN assets
+and other member source files are unchanged. The existing SDK-include
+normalization is the only source export transformation. No emulator run,
+gameplay change or patch is claimed by this checkpoint.
