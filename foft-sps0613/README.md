@@ -1,6 +1,6 @@
 # F.O.F.T. SPS 0613 reconstruction map
 
-Analysis: [584181d7](https://github.com/rmtew/amiga-reversing2/commit/584181d7a47b44ab0f7267a2e7b521e095efed55). Facts revision `0b36d2a1b1d8e7d955d88be1902c6b20b1cd4d1377fa77986491313f83978ae2`.
+Analysis: [2937da49](https://github.com/rmtew/amiga-reversing2/commit/2937da49dbb03ec27e1824fd3584bfa7eaef6400). Facts revision `cff7fb18163da60f54059defc358ba1da165c5e2f25a526f7e93e49399938f5c`.
 
 This is a static evidence map, not a completion percentage. Byte-identical reconstruction, supported layouts, and runtime witnesses are different claims.
 
@@ -34,7 +34,7 @@ Legend: gray = unclassified; blue = recognized with semantic completeness unmeas
 | Member | Unclassified | Recognized | Record layout | Assets |
 |---|---:|---:|---:|---:|
 | boot | 2472 | 1528 | 0 | 0 |
-| main | 13890 | 275833 | 44054 | 155695 |
+| main | 13890 | 275737 | 44150 | 155695 |
 | music-5 | 623 | 2961 | 2628 | 23366 |
 
 [Accessible complete ranges and no-inbound lists](reports/ranges.md). Recognized code is never promoted to supported structure merely by renaming a label. Unresolved control flow is recorded separately; no-inbound does not mean dead.
@@ -67,14 +67,14 @@ The immediately preceding publication has no comparable full native snapshot. It
 
 ## Verification
 
-Independent native/vasm, five disk placements and exact IPF reconstruction: receipt `fa969c0a3cbe43182454180ff6c301796fab57d515658ac8c07a87336fad644c`. No emulator run is implied. See [provenance](../PROVENANCE.md) and the [analysis receipt](https://github.com/rmtew/amiga-reversing2/blob/584181d7a47b44ab0f7267a2e7b521e095efed55/docs/validation/foft-system-detail-panel.json).
+Independent native/vasm, five disk placements and exact IPF reconstruction: receipt `d0a895e4bd7f49df3792ff38d0286bcd8ad8644532dc5ed72ec8a8ff42d52db0`. No emulator run is implied. See [provenance](../PROVENANCE.md) and the [analysis receipt](https://github.com/rmtew/amiga-reversing2/blob/2937da49dbb03ec27e1824fd3584bfa7eaef6400/docs/validation/foft-system-market-presentation.json).
 
 ## Native publication counts
 
 | Member | Unclassified ranges | Unclassified bytes | Blocks with no recorded inbound | Generic labels |
 |---|---:|---:|---:|---:|
 | boot | 6 | 2472 | 0 | 60 |
-| main | 218 | 13890 | 12 | 1531 |
+| main | 218 | 13890 | 12 | 1485 |
 | music-5 | 12 | 623 | 4 | 56 |
 
 Primitive-only versus semantically complete data is not an exported native measure. The maps' record-layout subset is narrower and does not turn the other data into proven primitive-only semantics.
@@ -85,6 +85,7 @@ History uses bytes: classified = fixed owner payload minus native unknown; inten
 |---|---:|---:|---:|---:|---|
 | [7ee5fd8f](https://github.com/rmtew/amiga-reversing2/commit/7ee5fd8fc10d95756a271d97aa98100db6f9739b) / date unavailable | 14074 | 475398 | 43862 | 155695 | first retained point |
 | [584181d7](https://github.com/rmtew/amiga-reversing2/commit/584181d7a47b44ab0f7267a2e7b521e095efed55) / 2026-12-05 | 13890 | 475582 | 44054 | 155695 | changed identity: analysis_implementation_sha256 |
+| [2937da49](https://github.com/rmtew/amiga-reversing2/commit/2937da49dbb03ec27e1824fd3584bfa7eaef6400) / 2026-12-05 | 13890 | 475582 | 44150 | 155695 | changed identity: analysis_implementation_sha256 |
 
 ## Optional one-page viewer
 

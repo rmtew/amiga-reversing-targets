@@ -719,3 +719,43 @@ excerpt is refused with zero source rows; explicit retry verifies the original.
 These UI checks reuse the existing source checkpoint; no assembly/media gate was
 repeated for an unchanged listing. [The analysis receipt](https://github.com/rmtew/amiga-reversing2/blob/8bb919b191bae29c98e70480f5c84f9f25a97644/docs/validation/foft-viewer.json)
 records the local test and mapping scope. Public deployment is checked separately.
+
+
+## FOFT system attributes to commodity generation and price presentation
+
+Canonical source and durable facts at [2937da49dbb03ec27e1824fd3584bfa7eaef6400](https://github.com/rmtew/amiga-reversing2/commit/2937da49dbb03ec27e1824fd3584bfa7eaef6400)
+join the current-system detail producer to all 24 ordinary market commodity slots,
+reference calculations, mask modifications, stock/pricing and six category lists.
+Two existing 48-byte owners now share StandardCommodityWordVector, with 48 emitted
+WORD fields and item-named operands in the actual consumers. Forty code/dispatch
+continuations and six price-list anchors have evidence-backed names. No code
+entry, manual address reference or original behavior was added.
+
+The three absolute WORD guards at address $0000000E remain distinct from the
+relative law field. Reset's direct template copy overwrites all four 48-byte
+market/cargo vectors after generation; later helper effects remain separate.
+The price/cargo/parameter named scalar grids were preserved. Six new bounded
+price-list owners cover 156 bytes, but three retain inherited BYTE packing and
+are not claimed as custom record bindings or newly classified bytes.
+
+The [map](foft-sps0613/README.md) reports Main unclassified bytes unchanged at
+13,890 in 218 ranges, supported record-layout bytes 44,054 to 44,150, generic
+labels 1,531 to 1,485 and resolved typed operands 6,872 to 6,974. Unresolved typed
+operands remain 212 and no-recorded-inbound blocks remain 12. The entire unknown
+interval set is unchanged. Native backend/metric definitions and all common
+framework source-manifest records are unchanged; four report/index helpers were
+added since the retained preimage. Strict history retains the resulting broad
+implementation-identity break. No reviewed-code percentage is inferred.
+
+The independent final revision `cff7fb18163da60f54059defc358ba1da165c5e2f25a526f7e93e49399938f5c` passed deterministic source
+regeneration, native/vasm member identity, all four direct and one embedded disk
+placements, independent re-decode and original-identical IPF reconstruction.
+All 37 original INCBIN assets and other member sources are unchanged. SDK include
+normalization is the only export transformation. This pass adds no emulator or
+visible-result claim and publishes no original media, raw state or capture.
+The optional viewer/index and report-only Pages branch retain their previous
+immutable publication; deployment work is outside this source checkpoint.
+
+The normal `build.py --target foft-main --vasm ...` entry point also passed on
+this export, reproducing 489,472 bytes with the pinned Main SHA-256. That member
+entry does not stand in for the separately completed original-media gate.

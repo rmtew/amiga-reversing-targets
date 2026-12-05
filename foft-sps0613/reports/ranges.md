@@ -4,7 +4,7 @@ Ranges are half-open decoded-member source offsets. Embedded views are not added
 
 ## boot
 
-Revision `0b36d2a1b1d8e7d955d88be1902c6b20b1cd4d1377fa77986491313f83978ae2`; payload SHA-256 `b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1`.
+Revision `cff7fb18163da60f54059defc358ba1da165c5e2f25a526f7e93e49399938f5c`; payload SHA-256 `b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1`.
 
 | Start | End | Bytes | Evidence |
 |---:|---:|---:|---|
@@ -25,7 +25,7 @@ No recorded synchronous inbound (not dead): .
 
 ## main
 
-Revision `0b36d2a1b1d8e7d955d88be1902c6b20b1cd4d1377fa77986491313f83978ae2`; payload SHA-256 `85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b`.
+Revision `cff7fb18163da60f54059defc358ba1da165c5e2f25a526f7e93e49399938f5c`; payload SHA-256 `85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b`.
 
 | Start | End | Bytes | Evidence |
 |---:|---:|---:|---|
@@ -845,9 +845,10 @@ Revision `0b36d2a1b1d8e7d955d88be1902c6b20b1cd4d1377fa77986491313f83978ae2`; pay
 | `$4DECC` | `$4DF02` | 54 | Unclassified by accepted ownership |
 | `$4DF02` | `$4DF12` | 16 | Recognized; semantic completeness unmeasured |
 | `$4DF12` | `$4DF26` | 20 | Unclassified by accepted ownership |
-| `$4DF26` | `$4DF92` | 108 | Recognized; semantic completeness unmeasured |
+| `$4DF26` | `$4DF62` | 60 | Recognized; semantic completeness unmeasured |
+| `$4DF62` | `$4DF92` | 48 | Supported typed record layout |
 | `$4DF92` | `$4DF94` | 2 | Unclassified by accepted ownership |
-| `$4DF94` | `$4DFC4` | 48 | Recognized; semantic completeness unmeasured |
+| `$4DF94` | `$4DFC4` | 48 | Supported typed record layout |
 | `$4DFC4` | `$4DFC6` | 2 | Unclassified by accepted ownership |
 | `$4DFC6` | `$4DFF6` | 48 | Recognized; semantic completeness unmeasured |
 | `$4DFF6` | `$4DFF8` | 2 | Unclassified by accepted ownership |
@@ -906,7 +907,7 @@ No recorded synchronous inbound (not dead): `$10080`, `$102E4`, `$18C18`, `$2657
 
 ## music-5
 
-Revision `0b36d2a1b1d8e7d955d88be1902c6b20b1cd4d1377fa77986491313f83978ae2`; payload SHA-256 `3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190`.
+Revision `cff7fb18163da60f54059defc358ba1da165c5e2f25a526f7e93e49399938f5c`; payload SHA-256 `3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190`.
 
 | Start | End | Bytes | Evidence |
 |---:|---:|---:|---|
@@ -1675,7 +1676,7 @@ Source `$4D800..$4DC00`: unclassified=38, recognized=732, structure=254, assets=
 
 ### main tile 0004DC00
 
-Source `$4DC00..$4E000`: unclassified=126, recognized=246, structure=652, assets=0.
+Source `$4DC00..$4E000`: unclassified=126, recognized=150, structure=748, assets=0.
 
 ### main tile 0004E800
 

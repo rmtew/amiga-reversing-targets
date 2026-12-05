@@ -1643,6 +1643,34 @@ SystemTechAdjustmentRow_adjustmentForIndex14 RS.W 1
 SystemTechAdjustmentRow_adjustmentForIndex15 RS.W 1
 SystemTechAdjustmentRow_SIZEOF EQU __RS
 
+; STRUCT StandardCommodityWordVector
+    RSRESET
+StandardCommodityWordVector_ferrousMetals RS.W 1
+StandardCommodityWordVector_alloys RS.W 1
+StandardCommodityWordVector_nonFerrousMetals RS.W 1
+StandardCommodityWordVector_gold RS.W 1
+StandardCommodityWordVector_silver RS.W 1
+StandardCommodityWordVector_smallArms RS.W 1
+StandardCommodityWordVector_heavyWeapons RS.W 1
+StandardCommodityWordVector_supportSystems RS.W 1
+StandardCommodityWordVector_ammunition RS.W 1
+StandardCommodityWordVector_foodstuffs RS.W 1
+StandardCommodityWordVector_textiles RS.W 1
+StandardCommodityWordVector_grain RS.W 1
+StandardCommodityWordVector_tools RS.W 1
+StandardCommodityWordVector_electricalGoods RS.W 1
+StandardCommodityWordVector_heavyPlant RS.W 1
+StandardCommodityWordVector_lowTechGoods RS.W 1
+StandardCommodityWordVector_highTechGoods RS.W 1
+StandardCommodityWordVector_winesAndSpirits RS.W 1
+StandardCommodityWordVector_gems RS.W 1
+StandardCommodityWordVector_jewelry RS.W 1
+StandardCommodityWordVector_furs RS.W 1
+StandardCommodityWordVector_drugs RS.W 1
+StandardCommodityWordVector_surgicalEquipment RS.W 1
+StandardCommodityWordVector_transplantOrgans RS.W 1
+StandardCommodityWordVector_SIZEOF EQU __RS
+
 ADKF_CLRALL	EQU	$7FFF
 INTF_CLRALL	EQU	$7FFF
 _ciaa	EQU	$BFE001
@@ -41983,9 +42011,9 @@ GenerateStandardMarketState:
 	lea.l standardMarketReferenceLevels.l,a3
 	clr.w d5
 	tst.w $000C(a0)
-	beq.b abs_0_0002F9FA
+	beq.b MarketStoreFerrousReference
 	tst.w $0008(a0)
-	beq.b abs_0_0002F9FA
+	beq.b MarketStoreFerrousReference
 	jsr NextProceduralValue.l
 	andi.w #7,d0
 	addq.w #1,d0
@@ -41993,13 +42021,13 @@ GenerateStandardMarketState:
 	add.w $0008(a0),d5
 	asr.w #1,d5
 	mulu.w d0,d5
-abs_0_0002F9FA:
-	move.w d5,(a3)
+MarketStoreFerrousReference:
+	move.w d5,(a3)	; operand 2: StandardCommodityWordVector_ferrousMetals at (a3)
 	clr.w d5
 	cmpi.w #3,$000C(a0)
-	ble.b abs_0_0002FA24
+	ble.b MarketStoreAlloysReference
 	tst.w $0008(a0)
-	beq.b abs_0_0002FA24
+	beq.b MarketStoreAlloysReference
 	jsr NextProceduralValue.l
 	addq.w #1,d0
 	andi.w #7,d0
@@ -42007,13 +42035,13 @@ abs_0_0002F9FA:
 	add.w $0008(a0),d5
 	asr.w #1,d5
 	mulu.w d0,d5
-abs_0_0002FA24:
-	move.w d5,$0002(a3)
+MarketStoreAlloysReference:
+	move.w d5,StandardCommodityWordVector_alloys(a3)
 	clr.w d5
 	cmpi.w #3,$000C(a0)
-	ble.b abs_0_0002FA50
+	ble.b MarketStoreNonFerrousReference
 	tst.w $0008(a0)
-	beq.b abs_0_0002FA50
+	beq.b MarketStoreNonFerrousReference
 	jsr NextProceduralValue.l
 	andi.w #7,d0
 	addq.w #1,d0
@@ -42021,11 +42049,11 @@ abs_0_0002FA24:
 	add.w $0008(a0),d5
 	asr.w #1,d5
 	mulu.w d0,d5
-abs_0_0002FA50:
-	move.w d5,$0004(a3)
+MarketStoreNonFerrousReference:
+	move.w d5,StandardCommodityWordVector_nonFerrousMetals(a3)
 	clr.w d5
 	tst.w $0008(a0)
-	beq.b abs_0_0002FA74
+	beq.b MarketStoreGoldReference
 	jsr NextProceduralValue.l
 	andi.w #7,d0
 	addq.w #1,d0
@@ -42033,11 +42061,11 @@ abs_0_0002FA50:
 	add.w $0008(a0),d5
 	asr.w #1,d5
 	mulu.w d0,d5
-abs_0_0002FA74:
-	move.w d5,$0006(a3)
+MarketStoreGoldReference:
+	move.w d5,StandardCommodityWordVector_gold(a3)
 	clr.w d5
 	tst.w $0008(a0)
-	beq.b abs_0_0002FA98
+	beq.b MarketStoreSilverReference
 	jsr NextProceduralValue.l
 	andi.w #7,d0
 	addq.w #1,d0
@@ -42045,13 +42073,14 @@ abs_0_0002FA74:
 	add.w $0008(a0),d5
 	asr.w #1,d5
 	mulu.w d0,d5
-abs_0_0002FA98:
-	move.w d5,$0008(a3)
+MarketStoreSilverReference:
+	move.w d5,StandardCommodityWordVector_silver(a3)
 	clr.w d5
 	tst.w $0008(a0)
-	beq.b abs_0_0002FAC8
+	beq.b MarketStoreSmallArmsReference
+    ; These three guards read WORD $0000000E, not the law field at A0+$0E. Keep the absolute operands; the later lawless adjustment separately reads A0+$0E.
 	cmpi.w #5,$0000000E.l
-	bge.b abs_0_0002FAC8
+	bge.b MarketStoreSmallArmsReference
 	moveq.l #18,d5
 	sub.w $000C(a0),d5
 	add.w $0008(a0),d5
@@ -42060,13 +42089,13 @@ abs_0_0002FA98:
 	andi.w #7,d0
 	addq.w #1,d0
 	mulu.w d0,d5
-abs_0_0002FAC8:
-	move.w d5,$000A(a3)
+MarketStoreSmallArmsReference:
+	move.w d5,StandardCommodityWordVector_smallArms(a3)
 	clr.w d5
 	cmpi.w #4,$0000000E.l
-	bge.b abs_0_0002FAF8
+	bge.b MarketStoreHeavyWeaponsReference
 	tst.w $0008(a0)
-	beq.b abs_0_0002FAF8
+	beq.b MarketStoreHeavyWeaponsReference
 	moveq.l #18,d5
 	sub.w $000C(a0),d5
 	add.w $0008(a0),d5
@@ -42075,13 +42104,13 @@ abs_0_0002FAC8:
 	andi.w #7,d0
 	addq.w #1,d0
 	mulu.w d0,d5
-abs_0_0002FAF8:
-	move.w d5,$000C(a3)
+MarketStoreHeavyWeaponsReference:
+	move.w d5,StandardCommodityWordVector_heavyWeapons(a3)
 	clr.w d5
 	cmpi.w #4,$0000000E.l
-	bge.b abs_0_0002FB28
+	bge.b MarketStoreSupportSystemsReference
 	tst.w $0008(a0)
-	beq.b abs_0_0002FB28
+	beq.b MarketStoreSupportSystemsReference
 	moveq.l #18,d5
 	sub.w $000C(a0),d5
 	add.w $0008(a0),d5
@@ -42090,19 +42119,19 @@ abs_0_0002FAF8:
 	andi.w #7,d0
 	addq.w #1,d0
 	mulu.w d0,d5
-abs_0_0002FB28:
-	move.w d5,$000E(a3)
-	move.w $000E(a3),d5
-	add.w $000C(a3),d5
-	add.w $000A(a3),d5
+MarketStoreSupportSystemsReference:
+	move.w d5,StandardCommodityWordVector_supportSystems(a3)
+	move.w StandardCommodityWordVector_supportSystems(a3),d5
+	add.w StandardCommodityWordVector_heavyWeapons(a3),d5
+	add.w StandardCommodityWordVector_smallArms(a3),d5
 	asr.w #1,d5
 	jsr NextProceduralValue.l
 	andi.w #3,d0
 	addq.w #1,d0
 	mulu.w d0,d5
-	move.w d5,$0010(a3)
+	move.w d5,StandardCommodityWordVector_ammunition(a3)
 	move.w $0008(a0),d5
-	beq.b abs_0_0002FB6A
+	beq.b MarketStoreFoodAndRelatedReferences
 	add.w d5,d5
 	addi.w #15,d5
 	sub.w $0002(a0),d5
@@ -42112,21 +42141,21 @@ abs_0_0002FB28:
 	neg.w d4
 abs_0_0002FB68:
 	add.w d4,d5
-abs_0_0002FB6A:
-	move.w d5,$0012(a3)
+MarketStoreFoodAndRelatedReferences:
+	move.w d5,StandardCommodityWordVector_foodstuffs(a3)
 	asr.w #1,d5
-	move.w d5,$0014(a3)
-	move.w d5,$0016(a3)
+	move.w d5,StandardCommodityWordVector_textiles(a3)
+	move.w d5,StandardCommodityWordVector_grain(a3)
 	asr.w #1,d5
-	move.w d5,$0018(a3)
+	move.w d5,StandardCommodityWordVector_tools(a3)
 	clr.w d6
 	move.w $0008(a0),d5
-	beq.w abs_0_0002FBAC
+	beq.w MarketStoreElectricalGoodsReference
 	move.w $000C(a0),d5
 	subi.w #5,d5
 	bpl.b abs_0_0002FB98
 	clr.w d5
-	bra.w abs_0_0002FBAC
+	bra.w MarketStoreElectricalGoodsReference
 abs_0_0002FB98:
 	add.w $0008(a0),d5
 	jsr NextProceduralValue.l
@@ -42134,20 +42163,20 @@ abs_0_0002FB98:
 	addq.w #1,d0
 	move.w d5,d6
 	mulu.w d0,d5
-abs_0_0002FBAC:
-	move.w d5,$001A(a3)
+MarketStoreElectricalGoodsReference:
+	move.w d5,StandardCommodityWordVector_electricalGoods(a3)
 	tst.w $0004(a0)
 	bne.w abs_0_0002FBBC
-	clr.w $0018(a3)
+	clr.w StandardCommodityWordVector_tools(a3)
 abs_0_0002FBBC:
 	jsr NextProceduralValue.l
 	andi.w #3,d0
 	addq.w #1,d0
 	mulu.w d0,d6
-	move.w d6,$001C(a3)
+	move.w d6,StandardCommodityWordVector_heavyPlant(a3)
 	clr.w d5
 	tst.w $0008(a0)
-	beq.b abs_0_0002FBF0
+	beq.b MarketStoreLowTechReference
 	moveq.l #15,d5
 	sub.w $000C(a0),d5
 	add.w $0008(a0),d5
@@ -42156,11 +42185,11 @@ abs_0_0002FBBC:
 	addq.w #1,d0
 	mulu.w d0,d5
 	asr.w #1,d5
-abs_0_0002FBF0:
-	move.w d5,$001E(a3)
+MarketStoreLowTechReference:
+	move.w d5,StandardCommodityWordVector_lowTechGoods(a3)
 	clr.w d5
 	tst.w $0008(a0)
-	beq.b abs_0_0002FC16
+	beq.b MarketStoreHighTechReference
 	moveq.l #20,d5
 	sub.w $000C(a0),d5
 	add.w $0008(a0),d5
@@ -42169,11 +42198,11 @@ abs_0_0002FBF0:
 	addq.w #1,d0
 	mulu.w d0,d5
 	asr.w #1,d5
-abs_0_0002FC16:
-	move.w d5,$0020(a3)
+MarketStoreHighTechReference:
+	move.w d5,StandardCommodityWordVector_highTechGoods(a3)
 	clr.w d5
 	tst.w $0008(a0)
-	beq.b abs_0_0002FC3A
+	beq.b MarketStoreWineAndGemReferences
 	moveq.l #13,d5
 	sub.w $000E(a0),d5
 	add.w $0008(a0),d5
@@ -42181,44 +42210,44 @@ abs_0_0002FC16:
 	andi.w #7,d0
 	addq.w #1,d0
 	mulu.w d0,d5
-abs_0_0002FC3A:
-	move.w d5,$0022(a3)
+MarketStoreWineAndGemReferences:
+	move.w d5,StandardCommodityWordVector_winesAndSpirits(a3)
 	move.w $0008(a0),d5
 	jsr NextProceduralValue.l
 	andi.w #3,d0
 	mulu.w d0,d5
-	move.w d5,$0024(a3)
-	move.w d5,$0026(a3)
+	move.w d5,StandardCommodityWordVector_gems(a3)
+	move.w d5,StandardCommodityWordVector_jewelry(a3)
 	move.w $0008(a0),d5
-	beq.w abs_0_0002FC70
+	beq.w MarketStoreFursReference
 	add.w $000C(a0),d5
 	jsr NextProceduralValue.l
 	andi.w #3,d0
 	addq.w #1,d0
 	mulu.w d0,d5
-abs_0_0002FC70:
-	move.w d5,$0028(a3)
+MarketStoreFursReference:
+	move.w d5,StandardCommodityWordVector_furs(a3)
 	move.w $0008(a0),d5
-	beq.w abs_0_0002FC92
+	beq.w MarketStoreDrugsReference
 	sub.w $000C(a0),d5
 	addi.w #18,d5
 	jsr NextProceduralValue.l
 	andi.w #3,d0
 	addq.w #1,d0
 	mulu.w d0,d5
-abs_0_0002FC92:
-	move.w d5,$002A(a3)
+MarketStoreDrugsReference:
+	move.w d5,StandardCommodityWordVector_drugs(a3)
 	move.w $0008(a0),d5
-	beq.w abs_0_0002FCB0
+	beq.w MarketStoreSurgicalEquipmentReference
 	add.w $000C(a0),d5
 	jsr NextProceduralValue.l
 	andi.w #3,d0
 	addq.w #1,d0
 	mulu.w d0,d5
-abs_0_0002FCB0:
-	move.w d5,$002C(a3)
+MarketStoreSurgicalEquipmentReference:
+	move.w d5,StandardCommodityWordVector_surgicalEquipment(a3)
 	move.w $0008(a0),d5
-	beq.w abs_0_0002FCD4
+	beq.w MarketStoreOrgansReference
 	add.w $000C(a0),d5
 	subq.w #3,d5
 	bpl.b abs_0_0002FCC6
@@ -42228,148 +42257,148 @@ abs_0_0002FCC6:
 	andi.w #3,d0
 	addq.w #1,d0
 	mulu.w d0,d5
-abs_0_0002FCD4:
-	move.w d5,$002E(a3)
+MarketStoreOrgansReference:
+	move.w d5,StandardCommodityWordVector_transplantOrgans(a3)
 	move.w $0012(a0),d6
 	btst #0,d6
-	beq.b abs_0_0002FCF6
-	asl $000A(a3)
-	asl $000C(a3)
-	asl $000E(a3)
-	asl $0010(a3)
-	asl $0010(a3)
-abs_0_0002FCF6:
+	beq.b MarketApplyInterstellarWarReferences
+	asl StandardCommodityWordVector_smallArms(a3)
+	asl StandardCommodityWordVector_heavyWeapons(a3)
+	asl StandardCommodityWordVector_supportSystems(a3)
+	asl StandardCommodityWordVector_ammunition(a3)
+	asl StandardCommodityWordVector_ammunition(a3)
+MarketApplyInterstellarWarReferences:
 	btst #1,d6
-	beq.b abs_0_0002FD20
-	asl $000A(a3)
-	asl $000C(a3)
-	asl $000E(a3)
-	asl $0010(a3)
-	asl $000A(a3)
-	asl $000C(a3)
-	asl $000E(a3)
-	asl $0010(a3)
-	asl $0010(a3)
-abs_0_0002FD20:
+	beq.b MarketApplyEconomicCrisisReferences
+	asl StandardCommodityWordVector_smallArms(a3)
+	asl StandardCommodityWordVector_heavyWeapons(a3)
+	asl StandardCommodityWordVector_supportSystems(a3)
+	asl StandardCommodityWordVector_ammunition(a3)
+	asl StandardCommodityWordVector_smallArms(a3)
+	asl StandardCommodityWordVector_heavyWeapons(a3)
+	asl StandardCommodityWordVector_supportSystems(a3)
+	asl StandardCommodityWordVector_ammunition(a3)
+	asl StandardCommodityWordVector_ammunition(a3)
+MarketApplyEconomicCrisisReferences:
 	btst #2,d6
-	beq.b abs_0_0002FD40
+	beq.b MarketApplyMilitaryBaseReferences
 	lea.l standardMarketReferenceLevels.l,a4
 	move.w #$17,d7
-abs_0_0002FD30:
+MarketAddCrisisReferenceJitter:
 	jsr RandomWordMaybe.l
 	andi.w #7,d0
 	add.w d0,(a4)+
-	dbf.w d7,abs_0_0002FD30
-abs_0_0002FD40:
+	dbf.w d7,MarketAddCrisisReferenceJitter
+MarketApplyMilitaryBaseReferences:
 	btst #3,d6
-	beq.w abs_0_0002FD76
-	asr (a3)
-	asr $0002(a3)
-	asr $0004(a3)
-	asr $0006(a3)
-	asr $0008(a3)
-	asr $0014(a3)
-	asr $0018(a3)
-	asr $0018(a3)
-	asl $0022(a3)
-	asl $002A(a3)
-	asl $002C(a3)
-	asl $002E(a3)
-abs_0_0002FD76:
+	beq.w MarketApplyPirateStrongholdReferences
+	asr (a3)	; operand 1: StandardCommodityWordVector_ferrousMetals at (a3)
+	asr StandardCommodityWordVector_alloys(a3)
+	asr StandardCommodityWordVector_nonFerrousMetals(a3)
+	asr StandardCommodityWordVector_gold(a3)
+	asr StandardCommodityWordVector_silver(a3)
+	asr StandardCommodityWordVector_textiles(a3)
+	asr StandardCommodityWordVector_tools(a3)
+	asr StandardCommodityWordVector_tools(a3)
+	asl StandardCommodityWordVector_winesAndSpirits(a3)
+	asl StandardCommodityWordVector_drugs(a3)
+	asl StandardCommodityWordVector_surgicalEquipment(a3)
+	asl StandardCommodityWordVector_transplantOrgans(a3)
+MarketApplyPirateStrongholdReferences:
 	btst #4,d6
-	beq.w abs_0_0002FDB0
-	asl $000A(a3)
-	asl $000C(a3)
-	asl $000E(a3)
-	asl $002A(a3)
-	asl $002C(a3)
-	asl $0010(a3)
-	asl $0010(a3)
-	asl $0022(a3)
-	asr (a3)
-	asr $0004(a3)
-	asr $0002(a3)
-	asr $0018(a3)
-	asr $002E(a3)
-abs_0_0002FDB0:
+	beq.w MarketApplyMiningBaseReferences
+	asl StandardCommodityWordVector_smallArms(a3)
+	asl StandardCommodityWordVector_heavyWeapons(a3)
+	asl StandardCommodityWordVector_supportSystems(a3)
+	asl StandardCommodityWordVector_drugs(a3)
+	asl StandardCommodityWordVector_surgicalEquipment(a3)
+	asl StandardCommodityWordVector_ammunition(a3)
+	asl StandardCommodityWordVector_ammunition(a3)
+	asl StandardCommodityWordVector_winesAndSpirits(a3)
+	asr (a3)	; operand 1: StandardCommodityWordVector_ferrousMetals at (a3)
+	asr StandardCommodityWordVector_nonFerrousMetals(a3)
+	asr StandardCommodityWordVector_alloys(a3)
+	asr StandardCommodityWordVector_tools(a3)
+	asr StandardCommodityWordVector_transplantOrgans(a3)
+MarketApplyMiningBaseReferences:
 	btst #5,d6
-	beq.w abs_0_0002FDE0
-	asr $0018(a3)
-	asr (a3)
-	asr (a3)
-	asr $0002(a3)
-	asr $0002(a3)
-	asr $0004(a3)
-	asr $0004(a3)
-	asr $0006(a3)
-	asr $0006(a3)
-	asr $0008(a3)
-	asr $0008(a3)
-abs_0_0002FDE0:
+	beq.w MarketApplyRestrictedAccessReferences
+	asr StandardCommodityWordVector_tools(a3)
+	asr (a3)	; operand 1: StandardCommodityWordVector_ferrousMetals at (a3)
+	asr (a3)	; operand 1: StandardCommodityWordVector_ferrousMetals at (a3)
+	asr StandardCommodityWordVector_alloys(a3)
+	asr StandardCommodityWordVector_alloys(a3)
+	asr StandardCommodityWordVector_nonFerrousMetals(a3)
+	asr StandardCommodityWordVector_nonFerrousMetals(a3)
+	asr StandardCommodityWordVector_gold(a3)
+	asr StandardCommodityWordVector_gold(a3)
+	asr StandardCommodityWordVector_silver(a3)
+	asr StandardCommodityWordVector_silver(a3)
+MarketApplyRestrictedAccessReferences:
 	btst #6,d6
-	beq.b abs_0_0002FDF6
+	beq.b MarketApplyWaterWorldReferences
 	lea.l standardMarketReferenceLevels.l,a4
 	move.w #$17,d7
 abs_0_0002FDF0:
 	asl (a4)+
 	dbf.w d7,abs_0_0002FDF0
-abs_0_0002FDF6:
+MarketApplyWaterWorldReferences:
 	btst #7,d6
-	beq.b abs_0_0002FE04
-	clr.w $0018(a3)
-	asl $0016(a3)
-abs_0_0002FE04:
+	beq.b MarketApplyRobotWorldReferences
+	clr.w StandardCommodityWordVector_tools(a3)
+	asl StandardCommodityWordVector_grain(a3)
+MarketApplyRobotWorldReferences:
 	btst #8,d6
-	beq.b abs_0_0002FE28
-	clr.w $0012(a3)
-	clr.w $0016(a3)
-	clr.w $0022(a3)
-	asl (a3)
-	asl $0002(a3)
-	asl $0004(a3)
-	asl $0008(a3)
-	asl $0006(a3)
-abs_0_0002FE28:
+	beq.b MarketApplyPlaguedReferences
+	clr.w StandardCommodityWordVector_foodstuffs(a3)
+	clr.w StandardCommodityWordVector_grain(a3)
+	clr.w StandardCommodityWordVector_winesAndSpirits(a3)
+	asl (a3)	; operand 1: StandardCommodityWordVector_ferrousMetals at (a3)
+	asl StandardCommodityWordVector_alloys(a3)
+	asl StandardCommodityWordVector_nonFerrousMetals(a3)
+	asl StandardCommodityWordVector_silver(a3)
+	asl StandardCommodityWordVector_gold(a3)
+MarketApplyPlaguedReferences:
 	btst #9,d6
-	beq.b abs_0_0002FE4A
-	asl $002A(a3)
-	asl $002A(a3)
-	asl $002A(a3)
+	beq.b MarketApplyRadioactiveReferences
+	asl StandardCommodityWordVector_drugs(a3)
+	asl StandardCommodityWordVector_drugs(a3)
+	asl StandardCommodityWordVector_drugs(a3)
 	lea.l standardMarketReferenceLevels.l,a4
 	move.w #$17,d7
 abs_0_0002FE44:
 	asl (a4)+
 	dbf.w d7,abs_0_0002FE44
-abs_0_0002FE4A:
+MarketApplyRadioactiveReferences:
 	btst #10,d6
-	beq.b abs_0_0002FE6C
-	asl $002A(a3)
-	asl $002A(a3)
-	asl $002A(a3)
+	beq.b MarketApplyPrisonPlanetReferences
+	asl StandardCommodityWordVector_drugs(a3)
+	asl StandardCommodityWordVector_drugs(a3)
+	asl StandardCommodityWordVector_drugs(a3)
 	lea.l standardMarketReferenceLevels.l,a4
 	move.w #$17,d7
 abs_0_0002FE66:
 	asl (a4)+
 	dbf.w d7,abs_0_0002FE66
-abs_0_0002FE6C:
+MarketApplyPrisonPlanetReferences:
 	btst #15,d6
-	beq.b abs_0_0002FE82
+	beq.b MarketApplyLawlessArmsReferences
 	lea.l standardMarketReferenceLevels.l,a4
 	move.w #$17,d7
 abs_0_0002FE7C:
 	asr (a4)+
 	dbf.w d7,abs_0_0002FE7C
-abs_0_0002FE82:
+MarketApplyLawlessArmsReferences:
 	tst.w $000E(a0)
 	bne.b InitializeStandardMarketStock
-	asl $000A(a3)
-	asl $000A(a3)
-	asl $0010(a3)
-	asl $0010(a3)
-	asl $000C(a3)
-	asl $000C(a3)
-	asl $000E(a3)
-	asl $000E(a3)
+	asl StandardCommodityWordVector_smallArms(a3)
+	asl StandardCommodityWordVector_smallArms(a3)
+	asl StandardCommodityWordVector_ammunition(a3)
+	asl StandardCommodityWordVector_ammunition(a3)
+	asl StandardCommodityWordVector_heavyWeapons(a3)
+	asl StandardCommodityWordVector_heavyWeapons(a3)
+	asl StandardCommodityWordVector_supportSystems(a3)
+	asl StandardCommodityWordVector_supportSystems(a3)
     ; Initializes exactly 24 market-stock WORDs. The following WORD is excluded from the typed array; no meaning is assigned to it.
 InitializeStandardMarketStock:
 	lea.l standardMarketStock.l,a2
@@ -44193,17 +44222,17 @@ PollStandardMarketMenu:
 	jsr TickStandardMarketStock.l
 	lea.l bufferKeyboardState.l,a0
 	tst.w $0004(a0)
-	beq.w abs_0_00031F2C
+	beq.w ShowMetalsMarketCategory
 	tst.w $0006(a0)
-	beq.w abs_0_00031F66
+	beq.w ShowArmsMarketCategory
 	tst.w $0008(a0)
-	beq.w abs_0_00031FA0
+	beq.w ShowAgriculturalMarketCategory
 	tst.w $000A(a0)
-	beq.w abs_0_00031FDA
+	beq.w ShowManufacturedMarketCategory
 	tst.w $000C(a0)
-	beq.w abs_0_00032014
+	beq.w ShowDrugsMedicineMarketCategory
 	tst.w $000E(a0)
-	beq.w abs_0_0003204E
+	beq.w ShowLuxuryMarketCategory
 	tst.w $0010(a0)
 	beq.w ShowCentralStoresMenu
 	tst.w $0020(a0)
@@ -44213,7 +44242,7 @@ PollStandardMarketMenu:
 	st.b gTextAutoNewlineEnabled.l
 	clr.w gTextScrollSuppressed.l
 	rts
-abs_0_00031F2C:
+ShowMetalsMarketCategory:
 	lea.l abs_0_00034356(pc),a6
 	bsr.w fClsCommand
 	bsr.w DrawTextLines
@@ -44221,15 +44250,15 @@ abs_0_00031F2C:
 abs_0_00031F3E:
 	jsr DrawPlaneWordOccupancyGrid.l
 	jsr TickStandardMarketStock.l
-	lea.l abs_0_00034554(pc),a6
+	lea.l marketMetalsPriceDisplayRecords(pc),a6
 	bsr.w DrawMarketAccountValueRecords
 	tst.w flagKeyDownEvent.l
 	beq.b abs_0_00031F3E
 	moveq.l #4,d7
-	lea.l abs_0_00032088(pc),a6
+	lea.l SelectMetalsMarketItem(pc),a6
 	bsr.w DispatchMarketCategoryKey
-	bra.b abs_0_00031F2C
-abs_0_00031F66:
+	bra.b ShowMetalsMarketCategory
+ShowArmsMarketCategory:
 	lea.l abs_0_0003437A(pc),a6
 	bsr.w fClsCommand
 	bsr.w DrawTextLines
@@ -44237,15 +44266,15 @@ abs_0_00031F66:
 abs_0_00031F78:
 	jsr DrawPlaneWordOccupancyGrid.l
 	jsr TickStandardMarketStock.l
-	lea.l abs_0_000345CC(pc),a6
+	lea.l marketArmsPriceDisplayRecords(pc),a6
 	bsr.w DrawMarketAccountValueRecords
 	tst.w flagKeyDownEvent.l
 	beq.b abs_0_00031F78
 	moveq.l #3,d7
-	lea.l abs_0_000320F2(pc),a6
+	lea.l SelectArmsMarketItem(pc),a6
 	bsr.w DispatchMarketCategoryKey
-	bra.b abs_0_00031F66
-abs_0_00031FA0:
+	bra.b ShowArmsMarketCategory
+ShowAgriculturalMarketCategory:
 	lea.l abs_0_0003439A(pc),a6
 	bsr.w fClsCommand
 	bsr.w DrawTextLines
@@ -44253,15 +44282,15 @@ abs_0_00031FA0:
 abs_0_00031FB2:
 	jsr DrawPlaneWordOccupancyGrid.l
 	jsr TickStandardMarketStock.l
-	lea.l abs_0_00034638(pc),a6
+	lea.l marketAgriculturalPriceDisplayRecords(pc),a6
 	bsr.w DrawMarketAccountValueRecords
 	tst.w flagKeyDownEvent.l
 	beq.b abs_0_00031FB2
 	moveq.l #3,d7
-	lea.l abs_0_0003215C(pc),a6
+	lea.l SelectAgriculturalMarketItem(pc),a6
 	bsr.w DispatchMarketCategoryKey
-	bra.b abs_0_00031FA0
-abs_0_00031FDA:
+	bra.b ShowAgriculturalMarketCategory
+ShowManufacturedMarketCategory:
 	lea.l abs_0_000343BA(pc),a6
 	bsr.w fClsCommand
 	bsr.w DrawTextLines
@@ -44269,15 +44298,15 @@ abs_0_00031FDA:
 abs_0_00031FEC:
 	jsr DrawPlaneWordOccupancyGrid.l
 	jsr TickStandardMarketStock.l
-	lea.l abs_0_000346C0(pc),a6
+	lea.l marketManufacturedPriceDisplayRecords(pc),a6
 	bsr.w DrawMarketAccountValueRecords
 	tst.w flagKeyDownEvent.l
 	beq.b abs_0_00031FEC
 	moveq.l #4,d7
-	lea.l abs_0_000321C6(pc),a6
+	lea.l SelectManufacturedMarketItem(pc),a6
 	bsr.w DispatchMarketCategoryKey
-	bra.b abs_0_00031FDA
-abs_0_00032014:
+	bra.b ShowManufacturedMarketCategory
+ShowDrugsMedicineMarketCategory:
 	lea.l marketDrugsMedicineMenu(pc),a6
 	bsr.w fClsCommand
 	bsr.w DrawTextLines
@@ -44285,15 +44314,15 @@ abs_0_00032014:
 abs_0_00032026:
 	jsr DrawPlaneWordOccupancyGrid.l
 	jsr TickStandardMarketStock.l
-	lea.l abs_0_0003472C(pc),a6
+	lea.l marketDrugsPriceDisplayRecords(pc),a6
 	bsr.w DrawMarketAccountValueRecords
 	tst.w flagKeyDownEvent.l
 	beq.b abs_0_00032026
 	moveq.l #2,d7
 	lea.l SelectDrugsMedicineMarketItem(pc),a6
 	bsr.w DispatchMarketCategoryKey
-	bra.b abs_0_00032014
-abs_0_0003204E:
+	bra.b ShowDrugsMedicineMarketCategory
+ShowLuxuryMarketCategory:
 	lea.l marketLuxuryGoodsMenu(pc),a6
 	bsr.w fClsCommand
 	bsr.w DrawTextLines
@@ -44301,15 +44330,15 @@ abs_0_0003204E:
 abs_0_00032060:
 	jsr DrawPlaneWordOccupancyGrid.l
 	jsr TickStandardMarketStock.l
-	lea.l abs_0_0003478E(pc),a6
+	lea.l marketLuxuryPriceDisplayRecords(pc),a6
 	bsr.w DrawMarketAccountValueRecords
 	tst.w flagKeyDownEvent.l
 	beq.b abs_0_00032060
 	moveq.l #3,d7
 	lea.l SelectLuxuryGoodsMarketItem(pc),a6
 	bsr.w DispatchMarketCategoryKey
-	bra.b abs_0_0003204E
-abs_0_00032088:
+	bra.b ShowLuxuryMarketCategory
+SelectMetalsMarketItem:
 	suba.l #$102F6,a0
 	subq.w #2,a0
 	move.l a0,gMarketKeyByteOffset.l
@@ -44336,7 +44365,7 @@ abs_0_0003209A:
 	bra.b abs_0_00032096
 abs_0_000320F0:
 	rts
-abs_0_000320F2:
+SelectArmsMarketItem:
 	suba.l #$102F6,a0
 	subq.w #2,a0
 	move.l a0,gMarketKeyByteOffset.l
@@ -44363,7 +44392,7 @@ abs_0_00032104:
 	bra.b abs_0_00032100
 abs_0_0003215A:
 	rts
-abs_0_0003215C:
+SelectAgriculturalMarketItem:
 	suba.l #$102F6,a0
 	subq.w #2,a0
 	move.l a0,gMarketKeyByteOffset.l
@@ -44390,7 +44419,7 @@ abs_0_0003216E:
 	bra.b abs_0_0003216A
 abs_0_000321C4:
 	rts
-abs_0_000321C6:
+SelectManufacturedMarketItem:
 	suba.l #$102F6,a0
 	subq.w #2,a0
 	move.l a0,gMarketKeyByteOffset.l
@@ -46541,7 +46570,7 @@ textGalnetGoodsPrompt:
 	dc.w $0063
 	dc.b "5 Silver",$00
 	dc.b $00	; opaque_data
-abs_0_00034554:
+marketMetalsPriceDisplayRecords:
 	dc.w $001A
 	dc.w $003F
 	dc.b $00,$00,$00,$1A,$00,$48,$00,$02,$00,$1A,$00,$51,$00,$04,$00,$1A
@@ -46554,7 +46583,7 @@ abs_0_00034554:
 	dc.b "Q3 Support Systems",$00
 	dc.b $00,$08,$00
 	dc.b $5A,$34,$20,$41,$6D,$6D,$75,$6E,$69,$74,$69,$6F,$6E,$00,$00	; opaque_data
-abs_0_000345CC:
+marketArmsPriceDisplayRecords:
 	dc.b $00,$1B,$00,$3F,$00,$0A,$00,$1B,$00,$48,$00,$0C,$00,$1B,$00,$51
 	dc.b $00,$0E,$00,$1B,$00,$5A,$00,$10,$00,$00,$00,$08,$00
 	dc.b "-Agricultural Goods",$00
@@ -46566,7 +46595,7 @@ abs_0_000345CC:
 	dc.b "Q3 Grain",$00
 	dc.b $00,$08,$00
 	dc.b "Z4 Tools",$00
-abs_0_00034638:
+marketAgriculturalPriceDisplayRecords:
 	dc.b $00,$16,$00,$3F,$00,$12,$00,$16,$00,$48,$00,$14,$00,$16,$00,$51
 	dc.b $00,$16,$00,$16,$00,$5A,$00,$18,$00,$00,$00,$08,$00
 	dc.b "-Manufactured Items",$00
@@ -46578,7 +46607,7 @@ abs_0_00034638:
 	dc.b "Q3 Low Tech Goods",$00
 	dc.b $00,$00,$08,$00
 	dc.b "Z4 High Tech Goods",$00
-abs_0_000346C0:
+marketManufacturedPriceDisplayRecords:
 	dc.w $001C
 	dc.w $003F
 	dc.w $001A
@@ -46609,7 +46638,7 @@ textDrugs3Organs:
 	dc.w $0008
 	dc.w $0051
 	dc.b "3 Transplant Organs",$00
-abs_0_0003472C:
+marketDrugsPriceDisplayRecords:
 	dc.w $001E,$003F,$002A,$001E,$0048,$002C,$001E,$0051
 	dc.w $002E,$0000
 textLuxuryGoodsHeader:
@@ -46635,7 +46664,7 @@ abs_0_00034782:
 	dc.w $005A
 	dc.b "4 Furs",$00
 	dc.b $00	; opaque_data
-abs_0_0003478E:
+marketLuxuryPriceDisplayRecords:
 	dc.w $001A,$003F,$0022,$001A,$0048,$0024,$001A,$0051
 	dc.w $0026,$001A,$005A,$0028,$0000
 gMarketKeyByteOffset:
@@ -59721,58 +59750,58 @@ gDisplayedFreeHardpoints:
 	dc.w $0000
     ; 24 standard-market stock WORDs, shared by price refresh and normal buy/sell. The following WORD is outside this array and remains untyped.
 standardMarketStock:
-	dc.w $0000
-	dc.w $0000
-	dc.w $0000
-	dc.w $0000
-	dc.w $0000
-	dc.w $0000
-	dc.w $0000
-	dc.w $0000
-	dc.w $0000
-	dc.w $0000
-	dc.w $0000
-	dc.w $0000
-	dc.w $0000
-	dc.w $0000
-	dc.w $0000
-	dc.w $0000
-	dc.w $0000
-	dc.w $0000
-	dc.w $0000
-	dc.w $0000
-	dc.w $0000
-	dc.w $0000
-	dc.w $0000
-	dc.w $0000
+	dc.w $0000	; ferrousMetals
+	dc.w $0000	; alloys
+	dc.w $0000	; nonFerrousMetals
+	dc.w $0000	; gold
+	dc.w $0000	; silver
+	dc.w $0000	; smallArms
+	dc.w $0000	; heavyWeapons
+	dc.w $0000	; supportSystems
+	dc.w $0000	; ammunition
+	dc.w $0000	; foodstuffs
+	dc.w $0000	; textiles
+	dc.w $0000	; grain
+	dc.w $0000	; tools
+	dc.w $0000	; electricalGoods
+	dc.w $0000	; heavyPlant
+	dc.w $0000	; lowTechGoods
+	dc.w $0000	; highTechGoods
+	dc.w $0000	; winesAndSpirits
+	dc.w $0000	; gems
+	dc.w $0000	; jewelry
+	dc.w $0000	; furs
+	dc.w $0000	; drugs
+	dc.w $0000	; surgicalEquipment
+	dc.w $0000	; transplantOrgans
     ; Untyped WORD outside the 24-entry standard-market stock array.
 	dc.w $0000
     ; 24 WORD reference levels used by ref-stock in pricing. Generation also updates this base. The following WORD is outside this typed array and remains unknown.
 standardMarketReferenceLevels:
-	dc.w $0000
-	dc.w $0000
-	dc.w $0000
-	dc.w $0000
-	dc.w $0000
-	dc.w $0000
-	dc.w $0000
-	dc.w $0000
-	dc.w $0000
-	dc.w $0000
-	dc.w $0000
-	dc.w $0000
-	dc.w $0000
-	dc.w $0000
-	dc.w $0000
-	dc.w $0000
-	dc.w $0000
-	dc.w $0000
-	dc.w $0000
-	dc.w $0000
-	dc.w $0000
-	dc.w $0000
-	dc.w $0000
-	dc.w $0000
+	dc.w $0000	; ferrousMetals
+	dc.w $0000	; alloys
+	dc.w $0000	; nonFerrousMetals
+	dc.w $0000	; gold
+	dc.w $0000	; silver
+	dc.w $0000	; smallArms
+	dc.w $0000	; heavyWeapons
+	dc.w $0000	; supportSystems
+	dc.w $0000	; ammunition
+	dc.w $0000	; foodstuffs
+	dc.w $0000	; textiles
+	dc.w $0000	; grain
+	dc.w $0000	; tools
+	dc.w $0000	; electricalGoods
+	dc.w $0000	; heavyPlant
+	dc.w $0000	; lowTechGoods
+	dc.w $0000	; highTechGoods
+	dc.w $0000	; winesAndSpirits
+	dc.w $0000	; gems
+	dc.w $0000	; jewelry
+	dc.w $0000	; furs
+	dc.w $0000	; drugs
+	dc.w $0000	; surgicalEquipment
+	dc.w $0000	; transplantOrgans
 	dc.w $0000
     ; 24 standard cargo WORDs at +$00..+$2F, then an untyped WORD. The existing 16-WORD GalNet quantity suffix begins at +$32; keep the catalogs distinct.
 cargoQuantityStorage:

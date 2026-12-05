@@ -6,9 +6,13 @@
 <text x="10.00" y="80">14074 B</text>
 <text x="10.00" y="98">7ee5fd8f</text>
 <text x="10.00" y="112">date unavailable</text>
+<circle cx="360.00" cy="68.00" r="5" fill="#d65d0e"/>
+<text x="330.00" y="80">13890 B</text>
+<text x="330.00" y="98">584181d7</text>
+<text x="330.00" y="112">2026-12-05</text>
 <circle cx="680.00" cy="68.00" r="5" fill="#d65d0e"/>
 <text x="620.00" y="80">13890 B</text>
-<text x="620.00" y="98">584181d7</text>
+<text x="620.00" y="98">2937da49</text>
 <text x="620.00" y="112">2026-12-05</text>
 <text x="8" y="143">Main classified bytes: owner minus native unknown (B)</text>
 <text x="8" y="157">Value range: 475398..475582 B; identity breaks are not connected</text>
@@ -16,19 +20,27 @@
 <text x="10.00" y="208">475398 B</text>
 <text x="10.00" y="226">7ee5fd8f</text>
 <text x="10.00" y="240">date unavailable</text>
+<circle cx="360.00" cy="166.00" r="5" fill="#1675c7"/>
+<text x="330.00" y="208">475582 B</text>
+<text x="330.00" y="226">584181d7</text>
+<text x="330.00" y="240">2026-12-05</text>
 <circle cx="680.00" cy="166.00" r="5" fill="#1675c7"/>
 <text x="620.00" y="208">475582 B</text>
-<text x="620.00" y="226">584181d7</text>
+<text x="620.00" y="226">2937da49</text>
 <text x="620.00" y="240">2026-12-05</text>
 <text x="8" y="271">Main supported record-layout bytes (B)</text>
-<text x="8" y="285">Value range: 43862..44054 B; identity breaks are not connected</text>
+<text x="8" y="285">Value range: 43862..44150 B; identity breaks are not connected</text>
 <circle cx="40.00" cy="324.00" r="5" fill="#14866f"/>
 <text x="10.00" y="336">43862 B</text>
 <text x="10.00" y="354">7ee5fd8f</text>
 <text x="10.00" y="368">date unavailable</text>
+<circle cx="360.00" cy="304.00" r="5" fill="#14866f"/>
+<text x="330.00" y="336">44054 B</text>
+<text x="330.00" y="354">584181d7</text>
+<text x="330.00" y="368">2026-12-05</text>
 <circle cx="680.00" cy="294.00" r="5" fill="#14866f"/>
-<text x="620.00" y="336">44054 B</text>
-<text x="620.00" y="354">584181d7</text>
+<text x="620.00" y="336">44150 B</text>
+<text x="620.00" y="354">2937da49</text>
 <text x="620.00" y="368">2026-12-05</text>
 <text x="8" y="399">Main intentional asset bytes (B); separate from code understanding</text>
 <text x="8" y="413">Value range: 155695..155695 B; identity breaks are not connected</text>
@@ -36,9 +48,13 @@
 <text x="10.00" y="464">155695 B</text>
 <text x="10.00" y="482">7ee5fd8f</text>
 <text x="10.00" y="496">date unavailable</text>
+<circle cx="360.00" cy="439.00" r="5" fill="#878787"/>
+<text x="330.00" y="464">155695 B</text>
+<text x="330.00" y="482">584181d7</text>
+<text x="330.00" y="496">2026-12-05</text>
 <circle cx="680.00" cy="439.00" r="5" fill="#878787"/>
 <text x="620.00" y="464">155695 B</text>
-<text x="620.00" y="482">584181d7</text>
+<text x="620.00" y="482">2937da49</text>
 <text x="620.00" y="496">2026-12-05</text>
 <text x="8" y="526">X: revision order (date spacing unavailable or same day). Each series has its own labeled byte scale.</text>
 <text x="8" y="542">Explicitly reviewed source bytes: unavailable; names are not a byte-understanding measure.</text>
