@@ -85,3 +85,7 @@ History uses bytes: classified = fixed owner payload minus native unknown; inten
 |---|---:|---:|---:|---:|---|
 | [7ee5fd8f](https://github.com/rmtew/amiga-reversing2/commit/7ee5fd8fc10d95756a271d97aa98100db6f9739b) / date unavailable | 14074 | 475398 | 43862 | 155695 | first retained point |
 | [584181d7](https://github.com/rmtew/amiga-reversing2/commit/584181d7a47b44ab0f7267a2e7b521e095efed55) / 2026-12-05 | 13890 | 475582 | 44054 | 155695 | changed identity: analysis_implementation_sha256 |
+
+## Optional one-page viewer
+
+[Interactive address/source viewer](https://rmtew.github.io/amiga-reversing-targets/foft-sps0613/viewer/) · [source, deployment and mapping limits](viewer/README.md). The static maps above remain available. Pages activation and anonymous public verification are recorded separately from the source-byte proof.

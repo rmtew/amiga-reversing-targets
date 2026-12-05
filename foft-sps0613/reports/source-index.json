@@ -1,0 +1,477 @@
+{
+  "aliases": [
+    {
+      "id": "music-9",
+      "owner": "main",
+      "owner_offset": 358400,
+      "sha256": "29792eedbaf4c3105f7a7812f378f9fbb7f9302e814956c6c9a49393b149aa50",
+      "size": 50000
+    }
+  ],
+  "analysis_commit": "584181d7a47b44ab0f7267a2e7b521e095efed55",
+  "assigned_unique_bytes": 1740,
+  "classification": "Curated relationships are partial; unassigned does not mean unknown, dead or unexecuted.",
+  "curation_sha256": "d861704e974d8d215957e13cb7ef9404671b9bd70ea72ee6d8f7fbea70757ea3",
+  "entries": [
+    {
+      "end": 62694,
+      "evidence_state": "supported_record_layout",
+      "groups": [
+        "galaxy-map",
+        "shared-orientation"
+      ],
+      "id": "main:0000F4D4:0000F4E6:layout",
+      "kind": "layout",
+      "line_mapping": {
+        "locations": [],
+        "reason": "No post-package file-line map was retained. Native row IDs are not file lines.",
+        "status": "not_retained"
+      },
+      "member": "main",
+      "name": "viewOrientationWords",
+      "scope": "Authored bounded data owner; mutable lifetime and global index bounds are separate",
+      "section": 0,
+      "start": 62676
+    },
+    {
+      "end": 119322,
+      "evidence_state": "recognized_limited_semantics",
+      "groups": [
+        "galaxy-map"
+      ],
+      "id": "main:0001D20A:0001D21A:entry_block",
+      "kind": "entry_block",
+      "line_mapping": {
+        "locations": [
+          {
+            "coverage": "entry_label_only",
+            "excerpt": {
+              "path": "source-windows/main-21508.json",
+              "sha256": "e3d4c8906b3d6358e13c49e1c2be33928f773e26cc78e8f50d57c35074911fd3",
+              "size": 2992
+            },
+            "file": "foft-sps0613/main/main.s",
+            "line_end_exclusive": 21509,
+            "line_start": 21508,
+            "source_end": 119306,
+            "source_start": 119306
+          }
+        ],
+        "reason": "Validated independently supplied entry-label line only; neighbouring context is not byte-mapped.",
+        "status": "exact_label_anchor"
+      },
+      "member": "main",
+      "name": "GalaxyMapBeginFrame",
+      "scope": "Accepted entry/continuation block, not a whole-routine boundary",
+      "section": 0,
+      "start": 119306
+    },
+    {
+      "end": 119586,
+      "evidence_state": "recognized_limited_semantics",
+      "groups": [
+        "galaxy-map"
+      ],
+      "id": "main:0001D314:0001D322:entry_block",
+      "kind": "entry_block",
+      "line_mapping": {
+        "locations": [],
+        "reason": "No post-package file-line map was retained. Native row IDs are not file lines.",
+        "status": "not_retained"
+      },
+      "member": "main",
+      "name": "GalaxyMapProjectSystemPoint",
+      "scope": "Accepted entry/continuation block, not a whole-routine boundary",
+      "section": 0,
+      "start": 119572
+    },
+    {
+      "end": 120008,
+      "evidence_state": "recognized_limited_semantics",
+      "groups": [
+        "galaxy-map"
+      ],
+      "id": "main:0001D4B8:0001D4C8:entry_block",
+      "kind": "entry_block",
+      "line_mapping": {
+        "locations": [],
+        "reason": "No post-package file-line map was retained. Native row IDs are not file lines.",
+        "status": "not_retained"
+      },
+      "member": "main",
+      "name": "GalaxyMapDrawSelectedSystem",
+      "scope": "Accepted entry/continuation block, not a whole-routine boundary",
+      "section": 0,
+      "start": 119992
+    },
+    {
+      "end": 120708,
+      "evidence_state": "recognized_limited_semantics",
+      "groups": [
+        "galaxy-map"
+      ],
+      "id": "main:0001D772:0001D784:entry_block",
+      "kind": "entry_block",
+      "line_mapping": {
+        "locations": [],
+        "reason": "No post-package file-line map was retained. Native row IDs are not file lines.",
+        "status": "not_retained"
+      },
+      "member": "main",
+      "name": "GalaxyMapFinishFrameAndReadKeys",
+      "scope": "Accepted entry/continuation block, not a whole-routine boundary",
+      "section": 0,
+      "start": 120690
+    },
+    {
+      "end": 121672,
+      "evidence_state": "recognized_limited_semantics",
+      "groups": [
+        "galaxy-map"
+      ],
+      "id": "main:0001DB38:0001DB48:layout",
+      "kind": "layout",
+      "line_mapping": {
+        "locations": [],
+        "reason": "No post-package file-line map was retained. Native row IDs are not file lines.",
+        "status": "not_retained"
+      },
+      "member": "main",
+      "name": "galaxyMapDepthOffsets",
+      "scope": "Authored bounded data owner; mutable lifetime and global index bounds are separate",
+      "section": 0,
+      "start": 121656
+    },
+    {
+      "end": 122730,
+      "evidence_state": "supported_record_layout",
+      "groups": [
+        "galaxy-map"
+      ],
+      "id": "main:0001DB66:0001DF6A:layout",
+      "kind": "layout",
+      "line_mapping": {
+        "locations": [],
+        "reason": "No post-package file-line map was retained. Native row IDs are not file lines.",
+        "status": "not_retained"
+      },
+      "member": "main",
+      "name": "galaxyMapProjectedSystemPoints",
+      "scope": "Authored bounded data owner; mutable lifetime and global index bounds are separate",
+      "section": 0,
+      "start": 121702
+    },
+    {
+      "end": 122806,
+      "evidence_state": "recognized_limited_semantics",
+      "groups": [
+        "system-detail"
+      ],
+      "id": "main:0001DF7A:0001DFB6:entry_block",
+      "kind": "entry_block",
+      "line_mapping": {
+        "locations": [],
+        "reason": "No post-package file-line map was retained. Native row IDs are not file lines.",
+        "status": "not_retained"
+      },
+      "member": "main",
+      "name": "ShowSelectedSystemDetailView",
+      "scope": "Accepted entry/continuation block, not a whole-routine boundary",
+      "section": 0,
+      "start": 122746
+    },
+    {
+      "end": 123876,
+      "evidence_state": "supported_record_layout",
+      "groups": [
+        "system-detail"
+      ],
+      "id": "main:0001E364:0001E3E4:layout",
+      "kind": "layout",
+      "line_mapping": {
+        "locations": [],
+        "reason": "No post-package file-line map was retained. Native row IDs are not file lines.",
+        "status": "not_retained"
+      },
+      "member": "main",
+      "name": "systemPanelFlagTextDescriptors",
+      "scope": "Authored bounded data owner; mutable lifetime and global index bounds are separate",
+      "section": 0,
+      "start": 123748
+    },
+    {
+      "end": 124782,
+      "evidence_state": "supported_record_layout",
+      "groups": [
+        "system-detail"
+      ],
+      "id": "main:0001E6FE:0001E76E:layout",
+      "kind": "layout",
+      "line_mapping": {
+        "locations": [],
+        "reason": "No post-package file-line map was retained. Native row IDs are not file lines.",
+        "status": "not_retained"
+      },
+      "member": "main",
+      "name": "systemAtmosphereTextDescriptors",
+      "scope": "Authored bounded data owner; mutable lifetime and global index bounds are separate",
+      "section": 0,
+      "start": 124670
+    },
+    {
+      "end": 125082,
+      "evidence_state": "supported_record_layout",
+      "groups": [
+        "system-detail"
+      ],
+      "id": "main:0001E86A:0001E89A:layout",
+      "kind": "layout",
+      "line_mapping": {
+        "locations": [],
+        "reason": "No post-package file-line map was retained. Native row IDs are not file lines.",
+        "status": "not_retained"
+      },
+      "member": "main",
+      "name": "systemStarportTextDescriptors",
+      "scope": "Authored bounded data owner; mutable lifetime and global index bounds are separate",
+      "section": 0,
+      "start": 125034
+    },
+    {
+      "end": 126990,
+      "evidence_state": "recognized_limited_semantics",
+      "groups": [
+        "system-detail"
+      ],
+      "id": "main:0001F004:0001F00E:entry_block",
+      "kind": "entry_block",
+      "line_mapping": {
+        "locations": [],
+        "reason": "No post-package file-line map was retained. Native row IDs are not file lines.",
+        "status": "not_retained"
+      },
+      "member": "main",
+      "name": "GenerateSystemDetailState",
+      "scope": "Accepted entry/continuation block, not a whole-routine boundary",
+      "section": 0,
+      "start": 126980
+    },
+    {
+      "end": 127518,
+      "evidence_state": "recognized_limited_semantics",
+      "groups": [
+        "system-detail"
+      ],
+      "id": "main:0001F20E:0001F21E:entry_block",
+      "kind": "entry_block",
+      "line_mapping": {
+        "locations": [],
+        "reason": "No post-package file-line map was retained. Native row IDs are not file lines.",
+        "status": "not_retained"
+      },
+      "member": "main",
+      "name": "SystemDetailAccumulateTechAdjustment",
+      "scope": "Accepted entry/continuation block, not a whole-routine boundary",
+      "section": 0,
+      "start": 127502
+    },
+    {
+      "end": 128140,
+      "evidence_state": "recognized_limited_semantics",
+      "groups": [
+        "system-detail"
+      ],
+      "id": "main:0001F480:0001F48C:entry_block",
+      "kind": "entry_block",
+      "line_mapping": {
+        "locations": [],
+        "reason": "No post-package file-line map was retained. Native row IDs are not file lines.",
+        "status": "not_retained"
+      },
+      "member": "main",
+      "name": "SystemDetailStorePanelTextMask",
+      "scope": "Accepted entry/continuation block, not a whole-routine boundary",
+      "section": 0,
+      "start": 128128
+    },
+    {
+      "end": 128332,
+      "evidence_state": "supported_record_layout",
+      "groups": [
+        "system-detail"
+      ],
+      "id": "main:0001F48C:0001F54C:layout",
+      "kind": "layout",
+      "line_mapping": {
+        "locations": [],
+        "reason": "No post-package file-line map was retained. Native row IDs are not file lines.",
+        "status": "not_retained"
+      },
+      "member": "main",
+      "name": "systemTechLevelAdjustments",
+      "scope": "Authored bounded data owner; mutable lifetime and global index bounds are separate",
+      "section": 0,
+      "start": 128140
+    },
+    {
+      "end": 128718,
+      "evidence_state": "supported_record_layout",
+      "groups": [
+        "galaxy-map"
+      ],
+      "id": "main:0001F6BC:0001F6CE:layout",
+      "kind": "layout",
+      "line_mapping": {
+        "locations": [],
+        "reason": "No post-package file-line map was retained. Native row IDs are not file lines.",
+        "status": "not_retained"
+      },
+      "member": "main",
+      "name": "galaxyMapSavedTransformWords",
+      "scope": "Authored bounded data owner; mutable lifetime and global index bounds are separate",
+      "section": 0,
+      "start": 128700
+    },
+    {
+      "end": 128736,
+      "evidence_state": "supported_record_layout",
+      "groups": [
+        "galaxy-map"
+      ],
+      "id": "main:0001F6CE:0001F6E0:layout",
+      "kind": "layout",
+      "line_mapping": {
+        "locations": [],
+        "reason": "No post-package file-line map was retained. Native row IDs are not file lines.",
+        "status": "not_retained"
+      },
+      "member": "main",
+      "name": "galaxyMapTransformWords",
+      "scope": "Authored bounded data owner; mutable lifetime and global index bounds are separate",
+      "section": 0,
+      "start": 128718
+    },
+    {
+      "end": 286288,
+      "evidence_state": "intentional_asset",
+      "groups": [],
+      "id": "main:00044750:00045E50:asset",
+      "kind": "asset",
+      "line_mapping": {
+        "locations": [],
+        "native_row_count": 3,
+        "native_row_id": 52504,
+        "reason": "INCBIN source-row metadata is retained; its final file line is not.",
+        "status": "incbin_row_not_line"
+      },
+      "member": "main",
+      "name": "abs_0_00044F50",
+      "scope": "Authenticated packaged asset, not an understood routine",
+      "section": 0,
+      "start": 280400
+    },
+    {
+      "end": 13952,
+      "evidence_state": "intentional_asset",
+      "groups": [],
+      "id": "music-5:00001E8E:00003680:asset",
+      "kind": "asset",
+      "line_mapping": {
+        "locations": [],
+        "native_row_count": 384,
+        "native_row_id": 2251,
+        "reason": "INCBIN source-row metadata is retained; its final file line is not.",
+        "status": "incbin_row_not_line"
+      },
+      "member": "music-5",
+      "name": "bank5Repeat2_7",
+      "scope": "Authenticated packaged asset, not an understood routine",
+      "section": 0,
+      "start": 7822
+    }
+  ],
+  "groups": [
+    {
+      "description": "Accepted entry/continuation blocks and bounded map data; a partial curated chain, not complete routine extents.",
+      "evidence": [
+        "docs/analysis/foft-rendering-current-coverage.md",
+        "docs/analysis/foft-navigation-seed-lifecycle.md"
+      ],
+      "gaps": [
+        "Native entry blocks are exact, but this index does not claim whole-routine boundaries.",
+        "The 257-point projection buffer does not establish every live selector bound.",
+        "The N=255 catalogue append observation is static, not a played route or visible defect."
+      ],
+      "id": "galaxy-map",
+      "name": "Galaxy-map projection"
+    },
+    {
+      "description": "The generated technology lookup and panel text selection, using the verified system-detail checkpoint.",
+      "evidence": [
+        "docs/analysis/foft-system-detail-panel.md"
+      ],
+      "gaps": [
+        "Selection zero can retain diameter.",
+        "Descriptor pointer-WORD predicates are not atmosphere and are not globally constant.",
+        "This producer clears bits13/15; that is not a runtime defect claim."
+      ],
+      "id": "system-detail",
+      "name": "System-detail panel"
+    },
+    {
+      "description": "Storage shared by the map and other view paths; membership is not freshness or simultaneous lifetime.",
+      "evidence": [
+        "docs/analysis/foft-rendering-current-coverage.md"
+      ],
+      "gaps": [
+        "The map reload separates pre/post quarter turns; it does not prove restoration of the incoming shared matrix."
+      ],
+      "id": "shared-orientation",
+      "name": "Shared orientation storage"
+    }
+  ],
+  "line_mapping_limit": "Only checked published label anchors are exact here. Full post-package line maps were not retained; no next-label or regex extent inference is used.",
+  "listing_commit": "aab23f7b66781e4eb12661c87369e8c1839b001d",
+  "listings": {
+    "boot": {
+      "bytes": 18118,
+      "canonical_sha256": "1ed41ce4113264d3962a77902b98dabc6cbdcfc695dc8e02320592b974f6297c",
+      "commit": "aab23f7b66781e4eb12661c87369e8c1839b001d",
+      "file": "foft-sps0613/boot/boot.s",
+      "github_preview": "not_claimed",
+      "github_url": "https://github.com/rmtew/amiga-reversing-targets/blob/aab23f7b66781e4eb12661c87369e8c1839b001d/foft-sps0613/boot/boot.s",
+      "lines": 650,
+      "raw_url": "https://raw.githubusercontent.com/rmtew/amiga-reversing-targets/aab23f7b66781e4eb12661c87369e8c1839b001d/foft-sps0613/boot/boot.s",
+      "sha256": "d7b75f3d093b3b08869e720ef61dcaca32e72ffbc196656a4a693e94e80c385e"
+    },
+    "main": {
+      "bytes": 2235691,
+      "canonical_sha256": "c3e4ca0be975eb5a8c41cb24a6cb1c08cc715a78a46f37d2148c3d9775d72d9f",
+      "commit": "aab23f7b66781e4eb12661c87369e8c1839b001d",
+      "file": "foft-sps0613/main/main.s",
+      "github_preview": "unavailable_for_large_main",
+      "github_url": "https://github.com/rmtew/amiga-reversing-targets/blob/aab23f7b66781e4eb12661c87369e8c1839b001d/foft-sps0613/main/main.s",
+      "lines": 66281,
+      "raw_url": "https://raw.githubusercontent.com/rmtew/amiga-reversing-targets/aab23f7b66781e4eb12661c87369e8c1839b001d/foft-sps0613/main/main.s",
+      "sha256": "eee7c745d1c3570bf99918eaf5adc611389e018e258c55a43065707b881681e2"
+    },
+    "music-5": {
+      "bytes": 69855,
+      "canonical_sha256": "8bc8b728a753d6ada2b797b779b0199ae05cf5111dea98b15a722e223e212724",
+      "commit": "aab23f7b66781e4eb12661c87369e8c1839b001d",
+      "file": "foft-sps0613/music-5/music-5.s",
+      "github_preview": "not_claimed",
+      "github_url": "https://github.com/rmtew/amiga-reversing-targets/blob/aab23f7b66781e4eb12661c87369e8c1839b001d/foft-sps0613/music-5/music-5.s",
+      "lines": 2268,
+      "raw_url": "https://raw.githubusercontent.com/rmtew/amiga-reversing-targets/aab23f7b66781e4eb12661c87369e8c1839b001d/foft-sps0613/music-5/music-5.s",
+      "sha256": "228db8d714191eadc38eefe3e4bef9398760c8356898547afc8554cc888d63a8"
+    }
+  },
+  "report_sha256": "9c0b3cb0e587acc4048e11f158b44f639a0257dab45b1108fb429e7c25b070d7",
+  "revision": "0b36d2a1b1d8e7d955d88be1902c6b20b1cd4d1377fa77986491313f83978ae2",
+  "schema": "reconstruction-source-index/v1",
+  "source_package_sha256": "f58ea941898b9fe324d083a8fa0d14325145f8f9f4b5877549cb982eb923c46c",
+  "source_window_count": 1,
+  "unique_owner_bytes": 523050,
+  "verification_receipt": "fa969c0a3cbe43182454180ff6c301796fab57d515658ac8c07a87336fad644c"
+}

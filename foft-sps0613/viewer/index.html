@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>F.O.F.T. source atlas</title><link rel="stylesheet" href="viewer.css"><script type="module" src="viewer.js"></script></head>
+<body>
+<header><p class="eyebrow">SPS 0613 · reconstruction evidence</p><h1>F.O.F.T. source atlas</h1><p>Browse verified source ranges. Recognition, supported layouts and runtime observations are different evidence levels.</p><p id="identity">Loading pinned report…</p></header>
+<main>
+<section class="toolbar" aria-label="Navigation"><label>Member <select id="member"></select></label><label>Member offset, hex <input id="address" placeholder="$1D20A" inputmode="text" size="12"></label><button id="go">Go</button><a id="share" href="?">Link to selection</a><span id="owner-total"></span></section>
+<section class="key" aria-label="Evidence key"><span><i class="unknown"></i>Unclassified</span><span><i class="recognized"></i>Recognized · limited semantics</span><span><i class="structure"></i>Supported record layout</span><span><i class="asset"></i>Intentional asset</span><span><i class="corner"></i>Any unknown bytes, including tiny gaps</span></section>
+<p class="muted">Tiles keep source offsets aligned. A highlighted tile only intersects a curated group. Unassigned is not dead, unexecuted or necessarily unknown. Shared storage is counted once.</p>
+<div class="layout">
+<section class="atlas"><div id="selection-status" role="status" aria-live="polite"></div><div id="grid" aria-label="Source address grid"></div><p class="muted">Keyboard: arrows move by tile; Home/End jump; Enter or Space opens available source. Touch: tap a tile, then use its source links.</p></section>
+<aside><h2>Subsystems <small>curated, partial</small></h2><label class="search">Search source groups <input type="search" id="search" placeholder="Galaxy, panel, orientation…"></label><div id="groups"></div><div id="aliases"></div><section id="details" aria-label="Selected source range"></section></aside>
+</div>
+<section id="source-window" aria-label="Pinned source window"><h2 id="source-heading">Source window</h2><p id="source-status" role="status">Select the Galaxy-map group for the checked Main entry-label example. Other ranges may lack exact line mappings.</p><p id="source-links"></p><div id="source-lines" class="source-lines"></div></section>
+<p class="muted"><a id="report-link">Static README, history and exact ranges</a> · <a id="proof-link">Source verification receipt</a></p>
+<p id="error" role="alert" hidden></p>
+</main><footer>Plain static files · no tracker, telemetry, state capture or application backend. Source windows come from a commit-pinned public listing and are hash-checked on demand. The immutable full Raw listing remains available.</footer>
+</body></html>

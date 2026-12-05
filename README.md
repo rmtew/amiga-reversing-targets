@@ -4,6 +4,8 @@ Fresh rendered outputs for Federation of Free Traders SPS 0613, retail Conqueror
 
 ## F.O.F.T. reconstruction map
 
+[F.O.F.T. interactive viewer](https://rmtew.github.io/amiga-reversing-targets/foft-sps0613/viewer/) ([viewer source and limits](foft-sps0613/viewer/README.md)).
+
 [F.O.F.T. reconstruction map](foft-sps0613/README.md): disk members and shared spans, offset-aligned evidence heatmaps, exact text ranges and revision-bound native counts. Recognition, supported layouts and runtime proof remain separate.
 
 ## Build and verify

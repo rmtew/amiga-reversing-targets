@@ -691,3 +691,31 @@ deterministic source, four direct plus one embedded disk placements, independent
 Boot and Music5 source are unchanged. The normal SDK include normalization is the
 only export transformation. No new game run or gameplay patch is claimed; no
 media, raw state, captures or native snapshot JSON are published.
+
+
+## FOFT static source viewer
+
+The optional one-page viewer reads the existing verified report and a filtered
+19-entry index: Galaxy-map entry blocks/data, the system-detail panel and shared
+orientation storage. Unknown/unassigned/shared relationships stay distinct;
+embedded music-9 adds no owner bytes. This is not another native analysis,
+understanding score or runtime witness. No source listing or game asset changed.
+
+The index pins listing commit `aab23f7b66781e4eb12661c87369e8c1839b001d` rather
+than its own commit. GalaxyMapBeginFrame's supplied line 21,508 is checked against
+the full public Main listing SHA-256
+`eee7c745d1c3570bf99918eaf5adc611389e018e258c55a43065707b881681e2`.
+GitHub cannot render that large blob. One 2992-byte, numbered 61-line window is
+derived from those exact public bytes and independently hash-checked by the
+viewer. It anchors the label only, not a whole routine. Other missing final-line
+maps remain unavailable, and INCBIN row IDs never become invented file lines.
+
+The public-page delivery whitelist contains only HTML/CSS/JS, the existing report
+JSON, the filtered index and that single source window. No full listing bundle,
+INCBIN, ROM, disk, private checkpoint, trace or native snapshot is served there.
+Desktop 1280x900 and phone 390x844 checks cover the real Main window, key, search,
+keyboard/touch, shared/unassigned cases and alias counts. A same-size altered
+excerpt is refused with zero source rows; explicit retry verifies the original.
+These UI checks reuse the existing source checkpoint; no assembly/media gate was
+repeated for an unchanged listing. [The analysis receipt](https://github.com/rmtew/amiga-reversing2/blob/8bb919b191bae29c98e70480f5c84f9f25a97644/docs/validation/foft-viewer.json)
+records the local test and mapping scope. Public deployment is checked separately.
