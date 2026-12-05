@@ -1120,3 +1120,45 @@ independent gate 642.2 seconds. The normal export build and file identities pass
 Static history is regenerated only from retained publication evidence; existing
 identity breaks remain, and this export's own UTC commit time stays pending
 until the next ordinary publication. No new analysis is run for the report.
+
+
+## FOFT installed-slot selection and display ownership
+
+[Analysis e70183812a6c39cfc0e067973c73749f14a65b67](https://github.com/rmtew/amiga-reversing2/commit/e70183812a6c39cfc0e067973c73749f14a65b67)
+connects the Drone purchase's seven-LONG copy with independent live glyph streams
+and the shared slot/update/numeric/icon consumers. Five checked bindings cover
+96 bytes, fourteen records and 48 fields; two separate ASCII/NUL anchors cover
+66 bytes. Two bounded Drone streams per template preserve separate +0/+14
+readers and their terminators. Existing heterogeneous live and other purchase
+layouts are preserved rather than recast to fit the new type.
+
+The [source contract](https://github.com/rmtew/amiga-reversing2/blob/e70183812a6c39cfc0e067973c73749f14a65b67/docs/analysis/foft-installed-slot-display.md)
+distinguishes shared high-BYTE selection/flight flags from their WORD storage,
+stored primary status/update type from activation's fixed type 1, and ordered
+per-slot updates from selected activation. Eight status-output pairs retain a
+sign-extended receiver WORD and a separate icon selector. They are not ABS32
+pointers, global index bounds or a newly closed callback family. The already
+accepted laser recharge body and independent live +14 roots gain useful names.
+
+Main unknown bytes change 4,273 to
+4,211; ranges change
+205 to 202.
+Supported record-layout bytes change 52,520
+to 52,616. Generic labels and typed
+operand obligations are reported separately in the retained comparable report;
+none is treated as a completion percentage. All 32,077 Main instructions and the
+exact accepted-code map remain unchanged, as do Boot/music sources, earlier
+types/layouts, journals, all 37 assets and raw unsupported tails.
+
+Final facts `da6cd768e267fafbfcdcd598c33663baa51ac2f13e631978995e8c9a9380701c` passed deterministic regeneration,
+independent native/vasm byte identity, four direct and one embedded placement,
+independent re-decode and original-identical IPF reconstruction. Twenty-six
+focused cases pass; the two unrelated recorded baseline failures were not rerun.
+One compatible apply and one independent final media gate were used. Changed
+projection took 498.9s, assembly
+1.7s and the independent gate
+573.9s. The ordinary export build and file
+identities pass. No emulator replay, gameplay patch, viewer change, private
+media/state/capture or speculative root is included. Reports reuse retained
+evidence, preserve existing identity breaks and leave this export's UTC commit
+time pending until the following ordinary publication.

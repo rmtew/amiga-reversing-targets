@@ -1755,6 +1755,23 @@ InventorySystemSummaryRecord_textAddress RS.L 1
 InventorySystemSummaryRecord_valueWordAddress RS.L 1
 InventorySystemSummaryRecord_SIZEOF EQU __RS
 
+; STRUCT TwoGlyphTerminatedStream
+    RSRESET
+TwoGlyphTerminatedStream_firstGlyphIndex RS.W 1
+TwoGlyphTerminatedStream_firstX RS.W 1
+TwoGlyphTerminatedStream_firstY RS.W 1
+TwoGlyphTerminatedStream_secondGlyphIndex RS.W 1
+TwoGlyphTerminatedStream_secondX RS.W 1
+TwoGlyphTerminatedStream_secondY RS.W 1
+TwoGlyphTerminatedStream_terminator RS.W 1
+TwoGlyphTerminatedStream_SIZEOF EQU __RS
+
+; STRUCT SystemStatusOutputRecord
+    RSRESET
+SystemStatusOutputRecord_receiverAddressWord RS.W 1
+SystemStatusOutputRecord_iconSelector RS.W 1
+SystemStatusOutputRecord_SIZEOF EQU __RS
+
 ADKF_CLRALL	EQU	$7FFF
 INTF_CLRALL	EQU	$7FFF
 _ciaa	EQU	$BFE001
@@ -1825,7 +1842,7 @@ abs_0_000008B8:
 	clr.b gJoy1InputBits.l
 	bsr.w InitializeHyperspaceParticles
 	clr.w abs_0_0004E37C.l
-	clr.w abs_0_0004E37E.l
+	clr.w gFlightModeFlagsWord.l
 	bset.b #1,abs_0_0004E37C.l
 	bset.b #4,abs_0_0004E37C.l
 	bset.b #5,abs_0_0004E37C.l
@@ -2072,7 +2089,7 @@ abs_0_00000CEE:
 	beq.b CheckNavigationSystemRefresh
 	tst.w gCourseLocked.l
 	beq.b CheckNavigationSystemRefresh
-	bset.b #5,abs_0_0004E37E.l
+	bset.b #5,gFlightModeFlagsWord.l
 	jmp BeginHyperspaceCountdown.l
     ; Catalogue refresh runs before destination refresh: bit 1 rebuilds triplets and sets bit 0; bit 0 commits destination state. A galactic completion requests both through this sequence.
 CheckNavigationSystemRefresh:
@@ -2083,7 +2100,7 @@ CheckNavigationSystemRefresh:
 abs_0_00000D36:
 	btst.b #0,abs_0_0004E37C.l
 	beq.b abs_0_00000D4C
-	bclr.b #5,abs_0_0004E37E.l
+	bclr.b #5,gFlightModeFlagsWord.l
 	bsr.w InitializeDestinationSystemState
 abs_0_00000D4C:
 	tst.w abs_0_0004E374.l
@@ -2156,9 +2173,9 @@ DrawBodiesAndCheckStationApproach:
 	tst.w gHyperspaceEffectActive.l
 	bne.w CheckHyperspaceExitCountdown
 	jsr TransformSortAndDrawSystemBodies.l
-	btst.b #7,abs_0_0004E37E.l
+	btst.b #7,gFlightModeFlagsWord.l
 	beq.w abs_0_00000E90
-	btst.b #5,abs_0_0004E37E.l
+	btst.b #5,gFlightModeFlagsWord.l
 	bne.w abs_0_00000E90
 	tst.w flagClearedForPlanetfall.l
 	bne.w abs_0_00000E90
@@ -2531,10 +2548,10 @@ abs_0_00001490:
 	btst.b #3,abs_0_0004F304.l
 	bne.b abs_0_000014CC
 abs_0_000014AA:
-	bset.b #4,abs_0_0004E37E.l
+	bset.b #4,gFlightModeFlagsWord.l
 	jsr UpdateFlightTranslationAndTurnInputs.l
 	jsr InitializeSystemEncounterObjects.l
-	bclr.b #4,abs_0_0004E37E.l
+	bclr.b #4,gFlightModeFlagsWord.l
 	lea.l bufferKeyboardState.l,a0
 abs_0_000014CC:
 	tst.w $0006(a0)
@@ -2615,19 +2632,20 @@ abs_0_000015DC:
 	clr.w abs_0_00001B44.l
 	clr.w abs_0_00001B42.l
 	move.w #$1,abs_0_00001B40.l
-	move.b #$8,abs_0_0004E37E.l
+	move.b #$8,gFlightModeFlagsWord.l
+    ; The ordinary slot keys store masks 1, 2 or 4 in the high BYTE of the shared mode WORD. These replace other BYTE flags; WORD reset also clears the low BYTE.
 abs_0_000015FE:
 	tst.w $0078(a0)
 	bne.b abs_0_0000160C
-	move.b #$1,abs_0_0004E37E.l
+	move.b #$1,gFlightModeFlagsWord.l
 abs_0_0000160C:
 	tst.w $007A(a0)
 	bne.b abs_0_0000161A
-	move.b #$2,abs_0_0004E37E.l
+	move.b #$2,gFlightModeFlagsWord.l
 abs_0_0000161A:
 	tst.w $007C(a0)
 	bne.b abs_0_00001628
-	move.b #$4,abs_0_0004E37E.l
+	move.b #$4,gFlightModeFlagsWord.l
 abs_0_00001628:
 	tst.w $00E4(a0)
 	bne.w abs_0_0000164A
@@ -2645,7 +2663,7 @@ abs_0_0000164A:
 	jsr RunShipLossTransition.l
 	bset.b #4,abs_0_0004E37C.l
 	bset.b #5,abs_0_0004E37C.l
-	bclr.b #6,abs_0_0004E37E.l
+	bclr.b #6,gFlightModeFlagsWord.l
 	bclr.b #3,abs_0_0004E37C.l
 	bclr.b #2,abs_0_0004E37C.l
 	jsr UpdateViewStateAndDrawOverlays.l
@@ -5813,7 +5831,7 @@ abs_0_00006ABC:
     ; Present before each outward shift: 257 passes, 113 rows, four planes. Left half shifts left and right half shifts right with zero input at the center. Keep the state/reset tail separate.
 RunPanelOutwardShift:
 	bclr.b #0,abs_0_0004F304.l
-	bset.b #7,abs_0_0004E37E.l
+	bset.b #7,gFlightModeFlagsWord.l
 	bset.b #2,abs_0_0004F304.l
 	tst.w gHartleyLandingExitSelected.l
 	beq.b abs_0_00006D0C
@@ -6395,9 +6413,9 @@ abs_0_0000BED6:
 	move.w bodyViewBasisWords_m21.l,flightMotionBasisRowWords_component1.l
 	move.w bodyViewBasisWords_m22.l,flightMotionBasisRowWords_component2.l
     ; Either original mode bit 4 or 5 selects direct coarse-origin translation. That arm leaves the retained direction tuple and local delta tuple unchanged.
-	btst.b #4,abs_0_0004E37E.l
+	btst.b #4,gFlightModeFlagsWord.l
 	bne.w TranslateBodyOriginFromBasisRow
-	btst.b #5,abs_0_0004E37E.l
+	btst.b #5,gFlightModeFlagsWord.l
 	bne.w TranslateBodyOriginFromBasisRow
     ; Retain each basis component before MULS/SWAP/ROL extracts its signed shift-15 product. Add the resulting WORD to local position and save it as the local motion delta.
 	move.w gFlightTranslationStep.l,d1
@@ -8223,7 +8241,7 @@ TransformAndCullObjectViewRecords:
 .test_reference_window:
 	cmp.w #$A0,d0
 	bgt.b .advance_view
-	bset.b #6,abs_0_0004E37E.l
+	bset.b #6,gFlightModeFlagsWord.l
 .advance_view:
 	subi.w #12,d6
 	bpl.w .next_view
@@ -9214,7 +9232,7 @@ TransformSortAndDrawSystemBodies:
 	move.w (a7)+,d7
 	move.w (a7)+,d0
 .check_reference_envelope:
-	btst.b #7,abs_0_0004E37E.l
+	btst.b #7,gFlightModeFlagsWord.l
 	bne.w .next_transformed_body
 	move.w gReferenceBodyView0.l,d1
 	bpl.b .check_envelope_component0
@@ -9235,7 +9253,7 @@ TransformSortAndDrawSystemBodies:
 	cmp.w #$C8,d1
 	bgt.w .next_transformed_body
     ; The existing reference-envelope tests set bit 7 of 4E37E, which the paired-object constructor consumes. This producer does not read satellite mission-enabled.
-	bset.b #7,abs_0_0004E37E.l
+	bset.b #7,gFlightModeFlagsWord.l
 .next_transformed_body:
 	subi.w #32,d0
 	dbf.w d7,.transform_body
@@ -13617,7 +13635,7 @@ ResetGameStateFromTemplate:
 .after_template_copy:
 	clr.b gJoy1InputBits.l
 	clr.w abs_0_0004E37C.l
-	clr.w abs_0_0004E37E.l
+	clr.w gFlightModeFlagsWord.l
 	bset.b #1,abs_0_0004E37C.l
 	bset.b #4,abs_0_0004E37C.l
 	bset.b #5,abs_0_0004E37C.l
@@ -20326,7 +20344,7 @@ abs_0_0001C8C2:
 	jsr DrawMaskedGlyph16x16.l
 	bra.b abs_0_0001C8C2
 abs_0_0001C8E0:
-	lea.l abs_0_0004E348.l,a6
+	lea.l secondarySystemAlternateGlyphStream.l,a6
 abs_0_0001C8E6:
 	tst.w (a6)
 	beq.b abs_0_0001C904
@@ -20346,7 +20364,7 @@ abs_0_0001C90A:
 	jsr DrawMaskedGlyph16x16.l
 	bra.b abs_0_0001C90A
 abs_0_0001C928:
-	lea.l abs_0_0004E364.l,a6
+	lea.l tertiarySystemAlternateGlyphStream.l,a6
 abs_0_0001C92E:
 	tst.w (a6)
 	beq.w abs_0_0001C94E
@@ -37037,11 +37055,11 @@ abs_0_0002A622:
 abs_0_0002A624:
 	tst.w encounterIndicatorWords.l
 	bne.b abs_0_0002A65C
-	btst.b #4,abs_0_0004E37E.l
+	btst.b #4,gFlightModeFlagsWord.l
 	bne.b abs_0_0002A65C
 	btst.b #4,abs_0_0004E37C.l
 	bne.b abs_0_0002A65C
-	btst.b #5,abs_0_0004E37E.l
+	btst.b #5,gFlightModeFlagsWord.l
 	bne.b abs_0_0002A65C
 	btst.b #1,abs_0_0004F304.l
 	bne.b abs_0_0002A65C
@@ -37202,9 +37220,9 @@ BuildPackedObjectViewRecords\.advance_state:
     ; Pop the rejection-adjusted WORD into D7 before optional state appends. They change the global state count without emitting more packed rows here or extending the returned view count.
 AppendTriggeredObjectPair:
 	move.w (a7)+,d7
-	btst.b #7,abs_0_0004E37E.l
+	btst.b #7,gFlightModeFlagsWord.l
 	beq.w abs_0_0002AA16
-	bclr.b #7,abs_0_0004E37E.l
+	bclr.b #7,gFlightModeFlagsWord.l
 	btst.b #0,abs_0_0004F304.l
 	bne.w abs_0_0002AA16
 	bset.b #3,abs_0_0004F304.l
@@ -40087,19 +40105,19 @@ InverseQuarterTurnViewOrientationRows12:
     ; Selected installed-system status takes priority. Otherwise a nonzero center-window sample permits a depth scan of view records; this is a screen-byte gate, not proof of a particular mesh hit.
 UpdateSystemStatusOrContactDisplay:
 	movem.l d0-d7/a0-a6,-(a7)
-	btst.b #0,abs_0_0004E37E.l
+	btst.b #0,gFlightModeFlagsWord.l
 	beq.w .check_secondary
-	move.w abs_0_0004E2F6.l,d0
+	move.w gPrimarySystemType.l,d0
 	bmi.w .scan_contacts
 	bra.w DrawSelectedSystemStatus
 .check_secondary:
-	btst.b #1,abs_0_0004E37E.l
+	btst.b #1,gFlightModeFlagsWord.l
 	beq.w .check_tertiary
 	move.w gSecondarySystemType.l,d0
 	bmi.w .scan_contacts
 	bra.w DrawSelectedSystemStatus
 .check_tertiary:
-	btst.b #2,abs_0_0004E37E.l
+	btst.b #2,gFlightModeFlagsWord.l
 	beq.w .scan_contacts
 	move.w gTertiarySystemType.l,d0
 	bmi.w .scan_contacts
@@ -40196,6 +40214,7 @@ DrawSelectedSystemStatus:
 	jsr FormatThreeDigitsAndOrEightGlyphs.l
 	movea.l (a7)+,a1
 	movea.l #$0,a0
+    ; MOVEA.W sign-extends the receiver WORD; the next WORD selects the icon. DrawStatusIcon32x32 adds $70000 and the draw-bank offset. This is not a stored ABS32 pointer or a global type bound.
 	movea.w (a1),a0
 	move.w $0002(a1),gStatusIconSelector.l
 	jsr DrawStatusIcon32x32.l
@@ -40203,22 +40222,22 @@ SystemStatusOrContactDone:
 	movem.l (a7)+,d0-d7/a0-a6
 	rts
 systemStatusOutputSelectors:
-	dc.w $07E2
-	dc.w $0002
-	dc.w $07E2
-	dc.w $0001
-	dc.w $07E2
-	dc.w $0007
-	dc.w $07E2
-	dc.w $0006
-	dc.w $07E2
-	dc.w $0281
-	dc.w $07E2
-	dc.w $0005
-	dc.w $07E2
-	dc.w $0282
-	dc.w $07E2
-	dc.w $0008
+	dc.w $07E2	; receiverAddressWord
+	dc.w $0002	; iconSelector
+	dc.w $07E2	; receiverAddressWord
+	dc.w $0001	; iconSelector
+	dc.w $07E2	; receiverAddressWord
+	dc.w $0007	; iconSelector
+	dc.w $07E2	; receiverAddressWord
+	dc.w $0006	; iconSelector
+	dc.w $07E2	; receiverAddressWord
+	dc.w $0281	; iconSelector
+	dc.w $07E2	; receiverAddressWord
+	dc.w $0005	; iconSelector
+	dc.w $07E2	; receiverAddressWord
+	dc.w $0282	; iconSelector
+	dc.w $07E2	; receiverAddressWord
+	dc.w $0008	; iconSelector
 systemStatusParameterRows:
 	dc.w $006E	; prefixGlyphOffset0
 	dc.w $008C	; prefixGlyphOffset1
@@ -40287,19 +40306,19 @@ systemStatusParameterRows:
     ; Bits 0/1/2 select fixed type 1/secondary/tertiary in priority order. Negative stored WORDs return; low-WORD type*4 indexes the eight-LONG table. No upper-bound check.
 DispatchSelectedSystemActivation:
 	movem.l d0-d7/a0-a6,-(a7)
-	btst.b #0,abs_0_0004E37E.l
+	btst.b #0,gFlightModeFlagsWord.l
 	beq.w abs_0_0002D70C
 	moveq.l #1,d0
 	bmi.w abs_0_0002D740
 	bra.w abs_0_0002D746
 abs_0_0002D70C:
-	btst.b #1,abs_0_0004E37E.l
+	btst.b #1,gFlightModeFlagsWord.l
 	beq.w abs_0_0002D726
 	move.w gSecondarySystemType.l,d0
 	bmi.w abs_0_0002D740
 	bra.w abs_0_0002D746
 abs_0_0002D726:
-	btst.b #2,abs_0_0004E37E.l
+	btst.b #2,gFlightModeFlagsWord.l
 	beq.w abs_0_0002D740
 	move.w gTertiarySystemType.l,d0
 	bmi.w abs_0_0002D740
@@ -40929,10 +40948,10 @@ Type6FinishActivation:
 	rts
 abs_0_0002DF94:
 	rts
-    ; Updates nonnegative stored types through the update table. The first type slot stays unnamed; secondary and tertiary use the proven variables. Update frequency remains unknown.
+    ; Calls each nonnegative stored type in primary/secondary/tertiary order. Unlike activation, primary uses its stored type here. No upper-bound or duplicate-type suppression test appears.
 UpdateInstalledShipSystems:
 	movem.l d0-d7/a0-a6,-(a7)
-	move.w abs_0_0004E2F6.l,d0
+	move.w gPrimarySystemType.l,d0
 	bmi.w abs_0_0002DFB2
 	lea.l systemUpdateEntries(pc),a0
 	add.w d0,d0
@@ -40971,7 +40990,7 @@ systemUpdateEntries:
     ; Select the first installed type-zero slot and test its mode bit before retaining or acquiring a view key. Caller frequency and same-frame freshness are not established by this update entry.
 UpdateMissileTargetSelectionAndReticle:
 	moveq.l #0,d0
-	tst.w abs_0_0004E2F6.l
+	tst.w gPrimarySystemType.l
 	beq.w abs_0_0002E02C
 	addq.w #1,d0
 	tst.w gSecondarySystemType.l
@@ -40981,7 +41000,7 @@ UpdateMissileTargetSelectionAndReticle:
 	beq.w abs_0_0002E02C
 	rts
 abs_0_0002E02C:
-	btst.b d0,abs_0_0004E37E.l
+	btst.b d0,gFlightModeFlagsWord.l
 	beq.w abs_0_0002E1C4
 	tst.w gMissileTargetSelectedWord.l
 	beq.w AcquireMissileTargetFromViews
@@ -41151,7 +41170,7 @@ missileLockOnGlyphOffsets:
 missileShootGlyphOffsets:
 	dc.w $00B4,$008C,$0055,$0078,$0078,$0091,$00B4,$00B4
     ; Laser recharge reloads its countdown from 5-grade, increments charge and caps it at 100. This establishes static arithmetic, not a measured update or hardware rate.
-abs_0_0002E2CE:
+UpdateLaserCharge:
 	subq.w #1,gLaserRechargeCountdown.l
 	bmi.w abs_0_0002E2DA
 	rts
@@ -42190,9 +42209,9 @@ systemDamageTargetSelectors:
 	dc.l abs_0_0002EF6E
 	dc.l abs_0_0002EF6E
 installedDamageSelectionPointers:
-	dc.l abs_0_0004E2F6
+	dc.l gPrimarySystemType
 	dc.l gSecondarySystemType
-	dc.l abs_0_0004E2F6
+	dc.l gPrimarySystemType
 	dc.l gTertiarySystemType
 installedDamageRecordPointers:
 	dc.l liveGameState
@@ -46471,10 +46490,11 @@ abs_0_00032EE8:
     ; D7 starts at 3 and A6 holds the Drone purchase entry. The selected-key dispatcher discards this BSR return before jumping; no quantity or live stock is seeded.
 	bsr.w DispatchStoreSystemChoice
 	bra.b abs_0_00032EE8
+    ; Saves choice before quoting and debiting; slot refusal refunds the debit. Installation sets type 6, choice+1, damage zero and stock two, then copies the selected 28-byte glyph payload.
 HandleDronePurchase:
 	moveq.l #3,d6
 	sub.w d7,d6
-	move.w d6,abs_0_00033086.l
+	move.w d6,gDronePurchaseIndex.l
 	add.w d6,d6
 	add.w d6,d6
 	lea.l droneBasePrices(pc),a0
@@ -46494,12 +46514,12 @@ abs_0_00032F2C:
 	sub.l d0,$0034(a0)
 	bpl.b abs_0_00032F52
 	add.l d0,$0034(a0)
-	lea.l abs_0_0003303A(pc),a0
+	lea.l textDronePurchaseInsufficientFunds(pc),a0
 	bsr.w DisplayText1
 	bsr.w abs_0_00034C24
 	bra.w ShowWeaponryStoreMenu
 abs_0_00032F52:
-	lea.l abs_0_00033060(pc),a0
+	lea.l textChooseDroneReplacementSlot(pc),a0
 	bsr.w DisplayText1
 abs_0_00032F5A:
 	jsr DrawPlaneWordOccupancyGrid.l
@@ -46507,7 +46527,7 @@ abs_0_00032F5A:
 	tst.w $003E(a0)
 	bne.b abs_0_00032F92
 	lea.l gSecondarySystemType.l,a1
-	lea.l abs_0_00033088.l,a0
+	lea.l droneSecondaryDisplayStreams.l,a0
 	lea.l secondarySystemDisplayRecords.l,a2
 	cmpi.w #6,gTertiarySystemType.l
 	bne.w abs_0_00032FBE
@@ -46517,7 +46537,7 @@ abs_0_00032F92:
 	tst.w $0028(a0)
 	bne.b abs_0_00032F5A
 	lea.l gTertiarySystemType.l,a1
-	lea.l abs_0_000330A4.l,a0
+	lea.l droneTertiaryDisplayStreams.l,a0
 	lea.l tertiarySystemDisplayRecords.l,a2
 	cmpi.w #6,gSecondarySystemType.l
 	bne.w abs_0_00032FBE
@@ -46547,40 +46567,66 @@ abs_0_00032FCC:
 	lsr.l #1,d0
 	lea.l tradeAccountBase.l,a3
 	add.l d0,$0034(a3)
+    ; Seven LONG copies preserve both 14-byte streams. The panel reads slot+0 and slot+14 independently; clearing a first glyph suppresses that stream without changing its tail or the other stream.
 abs_0_00033000:
 	move.w #$6,(a1)
-	move.w abs_0_00033086.l,installedSystemRecords_installationWord_6.l
+	move.w gDronePurchaseIndex.l,installedSystemRecords_installationWord_6.l
 	addq.w #1,installedSystemRecords_installationWord_6.l
 	clr.w installedSystemRecords_damageWord_6.l
 	move.w #$2,gSystemType6RemainingUnits.l
-	move.l (a0)+,(a2)+	; operand 2: GlyphPositionRecord_glyphIndex at (a2)+
-	move.l (a0)+,(a2)+
-	move.l (a0)+,(a2)+
+	move.l (a0)+,(a2)+	; operand 1: TwoGlyphTerminatedStream_firstGlyphIndex at (a0)+ | operand 2: GlyphPositionRecord_glyphIndex at (a2)+
+	move.l (a0)+,(a2)+	; operand 1: TwoGlyphTerminatedStream_firstY at (a0)+
+	move.l (a0)+,(a2)+	; operand 1: TwoGlyphTerminatedStream_secondX at (a0)+
 	move.l (a0)+,(a2)+
 	move.l (a0)+,(a2)+
 	move.l (a0)+,(a2)+
 	move.l (a0)+,(a2)+
 	clr.w flagKeyDownEvent.l
 	bra.w ShowWeaponryStoreMenu
-abs_0_0003303A:
-	dc.b $00,$04,$00
-	dc.b $6C,$53,$6F,$72,$72,$79,$20,$49,$6E,$73,$75,$66,$66,$69,$63,$65	; opaque_data
-	dc.b $6E,$74,$20,$46,$75,$6E,$64,$73
-	dcb.b $9,$20
-	dc.b $00,$00
-abs_0_00033060:
-	dc.b $00,$04,$00
-	dc.b $6C,$52,$65,$70,$6C,$61,$63,$65,$20,$28,$53,$29,$65,$63,$6F,$6E
-	dc.b $64,$61,$72,$79,$20,$2C,$20,$28,$54,$29,$65,$72,$74,$69,$61,$72
-	dc.b $79,$00,$00
-abs_0_00033086:
+textDronePurchaseInsufficientFunds:
+	dc.w $0004	; x
+	dc.w $006C	; y
+dronePurchaseInsufficientFundsCharacters:
+	dc.b "Sorry Insufficent Funds         ",$00
+	dc.b $00	; opaque_data
+textChooseDroneReplacementSlot:
+	dc.w $0004	; x
+	dc.w $006C	; y
+chooseDroneReplacementSlotCharacters:
+	dc.b "Replace (S)econdary , (T)ertiary",$00
+	dc.b $00
+gDronePurchaseIndex:
 	dc.w $0000
-abs_0_00033088:
-	dc.b $00,$7B,$00,$34,$00,$1E,$00,$79,$00,$34,$00,$36,$00,$00,$00,$77
-	dc.b $00,$6A,$00,$1D,$00,$79,$00,$6B,$00,$36,$00,$00
-abs_0_000330A4:
-	dc.b $00,$7B,$00,$26,$00,$23,$00,$79,$00,$26,$00,$36,$00,$00,$00,$77
-	dc.b $00,$77,$00,$22,$00,$79,$00,$78,$00,$36,$00,$00
+droneSecondaryDisplayStreams:
+	dc.w $007B	; firstGlyphIndex
+	dc.w $0034	; firstX
+	dc.w $001E	; firstY
+	dc.w $0079	; secondGlyphIndex
+	dc.w $0034	; secondX
+	dc.w $0036	; secondY
+	dc.w $0000	; terminator
+	dc.w $0077	; firstGlyphIndex
+	dc.w $006A	; firstX
+	dc.w $001D	; firstY
+	dc.w $0079	; secondGlyphIndex
+	dc.w $006B	; secondX
+	dc.w $0036	; secondY
+	dc.w $0000	; terminator
+droneTertiaryDisplayStreams:
+	dc.w $007B	; firstGlyphIndex
+	dc.w $0026	; firstX
+	dc.w $0023	; firstY
+	dc.w $0079	; secondGlyphIndex
+	dc.w $0026	; secondX
+	dc.w $0036	; secondY
+	dc.w $0000	; terminator
+	dc.w $0077	; firstGlyphIndex
+	dc.w $0077	; firstX
+	dc.w $0022	; firstY
+	dc.w $0079	; secondGlyphIndex
+	dc.w $0078	; secondX
+	dc.w $0036	; secondY
+	dc.w $0000	; terminator
     ; Displays the allocation error, waits for flagKeyDownEvent, restores the saved debit to credits, and returns. Shared by duplicate-system rejection paths.
 RefundRejectedSystemPurchase:
 	bsr.w fClsCommand
@@ -61998,7 +62044,7 @@ installedSystemRecords_installationWord_7:
 	dc.w $0000	; installationWord
 installedSystemRecords_damageWord_7:
 	dc.w $0000	; damageWord
-abs_0_0004E2F6:
+gPrimarySystemType:
 	dc.b $00,$01
 gSecondarySystemType:
 	dc.w $0000
@@ -62062,7 +62108,7 @@ secondarySystemDisplayRecords:
 	dc.w $0033	; x
 	dc.w $0034	; y
 	dc.w $0000	; terminator
-abs_0_0004E348:
+secondarySystemAlternateGlyphStream:
 	dc.w $005D	; glyphIndex
 	dc.w $0069	; x
 	dc.w $001B	; y
@@ -62078,7 +62124,7 @@ tertiarySystemDisplayRecords:
 	dc.w $0028	; x
 	dc.w $0034	; y
 	dc.w $0000	; terminator
-abs_0_0004E364:
+tertiarySystemAlternateGlyphStream:
 	dc.w $006B	; glyphIndex
 	dc.w $0076	; x
 	dc.w $001F	; y
@@ -62098,7 +62144,8 @@ playerVarShieldsClass:
 	dc.w $0005
 abs_0_0004E37C:
 	dc.w $0000
-abs_0_0004E37E:
+    ; High BYTE combines slot-selection bits 0..2 with other flight-mode bits. BYTE stores and bit operations preserve the low BYTE; CLR.W resets both. Keep the original WORD footprint.
+gFlightModeFlagsWord:
 	dc.b $00,$08
     ; LONG galaxy seed: image/reset default 0, saved and loaded with game state. Galactic completion adds $00010001; system detail seeds XOR a duplicated system index with this value.
 gGalaxySeed:

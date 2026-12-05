@@ -684,9 +684,9 @@
 <g><title>0002C800..0002CC00: unclassified=0, recognized=0, structure=1024, assets=0</title>
 <rect x="425" y="134.00000" width="18" height="18.00000" fill="#14866f"/>
 <rect class="border" x="425" y="134" width="18" height="18" fill="none"/></g>
-<g><title>0002CC00..0002D000: unclassified=0, recognized=866, structure=158, assets=0</title>
-<rect x="445" y="134.00000" width="18" height="15.22266" fill="#547fbd"/>
-<rect x="445" y="149.22266" width="18" height="2.77734" fill="#14866f"/>
+<g><title>0002CC00..0002D000: unclassified=0, recognized=834, structure=190, assets=0</title>
+<rect x="445" y="134.00000" width="18" height="14.66016" fill="#547fbd"/>
+<rect x="445" y="148.66016" width="18" height="3.33984" fill="#14866f"/>
 <rect class="border" x="445" y="134" width="18" height="18" fill="none"/></g>
 <g><title>0002D000..0002D400: unclassified=2, recognized=990, structure=32, assets=0</title>
 <rect x="465" y="134.00000" width="18" height="0.03516" fill="#969ca8"/>
@@ -795,10 +795,9 @@
 <rect x="245" y="169.89062" width="18" height="2.10938" fill="#14866f"/>
 <path d="M245,154h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
 <rect class="border" x="245" y="154" width="18" height="18" fill="none"/></g>
-<g><title>00032800..00032C00: unclassified=62, recognized=962, structure=0, assets=0</title>
-<rect x="265" y="154.00000" width="18" height="1.08984" fill="#969ca8"/>
-<rect x="265" y="155.08984" width="18" height="16.91016" fill="#547fbd"/>
-<path d="M265,154h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
+<g><title>00032800..00032C00: unclassified=0, recognized=960, structure=64, assets=0</title>
+<rect x="265" y="154.00000" width="18" height="16.87500" fill="#547fbd"/>
+<rect x="265" y="170.87500" width="18" height="1.12500" fill="#14866f"/>
 <rect class="border" x="265" y="154" width="18" height="18" fill="none"/></g>
 <g><title>00032C00..00033000: unclassified=90, recognized=934, structure=0, assets=0</title>
 <rect x="285" y="154.00000" width="18" height="1.58203" fill="#969ca8"/>
