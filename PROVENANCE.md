@@ -1459,3 +1459,22 @@ deterministic native/vasm, five placements, independently identical IPF and
 supported layout bytes: 58,002 → 58,018.
 The renderer backend changed; report history retains that identity break.
 No runtime or gameplay-change claim.
+
+
+## FOFT integer conversion and numeric display storage
+
+[Framework state 98d6734be0eae837db15c137af960f9d3f0901f5](https://github.com/rmtew/amiga-reversing2/commit/98d6734be0eae837db15c137af960f9d3f0901f5)
+separates the signed WORD packed-decimal converter from the signed LONG
+converter's ten-WORD digit vector and magnitude-only display. Seven bounded
+bindings cover 86 bytes: divisors, digit words, independent leading-zero state,
+the mixed-width sign cell and five-row sign/digit glyph offsets. Screen, printer,
+account/drive displays and repair-panel consumers retain their original widths.
+Positive LONG conversion leaves the shared sign cell unchanged; its display
+does not read that cell. Existing glyph grids and unproved tails remain intact.
+[Exact verification receipt](https://github.com/rmtew/amiga-reversing2/blob/98d6734be0eae837db15c137af960f9d3f0901f5/docs/validation/foft-integer-formatting-consumers.json):
+deterministic native/vasm, five placements, independently identical IPF and
+37 unchanged assets. Main unknown bytes:
+3,296 → 3,294;
+supported layout bytes: 58,018 → 58,104.
+The same analyzer and metric definitions support this paired comparison.
+No runtime or gameplay-change claim.

@@ -2030,6 +2030,21 @@ IrqServiceTickWordsRecord_ticksWithinThousand RS.W 1
 IrqServiceTickWordsRecord_thousandTickCarry RS.W 1
 IrqServiceTickWordsRecord_SIZEOF EQU __RS
 
+; STRUCT DecimalWordDivisor
+    RSRESET
+DecimalWordDivisor_divisor RS.W 1
+DecimalWordDivisor_SIZEOF EQU __RS
+
+; STRUCT DecimalLongDivisor
+    RSRESET
+DecimalLongDivisor_divisor RS.L 1
+DecimalLongDivisor_SIZEOF EQU __RS
+
+; STRUCT DecimalDigitWord
+    RSRESET
+DecimalDigitWord_digit RS.W 1
+DecimalDigitWord_SIZEOF EQU __RS
+
 ADKF_CLRALL	EQU	$7FFF
 INTF_CLRALL	EQU	$7FFF
 _ciaa	EQU	$BFE001
@@ -2544,7 +2559,7 @@ PollFlightFrameAndMenuKeys:
 	moveq.l #80,d1
 	jsr MoveCursor.l
 	move.l #$571EC,d2
-	jsr Draw10DigitNumber.l
+	jsr DrawLongDecimalMagnitude.l
 	movem.l (a7)+,d0-d7/a0-a6
 abs_0_00001036:
 	tst.w $007E(a0)
@@ -11509,7 +11524,7 @@ CompleteMissionAndAwardRewards:
 	moveq.l #90,d1
 	jsr MoveCursor.l
 	move.w gRewardCredits.l,d2
-	jsr DrawBase10Number.l
+	jsr DrawSignedWordDecimal.l
 	move.w gMissionTypeAndRankReward.l,d0
 	andi.l #65535,d0
 	add.l d0,gRankPointsBalance.l
@@ -11786,7 +11801,7 @@ fMissionTakeMessageToSystem:
 	jsr MoveCursor.l
 	move.l gGalaxySeed.l,d2
 	andi.w #1023,d2
-	jsr DrawBase10Number.l
+	jsr DrawSignedWordDecimal.l
 	moveq.l #8,d0
 	moveq.l #45,d1
 	jsr MoveCursor.l
@@ -11820,7 +11835,7 @@ fMissionProceedToSystem:
 	jsr MoveCursor.l
 	move.l gGalaxySeed.l,d2
 	andi.w #1023,d2
-	jsr DrawBase10Number.l
+	jsr DrawSignedWordDecimal.l
 	moveq.l #8,d0
 	moveq.l #45,d1
 	jsr MoveCursor.l
@@ -11855,7 +11870,7 @@ fMissionPatrolSystem:
 	jsr MoveCursor.l
 	move.l gGalaxySeed.l,d2
 	andi.w #1023,d2
-	jsr DrawBase10Number.l
+	jsr DrawSignedWordDecimal.l
 	moveq.l #8,d0
 	moveq.l #45,d1
 	jsr MoveCursor.l
@@ -11897,7 +11912,7 @@ fMissionEscortConvoyToSystem:
 	jsr MoveCursor.l
 	move.l gGalaxySeed.l,d2
 	andi.w #255,d2
-	jsr DrawBase10Number.l
+	jsr DrawSignedWordDecimal.l
 	bsr.w ChooseAndDisplayMissionCheckSystem
 	lea.l textMissionReportBack(pc),a0
 	jsr DisplayText1.l
@@ -11930,7 +11945,7 @@ AssignConvoyRendezvousMission:
 	jsr MoveCursor.l
 	move.l gGalaxySeed.l,d2
 	andi.w #1023,d2
-	jsr DrawBase10Number.l
+	jsr DrawSignedWordDecimal.l
 	moveq.l #8,d0
 	moveq.l #45,d1
 	jsr MoveCursor.l
@@ -11942,7 +11957,7 @@ AssignConvoyRendezvousMission:
 	jsr MoveCursor.l
 	move.l gGalaxySeed.l,d2
 	andi.w #1023,d2
-	jsr DrawBase10Number.l
+	jsr DrawSignedWordDecimal.l
 .choose_secondary:
 	jsr RandomWordMaybe.l
 	andi.w #255,d0
@@ -11960,7 +11975,7 @@ AssignConvoyRendezvousMission:
 	jsr MoveCursor.l
 	move.w (a7)+,d2
 	move.w d2,gMissionSecondarySystemIndex.l
-	jsr DrawBase10Number.l
+	jsr DrawSignedWordDecimal.l
 	move.w gMissionSecondarySystemIndex.l,d0
 	swap.w d0
 	move.w gMissionSecondarySystemIndex.l,d0
@@ -12005,7 +12020,7 @@ fMissionSearchForLostShip:
 	jsr MoveCursor.l
 	move.l gGalaxySeed.l,d2
 	andi.w #1023,d2
-	jsr DrawBase10Number.l
+	jsr DrawSignedWordDecimal.l
 	moveq.l #8,d0
 	moveq.l #45,d1
 	jsr MoveCursor.l
@@ -12035,7 +12050,7 @@ fMissionInvestigateStrangeLosses:
 	jsr MoveCursor.l
 	move.l gGalaxySeed.l,d2
 	andi.w #1023,d2
-	jsr DrawBase10Number.l
+	jsr DrawSignedWordDecimal.l
 	moveq.l #8,d0
 	moveq.l #45,d1
 	jsr MoveCursor.l
@@ -12066,7 +12081,7 @@ fMissionDestroyFaultySatellite:
 	jsr MoveCursor.l
 	move.l gGalaxySeed.l,d2
 	andi.w #1023,d2
-	jsr DrawBase10Number.l
+	jsr DrawSignedWordDecimal.l
 	moveq.l #8,d0
 	moveq.l #45,d1
 	jsr MoveCursor.l
@@ -12096,7 +12111,7 @@ fMissionDestroyMeteorites:
 	jsr MoveCursor.l
 	move.l gGalaxySeed.l,d2
 	andi.w #1023,d2
-	jsr DrawBase10Number.l
+	jsr DrawSignedWordDecimal.l
 	moveq.l #8,d0
 	moveq.l #45,d1
 	jsr MoveCursor.l
@@ -12127,7 +12142,7 @@ fMissionEvacuateCivilians:
 	jsr MoveCursor.l
 	move.l gGalaxySeed.l,d2
 	andi.w #1023,d2
-	jsr DrawBase10Number.l
+	jsr DrawSignedWordDecimal.l
 	moveq.l #8,d0
 	moveq.l #45,d1
 	jsr MoveCursor.l
@@ -12139,7 +12154,7 @@ fMissionEvacuateCivilians:
 	jsr MoveCursor.l
 	move.l gGalaxySeed.l,d2
 	andi.w #1023,d2
-	jsr DrawBase10Number.l
+	jsr DrawSignedWordDecimal.l
     ; Mask a candidate, reduce by eight above the stored system limit and reject the current system. The secondary is not explicitly compared with the primary here.
 .choose_secondary:
 	jsr RandomWordMaybe.l
@@ -12158,7 +12173,7 @@ fMissionEvacuateCivilians:
 	jsr MoveCursor.l
 	move.w (a7)+,d2
 	move.w d2,gMissionSecondarySystemIndex.l
-	jsr DrawBase10Number.l
+	jsr DrawSignedWordDecimal.l
 	move.w gMissionSecondarySystemIndex.l,d0
 	swap.w d0
 	move.w gMissionSecondarySystemIndex.l,d0
@@ -12203,7 +12218,7 @@ fMissionDefendSystem:
 	jsr MoveCursor.l
 	move.l gGalaxySeed.l,d2
 	andi.w #1023,d2
-	jsr DrawBase10Number.l
+	jsr DrawSignedWordDecimal.l
 	moveq.l #8,d0
 	moveq.l #45,d1
 	jsr MoveCursor.l
@@ -12245,7 +12260,7 @@ fMissionSeekDestroyAlien:
 	jsr MoveCursor.l
 	move.l gGalaxySeed.l,d2
 	andi.w #1023,d2
-	jsr DrawBase10Number.l
+	jsr DrawSignedWordDecimal.l
 	moveq.l #8,d0
 	moveq.l #45,d1
 	jsr MoveCursor.l
@@ -12299,7 +12314,7 @@ fMissionInterceptHostiles:
 	jsr MoveCursor.l
 	move.l gGalaxySeed.l,d2
 	andi.w #1023,d2
-	jsr DrawBase10Number.l
+	jsr DrawSignedWordDecimal.l
 	moveq.l #8,d0
 	moveq.l #45,d1
 	jsr MoveCursor.l
@@ -12328,7 +12343,7 @@ fMissionEscortVIPToSystem:
 	jsr MoveCursor.l
 	move.l gGalaxySeed.l,d2
 	andi.w #1023,d2
-	jsr DrawBase10Number.l
+	jsr DrawSignedWordDecimal.l
 	moveq.l #8,d0
 	moveq.l #45,d1
 	jsr MoveCursor.l
@@ -12358,7 +12373,7 @@ fMissionSearchForPirateBase:
 	jsr MoveCursor.l
 	move.l gGalaxySeed.l,d2
 	andi.w #1023,d2
-	jsr DrawBase10Number.l
+	jsr DrawSignedWordDecimal.l
 	moveq.l #8,d0
 	moveq.l #45,d1
 	jsr MoveCursor.l
@@ -12399,7 +12414,7 @@ ChooseAndDisplayMissionCheckSystem:
 	jsr MoveCursor.l
 	move.w (a7)+,d2
 	move.w d2,gMissionCheckSystemIndex.l
-	jsr DrawBase10Number.l
+	jsr DrawSignedWordDecimal.l
 	move.w gMissionCheckSystemIndex.l,d0
 	swap.w d0
 	move.w gMissionCheckSystemIndex.l,d0
@@ -19925,14 +19940,14 @@ abs_0_0001B26E:
 	addq.w #2,d3
 	cmp.w #$8,d3
 	bne.b abs_0_0001B26C
-	move.w d0,$0(a2,d3.w)
+	move.w d0,FiveRowGlyphWordOffset_glyphWordOffset(a2,d3.w)
 	lea.l fiveRowNumberDigitOffsets.l,a0
 	move.w #$4,d0
 abs_0_0001B296:
-	move.w (a0),d1
+	move.w (a0),d1	; operand 1: FiveRowGlyphWordOffset_glyphWordOffset at (a0)
 	asl.w #2,d1
-	add.w (a0),d1
-	move.w d1,(a0)+
+	add.w (a0),d1	; operand 1: FiveRowGlyphWordOffset_glyphWordOffset at (a0)
+	move.w d1,(a0)+	; operand 2: FiveRowGlyphWordOffset_glyphWordOffset at (a0)+
 	dbf.w d0,abs_0_0001B296
 	lea.l fiveRowNumberDigitOffsets.l,a0
 	move.w #$3,d0
@@ -19947,10 +19962,15 @@ fiveRowNumberDivisors:
 	dc.w $2710,$03E8,$0064,$000A
 	dc.b $00,$00,$00,$05,$00,$0A,$00,$0F,$00,$14,$00,$19,$00,$1E,$00,$23
 	dc.b $00,$28,$00,$2D,$00,$32
+    ; Separate sign glyph-word offset, followed by five digit offsets in another owner. Preparation writes $B4 or $B9 here; preserve the two physical owners and the unbound preceding bytes.
 fiveRowNumberSignOffset:
-	dc.w $0000
+	dc.w $0000	; glyphWordOffset
 fiveRowNumberDigitOffsets:
-	dc.w $0000,$0000,$0000,$0000,$0000
+	dc.w $0000	; glyphWordOffset
+	dc.w $0000	; glyphWordOffset
+	dc.w $0000	; glyphWordOffset
+	dc.w $0000	; glyphWordOffset
+	dc.w $0000	; glyphWordOffset
 gMaskedGlyphIndex:
 	dc.w $0000	; glyphIndex
 gMaskedGlyphIndex_x:
@@ -44816,28 +44836,28 @@ netCmdShowInventory:
 	moveq.l #36,d1
 	bsr.w MoveCursor
 	move.w playerVarFuel.l,d2
-	bsr.w DrawBase10Number
+	bsr.w DrawSignedWordDecimal
 	moveq.l #22,d0
 	moveq.l #45,d1
 	bsr.w MoveCursor
 	move.w playerVarShieldsClass.l,d2
-	bsr.w DrawBase10Number
+	bsr.w DrawSignedWordDecimal
 	moveq.l #16,d0
 	moveq.l #54,d1
 	bsr.w MoveCursor
 	lea.l tradeAccountBase.l,a0
 	move.l $0034(a0),d2
-	bsr.w Draw10DigitNumber
+	bsr.w DrawLongDecimalMagnitude
 	moveq.l #29,d0
 	moveq.l #63,d1
 	bsr.w MoveCursor
 	move.w gLaserGrade.l,d2
-	bsr.w DrawBase10Number
+	bsr.w DrawSignedWordDecimal
 	moveq.l #29,d0
 	moveq.l #36,d1
 	bsr.w MoveCursor
 	move.w playerVarTankage.l,d2
-	bsr.w DrawBase10Number
+	bsr.w DrawSignedWordDecimal
 	move.w gSecondarySystemType.l,d0
 	bmi.b abs_0_00030934
     ; Eight-byte rows pair a text address with a WORD-value address. Secondary and tertiary reuse the selected header at Y=$48/$51; the mutable system type has only a negative test here.
@@ -44854,7 +44874,7 @@ netCmdShowInventory:
 	moveq.l #29,d0
 	bsr.w MoveCursor
 	move.w (a6),d2
-	bsr.w DrawBase10Number
+	bsr.w DrawSignedWordDecimal
 	bra.w abs_0_00030946
 abs_0_00030934:
 	lea.l abs_0_0003106A(pc),a0
@@ -44877,7 +44897,7 @@ abs_0_00030946:
 	moveq.l #29,d0
 	bsr.w MoveCursor
 	move.w (a6),d2
-	bsr.w DrawBase10Number
+	bsr.w DrawSignedWordDecimal
 	bra.w abs_0_00030994
 abs_0_00030982:
 	lea.l abs_0_0003106A(pc),a0
@@ -44903,7 +44923,7 @@ abs_0_000309A8:
 	bsr.w MoveCursor
 	movea.l (a7)+,a1
 	move.w (a1),d2
-	bsr.w DrawBase10Number
+	bsr.w DrawSignedWordDecimal
 abs_0_000309C4:
 	jsr DrawPlaneWordOccupancyGrid.l
 	lea.l bufferKeyboardState.l,a0
@@ -44923,7 +44943,7 @@ DrawInventoryCargoPageOneValues:
 	move.w TextYCoord.l,d1
 	bsr.w MoveCursor
 	move.w (a6)+,d2
-	bsr.w DrawBase10Number
+	bsr.w DrawSignedWordDecimal
 	addi.w #9,TextYCoord.l
 	move.w #$18,TextXCoord.l
 	move.w (a7)+,d7
@@ -44949,7 +44969,7 @@ DrawInventoryCargoPageTwoValues:
 	move.w TextYCoord.l,d1
 	bsr.w MoveCursor
 	move.w (a6)+,d2
-	bsr.w DrawBase10Number
+	bsr.w DrawSignedWordDecimal
 	addi.w #9,TextYCoord.l
 	move.w #$18,TextXCoord.l
 	move.w (a7)+,d7
@@ -44975,7 +44995,7 @@ DrawInventoryCargoPageThreeValues:
 	move.w TextYCoord.l,d1
 	bsr.w MoveCursor
 	move.w (a6)+,d2
-	bsr.w DrawBase10Number
+	bsr.w DrawSignedWordDecimal
 	addi.w #9,TextYCoord.l
 	move.w #$18,TextXCoord.l
 	move.w (a7)+,d7
@@ -45011,7 +45031,7 @@ DrawInventorySpecialGoodsRows:
 	addi.w #9,TextYCoord.l
 	movea.l (a7)+,a5
 	move.w (a5),d2
-	bsr.w DrawBase10Number
+	bsr.w DrawSignedWordDecimal
 	st.b gInventorySpecialRowsDrawnWord.l
 	move.w (a7)+,d7
 abs_0_00030B8C:
@@ -46142,17 +46162,17 @@ netCmdQuitGalNet:
 	moveq.l #45,d1
 	bsr.w MoveCursor
 	move.w gIrqClockHours.l,d2
-	bsr.w DrawBase10Number
+	bsr.w DrawSignedWordDecimal
 	moveq.l #24,d0
 	moveq.l #45,d1
 	bsr.w MoveCursor
 	move.w gIrqClockMinutes.l,d2
-	bsr.w DrawBase10Number
+	bsr.w DrawSignedWordDecimal
 	moveq.l #29,d0
 	moveq.l #45,d1
 	bsr.w MoveCursor
 	move.w irqClockTimeWords.l,d2
-	bsr.w DrawBase10Number
+	bsr.w DrawSignedWordDecimal
 	jsr AdvanceTerminalTextLine.l
 	move.l (a7)+,d1
 	rts
@@ -46609,12 +46629,12 @@ ShowMissileStoresMenu:
 	move.l (a0),d1
 	mulu.w d1,d2
 	move.l d2,gMissileReequipCost.l
-	bsr.w DrawBase10Number
+	bsr.w DrawSignedWordDecimal
 	moveq.l #25,d0
 	moveq.l #72,d1
 	bsr.w MoveCursor
 	move.w gMissileModel.l,d2
-	bsr.w DrawBase10Number
+	bsr.w DrawSignedWordDecimal
 .wait_confirmation:
 	jsr DrawPlaneWordOccupancyGrid.l
 	lea.l bufferKeyboardState.l,a0
@@ -47599,7 +47619,7 @@ ShowGeneralStoresMenu\.check_fuel:
 	move.w playerVarTankage.l,d2
 	sub.w playerVarFuel.l,d2
 	move.w d2,-(a7)
-	bsr.w DrawBase10Number
+	bsr.w DrawSignedWordDecimal
 	move.w (a7)+,d2
 	moveq.l #1,d1
 	moveq.l #0,d0
@@ -47667,12 +47687,12 @@ PrepareGeneralStoreOrder:
 	moveq.l #63,d1
 	bsr.w MoveCursor
 	move.w gGeneralOrderUnitPrice.l,d2
-	bsr.w DrawBase10Number
+	bsr.w DrawSignedWordDecimal
 	moveq.l #25,d0
 	moveq.l #72,d1
 	bsr.w MoveCursor
 	move.w gGeneralOrderMaxUnits.l,d2
-	bsr.w DrawBase10Number
+	bsr.w DrawSignedWordDecimal
 	move.w #$4,TextXCoord.l
 	move.w #$63,TextYCoord.l
 	moveq.l #4,d0
@@ -47907,7 +47927,7 @@ abs_0_0003370A:
 	movem.l d0-d2,-(a7)
 	bsr.w MoveCursor
 	move.l (a2)+,d2
-	bsr.w Draw10DigitNumber
+	bsr.w DrawLongDecimalMagnitude
 	movem.l (a7)+,d0-d2
 	addi.w #9,d1
 	dbf.w d2,abs_0_0003370A
@@ -48893,12 +48913,12 @@ DrawMarketAccountValueRecords:
 	beq.w abs_0_000347DC
 	lea.l tradeAccountBase.l,a5
 	move.w $0(a5,d0.w),d2
-	bsr.w DrawBase10Number
+	bsr.w DrawSignedWordDecimal
 	bra.b abs_0_000347EA
 abs_0_000347DC:
 	lea.l tradeAccountBase.l,a5
 	move.l $0(a5,d0.w),d2
-	bsr.w Draw10DigitNumber
+	bsr.w DrawLongDecimalMagnitude
 abs_0_000347EA:
 	movea.l pTextBank0Cursor.l,a4
 	addq.w #2,a4
@@ -48980,7 +49000,7 @@ DrawSelectedMarketItem:
 	bpl.b abs_0_000348DA
 	clr.w d2
 abs_0_000348DA:
-	bsr.w DrawBase10Number
+	bsr.w DrawSignedWordDecimal
 	movea.l pTextBank0Cursor.l,a4
 	addq.w #2,a4
 	clr.b (a4)
@@ -49010,7 +49030,7 @@ abs_0_000348DA:
 	bpl.b abs_0_0003493E
 	clr.w d2
 abs_0_0003493E:
-	bsr.w DrawBase10Number
+	bsr.w DrawSignedWordDecimal
 	movea.l pTextBank0Cursor.l,a4
 	addq.w #2,a4
 	clr.b (a4)
@@ -49046,7 +49066,7 @@ abs_0_0003493E:
 	subq.w #4,a0
 	clr.l d2
 	move.w (a0),d2
-	bsr.w DrawBase10Number
+	bsr.w DrawSignedWordDecimal
 	movea.l pTextBank0Cursor.l,a4
 	addq.w #2,a4
 	clr.b (a4)
@@ -49221,13 +49241,13 @@ DrawMarketAccountSummary:
 	bsr.w MoveCursor
 	lea.l tradeAccountBase.l,a0
 	move.l $0034(a0),d2
-	bsr.w Draw10DigitNumber
+	bsr.w DrawLongDecimalMagnitude
 	moveq.l #25,d0
 	moveq.l #90,d1
 	bsr.w MoveCursor
 	lea.l tradeAccountBase.l,a0
 	move.w $0038(a0),d2
-	bsr.w DrawBase10Number
+	bsr.w DrawSignedWordDecimal
 	rts
 abs_0_00034C24:
 	moveq.l #49,d0
@@ -49479,7 +49499,7 @@ abs_0_00035036:
 	move.w TextYCoord(pc),d1
 	bsr.w MoveCursor
 	move.w gSCPEditorLine(pc),d2
-	bsr.w DrawBase10Number
+	bsr.w DrawSignedWordDecimal
 	jsr AdvanceTerminalTextLine.l
 	rts
 abs_0_0003505A:
@@ -49610,7 +49630,7 @@ abs_0_000351DE:
 	move.w TextYCoord(pc),d1
 	bsr.w MoveCursor
 	move.w gSCPEditorLine(pc),d2
-	bsr.w DrawBase10Number
+	bsr.w DrawSignedWordDecimal
 	jsr AdvanceTerminalTextLine.l
 	rts
     ; Delete shifts four LONGs per record and then decrements the WORD count. Cursor-equals-count skips the copy. The last stored record and removed label/text storage are not cleared here.
@@ -49872,7 +49892,7 @@ DisplaySCPListingRecord:
 	lsr.w #2,d2
 .draw_line_number:
 	addq.w #1,d2
-	bsr.w DrawBase10Number
+	bsr.w DrawSignedWordDecimal
 	movem.l (a7)+,d0-d3/a0-a1
     ; Screen presentation assigns X=9 for mnemonic, X=19 for operand 1 and X=24 for operand 2. Preserve those coordinates and the original descriptor operand-count tests.
 	move.w #$9,TextXCoord.l
@@ -49977,7 +49997,7 @@ DisplaySCPOperand:
 	move.w TextYCoord(pc),d1
 	bsr.w MoveCursor
 	move.w (a7)+,d2
-	bsr.w DrawBase10Number
+	bsr.w DrawSignedWordDecimal
     ; The label-valued screen operand explicitly advances the terminal line here. Preserve that call; the other operand branches do not all follow the same presentation sequence.
 	jsr AdvanceTerminalTextLine.l
 	bra.w FinishSCPDisplayedOperand
@@ -50017,7 +50037,7 @@ DisplaySCPImmediateOperand:
 	move.w TextYCoord(pc),d1
 	bsr.w MoveCursor
 	move.w (a7)+,d2
-	bsr.w DrawBase10Number
+	bsr.w DrawSignedWordDecimal
     ; Keep this NOP and its address distinct from the following restore entry. The string-operand helper jumps directly to the restore entry, while other branches reach the NOP first.
 FinishSCPDisplayedOperand:
 	nop
@@ -50039,7 +50059,7 @@ DisplaySCPStringOperand:
 	move.w TextYCoord(pc),d1
 	bsr.w MoveCursor
 	move.w (a7)+,d2
-	bsr.w DrawBase10Number
+	bsr.w DrawSignedWordDecimal
 	lea.l bufferSCPStringDisplay(pc),a0
 	movea.l (a7)+,a1
     ; Copy at most 16 bytes through the period test and append NUL, proving 17 destination BYTEs. The eighteenth inherited zero BYTE is not promoted; source bounds and scratch lifetime remain open.
@@ -50127,7 +50147,7 @@ abs_0_0003584A:
 	move.w TextYCoord(pc),d1
 	bsr.w MoveCursor
 	move.w gSCPEditorLine(pc),d2
-	bsr.w DrawBase10Number
+	bsr.w DrawSignedWordDecimal
 	jsr AdvanceTerminalTextLine.l
 	rts
 SCPEditorExit:
@@ -50149,7 +50169,7 @@ SCPEditorReadInstruction:
 	bsr.w MoveCursor
 	move.l TextXCoord.l,-(a7)
 	move.w gSCPEditorLine(pc),d2
-	bsr.w DrawBase10Number
+	bsr.w DrawSignedWordDecimal
 	move.l (a7)+,TextXCoord.l
 	addq.w #5,TextXCoord.l
 	move.w TextXCoord(pc),d0
@@ -50279,7 +50299,7 @@ fRunCommand:
 	move.w TextYCoord.l,d1
 	bsr.w MoveCursor
 	move.w (a7)+,d2
-	bsr.w DrawBase10Number
+	bsr.w DrawSignedWordDecimal
 	st.b gTextAutoNewlineEnabled.l
 	bsr.w SCPNewLine
 .wait_stop_key_release:
@@ -50466,21 +50486,22 @@ DrawCharacter:
 	movem.l (a7)+,d0-d5/a0-a4
 	rts
 	dc.b $00,$00	; opaque_data
-DrawBase10Number:
+    ; D2.W is signed input; emit sign/space and packed decimal without leading zeroes. Saves D0-D7, not address registers; converter advances A0 past five divisors. Keep finite-width arithmetic.
+DrawSignedWordDecimal:
 	movem.l d0-d7,-(a7)
-	bsr.w ConvertBase10Number
+	bsr.w ConvertSignedWordToPackedDecimal
 	clr.w gDecimalDigitsStarted.l
-	tst.w flagDecimalNegative.l
-	beq.b .positive_value
+	tst.w gDecimalConversionNegative.l
+	beq.b DrawBase10Number\.positive_value
 	move.b #$2D,d0
 	bsr.w DrawCharacter
-	bra.w .preloop
-.positive_value:
+	bra.w DrawBase10Number\.preloop
+DrawBase10Number\.positive_value:
 	move.b #$20,d0
 	bsr.w DrawCharacter
-.preloop:
+DrawBase10Number\.preloop:
 	moveq.l #7,d3
-.loop:
+DrawBase10Number\.loop:
 	rol.l #4,d2
 	move.b d2,d0
 	andi.w #15,d0
@@ -50505,86 +50526,106 @@ abs_0_00035D14:
     ; Shared leading-zero state used by screen and printer decimal output: CLR.W, TST.W and ST.B at this base. The BYTE setter changes the high byte of the two-BYTE storage; preserve mixed widths.
 gDecimalDigitsStarted:
 	dc.w $0000	; opaque_data
-ConvertBase10Number:
-	clr.w flagDecimalNegative.l
+    ; Reset the sign WORD, negate negative D2.W and pack five repeated-subtraction digits into D2.L. A0 advances ten bytes. Screen reads the sign; SCP printer only consumes packed magnitude.
+ConvertSignedWordToPackedDecimal:
+	clr.w gDecimalConversionNegative.l
 	tst.w d2
-	bpl.b .positive_value
-	move.w #$FFFF,flagDecimalNegative.l
+	bpl.b ConvertBase10Number\.positive_value
+	move.w #$FFFF,gDecimalConversionNegative.l
 	neg.w d2
-.positive_value:
-	lea.l tableDecimal_10000_1(pc),a0
+ConvertBase10Number\.positive_value:
+	lea.l wordDecimalDivisors(pc),a0
 	clr.l d3
 	move.w #$4,d4
-.next_lower_digit:
+ConvertBase10Number\.next_lower_digit:
 	clr.w d1
-.count_digit:
+ConvertBase10Number\.count_digit:
 	addq.w #1,d1
-	sub.w (a0),d2
-	bpl.b .count_digit
+	sub.w (a0),d2	; operand 1: DecimalWordDivisor_divisor at (a0)
+	bpl.b ConvertBase10Number\.count_digit
 	subq.w #1,d1
-	add.w (a0),d2
+	add.w (a0),d2	; operand 1: DecimalWordDivisor_divisor at (a0)
 	asl.l #4,d3
 	or.b d1,d3
 	lea.l $0002(a0),a0
-	dbf.w d4,.next_lower_digit
+	dbf.w d4,ConvertBase10Number\.next_lower_digit
 	move.l d3,d2
 	rts
-tableDecimal_10000_1:
-	dc.w $2710
-tableDecimal_1000_1:
-	dc.w $03E8
-	dc.w $0064
-	dc.w $000A
-	dc.w $0001
-CalcDigitsBillions:
+wordDecimalDivisors:
+	dc.w $2710	; divisor
+wordDecimalDivisorsFromThousands:
+	dc.w $03E8	; divisor
+	dc.w $0064	; divisor
+	dc.w $000A	; divisor
+	dc.w $0001	; divisor
+    ; D2.L feeds ten WORD digits, one per LONG divisor. Negative input sets only the sign high BYTE; positive input leaves it unchanged. Retain signed subtraction and minimum-LONG behavior.
+ConvertSignedLongToDecimalDigitWords:
 	moveq.l #9,d7
-	lea.l bufferDigitsBillions(pc),a0
-	lea.l tableDigitsBillions(pc),a1
+	lea.l longDecimalDigitWords(pc),a0
+	lea.l longDecimalDivisors(pc),a1
 	tst.l d2
-	bpl.b .check_next
+	bpl.b CalcDigitsBillions\.check_next
 	neg.l d2
-	st.b flagDecimalNegative.l
-.check_next:
+	st.b gDecimalConversionNegative.l
+CalcDigitsBillions\.check_next:
 	clr.w d1
-	move.l (a1)+,d0
-.loop:
+	move.l (a1)+,d0	; operand 1: DecimalLongDivisor_divisor at (a1)+
+CalcDigitsBillions\.loop:
 	addq.w #1,d1
 	sub.l d0,d2
-	bpl.b .loop
+	bpl.b CalcDigitsBillions\.loop
 	subq.w #1,d1
-	move.w d1,(a0)+
+	move.w d1,(a0)+	; operand 2: DecimalDigitWord_digit at (a0)+
 	add.l d0,d2
-	dbf.w d7,.check_next
+	dbf.w d7,CalcDigitsBillions\.check_next
 	rts
-bufferDigitsBillions:
-	dcb.w $A,$0000
-tableDigitsBillions:
-	dc.l $3B9ACA00,$05F5E100,$00989680,$000F4240
-	dc.l $000186A0,$00002710,$000003E8,$00000064
-	dc.l $0000000A,$00000001
-Draw10DigitNumber:
-	bsr.b CalcDigitsBillions
-	lea.l bufferDigitsBillions(pc),a0
-	clr.w flagBillionsDrawnOnce.l
+longDecimalDigitWords:
+	dc.w $0000	; digit
+	dc.w $0000	; digit
+	dc.w $0000	; digit
+	dc.w $0000	; digit
+	dc.w $0000	; digit
+	dc.w $0000	; digit
+	dc.w $0000	; digit
+	dc.w $0000	; digit
+	dc.w $0000	; digit
+	dc.w $0000	; digit
+longDecimalDivisors:
+	dc.l $3B9ACA00	; divisor
+	dc.l $05F5E100	; divisor
+	dc.l $00989680	; divisor
+	dc.l $000F4240	; divisor
+	dc.l $000186A0	; divisor
+	dc.l $00002710	; divisor
+	dc.l $000003E8	; divisor
+	dc.l $00000064	; divisor
+	dc.l $0000000A	; divisor
+	dc.l $00000001	; divisor
+    ; Draw ten digit WORDs with leading zero suppression and at least units output. This consumer neither reads the sign flag nor emits minus; unlike WORD display it has no full data-register save.
+DrawLongDecimalMagnitude:
+	bsr.b ConvertSignedLongToDecimalDigitWords
+	lea.l longDecimalDigitWords(pc),a0
+	clr.w gLongDecimalDigitsStarted.l
 	moveq.l #9,d3
-.loop:
-	move.w (a0)+,d0
+Draw10DigitNumber\.loop:
+	move.w (a0)+,d0	; operand 1: DecimalDigitWord_digit at (a0)+
 	addi.w #48,d0
 	tst.w d3
-	beq.b .draw
+	beq.b Draw10DigitNumber\.draw
     ; Skip leading zeroes.
-	tst.w flagBillionsDrawnOnce.l
-	bne.b .draw
+	tst.w gLongDecimalDigitsStarted.l
+	bne.b Draw10DigitNumber\.draw
 	cmp.b #$30,d0
-	beq.b .continue
-.draw:
+	beq.b Draw10DigitNumber\.continue
+Draw10DigitNumber\.draw:
 	bsr.w DrawCharacter
-	st.b flagBillionsDrawnOnce.l
-.continue:
-	dbf.w d3,.loop
+	st.b gLongDecimalDigitsStarted.l
+Draw10DigitNumber\.continue:
+	dbf.w d3,Draw10DigitNumber\.loop
 	rts
-flagBillionsDrawnOnce:
-	dc.w $0000
+    ; LONG display clears/tests this WORD and ST.B sets its high byte after the first output. Separate from the WORD/printer leading-zero state; neither cell is a digit buffer.
+gLongDecimalDigitsStarted:
+	dc.w $0000	; value
 dataFontBytes:
 	INCBIN "assets/dataFontBytes.bin"
 ; opaque_data
@@ -51515,7 +51556,7 @@ SCPDisplayValue:
 	movem.l (a7)+,d0/a0-a1
 	move.l a0,-(a7)
 	move.w $0002(a1),d2
-	bsr.w DrawBase10Number
+	bsr.w DrawSignedWordDecimal
 	movea.l (a7)+,a0
 	rts
 .immediate_word:
@@ -51527,7 +51568,7 @@ SCPDisplayValue:
 	movem.l (a7)+,d0/a0
 	move.l a0,-(a7)
 	move.w d0,d2
-	bsr.w DrawBase10Number
+	bsr.w DrawSignedWordDecimal
 	movea.l (a7)+,a0
 	rts
     ; Copy at most 16 source bytes through the period test and append NUL in existing 17-byte scratch. The inclusive base..base+320 classifier does not prove a valid string source.
@@ -52003,7 +52044,7 @@ SCPLPrintImmediateValue:
     ; Convert the D2 WORD to packed decimal, suppress leading zeros, retain the final digit and count attempted output in D4. This body does not read flagDecimalNegative or print a minus.
 PrintSCPWordDecimal:
 	clr.w gSCPPrinterAbort.l
-	bsr.w ConvertBase10Number
+	bsr.w ConvertSignedWordToPackedDecimal
 	clr.w d4
 	clr.w gDecimalDigitsStarted.l
 	moveq.l #7,d3
@@ -52495,8 +52536,9 @@ scpCanonicalVariableCells_gap_60_24:
 scpCanonicalVariableCells_gap_64_25:
 	dc.w $0000	; typed data block gap
 	dc.w $0000	; valueWord
-flagDecimalNegative:
-	dc.w $0000
+    ; WORD converter clears/sets the entire sign WORD; LONG converter only ST.B on negative input. A positive LONG conversion does not establish a current sign. Only WORD screen output tests it.
+gDecimalConversionNegative:
+	dc.w $0000	; value
     ; 100 physical 32-byte slots. Insertion copies 31 input bytes and appends NUL; slot number comes from fresh input, not line count. Loaded files need not preserve that terminator.
 scpTextLineSlots:
 	dcb.b $1F,$00	; inputBytes
@@ -54983,7 +55025,7 @@ FormatNextUserDiskTrack:
 	moveq.l #99,d1
 	jsr MoveCursor.l
 	move.w gUserDiskTrackCursor.l,d2
-	jsr DrawBase10Number.l
+	jsr DrawSignedWordDecimal.l
 	movem.l (a7)+,d0-d7/a0-a6
 	move.w gUserDiskTrackCursor(pc),d0
 	bsr.w abs_0_00046C42
