@@ -12,114 +12,121 @@
 <text x="18" y="114.50">75%</text>
 <line class="grid" x1="72" x2="1040" y1="48.00" y2="48.00"/>
 <text x="18" y="52.00">100%</text>
-<line data-point="0" data-series="layout" x1="68.00" x2="76.00" y1="282.79" y2="282.79" stroke="#14866f" stroke-width="2"><title>7ee5fd8fc10d95756a271d97aa98100db6f9739b: Minimum layout/native-classified intersection 29788 B</title></line>
-<line data-point="0" data-series="classified" x1="68.00" x2="76.00" y1="55.19" y2="55.19" stroke="#1675c7" stroke-width="2"><title>7ee5fd8fc10d95756a271d97aa98100db6f9739b: All native classified bytes (includes assets/layout) 475398 B</title></line>
-<line data-point="0" data-series="nonasset" x1="68.00" x2="76.00" y1="127.52" y2="127.52" stroke="#68798b" stroke-width="2"><title>7ee5fd8fc10d95756a271d97aa98100db6f9739b: Classified outside minimum asset band 333777 B</title></line>
-<line data-point="1" data-series="layout" x1="123.06" x2="131.06" y1="282.59" y2="282.59" stroke="#14866f" stroke-width="2"><title>584181d7a47b44ab0f7267a2e7b521e095efed55: Minimum layout/native-classified intersection 30164 B</title></line>
-<line data-point="1" data-series="classified" x1="123.06" x2="131.06" y1="55.09" y2="55.09" stroke="#1675c7" stroke-width="2"><title>584181d7a47b44ab0f7267a2e7b521e095efed55: All native classified bytes (includes assets/layout) 475582 B</title></line>
-<line data-point="1" data-series="nonasset" x1="123.06" x2="131.06" y1="127.52" y2="127.52" stroke="#68798b" stroke-width="2"><title>584181d7a47b44ab0f7267a2e7b521e095efed55: Classified outside minimum asset band 333777 B</title></line>
-<line data-point="2" data-series="layout" x1="233.75" x2="241.75" y1="282.54" y2="282.54" stroke="#14866f" stroke-width="2"><title>2937da49dbb03ec27e1824fd3584bfa7eaef6400: Minimum layout/native-classified intersection 30260 B</title></line>
-<line data-point="2" data-series="classified" x1="233.75" x2="241.75" y1="55.09" y2="55.09" stroke="#1675c7" stroke-width="2"><title>2937da49dbb03ec27e1824fd3584bfa7eaef6400: All native classified bytes (includes assets/layout) 475582 B</title></line>
-<line data-point="2" data-series="nonasset" x1="233.75" x2="241.75" y1="127.52" y2="127.52" stroke="#68798b" stroke-width="2"><title>2937da49dbb03ec27e1824fd3584bfa7eaef6400: Classified outside minimum asset band 333777 B</title></line>
-<polygon data-band="layout" data-from="2" data-to="3" points="237.75,298.00 295.44,298.00 295.44,282.43 237.75,282.54" fill="#14866f" fill-opacity=".16"/>
-<polygon data-band="other-recognized" data-from="2" data-to="3" points="237.75,282.54 295.44,282.43 295.44,127.52 237.75,127.52" fill="#1675c7" fill-opacity=".16"/>
-<polygon data-band="assets" data-from="2" data-to="3" points="237.75,127.52 295.44,127.52 295.44,55.05 237.75,55.09" fill="#888888" fill-opacity=".16"/>
-<polygon data-band="unknown" data-from="2" data-to="3" points="237.75,55.09 295.44,55.05 295.44,48.00 237.75,48.00" fill="#999999" fill-opacity=".16"/>
-<path data-series="layout" data-from="2" data-to="3" d="M237.75,282.54L295.44,282.43" stroke="#14866f" stroke-width="2" fill="none"><title>Minimum layout/native-classified intersection: 30260 to 30484 B</title></path>
-<path data-series="classified" data-from="2" data-to="3" d="M237.75,55.09L295.44,55.05" stroke="#1675c7" stroke-width="2" fill="none"><title>All native classified bytes (includes assets/layout): 475582 to 475662 B</title></path>
-<path data-series="nonasset" data-from="2" data-to="3" d="M237.75,127.52L295.44,127.52" stroke="#68798b" stroke-width="2" fill="none"><title>Classified outside minimum asset band: 333777 to 333777 B</title></path>
-<line data-point="4" data-series="layout" x1="345.27" x2="353.27" y1="281.51" y2="281.51" stroke="#14866f" stroke-width="2"><title>1525487172dda10bde7ecad9abcc6b1854084677: Minimum layout/native-classified intersection 32276 B</title></line>
-<line data-point="4" data-series="classified" x1="345.27" x2="353.27" y1="54.60" y2="54.60" stroke="#1675c7" stroke-width="2"><title>1525487172dda10bde7ecad9abcc6b1854084677: All native classified bytes (includes assets/layout) 476558 B</title></line>
-<line data-point="4" data-series="nonasset" x1="345.27" x2="353.27" y1="127.52" y2="127.52" stroke="#68798b" stroke-width="2"><title>1525487172dda10bde7ecad9abcc6b1854084677: Classified outside minimum asset band 333777 B</title></line>
-<polygon data-band="layout" data-from="4" data-to="5" points="349.27,298.00 396.56,298.00 396.56,280.97 349.27,281.51" fill="#14866f" fill-opacity=".16"/>
-<polygon data-band="other-recognized" data-from="4" data-to="5" points="349.27,281.51 396.56,280.97 396.56,127.52 349.27,127.52" fill="#1675c7" fill-opacity=".16"/>
-<polygon data-band="assets" data-from="4" data-to="5" points="349.27,127.52 396.56,127.52 396.56,54.33 349.27,54.60" fill="#888888" fill-opacity=".16"/>
-<polygon data-band="unknown" data-from="4" data-to="5" points="349.27,54.60 396.56,54.33 396.56,48.00 349.27,48.00" fill="#999999" fill-opacity=".16"/>
-<path data-series="layout" data-from="4" data-to="5" d="M349.27,281.51L396.56,280.97" stroke="#14866f" stroke-width="2" fill="none"><title>Minimum layout/native-classified intersection: 32276 to 33336 B</title></path>
-<path data-series="classified" data-from="4" data-to="5" d="M349.27,54.60L396.56,54.33" stroke="#1675c7" stroke-width="2" fill="none"><title>All native classified bytes (includes assets/layout): 476558 to 477088 B</title></path>
-<path data-series="nonasset" data-from="4" data-to="5" d="M349.27,127.52L396.56,127.52" stroke="#68798b" stroke-width="2" fill="none"><title>Classified outside minimum asset band: 333777 to 333777 B</title></path>
-<polygon data-band="layout" data-from="5" data-to="6" points="396.56,298.00 436.55,298.00 436.55,279.72 396.56,280.97" fill="#14866f" fill-opacity=".16"/>
-<polygon data-band="other-recognized" data-from="5" data-to="6" points="396.56,280.97 436.55,279.72 436.55,127.52 396.56,127.52" fill="#1675c7" fill-opacity=".16"/>
-<polygon data-band="assets" data-from="5" data-to="6" points="396.56,127.52 436.55,127.52 436.55,53.36 396.56,54.33" fill="#888888" fill-opacity=".16"/>
-<polygon data-band="unknown" data-from="5" data-to="6" points="396.56,54.33 436.55,53.36 436.55,48.00 396.56,48.00" fill="#999999" fill-opacity=".16"/>
-<path data-series="layout" data-from="5" data-to="6" d="M396.56,280.97L436.55,279.72" stroke="#14866f" stroke-width="2" fill="none"><title>Minimum layout/native-classified intersection: 33336 to 35784 B</title></path>
-<path data-series="classified" data-from="5" data-to="6" d="M396.56,54.33L436.55,53.36" stroke="#1675c7" stroke-width="2" fill="none"><title>All native classified bytes (includes assets/layout): 477088 to 478968 B</title></path>
-<path data-series="nonasset" data-from="5" data-to="6" d="M396.56,127.52L436.55,127.52" stroke="#68798b" stroke-width="2" fill="none"><title>Classified outside minimum asset band: 333777 to 333777 B</title></path>
-<line data-point="7" data-series="layout" x1="522.23" x2="530.23" y1="273.99" y2="273.99" stroke="#14866f" stroke-width="2"><title>6e35d27426edf24ee88235196b6ba3c9f61a2292: Minimum layout/native-classified intersection 47013 B</title></line>
-<line data-point="7" data-series="classified" x1="522.23" x2="530.23" y1="50.50" y2="50.50" stroke="#1675c7" stroke-width="2"><title>6e35d27426edf24ee88235196b6ba3c9f61a2292: All native classified bytes (includes assets/layout) 484581 B</title></line>
-<line data-point="7" data-series="nonasset" x1="522.23" x2="530.23" y1="127.52" y2="127.52" stroke="#68798b" stroke-width="2"><title>6e35d27426edf24ee88235196b6ba3c9f61a2292: Classified outside minimum asset band 333777 B</title></line>
-<line data-point="8" data-series="layout" x1="585.71" x2="593.71" y1="273.72" y2="273.72" stroke="#14866f" stroke-width="2"><title>1b348fa6d859968272441e5100b299fafb7f86f6: Minimum layout/native-classified intersection 47531 B</title></line>
-<line data-point="8" data-series="classified" x1="585.71" x2="593.71" y1="50.32" y2="50.32" stroke="#1675c7" stroke-width="2"><title>1b348fa6d859968272441e5100b299fafb7f86f6: All native classified bytes (includes assets/layout) 484923 B</title></line>
-<line data-point="8" data-series="nonasset" x1="585.71" x2="593.71" y1="127.52" y2="127.52" stroke="#68798b" stroke-width="2"><title>1b348fa6d859968272441e5100b299fafb7f86f6: Classified outside minimum asset band 333777 B</title></line>
-<polygon data-band="layout" data-from="8" data-to="9" points="589.71,298.00 648.27,298.00 648.27,273.72 589.71,273.72" fill="#14866f" fill-opacity=".16"/>
-<polygon data-band="other-recognized" data-from="8" data-to="9" points="589.71,273.72 648.27,273.72 648.27,127.52 589.71,127.52" fill="#1675c7" fill-opacity=".16"/>
-<polygon data-band="assets" data-from="8" data-to="9" points="589.71,127.52 648.27,127.52 648.27,50.32 589.71,50.32" fill="#888888" fill-opacity=".16"/>
-<polygon data-band="unknown" data-from="8" data-to="9" points="589.71,50.32 648.27,50.32 648.27,48.00 589.71,48.00" fill="#999999" fill-opacity=".16"/>
-<path data-series="layout" data-from="8" data-to="9" d="M589.71,273.72L648.27,273.72" stroke="#14866f" stroke-width="2" fill="none"><title>Minimum layout/native-classified intersection: 47531 to 47531 B</title></path>
-<path data-series="classified" data-from="8" data-to="9" d="M589.71,50.32L648.27,50.32" stroke="#1675c7" stroke-width="2" fill="none"><title>All native classified bytes (includes assets/layout): 484923 to 484923 B</title></path>
-<path data-series="nonasset" data-from="8" data-to="9" d="M589.71,127.52L648.27,127.52" stroke="#68798b" stroke-width="2" fill="none"><title>Classified outside minimum asset band: 333777 to 333777 B</title></path>
-<polygon data-band="layout" data-from="9" data-to="10" points="648.27,298.00 716.81,298.00 716.81,273.36 648.27,273.72" fill="#14866f" fill-opacity=".16"/>
-<polygon data-band="other-recognized" data-from="9" data-to="10" points="648.27,273.72 716.81,273.36 716.81,127.52 648.27,127.52" fill="#1675c7" fill-opacity=".16"/>
-<polygon data-band="assets" data-from="9" data-to="10" points="648.27,127.52 716.81,127.52 716.81,50.18 648.27,50.32" fill="#888888" fill-opacity=".16"/>
-<polygon data-band="unknown" data-from="9" data-to="10" points="648.27,50.32 716.81,50.18 716.81,48.00 648.27,48.00" fill="#999999" fill-opacity=".16"/>
-<path data-series="layout" data-from="9" data-to="10" d="M648.27,273.72L716.81,273.36" stroke="#14866f" stroke-width="2" fill="none"><title>Minimum layout/native-classified intersection: 47531 to 48247 B</title></path>
-<path data-series="classified" data-from="9" data-to="10" d="M648.27,50.32L716.81,50.18" stroke="#1675c7" stroke-width="2" fill="none"><title>All native classified bytes (includes assets/layout): 484923 to 485199 B</title></path>
-<path data-series="nonasset" data-from="9" data-to="10" d="M648.27,127.52L716.81,127.52" stroke="#68798b" stroke-width="2" fill="none"><title>Classified outside minimum asset band: 333777 to 333777 B</title></path>
-<polygon data-band="layout" data-from="10" data-to="11" points="716.81,298.00 753.57,298.00 753.57,273.28 716.81,273.36" fill="#14866f" fill-opacity=".16"/>
-<polygon data-band="other-recognized" data-from="10" data-to="11" points="716.81,273.36 753.57,273.28 753.57,127.52 716.81,127.52" fill="#1675c7" fill-opacity=".16"/>
-<polygon data-band="assets" data-from="10" data-to="11" points="716.81,127.52 753.57,127.52 753.57,50.15 716.81,50.18" fill="#888888" fill-opacity=".16"/>
-<polygon data-band="unknown" data-from="10" data-to="11" points="716.81,50.18 753.57,50.15 753.57,48.00 716.81,48.00" fill="#999999" fill-opacity=".16"/>
-<path data-series="layout" data-from="10" data-to="11" d="M716.81,273.36L753.57,273.28" stroke="#14866f" stroke-width="2" fill="none"><title>Minimum layout/native-classified intersection: 48247 to 48405 B</title></path>
-<path data-series="classified" data-from="10" data-to="11" d="M716.81,50.18L753.57,50.15" stroke="#1675c7" stroke-width="2" fill="none"><title>All native classified bytes (includes assets/layout): 485199 to 485261 B</title></path>
-<path data-series="nonasset" data-from="10" data-to="11" d="M716.81,127.52L753.57,127.52" stroke="#68798b" stroke-width="2" fill="none"><title>Classified outside minimum asset band: 333777 to 333777 B</title></path>
-<polygon data-band="layout" data-from="11" data-to="12" points="753.57,298.00 806.71,298.00 806.71,272.80 753.57,273.28" fill="#14866f" fill-opacity=".16"/>
-<polygon data-band="other-recognized" data-from="11" data-to="12" points="753.57,273.28 806.71,272.80 806.71,127.52 753.57,127.52" fill="#1675c7" fill-opacity=".16"/>
-<polygon data-band="assets" data-from="11" data-to="12" points="753.57,127.52 806.71,127.52 806.71,50.12 753.57,50.15" fill="#888888" fill-opacity=".16"/>
-<polygon data-band="unknown" data-from="11" data-to="12" points="753.57,50.15 806.71,50.12 806.71,48.00 753.57,48.00" fill="#999999" fill-opacity=".16"/>
-<path data-series="layout" data-from="11" data-to="12" d="M753.57,273.28L806.71,272.80" stroke="#14866f" stroke-width="2" fill="none"><title>Minimum layout/native-classified intersection: 48405 to 49343 B</title></path>
-<path data-series="classified" data-from="11" data-to="12" d="M753.57,50.15L806.71,50.12" stroke="#1675c7" stroke-width="2" fill="none"><title>All native classified bytes (includes assets/layout): 485261 to 485323 B</title></path>
-<path data-series="nonasset" data-from="11" data-to="12" d="M753.57,127.52L806.71,127.52" stroke="#68798b" stroke-width="2" fill="none"><title>Classified outside minimum asset band: 333777 to 333777 B</title></path>
-<polygon data-band="layout" data-from="12" data-to="13" points="806.71,298.00 858.18,298.00 858.18,272.34 806.71,272.80" fill="#14866f" fill-opacity=".16"/>
-<polygon data-band="other-recognized" data-from="12" data-to="13" points="806.71,272.80 858.18,272.34 858.18,127.52 806.71,127.52" fill="#1675c7" fill-opacity=".16"/>
-<polygon data-band="assets" data-from="12" data-to="13" points="806.71,127.52 858.18,127.52 858.18,49.89 806.71,50.12" fill="#888888" fill-opacity=".16"/>
-<polygon data-band="unknown" data-from="12" data-to="13" points="806.71,50.12 858.18,49.89 858.18,48.00 806.71,48.00" fill="#999999" fill-opacity=".16"/>
-<path data-series="layout" data-from="12" data-to="13" d="M806.71,272.80L858.18,272.34" stroke="#14866f" stroke-width="2" fill="none"><title>Minimum layout/native-classified intersection: 49343 to 50242 B</title></path>
-<path data-series="classified" data-from="12" data-to="13" d="M806.71,50.12L858.18,49.89" stroke="#1675c7" stroke-width="2" fill="none"><title>All native classified bytes (includes assets/layout): 485323 to 485770 B</title></path>
-<path data-series="nonasset" data-from="12" data-to="13" d="M806.71,127.52L858.18,127.52" stroke="#68798b" stroke-width="2" fill="none"><title>Classified outside minimum asset band: 333777 to 333777 B</title></path>
-<polygon data-band="layout" data-from="13" data-to="14" points="858.18,298.00 911.43,298.00 911.43,272.23 858.18,272.34" fill="#14866f" fill-opacity=".16"/>
-<polygon data-band="other-recognized" data-from="13" data-to="14" points="858.18,272.34 911.43,272.23 911.43,127.52 858.18,127.52" fill="#1675c7" fill-opacity=".16"/>
-<polygon data-band="assets" data-from="13" data-to="14" points="858.18,127.52 911.43,127.52 911.43,49.84 858.18,49.89" fill="#888888" fill-opacity=".16"/>
-<polygon data-band="unknown" data-from="13" data-to="14" points="858.18,49.89 911.43,49.84 911.43,48.00 858.18,48.00" fill="#999999" fill-opacity=".16"/>
-<path data-series="layout" data-from="13" data-to="14" d="M858.18,272.34L911.43,272.23" stroke="#14866f" stroke-width="2" fill="none"><title>Minimum layout/native-classified intersection: 50242 to 50448 B</title></path>
-<path data-series="classified" data-from="13" data-to="14" d="M858.18,49.89L911.43,49.84" stroke="#1675c7" stroke-width="2" fill="none"><title>All native classified bytes (includes assets/layout): 485770 to 485872 B</title></path>
-<path data-series="nonasset" data-from="13" data-to="14" d="M858.18,127.52L911.43,127.52" stroke="#68798b" stroke-width="2" fill="none"><title>Classified outside minimum asset band: 333777 to 333777 B</title></path>
-<polygon data-band="layout" data-from="14" data-to="15" points="911.43,298.00 975.47,298.00 975.47,272.03 911.43,272.23" fill="#14866f" fill-opacity=".16"/>
-<polygon data-band="other-recognized" data-from="14" data-to="15" points="911.43,272.23 975.47,272.03 975.47,127.52 911.43,127.52" fill="#1675c7" fill-opacity=".16"/>
-<polygon data-band="assets" data-from="14" data-to="15" points="911.43,127.52 975.47,127.52 975.47,49.84 911.43,49.84" fill="#888888" fill-opacity=".16"/>
-<polygon data-band="unknown" data-from="14" data-to="15" points="911.43,49.84 975.47,49.84 975.47,48.00 911.43,48.00" fill="#999999" fill-opacity=".16"/>
-<path data-series="layout" data-from="14" data-to="15" d="M911.43,272.23L975.47,272.03" stroke="#14866f" stroke-width="2" fill="none"><title>Minimum layout/native-classified intersection: 50448 to 50846 B</title></path>
-<path data-series="classified" data-from="14" data-to="15" d="M911.43,49.84L975.47,49.84" stroke="#1675c7" stroke-width="2" fill="none"><title>All native classified bytes (includes assets/layout): 485872 to 485872 B</title></path>
-<path data-series="nonasset" data-from="14" data-to="15" d="M911.43,127.52L975.47,127.52" stroke="#68798b" stroke-width="2" fill="none"><title>Classified outside minimum asset band: 333777 to 333777 B</title></path>
-<polygon data-band="layout" data-from="15" data-to="16" points="975.47,298.00 1040.00,298.00 1040.00,272.00 975.47,272.03" fill="#14866f" fill-opacity=".16"/>
-<polygon data-band="other-recognized" data-from="15" data-to="16" points="975.47,272.03 1040.00,272.00 1040.00,127.52 975.47,127.52" fill="#1675c7" fill-opacity=".16"/>
-<polygon data-band="assets" data-from="15" data-to="16" points="975.47,127.52 1040.00,127.52 1040.00,49.83 975.47,49.84" fill="#888888" fill-opacity=".16"/>
-<polygon data-band="unknown" data-from="15" data-to="16" points="975.47,49.84 1040.00,49.83 1040.00,48.00 975.47,48.00" fill="#999999" fill-opacity=".16"/>
-<path data-series="layout" data-from="15" data-to="16" d="M975.47,272.03L1040.00,272.00" stroke="#14866f" stroke-width="2" fill="none"><title>Minimum layout/native-classified intersection: 50846 to 50910 B</title></path>
-<path data-series="classified" data-from="15" data-to="16" d="M975.47,49.84L1040.00,49.83" stroke="#1675c7" stroke-width="2" fill="none"><title>All native classified bytes (includes assets/layout): 485872 to 485890 B</title></path>
-<path data-series="nonasset" data-from="15" data-to="16" d="M975.47,127.52L1040.00,127.52" stroke="#68798b" stroke-width="2" fill="none"><title>Classified outside minimum asset band: 333777 to 333777 B</title></path>
+<line data-point="0" data-series="layout" x1="68.00" x2="76.00" y1="275.60" y2="275.60" stroke="#14866f" stroke-width="2"><title>7ee5fd8fc10d95756a271d97aa98100db6f9739b: Supported layout spans 43862 B</title></line>
+<line data-point="0" data-series="classified" x1="68.00" x2="76.00" y1="55.19" y2="55.19" stroke="#1675c7" stroke-width="2"><title>7ee5fd8fc10d95756a271d97aa98100db6f9739b: All map-classified bytes (includes assets/layout) 475398 B</title></line>
+<line data-point="0" data-series="nonasset" x1="68.00" x2="76.00" y1="134.71" y2="134.71" stroke="#68798b" stroke-width="2"><title>7ee5fd8fc10d95756a271d97aa98100db6f9739b: Classified excluding intentional assets 319703 B</title></line>
+<line data-point="1" data-series="layout" x1="120.10" x2="128.10" y1="275.50" y2="275.50" stroke="#14866f" stroke-width="2"><title>584181d7a47b44ab0f7267a2e7b521e095efed55: Supported layout spans 44054 B</title></line>
+<line data-point="1" data-series="classified" x1="120.10" x2="128.10" y1="55.09" y2="55.09" stroke="#1675c7" stroke-width="2"><title>584181d7a47b44ab0f7267a2e7b521e095efed55: All map-classified bytes (includes assets/layout) 475582 B</title></line>
+<line data-point="1" data-series="nonasset" x1="120.10" x2="128.10" y1="134.62" y2="134.62" stroke="#68798b" stroke-width="2"><title>584181d7a47b44ab0f7267a2e7b521e095efed55: Classified excluding intentional assets 319887 B</title></line>
+<line data-point="2" data-series="layout" x1="224.84" x2="232.84" y1="275.45" y2="275.45" stroke="#14866f" stroke-width="2"><title>2937da49dbb03ec27e1824fd3584bfa7eaef6400: Supported layout spans 44150 B</title></line>
+<line data-point="2" data-series="classified" x1="224.84" x2="232.84" y1="55.09" y2="55.09" stroke="#1675c7" stroke-width="2"><title>2937da49dbb03ec27e1824fd3584bfa7eaef6400: All map-classified bytes (includes assets/layout) 475582 B</title></line>
+<line data-point="2" data-series="nonasset" x1="224.84" x2="232.84" y1="134.62" y2="134.62" stroke="#68798b" stroke-width="2"><title>2937da49dbb03ec27e1824fd3584bfa7eaef6400: Classified excluding intentional assets 319887 B</title></line>
+<polygon data-band="layout" data-from="2" data-to="3" points="228.84,298.00 283.43,298.00 283.43,275.38 228.84,275.45" fill="#14866f" fill-opacity=".16"/>
+<polygon data-band="other-recognized" data-from="2" data-to="3" points="228.84,275.45 283.43,275.38 283.43,134.58 228.84,134.62" fill="#1675c7" fill-opacity=".16"/>
+<polygon data-band="assets" data-from="2" data-to="3" points="228.84,134.62 283.43,134.58 283.43,55.05 228.84,55.09" fill="#888888" fill-opacity=".16"/>
+<polygon data-band="unknown" data-from="2" data-to="3" points="228.84,55.09 283.43,55.05 283.43,48.00 228.84,48.00" fill="#999999" fill-opacity=".16"/>
+<path data-series="layout" data-from="2" data-to="3" d="M228.84,275.45L283.43,275.38" stroke="#14866f" stroke-width="2" fill="none"><title>Supported layout spans: 44150 to 44294 B</title></path>
+<path data-series="classified" data-from="2" data-to="3" d="M228.84,55.09L283.43,55.05" stroke="#1675c7" stroke-width="2" fill="none"><title>All map-classified bytes (includes assets/layout): 475582 to 475662 B</title></path>
+<path data-series="nonasset" data-from="2" data-to="3" d="M228.84,134.62L283.43,134.58" stroke="#68798b" stroke-width="2" fill="none"><title>Classified excluding intentional assets: 319887 to 319967 B</title></path>
+<line data-point="4" data-series="layout" x1="330.37" x2="338.37" y1="274.92" y2="274.92" stroke="#14866f" stroke-width="2"><title>1525487172dda10bde7ecad9abcc6b1854084677: Supported layout spans 45190 B</title></line>
+<line data-point="4" data-series="classified" x1="330.37" x2="338.37" y1="54.60" y2="54.60" stroke="#1675c7" stroke-width="2"><title>1525487172dda10bde7ecad9abcc6b1854084677: All map-classified bytes (includes assets/layout) 476558 B</title></line>
+<line data-point="4" data-series="nonasset" x1="330.37" x2="338.37" y1="134.12" y2="134.12" stroke="#68798b" stroke-width="2"><title>1525487172dda10bde7ecad9abcc6b1854084677: Classified excluding intentional assets 320863 B</title></line>
+<polygon data-band="layout" data-from="4" data-to="5" points="334.37,298.00 379.12,298.00 379.12,274.65 334.37,274.92" fill="#14866f" fill-opacity=".16"/>
+<polygon data-band="other-recognized" data-from="4" data-to="5" points="334.37,274.92 379.12,274.65 379.12,133.85 334.37,134.12" fill="#1675c7" fill-opacity=".16"/>
+<polygon data-band="assets" data-from="4" data-to="5" points="334.37,134.12 379.12,133.85 379.12,54.33 334.37,54.60" fill="#888888" fill-opacity=".16"/>
+<polygon data-band="unknown" data-from="4" data-to="5" points="334.37,54.60 379.12,54.33 379.12,48.00 334.37,48.00" fill="#999999" fill-opacity=".16"/>
+<path data-series="layout" data-from="4" data-to="5" d="M334.37,274.92L379.12,274.65" stroke="#14866f" stroke-width="2" fill="none"><title>Supported layout spans: 45190 to 45720 B</title></path>
+<path data-series="classified" data-from="4" data-to="5" d="M334.37,54.60L379.12,54.33" stroke="#1675c7" stroke-width="2" fill="none"><title>All map-classified bytes (includes assets/layout): 476558 to 477088 B</title></path>
+<path data-series="nonasset" data-from="4" data-to="5" d="M334.37,134.12L379.12,133.85" stroke="#68798b" stroke-width="2" fill="none"><title>Classified excluding intentional assets: 320863 to 321393 B</title></path>
+<polygon data-band="layout" data-from="5" data-to="6" points="379.12,298.00 416.95,298.00 416.95,274.36 379.12,274.65" fill="#14866f" fill-opacity=".16"/>
+<polygon data-band="other-recognized" data-from="5" data-to="6" points="379.12,274.65 416.95,274.36 416.95,132.89 379.12,133.85" fill="#1675c7" fill-opacity=".16"/>
+<polygon data-band="assets" data-from="5" data-to="6" points="379.12,133.85 416.95,132.89 416.95,53.36 379.12,54.33" fill="#888888" fill-opacity=".16"/>
+<polygon data-band="unknown" data-from="5" data-to="6" points="379.12,54.33 416.95,53.36 416.95,48.00 379.12,48.00" fill="#999999" fill-opacity=".16"/>
+<path data-series="layout" data-from="5" data-to="6" d="M379.12,274.65L416.95,274.36" stroke="#14866f" stroke-width="2" fill="none"><title>Supported layout spans: 45720 to 46288 B</title></path>
+<path data-series="classified" data-from="5" data-to="6" d="M379.12,54.33L416.95,53.36" stroke="#1675c7" stroke-width="2" fill="none"><title>All map-classified bytes (includes assets/layout): 477088 to 478968 B</title></path>
+<path data-series="nonasset" data-from="5" data-to="6" d="M379.12,133.85L416.95,132.89" stroke="#68798b" stroke-width="2" fill="none"><title>Classified excluding intentional assets: 321393 to 323273 B</title></path>
+<line data-point="7" data-series="layout" x1="497.82" x2="505.82" y1="271.49" y2="271.49" stroke="#14866f" stroke-width="2"><title>6e35d27426edf24ee88235196b6ba3c9f61a2292: Supported layout spans 51904 B</title></line>
+<line data-point="7" data-series="classified" x1="497.82" x2="505.82" y1="50.50" y2="50.50" stroke="#1675c7" stroke-width="2"><title>6e35d27426edf24ee88235196b6ba3c9f61a2292: All map-classified bytes (includes assets/layout) 484581 B</title></line>
+<line data-point="7" data-series="nonasset" x1="497.82" x2="505.82" y1="130.02" y2="130.02" stroke="#68798b" stroke-width="2"><title>6e35d27426edf24ee88235196b6ba3c9f61a2292: Classified excluding intentional assets 328886 B</title></line>
+<line data-point="8" data-series="layout" x1="557.88" x2="565.88" y1="271.40" y2="271.40" stroke="#14866f" stroke-width="2"><title>1b348fa6d859968272441e5100b299fafb7f86f6: Supported layout spans 52080 B</title></line>
+<line data-point="8" data-series="classified" x1="557.88" x2="565.88" y1="50.32" y2="50.32" stroke="#1675c7" stroke-width="2"><title>1b348fa6d859968272441e5100b299fafb7f86f6: All map-classified bytes (includes assets/layout) 484923 B</title></line>
+<line data-point="8" data-series="nonasset" x1="557.88" x2="565.88" y1="129.85" y2="129.85" stroke="#68798b" stroke-width="2"><title>1b348fa6d859968272441e5100b299fafb7f86f6: Classified excluding intentional assets 329228 B</title></line>
+<polygon data-band="layout" data-from="8" data-to="9" points="561.88,298.00 617.30,298.00 617.30,271.40 561.88,271.40" fill="#14866f" fill-opacity=".16"/>
+<polygon data-band="other-recognized" data-from="8" data-to="9" points="561.88,271.40 617.30,271.40 617.30,129.85 561.88,129.85" fill="#1675c7" fill-opacity=".16"/>
+<polygon data-band="assets" data-from="8" data-to="9" points="561.88,129.85 617.30,129.85 617.30,50.32 561.88,50.32" fill="#888888" fill-opacity=".16"/>
+<polygon data-band="unknown" data-from="8" data-to="9" points="561.88,50.32 617.30,50.32 617.30,48.00 561.88,48.00" fill="#999999" fill-opacity=".16"/>
+<path data-series="layout" data-from="8" data-to="9" d="M561.88,271.40L617.30,271.40" stroke="#14866f" stroke-width="2" fill="none"><title>Supported layout spans: 52080 to 52080 B</title></path>
+<path data-series="classified" data-from="8" data-to="9" d="M561.88,50.32L617.30,50.32" stroke="#1675c7" stroke-width="2" fill="none"><title>All map-classified bytes (includes assets/layout): 484923 to 484923 B</title></path>
+<path data-series="nonasset" data-from="8" data-to="9" d="M561.88,129.85L617.30,129.85" stroke="#68798b" stroke-width="2" fill="none"><title>Classified excluding intentional assets: 329228 to 329228 B</title></path>
+<polygon data-band="layout" data-from="9" data-to="10" points="617.30,298.00 682.15,298.00 682.15,271.18 617.30,271.40" fill="#14866f" fill-opacity=".16"/>
+<polygon data-band="other-recognized" data-from="9" data-to="10" points="617.30,271.40 682.15,271.18 682.15,129.70 617.30,129.85" fill="#1675c7" fill-opacity=".16"/>
+<polygon data-band="assets" data-from="9" data-to="10" points="617.30,129.85 682.15,129.70 682.15,50.18 617.30,50.32" fill="#888888" fill-opacity=".16"/>
+<polygon data-band="unknown" data-from="9" data-to="10" points="617.30,50.32 682.15,50.18 682.15,48.00 617.30,48.00" fill="#999999" fill-opacity=".16"/>
+<path data-series="layout" data-from="9" data-to="10" d="M617.30,271.40L682.15,271.18" stroke="#14866f" stroke-width="2" fill="none"><title>Supported layout spans: 52080 to 52520 B</title></path>
+<path data-series="classified" data-from="9" data-to="10" d="M617.30,50.32L682.15,50.18" stroke="#1675c7" stroke-width="2" fill="none"><title>All map-classified bytes (includes assets/layout): 484923 to 485199 B</title></path>
+<path data-series="nonasset" data-from="9" data-to="10" d="M617.30,129.85L682.15,129.70" stroke="#68798b" stroke-width="2" fill="none"><title>Classified excluding intentional assets: 329228 to 329504 B</title></path>
+<polygon data-band="layout" data-from="10" data-to="11" points="682.15,298.00 716.94,298.00 716.94,271.13 682.15,271.18" fill="#14866f" fill-opacity=".16"/>
+<polygon data-band="other-recognized" data-from="10" data-to="11" points="682.15,271.18 716.94,271.13 716.94,129.67 682.15,129.70" fill="#1675c7" fill-opacity=".16"/>
+<polygon data-band="assets" data-from="10" data-to="11" points="682.15,129.70 716.94,129.67 716.94,50.15 682.15,50.18" fill="#888888" fill-opacity=".16"/>
+<polygon data-band="unknown" data-from="10" data-to="11" points="682.15,50.18 716.94,50.15 716.94,48.00 682.15,48.00" fill="#999999" fill-opacity=".16"/>
+<path data-series="layout" data-from="10" data-to="11" d="M682.15,271.18L716.94,271.13" stroke="#14866f" stroke-width="2" fill="none"><title>Supported layout spans: 52520 to 52616 B</title></path>
+<path data-series="classified" data-from="10" data-to="11" d="M682.15,50.18L716.94,50.15" stroke="#1675c7" stroke-width="2" fill="none"><title>All map-classified bytes (includes assets/layout): 485199 to 485261 B</title></path>
+<path data-series="nonasset" data-from="10" data-to="11" d="M682.15,129.70L716.94,129.67" stroke="#68798b" stroke-width="2" fill="none"><title>Classified excluding intentional assets: 329504 to 329566 B</title></path>
+<polygon data-band="layout" data-from="11" data-to="12" points="716.94,298.00 767.22,298.00 767.22,270.68 716.94,271.13" fill="#14866f" fill-opacity=".16"/>
+<polygon data-band="other-recognized" data-from="11" data-to="12" points="716.94,271.13 767.22,270.68 767.22,129.64 716.94,129.67" fill="#1675c7" fill-opacity=".16"/>
+<polygon data-band="assets" data-from="11" data-to="12" points="716.94,129.67 767.22,129.64 767.22,50.12 716.94,50.15" fill="#888888" fill-opacity=".16"/>
+<polygon data-band="unknown" data-from="11" data-to="12" points="716.94,50.15 767.22,50.12 767.22,48.00 716.94,48.00" fill="#999999" fill-opacity=".16"/>
+<path data-series="layout" data-from="11" data-to="12" d="M716.94,271.13L767.22,270.68" stroke="#14866f" stroke-width="2" fill="none"><title>Supported layout spans: 52616 to 53492 B</title></path>
+<path data-series="classified" data-from="11" data-to="12" d="M716.94,50.15L767.22,50.12" stroke="#1675c7" stroke-width="2" fill="none"><title>All map-classified bytes (includes assets/layout): 485261 to 485323 B</title></path>
+<path data-series="nonasset" data-from="11" data-to="12" d="M716.94,129.67L767.22,129.64" stroke="#68798b" stroke-width="2" fill="none"><title>Classified excluding intentional assets: 329566 to 329628 B</title></path>
+<polygon data-band="layout" data-from="12" data-to="13" points="767.22,298.00 815.92,298.00 815.92,270.45 767.22,270.68" fill="#14866f" fill-opacity=".16"/>
+<polygon data-band="other-recognized" data-from="12" data-to="13" points="767.22,270.68 815.92,270.45 815.92,129.41 767.22,129.64" fill="#1675c7" fill-opacity=".16"/>
+<polygon data-band="assets" data-from="12" data-to="13" points="767.22,129.64 815.92,129.41 815.92,49.89 767.22,50.12" fill="#888888" fill-opacity=".16"/>
+<polygon data-band="unknown" data-from="12" data-to="13" points="767.22,50.12 815.92,49.89 815.92,48.00 767.22,48.00" fill="#999999" fill-opacity=".16"/>
+<path data-series="layout" data-from="12" data-to="13" d="M767.22,270.68L815.92,270.45" stroke="#14866f" stroke-width="2" fill="none"><title>Supported layout spans: 53492 to 53944 B</title></path>
+<path data-series="classified" data-from="12" data-to="13" d="M767.22,50.12L815.92,49.89" stroke="#1675c7" stroke-width="2" fill="none"><title>All map-classified bytes (includes assets/layout): 485323 to 485770 B</title></path>
+<path data-series="nonasset" data-from="12" data-to="13" d="M767.22,129.64L815.92,129.41" stroke="#68798b" stroke-width="2" fill="none"><title>Classified excluding intentional assets: 329628 to 330075 B</title></path>
+<polygon data-band="layout" data-from="13" data-to="14" points="815.92,298.00 866.32,298.00 866.32,270.39 815.92,270.45" fill="#14866f" fill-opacity=".16"/>
+<polygon data-band="other-recognized" data-from="13" data-to="14" points="815.92,270.45 866.32,270.39 866.32,129.36 815.92,129.41" fill="#1675c7" fill-opacity=".16"/>
+<polygon data-band="assets" data-from="13" data-to="14" points="815.92,129.41 866.32,129.36 866.32,49.84 815.92,49.89" fill="#888888" fill-opacity=".16"/>
+<polygon data-band="unknown" data-from="13" data-to="14" points="815.92,49.89 866.32,49.84 866.32,48.00 815.92,48.00" fill="#999999" fill-opacity=".16"/>
+<path data-series="layout" data-from="13" data-to="14" d="M815.92,270.45L866.32,270.39" stroke="#14866f" stroke-width="2" fill="none"><title>Supported layout spans: 53944 to 54048 B</title></path>
+<path data-series="classified" data-from="13" data-to="14" d="M815.92,49.89L866.32,49.84" stroke="#1675c7" stroke-width="2" fill="none"><title>All map-classified bytes (includes assets/layout): 485770 to 485872 B</title></path>
+<path data-series="nonasset" data-from="13" data-to="14" d="M815.92,129.41L866.32,129.36" stroke="#68798b" stroke-width="2" fill="none"><title>Classified excluding intentional assets: 330075 to 330177 B</title></path>
+<polygon data-band="layout" data-from="14" data-to="15" points="866.32,298.00 926.91,298.00 926.91,270.19 866.32,270.39" fill="#14866f" fill-opacity=".16"/>
+<polygon data-band="other-recognized" data-from="14" data-to="15" points="866.32,270.39 926.91,270.19 926.91,129.36 866.32,129.36" fill="#1675c7" fill-opacity=".16"/>
+<polygon data-band="assets" data-from="14" data-to="15" points="866.32,129.36 926.91,129.36 926.91,49.84 866.32,49.84" fill="#888888" fill-opacity=".16"/>
+<polygon data-band="unknown" data-from="14" data-to="15" points="866.32,49.84 926.91,49.84 926.91,48.00 866.32,48.00" fill="#999999" fill-opacity=".16"/>
+<path data-series="layout" data-from="14" data-to="15" d="M866.32,270.39L926.91,270.19" stroke="#14866f" stroke-width="2" fill="none"><title>Supported layout spans: 54048 to 54446 B</title></path>
+<path data-series="classified" data-from="14" data-to="15" d="M866.32,49.84L926.91,49.84" stroke="#1675c7" stroke-width="2" fill="none"><title>All map-classified bytes (includes assets/layout): 485872 to 485872 B</title></path>
+<path data-series="nonasset" data-from="14" data-to="15" d="M866.32,129.36L926.91,129.36" stroke="#68798b" stroke-width="2" fill="none"><title>Classified excluding intentional assets: 330177 to 330177 B</title></path>
+<polygon data-band="layout" data-from="15" data-to="16" points="926.91,298.00 987.97,298.00 987.97,270.17 926.91,270.19" fill="#14866f" fill-opacity=".16"/>
+<polygon data-band="other-recognized" data-from="15" data-to="16" points="926.91,270.19 987.97,270.17 987.97,129.35 926.91,129.36" fill="#1675c7" fill-opacity=".16"/>
+<polygon data-band="assets" data-from="15" data-to="16" points="926.91,129.36 987.97,129.35 987.97,49.83 926.91,49.84" fill="#888888" fill-opacity=".16"/>
+<polygon data-band="unknown" data-from="15" data-to="16" points="926.91,49.84 987.97,49.83 987.97,48.00 926.91,48.00" fill="#999999" fill-opacity=".16"/>
+<path data-series="layout" data-from="15" data-to="16" d="M926.91,270.19L987.97,270.17" stroke="#14866f" stroke-width="2" fill="none"><title>Supported layout spans: 54446 to 54492 B</title></path>
+<path data-series="classified" data-from="15" data-to="16" d="M926.91,49.84L987.97,49.83" stroke="#1675c7" stroke-width="2" fill="none"><title>All map-classified bytes (includes assets/layout): 485872 to 485890 B</title></path>
+<path data-series="nonasset" data-from="15" data-to="16" d="M926.91,129.36L987.97,129.35" stroke="#68798b" stroke-width="2" fill="none"><title>Classified excluding intentional assets: 330177 to 330195 B</title></path>
+<polygon data-band="layout" data-from="16" data-to="17" points="987.97,298.00 1040.00,298.00 1040.00,270.15 987.97,270.17" fill="#14866f" fill-opacity=".16"/>
+<polygon data-band="other-recognized" data-from="16" data-to="17" points="987.97,270.17 1040.00,270.15 1040.00,129.34 987.97,129.35" fill="#1675c7" fill-opacity=".16"/>
+<polygon data-band="assets" data-from="16" data-to="17" points="987.97,129.35 1040.00,129.34 1040.00,49.81 987.97,49.83" fill="#888888" fill-opacity=".16"/>
+<polygon data-band="unknown" data-from="16" data-to="17" points="987.97,49.83 1040.00,49.81 1040.00,48.00 987.97,48.00" fill="#999999" fill-opacity=".16"/>
+<path data-series="layout" data-from="16" data-to="17" d="M987.97,270.17L1040.00,270.15" stroke="#14866f" stroke-width="2" fill="none"><title>Supported layout spans: 54492 to 54534 B</title></path>
+<path data-series="classified" data-from="16" data-to="17" d="M987.97,49.83L1040.00,49.81" stroke="#1675c7" stroke-width="2" fill="none"><title>All map-classified bytes (includes assets/layout): 485890 to 485920 B</title></path>
+<path data-series="nonasset" data-from="16" data-to="17" d="M987.97,129.35L1040.00,129.34" stroke="#68798b" stroke-width="2" fill="none"><title>Classified excluding intentional assets: 330195 to 330225 B</title></path>
 <text x="72.00" y="318" text-anchor="middle">2026-12-05T00:05:10Z</text>
-<text x="349.27" y="318" text-anchor="middle">2026-12-05T05:01:51Z</text>
-<text x="589.71" y="318" text-anchor="middle">2026-12-05T09:19:07Z</text>
-<text x="806.71" y="318" text-anchor="middle">2026-12-05T13:11:19Z</text>
-<text x="1040.00" y="318" text-anchor="middle">2026-12-05T17:20:56Z</text>
+<text x="334.37" y="318" text-anchor="middle">2026-12-05T05:01:51Z</text>
+<text x="561.88" y="318" text-anchor="middle">2026-12-05T09:19:07Z</text>
+<text x="815.92" y="318" text-anchor="middle">2026-12-05T14:06:23Z</text>
+<text x="1040.00" y="318" text-anchor="middle">2026-12-05T18:19:46Z</text>
 <line x1="14" x2="42" y1="342" y2="342" stroke="#14866f" stroke-width="3"/>
-<text x="50" y="346">Minimum layout/native-classified intersection (B)</text>
+<text x="50" y="346">Supported layout spans (B)</text>
 <line x1="14" x2="42" y1="362" y2="362" stroke="#1675c7" stroke-width="3"/>
-<text x="50" y="366">All native classified bytes (includes assets/layout) (B)</text>
+<text x="50" y="366">All map-classified bytes (includes assets/layout) (B)</text>
 <line x1="14" x2="42" y1="382" y2="382" stroke="#68798b" stroke-width="3"/>
-<text x="50" y="386">Classified outside minimum asset band (B)</text>
-<text x="12" y="427">Minimum bands = max(0, map-subset bytes minus all native unknown); remaining classified composition is unmeasured.</text>
-<rect x="14" y="397" width="28" height="10" fill="#999999" fill-opacity=".3"/><text x="50" y="407">Neutral bands: minimum asset/classified intersection; exact unknown above classified. No double count.</text>
+<text x="50" y="386">Classified excluding intentional assets (B)</text>
+<text x="12" y="427">Exact disjoint bands come from matching pinned exports; missing partitions are unavailable, never estimated.</text>
+<rect x="14" y="397" width="28" height="10" fill="#999999" fill-opacity=".3"/><text x="50" y="407">Neutral bands: intentional assets; unknown above classified. No bytes counted twice.</text>
 <text x="12" y="447">Layout spans may include unnamed gaps: field-level semantic coverage and reviewed source bytes are unavailable.</text>
 <text x="12" y="467">X: elapsed UTC export commit time. Identity/missing-evidence breaks are not interpolated.</text>
 <text x="12" y="487">1 export time(s) pending; unplaced points stay in the table. Release proof and runtime proof are separate.</text>

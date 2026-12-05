@@ -1938,6 +1938,52 @@ RepairDroidStateRecord_totalDroids RS.W 1
 RepairDroidStateRecord_availableDroids RS.W 1
 RepairDroidStateRecord_SIZEOF EQU __RS
 
+; STRUCT GalNetGreetingTextPrefixRecord
+    RSRESET
+GalNetGreetingTextPrefixRecord_x RS.W 1
+GalNetGreetingTextPrefixRecord_y RS.W 1
+GalNetGreetingTextPrefixRecord_helloPrefixBytes RS.B 6
+GalNetGreetingTextPrefixRecord_nameBytes0And1 RS.W 1
+GalNetGreetingTextPrefixRecord_nameBytes2And3 RS.W 1
+GalNetGreetingTextPrefixRecord_remainingCopiedNameBytes RS.B 16
+GalNetGreetingTextPrefixRecord_SIZEOF EQU __RS
+
+; STRUCT GeneratedSystemNamePrefixRecord
+    RSRESET
+GeneratedSystemNamePrefixRecord_glyphWord0 RS.W 1
+GeneratedSystemNamePrefixRecord_glyphWord1 RS.W 1
+GeneratedSystemNamePrefixRecord_packedGlyphWords2And3 RS.L 1
+GeneratedSystemNamePrefixRecord_packedGlyphWords4And5 RS.L 1
+GeneratedSystemNamePrefixRecord_packedGlyphWords6And7 RS.L 1
+GeneratedSystemNamePrefixRecord_packedGlyphWords8And9 RS.L 1
+GeneratedSystemNamePrefixRecord_packedGlyphWords10And11 RS.L 1
+GeneratedSystemNamePrefixRecord_SIZEOF EQU __RS
+
+; STRUCT ArrivalNameBodySnapshotPrefixRecord
+    RSRESET
+ArrivalNameBodySnapshotPrefixRecord_cachedGlyphWords0And1 RS.L 1
+ArrivalNameBodySnapshotPrefixRecord_cachedGlyphWords2And3 RS.L 1
+ArrivalNameBodySnapshotPrefixRecord_cachedGlyphWords4And5 RS.L 1
+ArrivalNameBodySnapshotPrefixRecord_cachedGlyphWords6And7 RS.L 1
+ArrivalNameBodySnapshotPrefixRecord_bodyCountWord RS.W 1
+ArrivalNameBodySnapshotPrefixRecord_referenceRowCountWord RS.W 1
+ArrivalNameBodySnapshotPrefixRecord_SIZEOF EQU __RS
+
+; STRUCT SystemNameGlyphWordRecord
+    RSRESET
+SystemNameGlyphWordRecord_glyphWord RS.W 1
+SystemNameGlyphWordRecord_SIZEOF EQU __RS
+
+; STRUCT SystemNamePieceOffsetRecord
+    RSRESET
+SystemNamePieceOffsetRecord_firstGlyphByteOffset RS.W 1
+SystemNamePieceOffsetRecord_SIZEOF EQU __RS
+
+; STRUCT SystemNamePieceRepeatRecord
+    RSRESET
+SystemNamePieceRepeatRecord_glyphCountMinusOne RS.W 1
+SystemNamePieceRepeatRecord_SIZEOF EQU __RS
+
 ADKF_CLRALL	EQU	$7FFF
 INTF_CLRALL	EQU	$7FFF
 _ciaa	EQU	$BFE001
@@ -3560,19 +3606,20 @@ InitializeDestinationSystemState:
 	eor.l d1,d0
 	jsr SeedProceduralSequenceAndNext.l
 	jsr GenerateSystemNameGlyphs.l
-	lea.l abs_0_0004E6E0.l,a6
+    ; Copy eight cached glyph slots, then body/reference-row counts. No name length is stored; short names can leave older tail slots. This snapshot is separate from the shared generator buffer.
+	lea.l arrivalNameBodySnapshotPrefix.l,a6
 	lea.l generatedSystemNameGlyphs.l,a5
-	move.l (a5),(a6)
-	move.l $0004(a5),$0004(a6)
-	move.l $0008(a5),$0008(a6)
-	move.l $000C(a5),$000C(a6)
+	move.l (a5),(a6)	; operand 1: GeneratedSystemNamePrefixRecord_glyphWord0 at (a5) | operand 2: ArrivalNameBodySnapshotPrefixRecord_cachedGlyphWords0And1 at (a6)
+	move.l GeneratedSystemNamePrefixRecord_packedGlyphWords2And3(a5),ArrivalNameBodySnapshotPrefixRecord_cachedGlyphWords2And3(a6)
+	move.l GeneratedSystemNamePrefixRecord_packedGlyphWords4And5(a5),ArrivalNameBodySnapshotPrefixRecord_cachedGlyphWords4And5(a6)
+	move.l GeneratedSystemNamePrefixRecord_packedGlyphWords6And7(a5),ArrivalNameBodySnapshotPrefixRecord_cachedGlyphWords6And7(a6)
 	jsr NextProceduralValue.l
 	andi.w #15,d0
 	bne.b .set_body_count
 	moveq.l #3,d0
 .set_body_count:
 	move.w d0,gCurrentSystemBodyCount.l
-	move.w d0,$0010(a6)
+	move.w d0,ArrivalNameBodySnapshotPrefixRecord_bodyCountWord(a6)
 	lea.l systemPlacementRadiusUsedFlags(pc),a0
 	lea.l systemPlacementAngleUsedFlags(pc),a1
 	move.w #$F,d0
@@ -3582,7 +3629,7 @@ InitializeDestinationSystemState:
 	dbf.w d0,.clear_used_slots
 	moveq.l #1,d0
 	move.w d0,gSystemBodyReferenceRowCount.l
-	move.w d0,$0012(a6)
+	move.w d0,ArrivalNameBodySnapshotPrefixRecord_referenceRowCountWord(a6)
 	jsr NextProceduralValue.l
 	andi.w #15,d0
 	cmp.w gCurrentSystemBodyCount.l,d0
@@ -11276,13 +11323,14 @@ HandleFederationHeadquarters:
 	move.w #$C,(a0)
 	move.w #$24,$0002(a0)
 	jsr DisplayText1.l
-	lea.l sNetHello.l,a1
+    ; Copy 20 greeting-name bytes, then clear WORD at text+16 before DisplayText1. Text stops within the first 12 name bytes; this display buffer is separate from stored encoded identity.
+	lea.l galNetGreetingTextPrefix.l,a1
 	lea.l playerIdentityTextRecord.l,a0
-	move.l $000A(a1),$0004(a0)
-	move.l $000E(a1),$0008(a0)
-	move.l $0012(a1),$000C(a0)
-	move.l $0016(a1),$0010(a0)
-	move.l $001A(a1),$0014(a0)
+	move.l GalNetGreetingTextPrefixRecord_nameBytes0And1(a1),$0004(a0)
+	move.l GalNetGreetingTextPrefixRecord_remainingCopiedNameBytes(a1),$0008(a0)
+	move.l GalNetGreetingTextPrefixRecord_remainingCopiedNameBytes+4(a1),$000C(a0)
+	move.l GalNetGreetingTextPrefixRecord_remainingCopiedNameBytes+8(a1),$0010(a0)
+	move.l GalNetGreetingTextPrefixRecord_remainingCopiedNameBytes+12(a1),$0014(a0)
 	move.w #$16,(a0)
 	move.w #$24,$0002(a0)
 	move.w #$0,$0010(a0)
@@ -20002,9 +20050,9 @@ NextProceduralValue:
 	rts
 gProceduralSequenceState:
 	dc.l $00000000
-    ; Builds a counted WORD-glyph name from lookup pieces. The additional generator call before each copy also advances shared procedural state; preserve its order before placement.
+    ; Select 2..4 pieces, each emitting 1..3 WORD glyphs from the pinned tables: 2..12 in all. Retain mixed WORD/LONG storage and the extra PRNG advance. No NUL is written.
 GenerateSystemNameGlyphs:
-	lea.l abs_0_0001B53E(pc),a0
+	lea.l systemNamePieceGlyphWords(pc),a0
 	lea.l generatedSystemNameGlyphs(pc),a1
 	lea.l systemNamePieceRepeatCounts(pc),a2
 	lea.l systemNamePieceOffsets(pc),a3
@@ -20019,8 +20067,8 @@ GenerateSystemNameGlyphs:
 	jsr NextProceduralValue.l
 	andi.w #63,d0
 	add.w d0,d0
-	move.w $0(a3,d0.w),d1
-	move.w $0(a2,d0.w),d5
+	move.w SystemNamePieceOffsetRecord_firstGlyphByteOffset(a3,d0.w),d1
+	move.w SystemNamePieceRepeatRecord_glyphCountMinusOne(a2,d0.w),d5
 	jsr NextProceduralValue.l
 	andi.w #63,d0
 	add.w d0,d0
@@ -20033,52 +20081,293 @@ GenerateSystemNameGlyphs:
 	move.w d7,gGeneratedSystemNameGlyphCount.l
 	rts
 systemNamePieceOffsets:
-	dc.w $0000,$0004,$0008,$000E,$0012,$0018,$001C,$0022
-	dc.w $0028,$002C,$0032,$0036,$003A,$003C,$0040,$0044
-	dc.w $0046,$0048,$004A,$0050,$0054,$0056,$005C,$0062
-	dc.w $0064,$0066,$006A,$006E,$0072,$0078,$007C,$007E
-	dc.w $0082,$0084,$0086,$0088,$008C,$0090,$0092,$0094
-	dc.w $0096,$0096,$009C,$00A2,$00A8,$00AE,$00B4,$00BA
-	dc.w $00C0,$00C6,$00CC,$00D2,$00D8,$00DE,$00E4,$00EA
-	dc.w $00F0,$00F6,$00FC,$0102,$0108,$010E,$0114,$011A
-abs_0_0001B53E:
-	dc.w $0078,$007D,$0096,$0073,$0046,$0073,$0091,$005A
-	dc.w $009B,$005A,$0069,$0046,$0078,$00A5,$005A,$0078
-	dc.w $0073,$005A,$008C,$0046,$0050,$0046,$0096,$006E
-	dc.w $005A,$00A5,$0046,$00AF,$0032,$0037,$003C,$0096
-	dc.w $005A,$0041,$008C,$004B,$0050,$005A,$0073,$0050
-	dc.w $0091,$0055,$005A,$0046,$0091,$0032,$005F,$0046
-	dc.w $0091,$0064,$0069,$0032,$0069,$0096,$006E,$0073
-	dc.w $0078,$005A,$0078,$0073,$0078,$0087,$007D,$0046
-	dc.w $0087,$0087,$008C,$0091,$005A,$009B,$00A0,$0046
-	dc.w $0096,$0046,$0069,$0078,$008C,$0091,$0096,$0046
-	dc.w $004B,$004B,$0078,$007D,$0091,$0055,$005A,$0091
-	dc.w $0096,$006E,$0073,$0087,$0046,$008C,$0091,$0032
-	dc.w $0037,$0069,$0078,$0069,$0082,$0096,$0046,$007D
-	dc.w $0078,$0091,$009B,$0096,$0046,$0041,$005A,$0046
-	dc.w $0064,$005A,$0069,$008C,$0046,$00A5,$007D,$0078
-	dc.w $007D,$003C,$0032,$003C,$0078,$0055,$0073,$0041
-	dc.w $005A,$008C,$0087,$0096,$0091,$0087,$0096,$0073
-	dc.w $0046,$0032,$0087,$008C,$005A,$0091,$0078,$00A0
+	dc.w $0000	; firstGlyphByteOffset
+	dc.w $0004	; firstGlyphByteOffset
+	dc.w $0008	; firstGlyphByteOffset
+	dc.w $000E	; firstGlyphByteOffset
+	dc.w $0012	; firstGlyphByteOffset
+	dc.w $0018	; firstGlyphByteOffset
+	dc.w $001C	; firstGlyphByteOffset
+	dc.w $0022	; firstGlyphByteOffset
+	dc.w $0028	; firstGlyphByteOffset
+	dc.w $002C	; firstGlyphByteOffset
+	dc.w $0032	; firstGlyphByteOffset
+	dc.w $0036	; firstGlyphByteOffset
+	dc.w $003A	; firstGlyphByteOffset
+	dc.w $003C	; firstGlyphByteOffset
+	dc.w $0040	; firstGlyphByteOffset
+	dc.w $0044	; firstGlyphByteOffset
+	dc.w $0046	; firstGlyphByteOffset
+	dc.w $0048	; firstGlyphByteOffset
+	dc.w $004A	; firstGlyphByteOffset
+	dc.w $0050	; firstGlyphByteOffset
+	dc.w $0054	; firstGlyphByteOffset
+	dc.w $0056	; firstGlyphByteOffset
+	dc.w $005C	; firstGlyphByteOffset
+	dc.w $0062	; firstGlyphByteOffset
+	dc.w $0064	; firstGlyphByteOffset
+	dc.w $0066	; firstGlyphByteOffset
+	dc.w $006A	; firstGlyphByteOffset
+	dc.w $006E	; firstGlyphByteOffset
+	dc.w $0072	; firstGlyphByteOffset
+	dc.w $0078	; firstGlyphByteOffset
+	dc.w $007C	; firstGlyphByteOffset
+	dc.w $007E	; firstGlyphByteOffset
+	dc.w $0082	; firstGlyphByteOffset
+	dc.w $0084	; firstGlyphByteOffset
+	dc.w $0086	; firstGlyphByteOffset
+	dc.w $0088	; firstGlyphByteOffset
+	dc.w $008C	; firstGlyphByteOffset
+	dc.w $0090	; firstGlyphByteOffset
+	dc.w $0092	; firstGlyphByteOffset
+	dc.w $0094	; firstGlyphByteOffset
+	dc.w $0096	; firstGlyphByteOffset
+	dc.w $0096	; firstGlyphByteOffset
+	dc.w $009C	; firstGlyphByteOffset
+	dc.w $00A2	; firstGlyphByteOffset
+	dc.w $00A8	; firstGlyphByteOffset
+	dc.w $00AE	; firstGlyphByteOffset
+	dc.w $00B4	; firstGlyphByteOffset
+	dc.w $00BA	; firstGlyphByteOffset
+	dc.w $00C0	; firstGlyphByteOffset
+	dc.w $00C6	; firstGlyphByteOffset
+	dc.w $00CC	; firstGlyphByteOffset
+	dc.w $00D2	; firstGlyphByteOffset
+	dc.w $00D8	; firstGlyphByteOffset
+	dc.w $00DE	; firstGlyphByteOffset
+	dc.w $00E4	; firstGlyphByteOffset
+	dc.w $00EA	; firstGlyphByteOffset
+	dc.w $00F0	; firstGlyphByteOffset
+	dc.w $00F6	; firstGlyphByteOffset
+	dc.w $00FC	; firstGlyphByteOffset
+	dc.w $0102	; firstGlyphByteOffset
+	dc.w $0108	; firstGlyphByteOffset
+	dc.w $010E	; firstGlyphByteOffset
+	dc.w $0114	; firstGlyphByteOffset
+	dc.w $011A	; firstGlyphByteOffset
+systemNamePieceGlyphWords:
+	dc.w $0078	; glyphWord
+	dc.w $007D	; glyphWord
+	dc.w $0096	; glyphWord
+	dc.w $0073	; glyphWord
+	dc.w $0046	; glyphWord
+	dc.w $0073	; glyphWord
+	dc.w $0091	; glyphWord
+	dc.w $005A	; glyphWord
+	dc.w $009B	; glyphWord
+	dc.w $005A	; glyphWord
+	dc.w $0069	; glyphWord
+	dc.w $0046	; glyphWord
+	dc.w $0078	; glyphWord
+	dc.w $00A5	; glyphWord
+	dc.w $005A	; glyphWord
+	dc.w $0078	; glyphWord
+	dc.w $0073	; glyphWord
+	dc.w $005A	; glyphWord
+	dc.w $008C	; glyphWord
+	dc.w $0046	; glyphWord
+	dc.w $0050	; glyphWord
+	dc.w $0046	; glyphWord
+	dc.w $0096	; glyphWord
+	dc.w $006E	; glyphWord
+	dc.w $005A	; glyphWord
+	dc.w $00A5	; glyphWord
+	dc.w $0046	; glyphWord
+	dc.w $00AF	; glyphWord
+	dc.w $0032	; glyphWord
+	dc.w $0037	; glyphWord
+	dc.w $003C	; glyphWord
+	dc.w $0096	; glyphWord
+	dc.w $005A	; glyphWord
+	dc.w $0041	; glyphWord
+	dc.w $008C	; glyphWord
+	dc.w $004B	; glyphWord
+	dc.w $0050	; glyphWord
+	dc.w $005A	; glyphWord
+	dc.w $0073	; glyphWord
+	dc.w $0050	; glyphWord
+	dc.w $0091	; glyphWord
+	dc.w $0055	; glyphWord
+	dc.w $005A	; glyphWord
+	dc.w $0046	; glyphWord
+	dc.w $0091	; glyphWord
+	dc.w $0032	; glyphWord
+	dc.w $005F	; glyphWord
+	dc.w $0046	; glyphWord
+	dc.w $0091	; glyphWord
+	dc.w $0064	; glyphWord
+	dc.w $0069	; glyphWord
+	dc.w $0032	; glyphWord
+	dc.w $0069	; glyphWord
+	dc.w $0096	; glyphWord
+	dc.w $006E	; glyphWord
+	dc.w $0073	; glyphWord
+	dc.w $0078	; glyphWord
+	dc.w $005A	; glyphWord
+	dc.w $0078	; glyphWord
+	dc.w $0073	; glyphWord
+	dc.w $0078	; glyphWord
+	dc.w $0087	; glyphWord
+	dc.w $007D	; glyphWord
+	dc.w $0046	; glyphWord
+	dc.w $0087	; glyphWord
+	dc.w $0087	; glyphWord
+	dc.w $008C	; glyphWord
+	dc.w $0091	; glyphWord
+	dc.w $005A	; glyphWord
+	dc.w $009B	; glyphWord
+	dc.w $00A0	; glyphWord
+	dc.w $0046	; glyphWord
+	dc.w $0096	; glyphWord
+	dc.w $0046	; glyphWord
+	dc.w $0069	; glyphWord
+	dc.w $0078	; glyphWord
+	dc.w $008C	; glyphWord
+	dc.w $0091	; glyphWord
+	dc.w $0096	; glyphWord
+	dc.w $0046	; glyphWord
+	dc.w $004B	; glyphWord
+	dc.w $004B	; glyphWord
+	dc.w $0078	; glyphWord
+	dc.w $007D	; glyphWord
+	dc.w $0091	; glyphWord
+	dc.w $0055	; glyphWord
+	dc.w $005A	; glyphWord
+	dc.w $0091	; glyphWord
+	dc.w $0096	; glyphWord
+	dc.w $006E	; glyphWord
+	dc.w $0073	; glyphWord
+	dc.w $0087	; glyphWord
+	dc.w $0046	; glyphWord
+	dc.w $008C	; glyphWord
+	dc.w $0091	; glyphWord
+	dc.w $0032	; glyphWord
+	dc.w $0037	; glyphWord
+	dc.w $0069	; glyphWord
+	dc.w $0078	; glyphWord
+	dc.w $0069	; glyphWord
+	dc.w $0082	; glyphWord
+	dc.w $0096	; glyphWord
+	dc.w $0046	; glyphWord
+	dc.w $007D	; glyphWord
+	dc.w $0078	; glyphWord
+	dc.w $0091	; glyphWord
+	dc.w $009B	; glyphWord
+	dc.w $0096	; glyphWord
+	dc.w $0046	; glyphWord
+	dc.w $0041	; glyphWord
+	dc.w $005A	; glyphWord
+	dc.w $0046	; glyphWord
+	dc.w $0064	; glyphWord
+	dc.w $005A	; glyphWord
+	dc.w $0069	; glyphWord
+	dc.w $008C	; glyphWord
+	dc.w $0046	; glyphWord
+	dc.w $00A5	; glyphWord
+	dc.w $007D	; glyphWord
+	dc.w $0078	; glyphWord
+	dc.w $007D	; glyphWord
+	dc.w $003C	; glyphWord
+	dc.w $0032	; glyphWord
+	dc.w $003C	; glyphWord
+	dc.w $0078	; glyphWord
+	dc.w $0055	; glyphWord
+	dc.w $0073	; glyphWord
+	dc.w $0041	; glyphWord
+	dc.w $005A	; glyphWord
+	dc.w $008C	; glyphWord
+	dc.w $0087	; glyphWord
+	dc.w $0096	; glyphWord
+	dc.w $0091	; glyphWord
+	dc.w $0087	; glyphWord
+	dc.w $0096	; glyphWord
+	dc.w $0073	; glyphWord
+	dc.w $0046	; glyphWord
+	dc.w $0032	; glyphWord
+	dc.w $0087	; glyphWord
+	dc.w $008C	; glyphWord
+	dc.w $005A	; glyphWord
+	dc.w $0091	; glyphWord
+	dc.w $0078	; glyphWord
+	dc.w $00A0	; glyphWord
 	dc.w $0078,$007D,$004B,$0096,$0064,$006E,$006E,$0046
 systemNamePieceRepeatCounts:
-	dc.w $0001,$0001,$0002,$0001,$0002,$0001,$0002,$0002
-	dc.w $0001,$0002,$0001,$0001,$0000,$0001,$0001,$0000
-	dc.w $0000,$0000,$0002,$0001,$0000,$0002,$0002,$0000
-	dc.w $0000,$0001,$0001,$0001,$0002,$0001,$0000,$0001
-	dc.w $0000,$0000,$0000,$0001,$0001,$0000,$0000,$0000
-	dc.w $0002,$0002,$0002,$0002,$0002,$0002,$0002,$0002
-	dc.w $0002,$0002,$0002,$0002,$0002,$0002,$0002,$0002
-	dc.w $0002,$0002,$0002,$0002,$0002,$0002,$0002,$0002
+	dc.w $0001	; glyphCountMinusOne
+	dc.w $0001	; glyphCountMinusOne
+	dc.w $0002	; glyphCountMinusOne
+	dc.w $0001	; glyphCountMinusOne
+	dc.w $0002	; glyphCountMinusOne
+	dc.w $0001	; glyphCountMinusOne
+	dc.w $0002	; glyphCountMinusOne
+	dc.w $0002	; glyphCountMinusOne
+	dc.w $0001	; glyphCountMinusOne
+	dc.w $0002	; glyphCountMinusOne
+	dc.w $0001	; glyphCountMinusOne
+	dc.w $0001	; glyphCountMinusOne
+	dc.w $0000	; glyphCountMinusOne
+	dc.w $0001	; glyphCountMinusOne
+	dc.w $0001	; glyphCountMinusOne
+	dc.w $0000	; glyphCountMinusOne
+	dc.w $0000	; glyphCountMinusOne
+	dc.w $0000	; glyphCountMinusOne
+	dc.w $0002	; glyphCountMinusOne
+	dc.w $0001	; glyphCountMinusOne
+	dc.w $0000	; glyphCountMinusOne
+	dc.w $0002	; glyphCountMinusOne
+	dc.w $0002	; glyphCountMinusOne
+	dc.w $0000	; glyphCountMinusOne
+	dc.w $0000	; glyphCountMinusOne
+	dc.w $0001	; glyphCountMinusOne
+	dc.w $0001	; glyphCountMinusOne
+	dc.w $0001	; glyphCountMinusOne
+	dc.w $0002	; glyphCountMinusOne
+	dc.w $0001	; glyphCountMinusOne
+	dc.w $0000	; glyphCountMinusOne
+	dc.w $0001	; glyphCountMinusOne
+	dc.w $0000	; glyphCountMinusOne
+	dc.w $0000	; glyphCountMinusOne
+	dc.w $0000	; glyphCountMinusOne
+	dc.w $0001	; glyphCountMinusOne
+	dc.w $0001	; glyphCountMinusOne
+	dc.w $0000	; glyphCountMinusOne
+	dc.w $0000	; glyphCountMinusOne
+	dc.w $0000	; glyphCountMinusOne
+	dc.w $0002	; glyphCountMinusOne
+	dc.w $0002	; glyphCountMinusOne
+	dc.w $0002	; glyphCountMinusOne
+	dc.w $0002	; glyphCountMinusOne
+	dc.w $0002	; glyphCountMinusOne
+	dc.w $0002	; glyphCountMinusOne
+	dc.w $0002	; glyphCountMinusOne
+	dc.w $0002	; glyphCountMinusOne
+	dc.w $0002	; glyphCountMinusOne
+	dc.w $0002	; glyphCountMinusOne
+	dc.w $0002	; glyphCountMinusOne
+	dc.w $0002	; glyphCountMinusOne
+	dc.w $0002	; glyphCountMinusOne
+	dc.w $0002	; glyphCountMinusOne
+	dc.w $0002	; glyphCountMinusOne
+	dc.w $0002	; glyphCountMinusOne
+	dc.w $0002	; glyphCountMinusOne
+	dc.w $0002	; glyphCountMinusOne
+	dc.w $0002	; glyphCountMinusOne
+	dc.w $0002	; glyphCountMinusOne
+	dc.w $0002	; glyphCountMinusOne
+	dc.w $0002	; glyphCountMinusOne
+	dc.w $0002	; glyphCountMinusOne
+	dc.w $0002	; glyphCountMinusOne
 	dcb.w $8,$0002
 generatedSystemNameGlyphs:
-	dc.w $0000
-	dc.w $0000
-	dc.l $00000000
-	dc.l $00000000
-	dcb.b $30,$00
+	dc.w $0000	; glyphWord0
+	dc.w $0000	; glyphWord1
+	dc.l $00000000	; packedGlyphWords2And3
+	dc.l $00000000	; packedGlyphWords4And5
+	dc.l $00000000	; packedGlyphWords6And7
+	dc.l $00000000	; packedGlyphWords8And9
+	dc.l $00000000	; packedGlyphWords10And11
+	dcb.b $24,$00
 gGeneratedSystemNameGlyphCount:
-	dc.w $0000
+	dc.w $0000	; value
     ; Eight digit pairs consume the input WORD. Stores rounded square root and floor-root remainder; the final root increment does not recompute that remainder. Upper LONG bits are not consumed.
 ComputeRoundedWordSquareRoot:
 	clr.w d1
@@ -22194,6 +22483,7 @@ GalaxyMapDrawSelectedSystem:
 	moveq.l #29,d4
 	moveq.l #6,d6
 	jsr DrawFiveRowGlyphRun.l
+    ; Draw the shared generated name with its stored WORD count. This block does not regenerate it; the selection/detail path supplies that cache. No globally fresh current-system name is implied.
 	lea.l generatedSystemNameGlyphs.l,a5
 	move.w gGeneratedSystemNameGlyphCount.l,d6
 	moveq.l #18,d5
@@ -42909,13 +43199,14 @@ ShowShipLossRankAndIdentity:
 	move.w #$A,(a0)
 	move.w #$2D,$0002(a0)
 	jsr DisplayText1.l
-	lea.l sNetHello.l,a1
+    ; Copy the same 20 greeting-name bytes as HQ; WORD zero at text+16 limits text to 12 name bytes. Loss reporting displays this copy before the later game reset.
+	lea.l galNetGreetingTextPrefix.l,a1
 	lea.l playerIdentityTextRecord.l,a0
-	move.l $000A(a1),$0004(a0)
-	move.l $000E(a1),$0008(a0)
-	move.l $0012(a1),$000C(a0)
-	move.l $0016(a1),$0010(a0)
-	move.l $001A(a1),$0014(a0)
+	move.l GalNetGreetingTextPrefixRecord_nameBytes0And1(a1),$0004(a0)
+	move.l GalNetGreetingTextPrefixRecord_remainingCopiedNameBytes(a1),$0008(a0)
+	move.l GalNetGreetingTextPrefixRecord_remainingCopiedNameBytes+4(a1),$000C(a0)
+	move.l GalNetGreetingTextPrefixRecord_remainingCopiedNameBytes+8(a1),$0010(a0)
+	move.l GalNetGreetingTextPrefixRecord_remainingCopiedNameBytes+12(a1),$0014(a0)
 	move.w #$16,(a0)
 	move.w #$2D,$0002(a0)
 	move.w #$0,$0010(a0)
@@ -44186,27 +44477,28 @@ GalNetReadNewUserName:
 	lea.l bufferEDIInput(pc),a1
 	jsr EncodeSixBytesLowNibbleFirstHex.l
 	lea.l hexChars.l,a0
-	lea.l abs_0_0004E6A6.l,a1
+	lea.l galNetStoredIdentity.l,a1
 	move.l (a0)+,d0	; operand 1: GalNetIdentityHexWorkRecord_encodedDigits at (a0)+
-	cmp.l (a1)+,d0
+	cmp.l (a1)+,d0	; operand 1: GalNetIdentityHexWorkRecord_encodedDigits at (a1)+
 	bne.w GalNetConfirmNewGame
+    ; Copy 24 ID work bytes before truncating its display. Copy 20 input bytes separately for greeting/HQ/loss; the later NUL store uses input length+1, not this fixed-copy extent.
 GalNetStoreNewUserIdentity:
 	lea.l hexChars.l,a0
-	lea.l abs_0_0004E6A6.l,a1
-	move.l (a0),(a1)+	; operand 1: GalNetIdentityHexWorkRecord_encodedDigits at (a0)
-	move.l GalNetIdentityHexWorkRecord_encodedDigits+4(a0),(a1)+
-	move.l GalNetIdentityHexWorkRecord_encodedDigits+8(a0),(a1)+
-	move.l GalNetIdentityHexWorkRecord_identityCopyTail(a0),(a1)+
-	move.l GalNetIdentityHexWorkRecord_identityCopyTail+4(a0),(a1)+
-	move.l GalNetIdentityHexWorkRecord_identityCopyTail+8(a0),(a1)
+	lea.l galNetStoredIdentity.l,a1
+	move.l (a0),(a1)+	; operand 1: GalNetIdentityHexWorkRecord_encodedDigits at (a0) | operand 2: GalNetIdentityHexWorkRecord_encodedDigits at (a1)+
+	move.l GalNetIdentityHexWorkRecord_encodedDigits+4(a0),(a1)+	; operand 2: GalNetIdentityHexWorkRecord_encodedDigits at (a1)+
+	move.l GalNetIdentityHexWorkRecord_encodedDigits+8(a0),(a1)+	; operand 2: GalNetIdentityHexWorkRecord_encodedDigits at (a1)+
+	move.l GalNetIdentityHexWorkRecord_identityCopyTail(a0),(a1)+	; operand 2: GalNetIdentityHexWorkRecord_identityCopyTail at (a1)+
+	move.l GalNetIdentityHexWorkRecord_identityCopyTail+4(a0),(a1)+	; operand 2: GalNetIdentityHexWorkRecord_identityCopyTail at (a1)+
+	move.l GalNetIdentityHexWorkRecord_identityCopyTail+8(a0),(a1)	; operand 2: GalNetIdentityHexWorkRecord_identityCopyTail at (a1)
 	lea.l bufferEDIInput(pc),a1
-	lea.l abs_0_0004E6C8.l,a0
-	move.l (a1)+,(a0)+
-	move.l (a1)+,(a0)+
-	move.l (a1)+,(a0)+
-	move.l (a1)+,(a0)+
-	move.l (a1)+,(a0)+
-	lea.l abs_0_0004E6C8.l,a0
+	lea.l galNetGreetingTextPrefix_nameBytes0And1.l,a0
+	move.l (a1)+,(a0)+	; operand 2: GalNetGreetingTextPrefixRecord_nameBytes0And1 at (a0)+
+	move.l (a1)+,(a0)+	; operand 2: GalNetGreetingTextPrefixRecord_remainingCopiedNameBytes at (a0)+
+	move.l (a1)+,(a0)+	; operand 2: GalNetGreetingTextPrefixRecord_remainingCopiedNameBytes at (a0)+
+	move.l (a1)+,(a0)+	; operand 2: GalNetGreetingTextPrefixRecord_remainingCopiedNameBytes at (a0)+
+	move.l (a1)+,(a0)+	; operand 2: GalNetGreetingTextPrefixRecord_remainingCopiedNameBytes at (a0)+
+	lea.l galNetGreetingTextPrefix_nameBytes0And1.l,a0
 	move.w gEDIInputLength.l,d0
 	addq.w #1,d0
 	adda.w d0,a0
@@ -44215,8 +44507,9 @@ GalNetStoreNewUserIdentity:
 	lea.l abs_0_0003078A(pc),a0
 	move.l TextXCoord.l,(a0)
 	bsr.w DisplayText1
-	lea.l abs_0_00037ECE.l,a0
-	move.l TextXCoord.l,(a0)
+    ; The header precedes the hex workspace. Clear WORD at header+8 after storing identity: this cuts displayed text after four digits, without shortening the stored 24-byte copy.
+	lea.l galNetAssignedCodeTextHeader.l,a0
+	move.l TextXCoord.l,(a0)	; operand 2: PositionedTextCoordinates_x at (a0)
 	move.w #$0,$0008(a0)
 	bsr.w DisplayText1
 GalNetShowCommandPrompt:
@@ -44266,8 +44559,9 @@ GalNetInvokeSelectedCommand:
 	movea.l (a1),a0
 	jsr (a0)
 	bra.w GalNetPollCommandKeys
+    ; Compare exactly four input BYTEs with stored encoded identity. New-user display cuts the hex work text to these four digits after the full 24-byte identity copy.
 GalNetValidateLogon:
-	lea.l abs_0_0004E6A6.l,a1
+	lea.l galNetStoredIdentity.l,a1
 	lea.l bufferEDIInput(pc),a0
 	moveq.l #3,d0
 abs_0_000304FA:
@@ -44275,8 +44569,8 @@ abs_0_000304FA:
 	cmp.b (a1)+,d1
 	bne.b GalNetReportUnknownUser
 	dbf.w d0,abs_0_000304FA
-	lea.l sNetHello.l,a0
-	move.l TextXCoord(pc),(a0)
+	lea.l galNetGreetingTextPrefix.l,a0
+	move.l TextXCoord(pc),(a0)	; operand 2: GalNetGreetingTextPrefixRecord_x at (a0)
 	bsr.w DisplayText1
 	bra.w GalNetShowCommandPrompt
 GalNetReportUnknownUser:
@@ -51903,8 +52197,9 @@ abs_0_00037EA2:
 	rts
 sHexChars:
 	dc.b $30,$31,$32,$33,$34,$35,$36,$37,$38,$39,$61,$62,$63,$64,$65,$66
-abs_0_00037ECE:
-	dc.b $00,$00,$00,$00
+galNetAssignedCodeTextHeader:
+	dc.w $0000	; x
+	dc.w $0000	; y
 hexChars:
 	dc.b $00	; opaque_data
 	dcb.b $B,$00
@@ -62747,19 +63042,26 @@ type6DeploymentState_targetViewKey:
 	dc.w $0000	; targetViewKey
 type6DeploymentState_stateByteOffset:
 	dc.w $0000	; stateByteOffset
-abs_0_0004E6A6:
-	dcb.b $18,$00
-sNetHello:
-	dc.w $0000
-	dc.w $0000
-	dc.b $48,$65,$6C,$6C,$6F,$20
-abs_0_0004E6C8:
-	dc.w $0000
-	dc.w $0000
-	dcb.b $13,$00
-	dc.b $96
-abs_0_0004E6E0:
-	dcb.b $22,$00
+galNetStoredIdentity:
+	dcb.b $C,$00	; encodedDigits
+	dcb.b $C,$00	; identityCopyTail
+galNetGreetingTextPrefix:
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b $48,$65,$6C,$6C,$6F,$20	; helloPrefixBytes
+galNetGreetingTextPrefix_nameBytes0And1:
+	dc.w $0000	; nameBytes0And1
+	dc.w $0000	; nameBytes2And3
+	dcb.b $10,$00	; remainingCopiedNameBytes
+	dc.b $00,$00,$00,$96
+arrivalNameBodySnapshotPrefix:
+	dc.l $00000000	; cachedGlyphWords0And1
+	dc.l $00000000	; cachedGlyphWords2And3
+	dc.l $00000000	; cachedGlyphWords4And5
+	dc.l $00000000	; cachedGlyphWords6And7
+	dc.w $0000	; bodyCountWord
+	dc.w $0000	; referenceRowCountWord
+	dcb.b $E,$00
 gSystemReferenceBodySelector:
 	dc.w $0000
 gDriveTranslationLimit:

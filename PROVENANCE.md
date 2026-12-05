@@ -1407,3 +1407,20 @@ native/vasm identity, all five placements, independent identical-IPF rebuild and
 37 unchanged assets. No runtime or gameplay-change claim. Main unknown bytes:
 3,582 → 3,552;
 supported layout bytes: 54,492 → 54,534.
+
+
+## FOFT stored identity and generated-name views
+
+[Framework state ca93f9cdb126758a468f102da360242483da88c9](https://github.com/rmtew/amiga-reversing2/commit/ca93f9cdb126758a468f102da360242483da88c9)
+types the stored identity/greeting and assigned-code prefixes, generated-name
+prefix/count, arrival snapshot and bounded piece tables. Nine bindings cover
+648 bytes; two existing primitive tables retain their original grid witnesses.
+The four-digit logon/display prefix, twenty-byte greeting copies and twelve-byte
+HQ/loss display cut are distinguished. Shared names and fixed eight-slot arrival
+copies keep separate lifetimes; unproved tails remain unbound.
+[Exact verification receipt](https://github.com/rmtew/amiga-reversing2/blob/ca93f9cdb126758a468f102da360242483da88c9/docs/validation/foft-identity-system-name-storage.json):
+native/vasm, deterministic regeneration, five placements, independent identical-IPF
+rebuild and 37 unchanged assets. Main unknown bytes:
+3,552 → 3,471;
+supported layout bytes: 54,534 → 55,182.
+No runtime or gameplay-change claim.
