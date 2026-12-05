@@ -1844,6 +1844,68 @@ EDIInputReadState_SIZEOF EQU __RS
 ConversationTokenPrefix_tokenBytes RS.B 94
 ConversationTokenPrefix_SIZEOF EQU __RS
 
+; STRUCT ConversationSharedPointerSlotsRecord
+    RSRESET
+ConversationSharedPointerSlotsRecord_loopStackAddress RS.L 1
+ConversationSharedPointerSlotsRecord_inputCursorAddress RS.L 1
+ConversationSharedPointerSlotsRecord_patternCursorAddress RS.L 1
+ConversationSharedPointerSlotsRecord_entryPatternAddress RS.L 1
+ConversationSharedPointerSlotsRecord_SIZEOF EQU __RS
+
+; STRUCT ConversationReplyControlSlotsRecord
+    RSRESET
+ConversationReplyControlSlotsRecord_entryScriptAddress RS.L 1
+ConversationReplyControlSlotsRecord_recoveryStackAddress RS.L 1
+ConversationReplyControlSlotsRecord_SIZEOF EQU __RS
+
+; STRUCT ConversationCaptureCursorSlotsRecord
+    RSRESET
+ConversationCaptureCursorSlotsRecord_appendAddress RS.L 1
+ConversationCaptureCursorSlotsRecord_wildcardStartAddress RS.L 1
+ConversationCaptureCursorSlotsRecord_SIZEOF EQU __RS
+
+; STRUCT ConversationAlternativeRetrySlotsRecord
+    RSRESET
+ConversationAlternativeRetrySlotsRecord_inputStartAddress RS.L 1
+ConversationAlternativeRetrySlotsRecord_captureStartAddress RS.L 1
+ConversationAlternativeRetrySlotsRecord_SIZEOF EQU __RS
+
+; STRUCT ConversationWildcardStateWordsRecord
+    RSRESET
+ConversationWildcardStateWordsRecord_activeWord RS.W 1
+ConversationWildcardStateWordsRecord_capturePendingWord RS.W 1
+ConversationWildcardStateWordsRecord_SIZEOF EQU __RS
+
+; STRUCT ConversationAlternativeStateWordsRecord
+    RSRESET
+ConversationAlternativeStateWordsRecord_listEndedWord RS.W 1
+ConversationAlternativeStateWordsRecord_ordinalWord RS.W 1
+ConversationAlternativeStateWordsRecord_matchActiveWord RS.W 1
+ConversationAlternativeStateWordsRecord_SIZEOF EQU __RS
+
+; STRUCT ConversationLiteralScratchRecord
+    RSRESET
+ConversationLiteralScratchRecord_initialCatalogCopyWindow RS.B 13
+    RS.B 11
+ConversationLiteralScratchRecord_SIZEOF EQU __RS
+
+; STRUCT ConversationAlternativeScratchRecord
+    RSRESET
+ConversationAlternativeScratchRecord_initialCatalogCopyWindow RS.B 20
+    RS.B 44
+ConversationAlternativeScratchRecord_SIZEOF EQU __RS
+
+; STRUCT ConversationCaptureWorkspaceRecord
+    RSRESET
+ConversationCaptureWorkspaceRecord_initialCatalogRecordWindow RS.B 122
+    RS.B 6
+ConversationCaptureWorkspaceRecord_SIZEOF EQU __RS
+
+; STRUCT ConversationReplyWorkspaceRecord
+    RSRESET
+ConversationReplyWorkspaceRecord_outputBytes RS.B 128
+ConversationReplyWorkspaceRecord_SIZEOF EQU __RS
+
 ADKF_CLRALL	EQU	$7FFF
 INTF_CLRALL	EQU	$7FFF
 _ciaa	EQU	$BFE001
@@ -52237,35 +52299,35 @@ gDriveRefreshOnlyWord:
 	dc.w $0000
     ; Reply output buffer, 128 bytes before sReplyStringError. Normal expansion has no general bounds check; consumers display this buffer.
 conversationReplyBuffer:
-	dcb.b $80,$00	; opaque_data
+	dcb.b $80,$00	; outputBytes
 sReplyStringError:
 	dc.b "reply string error!",$00
-    ; Copies current A0 until ! or the 128-byte destination boundary, then writes that byte and NUL and restores saved A7. Input NUL is not a stop.
+    ; Recovery stops at ! or output+128, but writes that byte then NUL. At the boundary two bytes reach following error text. Restore saved entry A7; input NUL is not a stop.
 CopyReplyTailAndUnwind:
 	lea.l conversationReplyBuffer(pc),a1
 abs_0_0003AE84:
 	move.b (a0)+,d0
 	cmp.b #$21,d0
-	beq.b abs_0_0003AE98
+	beq.b FinishReplyRecoveryAndUnwind
 	cmpa.l #sReplyStringError,a1
-	beq.b abs_0_0003AE98
+	beq.b FinishReplyRecoveryAndUnwind
 	move.b d0,(a1)+
 	bra.b abs_0_0003AE84
-abs_0_0003AE98:
+FinishReplyRecoveryAndUnwind:
 	move.b d0,(a1)+
 	clr.b (a1)+
 	movea.l pConversationReplyRecoveryStack(pc),a7
 	rts
     ; Stores entry A0 on each decoder start. No read consumer or live-cursor use is established by the static reference inventory.
-pConversationReplyInitialScript:
-	dc.l $00000000
+conversationReplyControlSlots:
+	dc.l $00000000	; entryScriptAddress
     ; Saved entry A7. Recovery restores it before RTS, discarding any nested helper frames.
 pConversationReplyRecoveryStack:
-	dc.l $00000000
-    ; Leading ? plus flag index selects this NUL record when set; clear skips to the next record. The selected body handles %, + and -. Saves A0 and recovery A7.
+	dc.l $00000000	; recoveryStackAddress
+    ; Save entry A7/A0; a false leading guard skips one NUL record and restarts. A6 is the unchecked output cursor. Entry-script slot is overwritten on restart, not a stored live cursor.
 ExpandConversationReplyScript:
 	move.l a7,pConversationReplyRecoveryStack.l
-	move.l a0,pConversationReplyInitialScript.l
+	move.l a0,conversationReplyControlSlots.l
 	cmpi.b #63,(a0)
 	bne.b abs_0_0003AED4
 	moveq.l #0,d0
@@ -52295,10 +52357,10 @@ ReplyExpandNextByte:
 	lea.l conversationReplyBuffer(pc),a0
 abs_0_0003AEFA:
 	cmpi.b #32,(a0)
-	bne.b abs_0_0003AF04
+	bne.b CompactConversationReplySpacing
 	addq.w #1,a0
 	bra.b abs_0_0003AEFA
-abs_0_0003AF04:
+CompactConversationReplySpacing:
 	lea.l conversationReplyBuffer(pc),a1
 abs_0_0003AF08:
 	move.b (a0)+,d0
@@ -52312,7 +52374,7 @@ abs_0_0003AF1C:
 	move.b d0,(a1)+
 	bne.b abs_0_0003AF08
 	rts
-    ; Expands %r or a capture digit. Capture text may lose a leading control byte and gains a trailing space. Zero passes the machine check but is outside the bounded audit.
+    ; Capture digit 0..9 passes checks. Skip the first byte unless signed BYTE>31, then copy through NUL and add space. This is not an empty-record or destination-capacity guard.
 ExpandReplyPercentOperator:
 	move.b (a0)+,d7
 	cmp.b #$72,d7
@@ -52323,20 +52385,20 @@ ExpandReplyPercentOperator:
 	bge.w CopyReplyTailAndUnwind
 	bsr.w FindReplyCaptureToken
 	cmpi.b #31,(a1)
-	bgt.b abs_0_0003AF46
+	bgt.b CopySelectedReplyCapture
 	addq.w #1,a1
-abs_0_0003AF46:
+CopySelectedReplyCapture:
 	move.b (a1)+,d0
 	beq.b abs_0_0003AF4E
 	move.b d0,(a6)+
-	bra.b abs_0_0003AF46
+	bra.b CopySelectedReplyCapture
 abs_0_0003AF4E:
 	move.b #$20,(a6)+
 	bra.b ReplyExpandNextByte
     ; Walks NUL-separated captures at 3DBF6, checking negative markers. Ordinal 1 selects the first token; 0 underflows the decrement.
 FindReplyCaptureToken:
 	lea.l conversationCaptureBuffer(pc),a1
-	tst.b (a1)
+	tst.b (a1)	; operand 1: ConversationCaptureWorkspaceRecord_initialCatalogRecordWindow at (a1)
 	bmi.w CopyReplyTailAndUnwind
 	move.b d7,d0
 abs_0_0003AF60:
@@ -52587,11 +52649,11 @@ RunGalNetDirectConversation:
 	lea.l textDirectConnectionMade(pc),a0
 	bsr.w DrawWrappedText
 	bsr.w AdvanceTerminalTextLine
-	move.l a7,pGalNetConversationLoopStack.l
+	move.l a7,conversationSharedPointerSlots.l
     ; Clear exactly 128 flag BYTEs at conversation entry. This ends at $3B21A and excludes both the fallback WORD there and the insulted-reply WORD at $3B50C.
 	bsr.b ClearConversationFlags
 GalNetConversationLoop:
-	movea.l pGalNetConversationLoopStack(pc),a7
+	movea.l conversationSharedPointerSlots(pc),a7
 	tst.b conversationFlags_peer_signed_off.l
 	bne.w ConversationFinishPeerSignoff
 	tst.b conversationFlags_disconnect_requested.l
@@ -52811,7 +52873,7 @@ ConversationFinishPeerSignoff:
 	jsr DrawWrappedText.l
 	bsr.w AdvanceTerminalTextLine
     ; Restore the saved conversation-loop A7 before RTS. Pending classifier, dialogue and internal-BSR frames are abandoned on this path; no new receiver-preservation contract is imposed.
-	movea.l pGalNetConversationLoopStack(pc),a7
+	movea.l conversationSharedPointerSlots(pc),a7
 	rts
 textConversationPeerSignoff:
 	dc.b "Alien has signed off........",$00
@@ -52827,7 +52889,7 @@ ConversationFinishDisconnect:
 	bsr.w DrawWrappedText
 	bsr.w AdvanceTerminalTextLine
     ; This path also restores saved A7 before RTS. Neither finish body directly clears the flags or the separate special-goods WORD; new conversation entry has its own flag clear.
-	movea.l pGalNetConversationLoopStack(pc),a7
+	movea.l conversationSharedPointerSlots(pc),a7
 	rts
 textConversationDisconnectComplete:
 	dc.b "Disconnection complete.",$00
@@ -53749,29 +53811,33 @@ sConvSmallTalkFallbackReply:
 	dc.b "%r6(+!I've got better things to do than banter all day, I heard there were pirates in this area/Enough banter, have you any business./+!You should be careful around here, I could be a pirate you know./Say what you mean, or get off the etha./I don't care, have you got anything meaningful to tell me./Enough smalltalk, what do you want from me.)",$00
 	dc.b $00	; opaque_data
     ; Conversation entry saves A7 here; the loop restores it on re-entry and both finish paths restore it before returning.
-pGalNetConversationLoopStack:
-	dc.l $00000000
+conversationSharedPointerSlots:
+	dc.l $00000000	; loopStackAddress
     ; Matcher cursor into conversationTokenBuffer. Literal/wildcard handlers advance it; the alternative retry path restores its saved value.
 pConversationInputCursor:
-	dc.l $00000000
+	dc.l $00000000	; inputCursorAddress
     ; Current pattern cursor. The subpattern helper saves/restores this slot while handlers consume syntax through it.
 pConversationPatternCursor:
-	dc.l $00000000
+	dc.l $00000000	; patternCursorAddress
     ; MatchConversationPattern stores entry A0 here. No read consumer is established by this pass.
-pConversationInitialPattern:
-	dc.l $00000000
+conversationSharedPointerSlots_entryPatternAddress:
+	dc.l $00000000	; entryPatternAddress
     ; 64 allocated bytes for one alternative copied from (...) through slash or closing parenthesis, then NUL. No complete write bound is proved.
 conversationAlternativeScratch:
-	dcb.b $40,$00
+	dcb.b $14,$00
+conversationAlternativeScratch_gap_14:
+	dcb.b $2C,$00	; typed data block gap
     ; 128 allocated bytes of mixed capture records ending in FF. Wildcards append plain text; alternatives prefix their text with an ordinal byte. No complete write bound is proved.
 conversationCaptureBuffer:
-	dcb.b $80,$00
+	dcb.b $7A,$00	; initialCatalogRecordWindow
+conversationCaptureBuffer_gap_7A:
+	dc.b $00,$00,$00,$00,$00,$00	; typed data block gap
     ; Append cursor initialized to conversationCaptureBuffer. Both capture producers update it; the wrapper writes FF at its final position.
-pConversationCaptureWrite:
-	dc.l $00000000
+conversationCaptureCursorSlots:
+	dc.l $00000000	; appendAddress
     ; Input cursor saved when * begins. The active *= producer copies through the current input cursor, replacing token NUL separators with spaces.
 pConversationWildcardStart:
-	dc.l $00000000
+	dc.l $00000000	; wildcardStartAddress
 tableConvHandler:
 	bra.w FinishConversationPatternScan
 abs_0_0003DC82:
@@ -53782,31 +53848,31 @@ abs_0_0003DC8A:
 	bra.w MatchConversationAlternatives
 abs_0_0003DC8E:
 	move.w d0,$00000001.l
-    ; Initializes input and capture cursors, calls the subpattern matcher and appends FF. D0=0 denotes a match. Capture records are normal interpreted data, not code targets.
+    ; Initial 48 rules need 13/20-byte literal/choice scratch. Conditional capture bound 122 includes FF, using bounded input and preserved cursor/flag/retry state. Other callers remain open.
 MatchConversationPattern:
-	clr.b flagConvAsterisk.l
+	clr.b conversationWildcardStateWords.l
 	clr.b flagConvAsteriskEquals.l
 	lea.l conversationTokenWorkPrefix(pc),a1
 	move.l a1,pConversationInputCursor.l
 	lea.l conversationCaptureBuffer(pc),a1
-	move.l a1,pConversationCaptureWrite.l
-	move.l a0,pConversationInitialPattern.l
+	move.l a1,conversationCaptureCursorSlots.l
+	move.l a0,conversationSharedPointerSlots_entryPatternAddress.l
 	bsr.b MatchConversationSubpattern
-	movea.l pConversationCaptureWrite.l,a0
+	movea.l conversationCaptureCursorSlots.l,a0
 	move.b #$FF,(a0)+
 	tst.w d0
 	rts
-    ; Saves/restores pattern cursor and wildcard state. Input/capture cursors carry matching progress; alternative retries restore their saved cursor pair explicitly.
+    ; Save pattern/wildcard/end state on stack; input/capture cursors advance. Retry slots, alternative scratch/ordinal and copy-end state are shared globals, not recursive frame data.
 MatchConversationSubpattern:
 	move.l pConversationPatternCursor(pc),-(a7)
 	move.w flagConvHandlingEnd(pc),-(a7)
-	move.w flagConvAsterisk(pc),-(a7)
+	move.w conversationWildcardStateWords(pc),-(a7)
 	move.w flagConvAsteriskEquals(pc),-(a7)
 	move.l pConversationWildcardStart(pc),-(a7)
 	move.l a0,pConversationPatternCursor.l
 	clr.b flagConvHandlingEnd.l
 .process_to_end:
-	bsr.w ConvCalcTableOption
+	bsr.w SelectConversationPatternHandler
 	lea.l tableConvHandler(pc),a0
     ; ConvCalcTableOption returns byte offsets 0,4,8,12. This calls the four original BRA.W stubs at tableConvHandler; native discovery records all four.
 	jsr $0(a0,d0.w)
@@ -53822,14 +53888,14 @@ MatchConversationSubpattern:
 .check_open_bracket:
 	tst.b flagConvHandlingOpenBracket.l
 	bne.b .exit_true
-	tst.b flagConvAsterisk.l
+	tst.b conversationWildcardStateWords.l
 	beq.b .exit_false
 .exit_true:
 	moveq.l #0,d0
 .exit:
 	move.l (a7)+,pConversationWildcardStart.l
 	move.w (a7)+,flagConvAsteriskEquals.l
-	move.w (a7)+,flagConvAsterisk.l
+	move.w (a7)+,conversationWildcardStateWords.l
 	move.w (a7)+,flagConvHandlingEnd.l
 	move.l (a7)+,pConversationPatternCursor.l
 	tst.w d0
@@ -53838,38 +53904,38 @@ MatchConversationSubpattern:
 	moveq.l #-1,d0
 	bra.b .exit
 flagConvCopyEnd:
-	dc.w $0000
-ConvCalcTableOption:
+	dc.w $0000	; value
+SelectConversationPatternHandler:
 	movea.l pConversationPatternCursor(pc),a0
 	tst.b (a0)
-	bne.b .match_asterisk
+	bne.b ConvCalcTableOption\.match_asterisk
 	moveq.l #0,d0
 	rts
-.match_asterisk:
+ConvCalcTableOption\.match_asterisk:
 	bsr.w SkipLeadingSpacesA0
 	move.b (a0)+,d0
 	cmp.b #$2A,d0
-	bne.b .match_open_bracket
+	bne.b ConvCalcTableOption\.match_open_bracket
 	move.l a0,pConversationPatternCursor.l
 	moveq.l #8,d0
 	rts
-.match_open_bracket:
+ConvCalcTableOption\.match_open_bracket:
 	cmp.b #$28,d0
-	bne.b .skip3
+	bne.b ConvCalcTableOption\.skip3
 	move.l a0,pConversationPatternCursor.l
 	moveq.l #12,d0
 	rts
-.skip3:
+ConvCalcTableOption\.skip3:
 	lea.l conversationLiteralScratch(pc),a1
-	move.b d0,(a1)+
-.copy_char1:
+	move.b d0,(a1)+	; operand 2: ConversationLiteralScratchRecord_initialCatalogCopyWindow at (a1)+
+ConvCalcTableOption\.copy_char1:
 	move.b (a0)+,d0
 	bmi.b abs_0_0003DD96
 	beq.b abs_0_0003DD96
 	cmp.b #$20,d0
-	beq.b .end_of_copy
+	beq.b ConvCalcTableOption\.end_of_copy
 	move.b d0,(a1)+
-	bra.b .copy_char1
+	bra.b ConvCalcTableOption\.copy_char1
 abs_0_0003DD96:
 	subq.w #1,a0
 ConvCalcTableOption\.end_of_copy:
@@ -53887,7 +53953,9 @@ SkipLeadingSpacesA0:
 	bra.b SkipLeadingSpacesA0
     ; 24 allocated bytes for the literal pattern token, copied until space, NUL or negative marker. This allocation does not prove every producer write is bounded.
 conversationLiteralScratch:
-	dcb.b $18,$00	; opaque_data
+	dcb.b $D,$00
+conversationLiteralScratch_gap_D:
+	dcb.b $B,$00	; typed data block gap
     ; Compares the literal scratch token with the current input token. Active wildcard search can advance through later tokens; a match updates the input cursor.
 MatchConversationLiteralToken:
 	lea.l conversationLiteralScratch.l,a0
@@ -53900,24 +53968,24 @@ abs_0_0003DDD8:
 	movea.l pConversationInputCursor(pc),a1
 abs_0_0003DDEC:
 	tst.b (a1)+
-	beq.b abs_0_0003DDF4
+	beq.b CommitMatchedConversationInputCursor
 	bpl.b abs_0_0003DDEC
 	subq.w #1,a1
-abs_0_0003DDF4:
+CommitMatchedConversationInputCursor:
 	move.l a1,pConversationInputCursor.l
-	clr.w flagConvAsterisk.l
+	clr.w conversationWildcardStateWords.l
 	clr.w flagConvCopyEnd.l
 	moveq.l #0,d0
 	rts
 abs_0_0003DE0A:
-	tst.w flagConvAsterisk.l
-	bne.b abs_0_0003DE16
+	tst.w conversationWildcardStateWords.l
+	bne.b SeekNextConversationInputToken
 	moveq.l #-1,d0
 	rts
-abs_0_0003DE16:
+SeekNextConversationInputToken:
 	move.b (a1)+,d0
 	beq.b abs_0_0003DDD8
-	bpl.b abs_0_0003DE16
+	bpl.b SeekNextConversationInputToken
 	subq.w #1,a1
 	bsr.w AppendConversationWildcardCapture
 	moveq.l #-1,d0
@@ -53944,13 +54012,13 @@ abs_0_0003DE40:
 	movea.l (a7)+,a0
 	moveq.l #-1,d0
 	rts
-flagConvAsterisk:
-	dc.w $0000
+conversationWildcardStateWords:
+	dc.w $0000	; activeWord
 flagConvAsteriskEquals:
-	dc.w $0000
+	dc.w $0000	; capturePendingWord
     ; Sets the wildcard flag and saves the current input cursor. A following = enables capture and advances the pattern cursor past that byte.
 BeginConversationWildcard:
-	st.b flagConvAsterisk.l
+	st.b conversationWildcardStateWords.l
 	move.l pConversationInputCursor(pc),pConversationWildcardStart.l
 	movea.l pConversationPatternCursor(pc),a0
 	cmpi.b #61,(a0)
@@ -53962,7 +54030,7 @@ abs_0_0003DE72:
 	moveq.l #0,d0
 	rts
 flagConvHandlingEnd:
-	dc.w $0000
+	dc.w $0000	; value
     ; Marks pattern end and advances the input cursor through the negative end marker unless currently matching an alternative.
 FinishConversationPatternScan:
 	st.b flagConvHandlingEnd.l
@@ -53979,34 +54047,34 @@ abs_0_0003DE98:
 	move.l a0,pConversationInputCursor.l
 	moveq.l #0,d0
 	rts
-flagConvCloseBracket:
-	dc.w $0000
+conversationAlternativeStateWords:
+	dc.w $0000	; listEndedWord
     ; WORD cleared before a (...) scan and incremented before each choice. Its low byte prefixes the selected alternative capture text.
 gConversationAlternativeOrdinal:
-	dc.w $0000
+	dc.w $0000	; ordinalWord
 flagConvHandlingOpenBracket:
-	dc.w $0000
+	dc.w $0000	; matchActiveWord
     ; Saved input cursor for retrying each alternative from the same starting input position.
-pConversationAlternativeInputStart:
-	dc.l $00000000
+conversationAlternativeRetrySlots:
+	dc.l $00000000	; inputStartAddress
     ; Saved capture append cursor restored before each alternative retry. Successful nested matching and its final choice record keep their writes.
-pConversationAlternativeCaptureStart:
-	dc.l $00000000
-    ; Retries source alternatives via the shared scratch and saved input/capture cursors. Success appends ordinal, selected alternative text and NUL to the capture stream.
+conversationAlternativeRetrySlots_captureStartAddress:
+	dc.l $00000000	; captureStartAddress
+    ; Retry restores cursors, not bytes. Success appends low ordinal BYTE, chosen pattern text and NUL. Initial catalog is nonnested; shared retry/scratch state has no general nesting guard.
 MatchConversationAlternatives:
-	clr.w flagConvCloseBracket.l
+	clr.w conversationAlternativeStateWords.l
 	clr.w gConversationAlternativeOrdinal.l
 	st.b flagConvHandlingOpenBracket.l
-	move.l pConversationInputCursor(pc),pConversationAlternativeInputStart.l
-	move.l pConversationCaptureWrite(pc),pConversationAlternativeCaptureStart.l
-abs_0_0003DED2:
-	move.l pConversationAlternativeInputStart(pc),pConversationInputCursor.l
-	move.l pConversationAlternativeCaptureStart(pc),pConversationCaptureWrite.l
+	move.l pConversationInputCursor(pc),conversationAlternativeRetrySlots.l
+	move.l conversationCaptureCursorSlots(pc),conversationAlternativeRetrySlots_captureStartAddress.l
+RetryConversationAlternative:
+	move.l conversationAlternativeRetrySlots(pc),pConversationInputCursor.l
+	move.l conversationAlternativeRetrySlots_captureStartAddress(pc),conversationCaptureCursorSlots.l
 	movea.l pConversationPatternCursor(pc),a0
 	lea.l conversationAlternativeScratch(pc),a1
 	addq.w #1,gConversationAlternativeOrdinal.l
-	tst.b flagConvCloseBracket.l
-	bne.w abs_0_0003DF74
+	tst.b conversationAlternativeStateWords.l
+	bne.w RejectConversationAlternativeList
 abs_0_0003DEFA:
 	move.b (a0)+,d0
 	beq.w abs_0_0003DC8E
@@ -54018,37 +54086,37 @@ abs_0_0003DEFA:
 	bra.b abs_0_0003DEFA
 abs_0_0003DF10:
 	cmp.b #$29,d0
-	bne.b abs_0_0003DF1C
-	st.b flagConvCloseBracket.l
-abs_0_0003DF1C:
+	bne.b MatchCopiedConversationAlternative
+	st.b conversationAlternativeStateWords.l
+MatchCopiedConversationAlternative:
 	clr.b (a1)+
 	move.l a0,pConversationPatternCursor.l
 	lea.l conversationAlternativeScratch(pc),a0
 	bsr.w MatchConversationSubpattern
-	bne.b abs_0_0003DED2
+	bne.b RetryConversationAlternative
 	movea.l pConversationPatternCursor(pc),a0
 	clr.w flagConvAsteriskEquals.l
-	tst.b flagConvCloseBracket.l
-	bne.b abs_0_0003DF4C
+	tst.b conversationAlternativeStateWords.l
+	bne.b AppendChosenConversationAlternative
 abs_0_0003DF40:
 	move.b (a0)+,d0
 	beq.w abs_0_0003DC8E
 	cmp.b #$29,d0
 	bne.b abs_0_0003DF40
-abs_0_0003DF4C:
+AppendChosenConversationAlternative:
 	move.l a0,pConversationPatternCursor.l
 	lea.l conversationAlternativeScratch(pc),a0
-	movea.l pConversationCaptureWrite(pc),a1
+	movea.l conversationCaptureCursorSlots(pc),a1
 	move.w gConversationAlternativeOrdinal(pc),d0
 	move.b d0,(a1)+
 abs_0_0003DF60:
 	move.b (a0)+,(a1)+
 	bne.b abs_0_0003DF60
-	move.l a1,pConversationCaptureWrite.l
+	move.l a1,conversationCaptureCursorSlots.l
 	clr.w flagConvHandlingOpenBracket.l
 	moveq.l #0,d0
 	rts
-abs_0_0003DF74:
+RejectConversationAlternativeList:
 	clr.w flagConvHandlingOpenBracket.l
 	moveq.l #-1,d0
 	rts
@@ -54059,7 +54127,7 @@ AppendConversationWildcardCapture:
 	rts
 .match_active:
 	movea.l pConversationInputCursor(pc),a1
-	movea.l pConversationCaptureWrite(pc),a2
+	movea.l conversationCaptureCursorSlots(pc),a2
 	movea.l pConversationWildcardStart(pc),a3
 .copy_next_char:
 	cmpa.l a1,a3
@@ -54072,7 +54140,7 @@ AppendConversationWildcardCapture:
 	bra.b .copy_next_char
 .end_of_data:
 	clr.b (a2)+
-	move.l a2,pConversationCaptureWrite.l
+	move.l a2,conversationCaptureCursorSlots.l
 	clr.b flagConvAsteriskEquals.l
 	rts
     ; 48 ordered pattern pointers, followed by -1. Order differs from physical storage; matching selects the first successful rule, then skips its NUL to its reply. Preserve both orders.

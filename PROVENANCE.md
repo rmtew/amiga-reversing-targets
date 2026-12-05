@@ -1307,3 +1307,45 @@ and one independent gate 836.2s. There was no
 target retry, benchmark/report-only native run, viewer work or private-input/
 state/capture publication. Existing history identity breaks remain; this export's
 UTC commit time is retained on the next ordinary publication.
+
+
+## FOFT conversation capture and reply records
+
+[Analysis
+fc05685dd753d537bde26392bbef10f6b4e706af](https://github.com/rmtew/amiga-reversing2/commit/fc05685dd753d537bde26392bbef10f6b4e706af)
+joins the original 48-rule catalog to matcher/capture/retry storage and reply
+output/recovery. Twelve bounded record views cover 398 physical bytes, 337 with field
+roles and 61 unnamed field-gap bytes. Ten runtime-only APTR fields identify saved stack,
+cursor and retry addresses without pointee or target closure. Ten selector/continuation
+names and six local contracts clarify accepted code; no code roots are added and all
+32,077 instruction boundaries/opcodes remain.
+
+The [source
+contract](https://github.com/rmtew/amiga-reversing2/blob/fc05685dd753d537bde26392bbef10f6b4e706af/docs/analysis/foft-conversation-match-capture.md)
+distinguishes 14-byte subpattern stack preservation from shared retry/scratch state,
+logical cursor rollback from byte restoration, and wildcard text from ordinal-prefixed
+selected source-pattern text. The original catalog copy maxima are 13/20 bytes including
+NUL. Capture highwater 122 including FF is conditional on bounded finalized input and
+preserved cursor/flag/retry state; it is not a general nesting, alias, loaded-state or
+reply-output safety result. Reply digit checks include zero, first-byte skipping does
+not exclude empty records, and boundary recovery may write two error-text bytes. No
+malformed input was constructed, no gameplay/runtime result or behavior change is
+claimed.
+
+Main unknown bytes remain 3,600 across 196 ranges; supported record-layout bytes change
+54,048 to 54,446. Richer record evidence is not new byte classification or semantic
+completion. Prior types, owners, scalar grids, aliases, pointer/text tables, code stubs
+and journal prefixes remain. Boot/music and 37 assets are unchanged. Report identities
+are comparable; older identity breaks are retained, without a completion percentage.
+
+Final revision `3b08845aa54aee01e1efa61556e86eb9c8063a827040f9b53eeb1c0bbff226be` passed
+one independent whole-media gate: deterministic regeneration, exact native/vasm members,
+all five placements, independent re-decode and original-identical IPF. A normal-API
+runtime-only APTR record fixture passed; prior 50-case evidence is reused after exact
+covered source/test/backend checks, and the two known baseline failures were not rerun.
+Normal export build and file verification pass. Read-only collection took 1754.3s
+including 475.6s in 28 warm inspections. The one apply took 638.4s (preflight 19.8s,
+projection 539.8s, assembly 2.0s); the independent gate took 628.7s. Target retries were
+zero. Retained counters explain the earlier 1063s apply without proving identical
+dependency inputs or justifying a cache. No benchmark, viewer work, new runtime replay
+or private media/state/capture publication was made.
