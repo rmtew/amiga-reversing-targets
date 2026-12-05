@@ -1349,3 +1349,48 @@ projection 539.8s, assembly 2.0s); the independent gate took 628.7s. Target retr
 zero. Retained counters explain the earlier 1063s apply without proving identical
 dependency inputs or justifying a cache. No benchmark, viewer work, new runtime replay
 or private media/state/capture publication was made.
+
+
+## FOFT docking-computer request and flight notices
+
+[Analysis 418cadac665459cb514fc0630d96244ae1825c16](https://github.com/rmtew/amiga-reversing2/commit/418cadac665459cb514fc0630d96244ae1825c16)
+connects accepted model 26D7C presence to docking-computer input/refusal,
+reference/outward triggers, paired state construction and message/panel gates.
+The caption's original nineteen WORDs identify DOCKING COMPUTER ON. Presence
+is cached before culling; no current-frame visibility or manual landing rule
+is inferred. Six category-12 weapon paths set refusal before later damage or
+removal. Hyperspace explicitly clears the refusal, two notices and latch.
+
+The [source contract](https://github.com/rmtew/amiga-reversing2/blob/418cadac665459cb514fc0630d96244ae1825c16/docs/analysis/foft-approach-permission-notice-state.md)
+separates scene-control from flight flags and panel-overlay mode, which also
+requests basis/action/view rebuild. Notice counts are per qualifying call,
+not measured time; the outward tail sets a latch with zero immigration count.
+Game copy ranges include the notices but exclude the independently toggled
+notice gate and escape-HUD countdown. Fifteen records cover 46 bytes: two
+existing hyperspace owners remain separate, thirteen owners are new, five
+text headers reuse the existing coordinate type. One new type and two shared
+types supply 23 fields. Sixteen explicit names and nine source contracts make
+the recognized chain readable; original code and scalar/header boundaries stay.
+
+Main unknown bytes change 3,600 to
+3,582 across
+195 ranges. Supported record-layout
+bytes change 54,446 to
+54,492; richer layout evidence is not
+semantic completion. The next ranked source leads are stored GalNet identity/
+greeting, pending damage/service state and generated-name workspace/snapshot;
+parked tails need an actual reader extent or entry. No percentage is inferred.
+
+Final revision `15475742bfe7e813e92fe647af0f005063c300526c1c6e71f97bed7f0f35a4d7` passed deterministic regeneration,
+independent native/vasm members, all five placements, independent re-decode and
+original-identical IPF. All 32,077 instructions/accepted code map, Boot/music,
+37 assets and previous fact/journal provenance remain. One core apply took
+653.6s (projection 536.1s,
+assembly 1.9s). One authored comment wording
+correction precedes the single final gate (666.4s).
+Read-only collection took 1893.9s, including
+544.8s warm inspection. Normal export build/file
+checks pass. Prior 50 fixture cases are reused on exact unchanged covered
+source/test/backend identities; two known baseline failures are not rerun.
+No emulator, malformed-input case, gameplay patch, new media, viewer work,
+benchmark or unrelated target change was made.

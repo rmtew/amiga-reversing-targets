@@ -1906,6 +1906,14 @@ ConversationCaptureWorkspaceRecord_SIZEOF EQU __RS
 ConversationReplyWorkspaceRecord_outputBytes RS.B 128
 ConversationReplyWorkspaceRecord_SIZEOF EQU __RS
 
+; STRUCT ApproachPermissionNoticeRecord
+    RSRESET
+ApproachPermissionNoticeRecord_requestRefusedWord RS.W 1
+ApproachPermissionNoticeRecord_immigrationNoticeCountdown RS.W 1
+ApproachPermissionNoticeRecord_immigrationNoticeLatchWord RS.W 1
+ApproachPermissionNoticeRecord_planetfallNoticeCountdown RS.W 1
+ApproachPermissionNoticeRecord_SIZEOF EQU __RS
+
 ADKF_CLRALL	EQU	$7FFF
 INTF_CLRALL	EQU	$7FFF
 _ciaa	EQU	$BFE001
@@ -1975,11 +1983,11 @@ abs_0_000008B8:
 	dbf.w d7,abs_0_000008B8
 	clr.b gJoy1InputBits.l
 	bsr.w InitializeHyperspaceParticles
-	clr.w abs_0_0004E37C.l
+	clr.w gSceneControlWord.l
 	clr.w gFlightModeFlagsWord.l
-	bset.b #1,abs_0_0004E37C.l
-	bset.b #4,abs_0_0004E37C.l
-	bset.b #5,abs_0_0004E37C.l
+	bset.b #1,gSceneControlWord.l
+	bset.b #4,gSceneControlWord.l
+	bset.b #5,gSceneControlWord.l
 	clr.w gCourseLocked.l
 	jsr ResetGameStateFromTemplate.l
 	bsr.w RebuildSystemCoordinateCatalogue
@@ -2091,7 +2099,7 @@ MainFlightFrameLoop:
 	tst.w abs_0_0000B3DC.l
 	beq.w abs_0_00000AEC
 	clr.w abs_0_0000B3DC.l
-	btst.b #1,abs_0_0004F304.l
+	btst.b #1,gEncounterControlWord.l
 	bne.w abs_0_00000AEC
 	moveq.l #7,d0
 	jsr PlaySoundN.l
@@ -2099,36 +2107,37 @@ MainFlightFrameLoop:
 abs_0_00000AE6:
 	st.b abs_0_0000B3DC.l
 abs_0_00000AEC:
-	btst.b #4,abs_0_0004E37C.l
+	btst.b #4,gSceneControlWord.l
 	beq.b abs_0_00000AFE
 	move.w #$3,encounterIndicatorWords.l
 abs_0_00000AFE:
 	tst.w gHartleyOrientationInputEnabled.l
-	bne.w abs_0_00000B74
+	bne.w CheckPausedFlightBackgroundRestore
 	lea.l bufferKeyboardState.l,a0
 	tst.w $0040(a0)
-	bne.b abs_0_00000B74
-	btst.b #2,abs_0_0004E37C.l
-	beq.b abs_0_00000B30
+	bne.b CheckPausedFlightBackgroundRestore
+	btst.b #2,gSceneControlWord.l
+	beq.b CheckDockingComputerRequestPermission
 	clr.w approachControlStageWords.l
-	bclr.b #2,abs_0_0004E37C.l
-	bra.w abs_0_00000B74
-abs_0_00000B30:
-	btst.b #3,abs_0_0004E37C.l
-	beq.w abs_0_00000B74
-	tst.w abs_0_0004F30C.l
-	beq.w abs_0_00000B6C
+	bclr.b #2,gSceneControlWord.l
+	bra.w CheckPausedFlightBackgroundRestore
+    ; With scene-control high-BYTE bit 2 clear and bit 3 set, refusal WORD blocks the request; else set bit 2. Existing bit 2 toggles off before this test. Current-frame visibility is not proved.
+CheckDockingComputerRequestPermission:
+	btst.b #3,gSceneControlWord.l
+	beq.w CheckPausedFlightBackgroundRestore
+	tst.w gDockingComputerRequestRefusedWord.l
+	beq.w EnableDockingComputerRequest
 	lea.l textPermissionRefused(pc),a0
 	jsr DisplayText1.l
 	bra.w MainFlightFrameLoop
 textPermissionRefused:
-	dc.w $000B
-	dc.w $0023
+	dc.w $000B	; x
+	dc.w $0023	; y
 	dc.b "Permission Refused",$00
 	dc.b $00	; opaque_data
-abs_0_00000B6C:
-	bset.b #2,abs_0_0004E37C.l
-abs_0_00000B74:
+EnableDockingComputerRequest:
+	bset.b #2,gSceneControlWord.l
+CheckPausedFlightBackgroundRestore:
 	tst.w gTimeStoppedBackgroundState.l
 	bpl.b abs_0_00000B88
 	jsr RestoreTimeStoppedBackground.l
@@ -2140,7 +2149,7 @@ abs_0_00000B88:
 	beq.w abs_0_00000C10
 	tst.w gTimeStoppedBackgroundState.l
 	bne.b abs_0_00000BBC
-	btst.b #4,abs_0_0004E37C.l
+	btst.b #4,gSceneControlWord.l
 	beq.b abs_0_00000BBC
 	jsr SaveAndClearTimeStoppedBackground.l
 	move.w #$1,gTimeStoppedBackgroundState.l
@@ -2200,24 +2209,24 @@ ResetApproachMotionState:
 	clr.w gMissileTargetSelectedWord.l
 	bra.w MainFlightFrameLoop
 abs_0_00000CB2:
-	btst.b #5,abs_0_0004E37C.l
+	btst.b #5,gSceneControlWord.l
 	beq.b abs_0_00000CC4
 	bsr.w RunPanelInwardShift
 	bra.w MainFlightFrameLoop
 abs_0_00000CC4:
-	btst.b #6,abs_0_0004E37C.l
+	btst.b #6,gSceneControlWord.l
 	beq.w abs_0_00000CEE
 	bsr.w RunPanelOutwardShift
 	clr.w abs_0_0000B41C.l
 	clr.w gShipLossTransitionWord.l
-	move.w #$5A,abs_0_00000CEC.l
+	move.w #$5A,gEscapeStateNoticeCountdown.l
 	bra.w MainFlightFrameLoop
-abs_0_00000CEC:
-	dc.w $0000
+gEscapeStateNoticeCountdown:
+	dc.w $0000	; value
 abs_0_00000CEE:
 	tst.w gHartleyOrientationInputEnabled.l
-	bne.w abs_0_00000D5C
-	btst.b #4,abs_0_0004E37C.l
+	bne.w CheckSystemStatusPanelRequest
+	btst.b #4,gSceneControlWord.l
 	bne.w CheckNavigationSystemRefresh
 	tst.w gHyperspaceRequested.l
 	beq.b CheckNavigationSystemRefresh
@@ -2228,54 +2237,54 @@ abs_0_00000CEE:
     ; Catalogue refresh runs before destination refresh: bit 1 rebuilds triplets and sets bit 0; bit 0 commits destination state. A galactic completion requests both through this sequence.
 CheckNavigationSystemRefresh:
 	clr.w gHyperspaceRequested.l
-	btst.b #1,abs_0_0004E37C.l
+	btst.b #1,gSceneControlWord.l
 	beq.b abs_0_00000D36
 	bsr.w RebuildSystemCoordinateCatalogue
 abs_0_00000D36:
-	btst.b #0,abs_0_0004E37C.l
+	btst.b #0,gSceneControlWord.l
 	beq.b abs_0_00000D4C
 	bclr.b #5,gFlightModeFlagsWord.l
 	bsr.w InitializeDestinationSystemState
 abs_0_00000D4C:
 	tst.w abs_0_0004E374.l
-	beq.b abs_0_00000D5C
+	beq.b CheckSystemStatusPanelRequest
 	move.w #$3,gEscapePodState.l
-abs_0_00000D5C:
-	tst.w abs_0_0004E724.l
-	beq.b abs_0_00000D74
-	st.b abs_0_0004E712.l
+CheckSystemStatusPanelRequest:
+	tst.w gSystemStatusPanelRequestedWord.l
+	beq.b CheckGalaxyMapRequest
+	st.b gPanelOverlayViewModeWord.l
 	jsr RunSystemStatusPanel.l
 	bra.w MainFlightFrameLoop
-abs_0_00000D74:
+CheckGalaxyMapRequest:
 	tst.w gGalaxyMapRequested.l
 	beq.b CheckEDITerminalEntry
-	st.b abs_0_0004E712.l
+	st.b gPanelOverlayViewModeWord.l
     ; Map/detail generation can replace shared attributes; camera restoration does not roll them back. Market effects on exit also depend on pending panel-transition flags.
 	jsr ShowGalaxyNavigationMap.l
 CheckEDITerminalEntry:
 	tst.w gEDITerminalActiveWord.l
-	beq.b abs_0_00000DC0
+	beq.b PrepareOrdinaryFlightScene
 	moveq.l #2,d7
 	move.w #$96,d1
 	moveq.l #44,d0
-	st.b abs_0_0004E712.l
+	st.b gPanelOverlayViewModeWord.l
     ; The terminal gate runs the shared zoom transition before entering EDI. The terminal clear and header/input path are separate; no return or global layer order is inferred here.
 	jsr RunPanelZoomTransition.l
 	jsr EnterEDITerminal.l
-	btst.b #4,abs_0_0004E37C.l
+	btst.b #4,gSceneControlWord.l
 	beq.w DrawBodiesAndCheckStationApproach
 	jsr UpdateViewStateAndDrawOverlays.l
 	bra.w PollFlightFrameAndMenuKeys
-    ; Mode bit 4 bypasses this scene build. Otherwise clear the selected bank and rebuild basis/scale, except the active hyperspace branch draws its fill and skips that preparation.
-abs_0_00000DC0:
-	btst.b #4,abs_0_0004E37C.l
+    ; Scene-control bit 4 skips preparation; hyperspace fill bypasses basis/scale and panel-overlay mode clear. Ordinary preparation clears that WORD afterward; skipped paths may retain it.
+PrepareOrdinaryFlightScene:
+	btst.b #4,gSceneControlWord.l
 	bne.w PollFlightFrameAndMenuKeys
 	tst.w gHyperspaceEffectActive.l
 	bne.w abs_0_00000E12
 	jsr ClearViewRectangleFourPlanes.l
 	jsr RotateClampAndBuildBodyViewBasis.l
 	jsr BuildBodyViewSignedScaleTable.l
-	clr.w abs_0_0004E712.l
+	clr.w gPanelOverlayViewModeWord.l
 	tst.w gMissileLifetimeCountdown.l
 	beq.b TickHyperspaceEntryCountdown
 	subq.w #1,gMissileLifetimeCountdown.l
@@ -2300,7 +2309,7 @@ abs_0_00000E2A:
 	bra.b DrawBodiesAndCheckStationApproach
 abs_0_00000E38:
 	jsr DrawFixedProjectedPoints.l
-    ; After body display, bit 7 gates a station countdown with bit 5, planetfall clearance and the existing latch. Bit 7 also has another producer; no complete flag layout is claimed.
+    ; After body draw: flight-flags high-BYTE bit 7 set, bit 5 clear and both notice gates zero arm immigration 30 and BYTE-set its latch. This schedules text, not a station transition.
 DrawBodiesAndCheckStationApproach:
 	tst.w gEDITerminalActiveWord.l
 	bne.b abs_0_00000E90
@@ -2311,12 +2320,12 @@ DrawBodiesAndCheckStationApproach:
 	beq.w abs_0_00000E90
 	btst.b #5,gFlightModeFlagsWord.l
 	bne.w abs_0_00000E90
-	tst.w flagClearedForPlanetfall.l
+	tst.w gPlanetfallNoticeCountdown.l
 	bne.w abs_0_00000E90
-	tst.w abs_0_0004F310.l
+	tst.w gImmigrationNoticeLatchWord.l
 	bne.w abs_0_00000E90
-	move.w #$1E,flagGoToStationImmigration.l
-	st.b abs_0_0004F310.l
+	move.w #$1E,gImmigrationNoticeCountdown.l
+	st.b gImmigrationNoticeLatchWord.l
 abs_0_00000E90:
 	move.w gFlapperScaleStepIndex.l,d0
 	add.w gFlapperScaleStepDelta.l,d0
@@ -2370,11 +2379,11 @@ abs_0_00000F64:
 	move.w #$83,gMaskedGlyphIndex.l
     ; A nonzero activation request invokes the selected-system dispatcher. This test leaves clearing to the input poll or activation tails.
 	tst.w gSelectedSystemActivationRequest.l
-	beq.w abs_0_00000F7C
+	beq.w CheckFlightNoticeGate
 	jsr DispatchSelectedSystemActivation.l
-abs_0_00000F7C:
-	tst.w abs_0_000016EC.l
-	beq.b abs_0_00000FD4
+CheckFlightNoticeGate:
+	tst.w gFlightNoticeGateWord.l
+	beq.b ClearMissileSelectionWithoutFlightNotices
 	jsr CheckInSpaceNotifications.l
     ; Show the two distress messages only when cached distress-present is nonzero and recovery-recorded is zero, after the existing UI gate. Detection and recovery are separate flags.
 	tst.w gLostShipDistressPresent.l
@@ -2395,7 +2404,7 @@ textDistressCall2:
 	dc.w $0049
 	dc.b "  Received",$00
 	dc.b $00	; opaque_data
-abs_0_00000FD4:
+ClearMissileSelectionWithoutFlightNotices:
 	clr.w gMissileTargetSelectedWord.l
 abs_0_00000FDA:
 	move.w gViewObjectCount.l,d7
@@ -2426,7 +2435,7 @@ abs_0_00001036:
 	bne.b HandleGameSaveKey
 	tst.w abs_0_0000B3DE.l
 	bne.b HandleGameSaveKey
-	bchg.b #1,abs_0_0004F304.l
+	bchg.b #1,gEncounterControlWord.l
 	move.w #$19,abs_0_0000B3DE.l
     ; Normal save-key path. After confirmation, initializes track 1 and writes 6000 bytes from gameStateSaveBuffer. It checks the shared disk error flag; no save execution is implied.
 HandleGameSaveKey:
@@ -2486,7 +2495,7 @@ abs_0_00001146:
 	tst.w flagKeyDownEvent.l
 	beq.b abs_0_00001146
 abs_0_0000114E:
-	btst.b #4,abs_0_0004E37C.l
+	btst.b #4,gSceneControlWord.l
 	beq.w abs_0_00001174
 	lea.l dataGraphics_14544(pc),a1
 	lea.l BasePlaneBuffer.l,a0
@@ -2508,7 +2517,7 @@ abs_0_000011A8:
 	tst.w flagKeyDownEvent.l
 	beq.b abs_0_000011A8
 	clr.w flagKeyDownEvent.l
-	btst.b #4,abs_0_0004E37C.l
+	btst.b #4,gSceneControlWord.l
 	beq.w MainFlightFrameLoop
 	lea.l dataGraphics_14544(pc),a1
 	lea.l BasePlaneBuffer.l,a0
@@ -2600,7 +2609,7 @@ abs_0_00001358:
 	tst.w $00C4(a0)
 	bne.b abs_0_0000138E
 	jsr ShowMusicLoadMenu.l
-	btst.b #4,abs_0_0004E37C.l
+	btst.b #4,gSceneControlWord.l
 	beq.w MainFlightFrameLoop
 	lea.l dataGraphics_14544(pc),a1
 	lea.l BasePlaneBuffer.l,a0
@@ -2628,9 +2637,9 @@ abs_0_000013B8:
 abs_0_000013DC:
 	tst.w $001C(a0)
 	bne.b abs_0_000013F4
-	btst.b #4,abs_0_0004E37C.l
+	btst.b #4,gSceneControlWord.l
 	beq.b abs_0_000013F4
-	bset.b #6,abs_0_0004E37C.l
+	bset.b #6,gSceneControlWord.l
 abs_0_000013F4:
 	tst.w abs_0_0000B3D6.l
 	beq.w abs_0_0000140A
@@ -2651,14 +2660,14 @@ abs_0_0000142A:
 	st.b abs_0_0000B3D6.l
 abs_0_00001430:
 	tst.w abs_0_00006894.l
-	bne.w abs_0_00000B74
+	bne.w CheckPausedFlightBackgroundRestore
 	tst.w $0046(a0)
 	bne.b abs_0_00001462
 	tst.w gHyperspaceRequested.l
 	bne.b abs_0_00001462
 	tst.w gHyperspaceEntryCountdown.l
 	bne.b abs_0_00001462
-	btst.b #4,abs_0_0004E37C.l
+	btst.b #4,gSceneControlWord.l
 	bne.b abs_0_00001462
 	move.w #$FFFF,gHyperspaceRequested.l
 abs_0_00001462:
@@ -2679,7 +2688,7 @@ abs_0_00001490:
 	beq.b abs_0_000014CC
 	tst.w abs_0_0000B41C.l
 	beq.b abs_0_000014AA
-	btst.b #3,abs_0_0004F304.l
+	btst.b #3,gEncounterControlWord.l
 	bne.b abs_0_000014CC
 abs_0_000014AA:
 	bset.b #4,gFlightModeFlagsWord.l
@@ -2692,19 +2701,19 @@ abs_0_000014CC:
 	bne.b abs_0_000014EC
 	move.w #$14,abs_0_00001B46.l
 	cmpi.w #4,gEscapePodState.l
-	beq.b abs_0_0000150C
+	beq.b PollSystemStatusPanelKey
 	move.w #$2,gEscapePodState.l
 abs_0_000014EC:
 	tst.w $0004(a0)
-	bne.b abs_0_0000150C
+	bne.b PollSystemStatusPanelKey
 	move.w #$14,abs_0_00001B46.l
 	cmpi.w #4,gEscapePodState.l
-	beq.b abs_0_0000150C
+	beq.b PollSystemStatusPanelKey
 	move.w #$1,gEscapePodState.l
-abs_0_0000150C:
+PollSystemStatusPanelKey:
 	tst.w $0082(a0)
 	bne.b abs_0_00001518
-	st.b abs_0_0004E724.l
+	st.b gSystemStatusPanelRequestedWord.l
 abs_0_00001518:
 	tst.w $0084(a0)
 	bne.b abs_0_0000152E
@@ -2736,8 +2745,8 @@ abs_0_0000157A:
 	bne.b abs_0_00001588
 	move.w #$FFFF,abs_0_00002372.l
 abs_0_00001588:
-	btst.b #2,abs_0_0004E37C.l
-	bne.b abs_0_000015C6
+	btst.b #2,gSceneControlWord.l
+	bne.b PollFlightNoticeToggle
 	tst.w $003A(a0)
 	bne.b abs_0_0000159E
 	st.b flightTranslationInputState_increaseRequest.l
@@ -2751,15 +2760,16 @@ abs_0_000015AA:
 	btst #7,d0
 	beq.b abs_0_000015C0
 	move.w #$FFFF,gSelectedSystemActivationRequest.l
-	bra.b abs_0_000015C6
+	bra.b PollFlightNoticeToggle
 abs_0_000015C0:
 	clr.w gSelectedSystemActivationRequest.l
-abs_0_000015C6:
+    ; Initial notice gate is 1; this input XORs WORD bit 0. Whole-WORD zero skips notices/distress and clears missile selection. This gate is separate from every notice countdown.
+PollFlightNoticeToggle:
 	tst.w $001E(a0)
 	bne.b abs_0_000015DC
-	move.w abs_0_000016EC.l,d0
+	move.w gFlightNoticeGateWord.l,d0
 	eori.w #1,d0
-	move.w d0,abs_0_000016EC.l
+	move.w d0,gFlightNoticeGateWord.l
 abs_0_000015DC:
 	tst.w $0076(a0)
 	bne.b abs_0_000015FE
@@ -2796,11 +2806,11 @@ CheckEscapePodLossTransition:
 	bne.w MainFlightFrameLoop
 	clr.w gEscapePodState.l
 	jsr RunShipLossTransition.l
-	bset.b #4,abs_0_0004E37C.l
-	bset.b #5,abs_0_0004E37C.l
+	bset.b #4,gSceneControlWord.l
+	bset.b #5,gSceneControlWord.l
 	bclr.b #6,gFlightModeFlagsWord.l
-	bclr.b #3,abs_0_0004E37C.l
-	bclr.b #2,abs_0_0004E37C.l
+	bclr.b #3,gSceneControlWord.l
+	bclr.b #2,gSceneControlWord.l
 	jsr UpdateViewStateAndDrawOverlays.l
 	eori.l #32768,gDrawBankByteOffset.l
 	jsr UpdateViewStateAndDrawOverlays.l
@@ -2822,8 +2832,8 @@ gIrqWaitPending:
 	dc.w $0000
 	dc.w $0000
 	dc.w $0000
-abs_0_000016EC:
-	dc.w $0001
+gFlightNoticeGateWord:
+	dc.w $0001	; value
 	dc.w $0000,$0000,$0000,$0000,$0000,$0000
     ; Signed delta accesses use only the first WORD of this inherited LONG. The trailing two bytes have no proved role; retain the import until scoped scalar splitting is supported.
 gFlapperScaleStepDelta:
@@ -2831,46 +2841,47 @@ gFlapperScaleStepDelta:
 abs_0_000016FE:
 	dc.l $00000000
 	dc.l $00000000
+    ; Nonzero notice WORDs decrement once per call and draw two text records, including the call reaching zero. The main-loop gate can skip calls; these are not measured frame durations.
 CheckInSpaceNotifications:
-	tst.w flagClearedForPlanetfall.l
-	beq.b .check_immigation
-	subq.w #1,flagClearedForPlanetfall.l
+	tst.w gPlanetfallNoticeCountdown.l
+	beq.b .draw_and_tick_immigration_notice
+	subq.w #1,gPlanetfallNoticeCountdown.l
 	lea.l textPlanetfall1(pc),a0
 	jsr DisplayText1.l
 	lea.l textPlanetfall2(pc),a0
 	jsr DisplayText1.l
-	bra.w .check_immigation
+	bra.w .draw_and_tick_immigration_notice
 textPlanetfall1:
-	dc.w $000F
-	dc.w $001B
+	dc.w $000F	; x
+	dc.w $001B	; y
 	dc.b $43,$4C,$45,$41,$52,$20,$46,$4F,$52,$20,$00,$00	; opaque_data
 textPlanetfall2:
-	dc.w $000F
-	dc.w $0024
+	dc.w $000F	; x
+	dc.w $0024	; y
 	dc.b "PLANETFALL",$00
 	dc.b $00	; opaque_data
-CheckInSpaceNotifications\.check_immigation:
-	tst.w flagGoToStationImmigration.l
-	beq.b abs_0_000017A2
-	subq.w #1,flagGoToStationImmigration.l
+CheckInSpaceNotifications\.draw_and_tick_immigration_notice:
+	tst.w gImmigrationNoticeCountdown.l
+	beq.b CheckEscapeStateNotice
+	subq.w #1,gImmigrationNoticeCountdown.l
 	lea.l textGoToStation1(pc),a0
 	jsr DisplayText1.l
 	lea.l textGoToStation2(pc),a0
 	jsr DisplayText1.l
-	bra.w abs_0_000017A2
+	bra.w CheckEscapeStateNotice
 textGoToStation1:
-	dc.w $000B
-	dc.w $001B
+	dc.w $000B	; x
+	dc.w $001B	; y
 	dc.b "GO TO STATION FOR ",$00
 	dc.b $00	; opaque_data
 textGoToStation2:
-	dc.w $000A
-	dc.w $0024
+	dc.w $000A	; x
+	dc.w $0024	; y
 	dc.b "IMMIGRATION CONTROL",$00
-abs_0_000017A2:
-	tst.w abs_0_00000CEC.l
+CheckEscapeStateNotice:
+	tst.w gEscapeStateNoticeCountdown.l
 	beq.w abs_0_00001928
-	subq.w #1,abs_0_00000CEC.l
+	subq.w #1,gEscapeStateNoticeCountdown.l
 	moveq.l #74,d4
 	moveq.l #10,d5
 	moveq.l #10,d6
@@ -2947,15 +2958,15 @@ hudEscapeChoice4GlyphOffsets:
 	dc.w $0073,$0078,$0091,$00B4,$004B,$005A,$0091,$0091
 	dc.w $0046,$0041
 abs_0_00001928:
-	btst.b #2,abs_0_0004E37C.l
+	btst.b #2,gSceneControlWord.l
 	beq.w abs_0_0000196E
-	lea.l hudFlag2GlyphOffsets(pc),a5
+	lea.l hudDockingComputerOnGlyphOffsets(pc),a5
 	moveq.l #30,d5
 	moveq.l #24,d4
 	moveq.l #19,d6
 	jsr DrawFiveRowGlyphRun.l
 	bra.w abs_0_0000196E
-hudFlag2GlyphOffsets:
+hudDockingComputerOnGlyphOffsets:
 	dc.w $0041,$0078,$003C,$0064,$005A,$0073,$0050,$00B4
 	dc.w $003C,$0078,$006E,$007D,$0096,$0091,$0046,$0087
 	dc.w $00B4,$0078,$0073
@@ -2966,7 +2977,7 @@ abs_0_0000196E:
 	moveq.l #80,d4
 	moveq.l #6,d6
 	lea.l hudTimedFlag1ClearGlyphOffsets(pc),a5
-	btst.b #1,abs_0_0004F304.l
+	btst.b #1,gEncounterControlWord.l
 	beq.b abs_0_00001990
 	moveq.l #7,d6
 	lea.l hudTimedFlag1SetGlyphOffsets(pc),a5
@@ -3141,8 +3152,8 @@ RebuildSystemCoordinateCatalogue:
 	lea.l systemCoordinateTriplets.l,a0
 	bra.w .select_triplets
 .finish_catalogue:
-	bset.b #0,abs_0_0004E37C.l
-	bclr.b #1,abs_0_0004E37C.l
+	bset.b #0,gSceneControlWord.l
+	bclr.b #1,gSceneControlWord.l
 	lea.l systemPlacementRadiusUsedFlags.l,a0
 	moveq.l #15,d0
 .clear_used_radii:
@@ -3503,13 +3514,13 @@ systemCoordinateBaseSet2:
 	dc.w $0059	; z
     ; Arrival commits the destination index and its three coordinate bytes, reseeds procedural state, then rebuilds body placement. Preserve the ordinary main-loop refresh flags.
 InitializeDestinationSystemState:
-	bclr.b #0,abs_0_0004F304.l
-	btst.b #4,abs_0_0004E37C.l
+	bclr.b #0,gEncounterControlWord.l
+	btst.b #4,gSceneControlWord.l
 	bne.w .load_destination
     ; Encounter setup runs before destination commitment and seeds details from the incoming current index. Mode bit 4 skips this call; the later body-placement rebuild is separate.
 	jsr InitializeSystemEncounterObjects.l
 .load_destination:
-	bclr.b #0,abs_0_0004E37C.l
+	bclr.b #0,gSceneControlWord.l
 	move.w gDestinationSystemIndex.l,d0
 	lea.l systemCoordinateTriplets.l,a0
 	add.w d0,d0
@@ -4649,15 +4660,15 @@ abs_0_00002374:
 	dc.w $0000,$0000,$0000
 gHyperspaceRequested:
 	dc.w $0000
-    ; An ordinary locked-course request starts a countdown of 70. The main loop decrements it and enters the visual transition at zero; no measured timing rate is asserted.
+    ; Arm entry count 70; clear refusal, notice latch and both message countdowns. This explicit reset is separate from template/save/load copies. No measured timing rate is established.
 BeginHyperspaceCountdown:
 	move.w #$46,gHyperspaceEntryCountdown.l
 	clr.w gHyperspaceRequested.l
 	st.b abs_0_0000B41C.l
-	clr.w abs_0_0004F30C.l
-	clr.w abs_0_0004F310.l
-	clr.w flagClearedForPlanetfall.l
-	clr.w flagGoToStationImmigration.l
+	clr.w gDockingComputerRequestRefusedWord.l
+	clr.w gImmigrationNoticeLatchWord.l
+	clr.w gPlanetfallNoticeCountdown.l
+	clr.w gImmigrationNoticeCountdown.l
 	jmp MainFlightFrameLoop.l
 BeginHyperspaceEntryEffect:
 	clr.w gCourseLocked.l
@@ -4766,7 +4777,7 @@ BeginHyperspaceExitEffect:
 	bne.b .wait_final
 	clr.w gHyperspaceEffectActive.l
 	eori.l #32768,gDrawBankByteOffset.l
-	bset.b #0,abs_0_0004E37C.l
+	bset.b #0,gSceneControlWord.l
 	clr.w gHyperspaceRequested.l
 	moveq.l #2,d0
 	jsr PlaySoundN.l
@@ -4800,7 +4811,7 @@ BeginHyperspaceExitEffect:
 CompleteGalacticJump:
 	clr.w gGalacticJumpLocked.l
 	addi.l #65537,gGalaxySeed.l
-	bset.b #1,abs_0_0004E37C.l
+	bset.b #1,gSceneControlWord.l
 	subi.w #100,playerVarFuel.l
 	jmp MainFlightFrameLoop.l
 gHyperspaceFirstSweepSize:
@@ -5812,7 +5823,7 @@ abs_0_00006894:
     ; Clear both view banks. If mode bit 4 is set, tail-enter the image copier; otherwise run the original inward shift then tail-enter that same copier. Its RTS returns to the original caller.
 RunPanelInwardShift:
 	jsr GenerateStandardMarketState.l
-	bclr.b #2,abs_0_0004E37C.l
+	bclr.b #2,gSceneControlWord.l
 	clr.w approachControlStageWords.l
 	jsr ClearViewRectangleFourPlanes.l
 	eori.l #32768,gDrawBankByteOffset.l
@@ -5822,12 +5833,12 @@ RunPanelInwardShift:
 	lea.l BasePlaneBuffer.l,a0
 	adda.l gDrawBankByteOffset.l,a0
 	lea.l $025C(a0),a0
-	btst.b #4,abs_0_0004E37C.l
+	btst.b #4,gSceneControlWord.l
 	bne.w CopyPanelImageToBothBanks
 	moveq.l #10,d0
 	jsr PlaySoundN.l
-	bset.b #4,abs_0_0004E37C.l
-	bclr.b #5,abs_0_0004E37C.l
+	bset.b #4,gSceneControlWord.l
+	bclr.b #5,gSceneControlWord.l
 	tst.w gHartleyLandingExitSelected.l
 	bne.b abs_0_0000692A
 	jsr DrawPlaneWordOccupancyGrid.l
@@ -5965,9 +5976,9 @@ abs_0_00006ABC:
 	dcb.w $100,$0000
     ; Present before each outward shift: 257 passes, 113 rows, four planes. Left half shifts left and right half shifts right with zero input at the center. Keep the state/reset tail separate.
 RunPanelOutwardShift:
-	bclr.b #0,abs_0_0004F304.l
+	bclr.b #0,gEncounterControlWord.l
 	bset.b #7,gFlightModeFlagsWord.l
-	bset.b #2,abs_0_0004F304.l
+	bset.b #2,gEncounterControlWord.l
 	tst.w gHartleyLandingExitSelected.l
 	beq.b abs_0_00006D0C
 	st.b gHartleyOrientationInputEnabled.l
@@ -6054,14 +6065,15 @@ abs_0_00006D48:
 	lea.l $0028(a1),a1
 	dbf.w d7,abs_0_00006D48
 	dbf.w d6,abs_0_00006D18
-	bclr.b #6,abs_0_0004E37C.l
-	bclr.b #4,abs_0_0004E37C.l
+	bclr.b #6,gSceneControlWord.l
+	bclr.b #4,gSceneControlWord.l
 	move.w #$5D,sprite7Offset.l
 	move.w #$5D,sprite6Offset.l
 	move.w #$64,gLaserCharge.l
-	move.w #$1E,flagClearedForPlanetfall.l
-	clr.w flagGoToStationImmigration.l
-	st.b abs_0_0004F310.l
+    ; Outward-shift tail arms planetfall notice 30, clears immigration notice and BYTE-sets its latch before drive refresh. Thus latch nonzero does not imply an immigration message is pending.
+	move.w #$1E,gPlanetfallNoticeCountdown.l
+	clr.w gImmigrationNoticeCountdown.l
+	st.b gImmigrationNoticeLatchWord.l
 	moveq.l #11,d0
 	jsr PlaySoundN.l
     ; Select first nonzero of the first five drive grades, else the sixth. Rebuild derived limits without damage scaling; the retained flag selects early return versus flight-view rebuild.
@@ -6101,8 +6113,8 @@ abs_0_00006EDC:
 	clr.w gDriveRefreshOnlyWord.l
 	rts
 abs_0_00006F14:
-	bclr.b #6,abs_0_0004E37C.l
-	bclr.b #4,abs_0_0004E37C.l
+	bclr.b #6,gSceneControlWord.l
+	bclr.b #4,gSceneControlWord.l
 	move.w #$5D,sprite7Offset.l
 	move.w #$5D,sprite6Offset.l
 	move.w #$64,gLaserCharge.l
@@ -6194,7 +6206,7 @@ CopyPanelImageToBothBanks:
 	lea.l $0028(a0),a0
 	lea.l $0028(a1),a1
 	dbf.w d5,.set_higher_6_pixels_line
-	bclr.b #5,abs_0_0004E37C.l
+	bclr.b #5,gSceneControlWord.l
 	rts
 textWellDoneAdmiral:
 	dc.w $000A
@@ -6471,7 +6483,7 @@ abs_0_0000BD4E:
 UpdateFlightTranslationAndTurnInputs:
 	tst.w gFlightTranslationSkipWord.l
 	bne.w UpdateFlightTurnInputIncrements
-	btst.b #2,abs_0_0004E37C.l
+	btst.b #2,gSceneControlWord.l
 	beq.w abs_0_0000BDC0
 	clr.w flightTranslationInputState_increaseRequest.l
 	clr.w flightTranslationInputState_decreaseRequest.l
@@ -6640,7 +6652,7 @@ UpdateFlightTurnInputIncrements:
 	clr.w gViewRollIncrement.l
 	rts
 abs_0_0000C05E:
-	btst.b #2,abs_0_0004E37C.l
+	btst.b #2,gSceneControlWord.l
 	bne.w abs_0_0000C1EA
 	move.b gJoy1InputBits.l,d3
 	btst #3,d3
@@ -6807,7 +6819,7 @@ UpdateViewStateAndDrawOverlays:
 	bne.w UpdateHudIndicatorGlyphs
 	jsr UpdateShipConditionAndPendingDamage.l
 	jsr UpdateSpritesForShieldClass.l
-	btst.b #2,abs_0_0004E37C.l
+	btst.b #2,gSceneControlWord.l
 	beq.w MaybeRebuildObjectsForOverlay
 	clr.w gViewPitchIncrement.l
 	clr.w gViewRollIncrement.l
@@ -6957,7 +6969,7 @@ abs_0_0000C43A:
 	bra.w MaybeRebuildObjectsForOverlay
     ; The original 4E712 gate suppresses only the FINAL APPROACH glyph draw here; both paths continue to the later pitch/roll stages. Keep display gating separate from stage progress.
 ApproachFinalAlignment:
-	tst.w abs_0_0004E712.l
+	tst.w gPanelOverlayViewModeWord.l
 	bne.b ApproachCheckFinalPitch
 	lea.l glyphFinalApproachOffsets(pc),a5
 	moveq.l #14,d6
@@ -7006,7 +7018,7 @@ ApproachCheckTerminalPitch:
 ApproachSettleLocalPosition:
 	tst.w approachControlStageWords_settleGateWord.l
 	bne.w MaybeRebuildObjectsForOverlay
-	tst.w abs_0_0004E712.l
+	tst.w gPanelOverlayViewModeWord.l
 	bne.b abs_0_0000C556
 	lea.l glyphTractorBeamOnOffsets(pc),a5
 	moveq.l #15,d6
@@ -7079,10 +7091,10 @@ abs_0_0000C5F4:
 abs_0_0000C60A:
 	cmp.w #$14,d0
 	bgt.w MaybeRebuildObjectsForOverlay
-	bset.b #5,abs_0_0004E37C.l
-    ; The nonzero $4E712 gate rebuilds view terms/actions/records and contact state before indicator drawing. This helper is not a pure pixel overlay or a presentation call.
+	bset.b #5,gSceneControlWord.l
+    ; Panel-overlay mode rebuilds basis, actions, packed views and flight input before HUD. Other readers skip three approach banners and the effect triangle; it is not pure text suppression.
 MaybeRebuildObjectsForOverlay:
-	tst.w abs_0_0004E712.l
+	tst.w gPanelOverlayViewModeWord.l
 	beq.b UpdateHudIndicatorGlyphs
 	jsr RotateClampAndBuildBodyViewBasis.l
 	jsr ReturnOnlyViewStage.l
@@ -7095,15 +7107,15 @@ MaybeRebuildObjectsForOverlay:
     ; The snapshot compares a full WORD. Following BTST.B operations test its high BYTE: WORD bits 11, 12 and 10. They are not low-WORD flag masks.
 UpdateHudIndicatorGlyphs:
 	move.w hudIndicatorComparisonWords(pc),d0
-	cmp.w abs_0_0004E37C.l,d0
+	cmp.w gSceneControlWord.l,d0
 	beq.w CacheModeAndUpdateEscapeIndicator
 	move.w #$7C,gMaskedGlyphIndex_x.l
 	clr.w gMaskedGlyphIndex_y.l
-	btst.b #3,abs_0_0004E37C.l
+	btst.b #3,gSceneControlWord.l
 	beq.w abs_0_0000C71C
-	btst.b #4,abs_0_0004E37C.l
+	btst.b #4,gSceneControlWord.l
 	bne.b abs_0_0000C6F2
-	btst.b #2,abs_0_0004E37C.l
+	btst.b #2,gSceneControlWord.l
 	beq.w AdvanceModeIndicatorGlyphPair
 	move.w #$95,gMaskedGlyphIndex.l
 	jsr DrawMaskedGlyph16x16.l
@@ -7136,7 +7148,7 @@ abs_0_0000C71C:
 	eori.l #32768,gDrawBankByteOffset.l
     ; Cache the mode WORD after its changed-glyph branch. Escape/status indicators follow, then the course-lock glyph. Paired toggles restore the selector locally, not across arbitrary callees.
 CacheModeAndUpdateEscapeIndicator:
-	move.w abs_0_0004E37C.l,hudIndicatorComparisonWords.l
+	move.w gSceneControlWord.l,hudIndicatorComparisonWords.l
 	move.w #$B4,gMaskedGlyphIndex_x.l
 	clr.w gMaskedGlyphIndex_y.l
 	move.w gEscapePodState.l,d0
@@ -7241,7 +7253,7 @@ abs_0_0000C94C:
 	dbf.w d0,abs_0_0000C94C
 	tst.w gHartleyOrientationInputEnabled.l
 	bne.w abs_0_0000CC06
-	btst.b #4,abs_0_0004E37C.l
+	btst.b #4,gSceneControlWord.l
 	bne.w abs_0_0000CC06
 	tst.w gHyperspaceEntryCountdown.l
 	bne.w abs_0_0000CC06
@@ -7452,7 +7464,7 @@ abs_0_0000CC06:
 	bne.w SystemRepairServiceTail
 	tst.w gHartleyOrientationInputEnabled.l
 	bne.w SystemRepairServiceTail
-	btst.b #4,abs_0_0004E37C.l
+	btst.b #4,gSceneControlWord.l
 	bne.w SystemRepairServiceTail
 	moveq.l #16,d0
 	sub.w gContactInstrumentScaleShift(pc),d0
@@ -11252,7 +11264,7 @@ HandleFederationHeadquarters:
 	move.w #$0,$0010(a0)
 	jsr DisplayText1.l
 	jsr WaitMissionDisplayHandshakes.l
-	btst.b #4,abs_0_0004E37C.l
+	btst.b #4,gSceneControlWord.l
 	bne.b .check_active_mission
 	lea.l sPleaseWaitUntilDocked(pc),a0
 	jsr DisplayText1.l
@@ -13770,11 +13782,11 @@ ResetGameStateFromTemplate:
 	bra.b .copy_template_word
 .after_template_copy:
 	clr.b gJoy1InputBits.l
-	clr.w abs_0_0004E37C.l
+	clr.w gSceneControlWord.l
 	clr.w gFlightModeFlagsWord.l
-	bset.b #1,abs_0_0004E37C.l
-	bset.b #4,abs_0_0004E37C.l
-	bset.b #5,abs_0_0004E37C.l
+	bset.b #1,gSceneControlWord.l
+	bset.b #4,gSceneControlWord.l
+	bset.b #5,gSceneControlWord.l
 	clr.w gCourseLocked.l
 	jsr RebuildSystemCoordinateCatalogue.l
 	jsr InitializeDestinationSystemState.l
@@ -13786,7 +13798,7 @@ ResetGameStateFromTemplate:
 	move.w #$3,encounterIndicatorWords.l
 	move.w #$2,gEscapePodState.l
 	clr.w gPendingSystemDamageAmount.l
-	clr.w abs_0_0004E724.l
+	clr.w gSystemStatusPanelRequestedWord.l
 	clr.w gGalaxyMapRequested.l
 	clr.w gEDITerminalActiveWord.l
 	move.w #$FFFF,hudIndicatorComparisonWords.l
@@ -20533,7 +20545,7 @@ abs_0_0001C96A:
 abs_0_0001C98E:
 	tst.w gShipLossTransitionWord.l
 	beq.b abs_0_0001C99E
-	clr.w abs_0_0004E724.l
+	clr.w gSystemStatusPanelRequestedWord.l
 	rts
 abs_0_0001C99E:
 	jsr ClearRepairPanelFieldPixels.l
@@ -20906,10 +20918,10 @@ abs_0_0001CEC4:
 	bne.w abs_0_0001C96A
 	bra.w abs_0_0001CBF4
 abs_0_0001CED2:
-	clr.w abs_0_0004E724.l
-	btst.b #4,abs_0_0004E37C.l
+	clr.w gSystemStatusPanelRequestedWord.l
+	btst.b #4,gSceneControlWord.l
 	beq.b abs_0_0001CEEA
-	bset.b #5,abs_0_0004E37C.l
+	bset.b #5,gSceneControlWord.l
 abs_0_0001CEEA:
 	rts
 systemStatusBindings:
@@ -22427,10 +22439,10 @@ GalaxyMapCheckCloseKey:
 	move.l galaxyMapSavedTransformWords_m20.l,viewOrientationWords_m20.l
 	move.w galaxyMapSavedTransformWords_m22.l,viewOrientationWords_m22.l
 	clr.w gGalaxyMapHasSelection.l
-	btst.b #4,abs_0_0004E37C.l
+	btst.b #4,gSceneControlWord.l
 	beq.b abs_0_0001E182
     ; Mode bit 4 makes this close request bit 5. The later inward-panel path calls GenerateStandardMarketState using current index/galaxy seed, separately from restoring orientation.
-	bset.b #5,abs_0_0004E37C.l
+	bset.b #5,gSceneControlWord.l
 abs_0_0001E182:
 	rts
 GalaxyMapCheckCursorKeys:
@@ -36963,7 +36975,7 @@ MissionEncounterOverrideCheck:
 	moveq.l #31,d0
 abs_0_00029EF8:
 	move.w d0,gEncounterModelOffsetLimit.l
-	bclr.b #3,abs_0_0004F304.l
+	bclr.b #3,gEncounterControlWord.l
 	lea.l objectStateStorage.l,a0
 	lea.l tableShipData(pc),a1
 	lea.l objectOrientationRecords(pc),a2
@@ -37403,11 +37415,11 @@ abs_0_0002A624:
 	bne.b abs_0_0002A65C
 	btst.b #4,gFlightModeFlagsWord.l
 	bne.b abs_0_0002A65C
-	btst.b #4,abs_0_0004E37C.l
+	btst.b #4,gSceneControlWord.l
 	bne.b abs_0_0002A65C
 	btst.b #5,gFlightModeFlagsWord.l
 	bne.b abs_0_0002A65C
-	btst.b #1,abs_0_0004F304.l
+	btst.b #1,gEncounterControlWord.l
 	bne.b abs_0_0002A65C
 	moveq.l #7,d0
 	jsr PlaySoundN.l
@@ -37418,7 +37430,7 @@ abs_0_0002A65C:
 BuildPackedObjectViewRecords:
 	movem.l d0-d3/a0-a4,-(a7)
 	move.w #$2,encounterIndicatorWords.l
-	bclr.b #3,abs_0_0004E37C.l
+	bclr.b #3,gSceneControlWord.l
 	lea.l objectStateStorage.l,a0
     ; Twelve-byte rows type only this 768-byte source prefix. Live counts, the 16*count backup/restore spans and RAM aliases keep separate contracts; this is not a global allocation/count bound.
 	lea.l viewObjectRecords.l,a1
@@ -37550,11 +37562,12 @@ BuildPackedObjectViewRecords\.update_status:
 	cmpi.w #7,$000E(a0)
 	bne.b BuildPackedObjectViewRecords\.check_reference_model
 	move.w #$1,encounterIndicatorWords.l
+    ; Packed-view build clears scene-control bit 3, then sets it for accepted model 26D7C before later culling. Docking input uses this cache; it is not a proximity or visibility proof.
 BuildPackedObjectViewRecords\.check_reference_model:
 	move.l $0010(a0),d0
 	cmp.l #$26D7C,d0
 	bne.b BuildPackedObjectViewRecords\.advance_state
-	bset.b #3,abs_0_0004E37C.l
+	bset.b #3,gSceneControlWord.l
 BuildPackedObjectViewRecords\.advance_state:
 	addi.w #20,d4
     ; Accepted rows advance state/view/orientation by 20/12/10; rejection advances 20/0/10. Hence output index j never exceeds scan index i while the loop cursors and frames retain this lineage.
@@ -37569,9 +37582,9 @@ AppendTriggeredObjectPair:
 	btst.b #7,gFlightModeFlagsWord.l
 	beq.w abs_0_0002AA16
 	bclr.b #7,gFlightModeFlagsWord.l
-	btst.b #0,abs_0_0004F304.l
+	btst.b #0,gEncounterControlWord.l
 	bne.w abs_0_0002AA16
-	bset.b #3,abs_0_0004F304.l
+	bset.b #3,gEncounterControlWord.l
 	lea.l objectStateStorage.l,a0
 	move.w gObjectStateCount.l,d0
 	mulu.w #$14,d0
@@ -37587,11 +37600,11 @@ AppendTriggeredObjectPair:
 	move.w gBodyViewOrigin0.l,$0006(a0)
 	move.w gBodyViewOrigin2.l,$000A(a0)
 	move.w gBodyViewOrigin1.l,$0008(a0)
-	btst.b #2,abs_0_0004F304.l
+	btst.b #2,gEncounterControlWord.l
 	bne.b .position_first_record
 	addi.w #15,$000A(a0)
 .position_first_record:
-	bclr.b #2,abs_0_0004F304.l
+	bclr.b #2,gEncounterControlWord.l
 	move.w $0006(a0),gReferenceObjectOrigin0.l
 	move.w $0008(a0),gReferenceObjectOrigin1.l
 	move.w $000A(a0),gReferenceObjectOrigin2.l
@@ -37615,7 +37628,7 @@ AppendTriggeredObjectPair:
 	clr.w $0006(a2)
     ; Retain the first paired category-12 state address after its model and state writes. Later count/index validity, competing writers and lifetime are not established by this store.
 	move.l a0,approachReferenceStateCell.l
-	bset.b #0,abs_0_0004F304.l
+	bset.b #0,gEncounterControlWord.l
 	addq.w #1,gObjectStateCount.l
 	lea.l $0014(a0),a0
 	lea.l $0014(a3),a3
@@ -37646,7 +37659,7 @@ AppendTriggeredObjectPair:
 	clr.w $000C(a0)
 	addq.w #1,gObjectStateCount.l
 abs_0_0002AA16:
-	btst.b #4,abs_0_0004E37C.l
+	btst.b #4,gSceneControlWord.l
 	beq.b abs_0_0002AA28
 	move.w #$3,encounterIndicatorWords.l
 abs_0_0002AA28:
@@ -40749,7 +40762,7 @@ TryFireLaserAtProjectedObject:
 	cmp.w #$C,d0
 	bne.b .check_convoy_loss_threshold
 	move.w #$FFFF,$000C(a6)
-	st.b abs_0_0004F30C.l
+	st.b gDockingComputerRequestRefusedWord.l
     ; Before damage: selected type 9 with stored losses equal to three clears every active type-9 tag and sets losses to six. This is separate from the removal helper increment.
 .check_convoy_loss_threshold:
 	cmp.w #$9,d0
@@ -40944,7 +40957,7 @@ abs_0_0002DAAE:
 	cmpi.w #12,$000E(a6)
 	bne.b abs_0_0002DAC2
 	move.w #$FFFF,$000C(a5)
-	st.b abs_0_0004F30C.l
+	st.b gDockingComputerRequestRefusedWord.l
 abs_0_0002DAC2:
 	cmp.w #$1,d0
 	bne.b abs_0_0002DACE
@@ -41074,7 +41087,7 @@ abs_0_0002DC40:
 	cmp.w #$C,d0
 	bne.b abs_0_0002DC52
 	move.w #$FFFF,$000C(a6)
-	st.b abs_0_0004F30C.l
+	st.b gDockingComputerRequestRefusedWord.l
 abs_0_0002DC52:
 	move.w gGaussGunGrade.l,d0
 	asl.w #2,d0
@@ -41290,7 +41303,7 @@ abs_0_0002DF7A:
 	cmp.w #$C,d0
 	bne.b Type6FinishActivation
 	move.w #$FFFF,$000C(a6)
-	st.b abs_0_0004F30C.l
+	st.b gDockingComputerRequestRefusedWord.l
 Type6FinishActivation:
 	clr.w gSelectedSystemActivationRequest.l
 	rts
@@ -41645,7 +41658,7 @@ abs_0_0002E45E:
 	cmp.w #$C,d0
 	bne.b abs_0_0002E470
 	move.w #$FFFF,ObjectActionRecord_gateWord12(a6)
-	st.b abs_0_0004F30C.l
+	st.b gDockingComputerRequestRefusedWord.l
 abs_0_0002E470:
 	move.w gPlasmaProjectorGrade.l,d0
 	asl.w #4,d0
@@ -41989,7 +42002,7 @@ abs_0_0002E81C:
 	cmp.w #$C,d0
 	bne.b FusionDebitPoolBySignedSide
 	move.w #$FFFF,$000C(a0)
-	st.b abs_0_0004F30C.l
+	st.b gDockingComputerRequestRefusedWord.l
 FusionDebitPoolBySignedSide:
 	move.w gFusionGunGrade.l,d0
 	asl.w #5,d0
@@ -42392,7 +42405,7 @@ gObjectEffectStyleIndex:
 DrawCurrentObjectEffectTriangle:
 	tst.w gCurrentObjectViewLookupStatus.l
 	bne.b .blocked
-	tst.w abs_0_0004E712.l
+	tst.w gPanelOverlayViewModeWord.l
 	beq.b .draw
 .blocked:
 	rts
@@ -42752,7 +42765,7 @@ abs_0_0002F1AA:
 	clr.w projectedBurstOrigin.l
 	clr.w projectedBurstOrigin_y.l
 	move.w #$1F4,projectedBurstOrigin_z.l
-	bset.b #7,abs_0_0004E37C.l
+	bset.b #7,gSceneControlWord.l
 	move.w #$2,gLossBurstPassCountdown.l
     ; Three completed burst passes. ST writes only the active WORD first BYTE; step/index/parity persist. Each visit dispatches models/burst then calls the separate particle updater three times.
 abs_0_0002F234:
@@ -42802,7 +42815,7 @@ abs_0_0002F300:
 	tst.w gIrqWaitPending.l
 	bne.b abs_0_0002F300
 	dbf.w d7,abs_0_0002F2FA
-	bclr.b #7,abs_0_0004E37C.l
+	bclr.b #7,gSceneControlWord.l
 	lea.l BasePlaneBuffer.l,a0
 	lea.l (a0),a1
 	adda.l gDrawBankByteOffset.l,a0
@@ -44100,9 +44113,9 @@ fQuitCommand:
 	jsr DrawTerminalExitMarkBothBanks.l
 	clr.w gEDITerminalActiveWord.l
 	move.l (a7)+,d0
-	btst.b #4,abs_0_0004E37C.l
+	btst.b #4,gSceneControlWord.l
 	beq.b abs_0_00030324
-	bset.b #5,abs_0_0004E37C.l
+	bset.b #5,gSceneControlWord.l
 abs_0_00030324:
 	rts
 fNetCommand:
@@ -45624,7 +45637,7 @@ sEDIDisconnect:
 	dc.b "Connect Time Hours Mins Secs",$00
 	dc.b $00
 netCmdEnterTradingLevel:
-	btst.b #4,abs_0_0004E37C.l
+	btst.b #4,gSceneControlWord.l
 	bne.w abs_0_00031EA8
 	jsr fClsCommand.l
 	lea.l sEDIOnlyInStation(pc),a0
@@ -56620,7 +56633,7 @@ HartleyControlViewIteration:
 	bsr.w RunHartleyAutomaticLanding
 	clr.w gShipLossTransitionWord.l
 	clr.w gHartleyFailureExitPending.l
-	bset.b #5,abs_0_0004E37C.l
+	bset.b #5,gSceneControlWord.l
 	st.b gHartleyOrientationInputEnabled.l
 	bsr.w DrawHartleyExitPanelFrame
 	eori.l #32768,gDrawBankByteOffset.l
@@ -62661,11 +62674,11 @@ sprite6Offset:
 	dc.w $001E
 playerVarShieldsClass:
 	dc.w $0005
-abs_0_0004E37C:
-	dc.w $0000
+gSceneControlWord:
+	dc.w $0000	; value
     ; High BYTE combines slot-selection bits 0..2 with other flight-mode bits. BYTE stores and bit operations preserve the low BYTE; CLR.W resets both. Keep the original WORD footprint.
 gFlightModeFlagsWord:
-	dc.b $00,$08
+	dc.w $0008	; value
     ; LONG galaxy seed: image/reset default 0, saved and loaded with game state. Galactic completion adds $00010001; system detail seeds XOR a duplicated system index with this value.
 gGalaxySeed:
 	dc.l $00000000
@@ -62729,15 +62742,16 @@ gMissionCheckSystemIndex:
     ; One WORD serves both the mission-table selector and rank-point award/penalty. New selection is masked to 0..15; saved/loaded state and other paths are not given a new global range invariant.
 gMissionTypeAndRankReward:
 	dc.w $0000
-abs_0_0004E712:
-	dc.b $00,$00,$00,$00
+gPanelOverlayViewModeWord:
+	dc.w $0000	; value
+	dc.w $0000
     ; WORD gate: keyboard sets FFFF; template/resource-1 load can replace it; reset/QUIT clear. Selects EDI entry and skips flight layers. Separate from loss and SCP stop/error.
 gEDITerminalActiveWord:
 	dc.w $0000	; value
 gHyperspaceEffectActive:
-	dc.w $0000
+	dc.w $0000	; value
 gHyperspaceEntryCountdown:
-	dc.w $0000
+	dc.w $0000	; value
 gMissileTargetSelectedWord:
 	dc.w $0000
 gMissileLaunchActiveWord:
@@ -62746,8 +62760,8 @@ gMissileTargetViewKey:
 	dc.w $0000
 gMissileLifetimeCountdown:
 	dc.w $0000
-abs_0_0004E724:
-	dc.w $0000
+gSystemStatusPanelRequestedWord:
+	dc.w $0000	; value
 gViewObjectCount:
 	dc.w $0000
     ; 24 standard-market price WORDs occupy +$00..+$2F. +$30 stays untyped; free cargo +$32, credits +$34 and displayed free hardpoints +$38 retain distinct widths.
@@ -64221,8 +64235,8 @@ gReferenceBodyReverseIndex:
     ; Map galactic-jump lock flag: the guarded map path sets it; completion clears it, advances the galaxy seed and applies the additional 100-fuel charge.
 gGalacticJumpLocked:
 	dc.w $0000
-abs_0_0004F304:
-	dc.w $0000
+gEncounterControlWord:
+	dc.w $0000	; value
 gGalNetContactCode:
 	dc.w $0000
     ; WORD-tested by setup/removal, BYTE-set by assignment and WORD-cleared by its HQ checker before either outcome. This search gate is distinct from recorded destruction.
@@ -64231,14 +64245,14 @@ gPirateBaseSearchEnabled:
     ; Assignment clears this WORD; the guarded shared removal path BYTE-sets it. It suppresses another mission spawn and is consumed/cleared by the checker before testing the saved value.
 gPirateBaseDestructionRecorded:
 	dc.w $0000
-abs_0_0004F30C:
-	dc.w $0000
-flagGoToStationImmigration:
-	dc.w $0000
-abs_0_0004F310:
-	dc.w $0000
-flagClearedForPlanetfall:
-	dc.w $0000
+gDockingComputerRequestRefusedWord:
+	dc.w $0000	; requestRefusedWord
+gImmigrationNoticeCountdown:
+	dc.w $0000	; immigrationNoticeCountdown
+gImmigrationNoticeLatchWord:
+	dc.w $0000	; immigrationNoticeLatchWord
+gPlanetfallNoticeCountdown:
+	dc.w $0000	; planetfallNoticeCountdown
 	dc.w $0000
     ; Secondary system chosen/displayed by evacuation and rendezvous assignments. The rendezvous checker copies it into the check-system field; no corresponding direct copy is found in evacuation.
 gMissionSecondarySystemIndex:
