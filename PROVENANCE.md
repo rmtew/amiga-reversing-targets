@@ -802,3 +802,50 @@ The normal export entry point `python build.py --target foft-main --vasm <vasm>`
 also produced 489,472 bytes with the pinned original Main SHA-256. The
 57 focused record/field-presentation/source-global tests passed; the two
 recorded unrelated baseline failures were not rerun.
+
+
+## FOFT scenery source-page records and conditional generation
+
+Canonical facts at [1525487172dda10bde7ecad9abcc6b1854084677](https://github.com/rmtew/amiga-reversing2/commit/1525487172dda10bde7ecad9abcc6b1854084677)
+reconstruct the formerly unclassified Main span [$4B7F4,$4BB74): 192 paired
+height/style samples and 32 kind-parameter records, 224 records/448 WORD fields
+across 896 bytes. The already recognized 934-byte generator is connected to ten
+page callers, twenty-five row-copy references and the existing point, quad-style
+and marker consumers. No new instruction or callback was admitted.
+
+The [source contract](https://github.com/rmtew/amiga-reversing2/blob/1525487172dda10bde7ecad9abcc6b1854084677/docs/analysis/foft-scenery-source-pages.md)
+preserves all original comparisons, including three consecutive -5 tests.
+With unchanged D5 only the first selects its recipe. Original kinds 30/31 use
+unmatched -7/-8 modes: marker flags clear while height/style contents remain.
+These are conditional source results, not a played defect or gameplay patch.
+The normal -2 arm also reaches the final dispatch return after its page copy;
+a return stop alone would not identify the marker-only case.
+
+Forty-one runtime labels have authored names; the listing prefers 29 of them
+and twelve canonical typed row-field anchors, whose exact coordinates and
+references were reviewed. Runtime row names remain in durable metadata. Two
+initial record bindings use checked owner/record composition in the existing
+Restore transaction, with existing validators and journal actions, not an
+intermediate owner-only projection or a new renderer.
+
+The retained report shows Main unclassified bytes 13,810 to 12,914,
+ranges 218 to 217, supported record-layout bytes
+44,294 to 45,190, generic labels 1,459 to 1,418,
+and no-recorded-inbound blocks 12 to 12.
+The native backend and metric definition sources are unchanged. The two authoring
+modules changed, so strict history retains the broad implementation-identity
+break. Classification, supported data layout and runtime proof remain separate.
+The optional viewer/index and Pages branch are unchanged historical snapshots.
+
+Final facts revision `0a1b62451025bdc2693b94362399e6816474c7cb69fe946d641a45fe00b5e905` passed deterministic regeneration,
+independent native/vasm byte identity, four direct and one embedded disk
+placements, independent re-decode and original-identical IPF reconstruction.
+All 37 original INCBINs and all other member sources are unchanged. SDK include
+normalization is the only listing export transformation. The 232 distinct focused
+record/catalog/member-input cases passed; the two recorded unrelated baseline
+failures were not rerun. No game run, private media, raw trace or checkpoint
+is published with this source pass.
+
+The normal export entry point `python build.py --target foft-main --vasm <vasm>`
+also produced 489,472 bytes matching the pinned original Main hash. File-identity
+verification covers the final public manifest separately from native/media proof.

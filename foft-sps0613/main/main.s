@@ -1678,6 +1678,18 @@ MarketValueDisplayRecord_y RS.W 1
 MarketValueDisplayRecord_accountByteOffset RS.W 1
 MarketValueDisplayRecord_SIZEOF EQU __RS
 
+; STRUCT SceneryHeightStyleSample
+    RSRESET
+SceneryHeightStyleSample_height RS.W 1
+SceneryHeightStyleSample_style RS.W 1
+SceneryHeightStyleSample_SIZEOF EQU __RS
+
+; STRUCT ScenerySourceKindParameters
+    RSRESET
+ScenerySourceKindParameters_heightMaskOrPattern RS.W 1
+ScenerySourceKindParameters_styleParameter RS.W 1
+ScenerySourceKindParameters_SIZEOF EQU __RS
+
 ADKF_CLRALL	EQU	$7FFF
 INTF_CLRALL	EQU	$7FFF
 _ciaa	EQU	$BFE001
@@ -57311,460 +57323,862 @@ InitializeScenerySourcePages:
 	move.w sceneryKindWindowWords_selector2_1.l,d0
 	bsr.w GenerateScenerySourcePage
 	rts
+    ; D0 selects kind 0..31 parameters. A0 supplies a 512-byte split height/style page; A2 supplies 128 marker WORDs. Caller roots, intact code and selector bounds remain separate premises.
 GenerateScenerySourcePage:
-	lea.l abs_0_0004C2F4(pc),a1
-	clr.w abs_0_0004D850.l
+	lea.l scenerySourceKindParameters(pc),a1
+	clr.w gScenerySourceMarkersEnabled.l
 	cmp.w #$10,d0
-	blt.b abs_0_0004BC6A
+	blt.b ScenerySourceSelectHeightMode
 	cmp.w #$13,d0
-	bgt.b abs_0_0004BC6A
-	st.b abs_0_0004D850.l
-abs_0_0004BC6A:
+	bgt.b ScenerySourceSelectHeightMode
+	st.b gScenerySourceMarkersEnabled.l
+ScenerySourceSelectHeightMode:
 	asl.w #2,d0
 	adda.w d0,a1
 	move.w (a1)+,d5
-	beq.w abs_0_0004BCF8
-	bmi.w abs_0_0004BD4A
+	beq.w ScenerySourceGenerateFlatPage
+	bmi.w ScenerySourceGenerateFixedPage
 	move.w (a1)+,d4
 	moveq.l #7,d7
-abs_0_0004BC7C:
+    ; Reset height per row: seven samples subtract masked randomness, then nine add it while clipping positive accumulated values to zero. Preserve random-call order and WORD arithmetic.
+ScenerySourceBeginRandomRow:
 	moveq.l #15,d6
 	clr.w d3
-abs_0_0004BC80:
+ScenerySourceGenerateRandomSample:
 	jsr RandomWordMaybe.l
 	and.w d5,d0
 	cmp.w #$8,d6
-	bgt.b abs_0_0004BC98
+	bgt.b ScenerySourceLowerRandomHeight
 	add.w d0,d3
-	bmi.b abs_0_0004BC9A
+	bmi.b ScenerySourceStoreRandomHeight
 	clr.w d3
-	bra.w abs_0_0004BC9A
-abs_0_0004BC98:
+	bra.w ScenerySourceStoreRandomHeight
+ScenerySourceLowerRandomHeight:
 	sub.w d0,d3
-abs_0_0004BC9A:
+ScenerySourceStoreRandomHeight:
 	move.w d3,(a0)
 	tst.w d0
-	bpl.b abs_0_0004BCA2
+	bpl.b ScenerySourceScaleStyleMagnitude
 	neg.w d0
-abs_0_0004BCA2:
+ScenerySourceScaleStyleMagnitude:
 	lsr.w #3,d0
-abs_0_0004BCA4:
+ScenerySourceReduceStyleMagnitude:
 	cmp.w #$8,d0
-	blt.b abs_0_0004BCB0
+	blt.b ScenerySourceAddRandomStyleBase
 	subi.w #3,d0
-	bra.b abs_0_0004BCA4
-abs_0_0004BCB0:
+	bra.b ScenerySourceReduceStyleMagnitude
+ScenerySourceAddRandomStyleBase:
 	moveq.l #7,d1
 	sub.w d0,d1
 	move.w d1,d0
 	add.w d4,d0
 	andi.w #31,d0
 	tst.w d4
-	bpl.b abs_0_0004BCC4
+	bpl.b ScenerySourceStoreRandomStyle
 	move.w d4,d0
 	neg.w d0
-abs_0_0004BCC4:
+ScenerySourceStoreRandomStyle:
 	move.w d0,$0100(a0)
 	addq.w #2,a0
-	tst.w abs_0_0004D850.l
-	beq.b abs_0_0004BCEA
+	tst.w gScenerySourceMarkersEnabled.l
+	beq.b ScenerySourceClearRandomMarker
 	jsr RandomWordMaybe.l
 	andi.w #31,d0
 	cmp.w #$3,d0
-	bgt.b abs_0_0004BCEA
+	bgt.b ScenerySourceClearRandomMarker
 	move.w #$FFFF,(a2)+
-	bra.w abs_0_0004BCEE
-abs_0_0004BCEA:
+	bra.w ScenerySourceAdvanceRandomSample
+ScenerySourceClearRandomMarker:
 	move.w #$0,(a2)+
-abs_0_0004BCEE:
-	dbf.w d6,abs_0_0004BC80
-	dbf.w d7,abs_0_0004BC7C
+ScenerySourceAdvanceRandomSample:
+	dbf.w d6,ScenerySourceGenerateRandomSample
+	dbf.w d7,ScenerySourceBeginRandomRow
 	rts
-abs_0_0004BCF8:
+    ; Write 128 zero heights. Nonnegative style parameter adds a random 0..7; negative parameter selects its negation, but the random call still occurs. Marker randomness is separate.
+ScenerySourceGenerateFlatPage:
 	move.w (a1)+,d4
 	moveq.l #0,d6
 	move.w #$7F,d7
-abs_0_0004BD00:
+ScenerySourceGenerateFlatSample:
 	move.w d6,(a0)
-	tst.w abs_0_0004D850.l
-	beq.b abs_0_0004BD22
+	tst.w gScenerySourceMarkersEnabled.l
+	beq.b ScenerySourceClearFlatMarker
 	jsr RandomWordMaybe.l
 	andi.w #31,d0
 	cmp.w #$3,d0
-	bgt.b abs_0_0004BD22
+	bgt.b ScenerySourceClearFlatMarker
 	move.w #$FFFF,(a2)+
-	bra.w abs_0_0004BD26
-abs_0_0004BD22:
+	bra.w ScenerySourceChooseFlatStyle
+ScenerySourceClearFlatMarker:
 	move.w #$0,(a2)+
-abs_0_0004BD26:
+ScenerySourceChooseFlatStyle:
 	jsr RandomWordMaybe.l
 	andi.w #7,d0
 	tst.w d4
-	bpl.b abs_0_0004BD3C
+	bpl.b ScenerySourceAddFlatStyleBase
 	move.w d4,d0
 	neg.w d0
-	bra.w abs_0_0004BD3E
-abs_0_0004BD3C:
+	bra.w ScenerySourceStoreFlatStyle
+ScenerySourceAddFlatStyleBase:
 	add.w d4,d0
-abs_0_0004BD3E:
+ScenerySourceStoreFlatStyle:
 	move.w d0,$0100(a0)
 	addq.w #2,a0
-	dbf.w d7,abs_0_0004BD00
+	dbf.w d7,ScenerySourceGenerateFlatSample
 	rts
-abs_0_0004BD4A:
+    ; Clear 128 marker WORDs before fixed-mode tests. Matching copies split sixteen interleaved height/style samples per row; unmatched negative modes leave the height/style page alone.
+ScenerySourceGenerateFixedPage:
 	move.w #$3F,d7
-abs_0_0004BD4E:
+ScenerySourceClearFixedMarkerPairs:
 	clr.l (a2)+
-	dbf.w d7,abs_0_0004BD4E
+	dbf.w d7,ScenerySourceClearFixedMarkerPairs
 	cmp.w #$FFFF,d5
-	bne.w abs_0_0004BD76
+	bne.w ScenerySourceCheckFixedMinus2
 	moveq.l #7,d7
 abs_0_0004BD5E:
-	lea.l abs_0_0004BFF4(pc),a1
+	lea.l sceneryHeightStyleRowSamples(pc),a1
 	moveq.l #15,d6
 abs_0_0004BD64:
-	move.w (a1)+,(a0)
-	move.w (a1)+,$0100(a0)
+	move.w (a1)+,(a0)	; operand 1: SceneryHeightStyleSample_height at (a1)+
+	move.w (a1)+,$0100(a0)	; operand 1: SceneryHeightStyleSample_style at (a1)+
 	addq.w #2,a0
 	dbf.w d6,abs_0_0004BD64
 	dbf.w d7,abs_0_0004BD5E
 	rts
-abs_0_0004BD76:
+ScenerySourceCheckFixedMinus2:
 	cmp.w #$FFFE,d5
-	bne.w abs_0_0004BDC6
+	bne.w ScenerySourceCheckFixedMinus3
 	moveq.l #1,d7
 abs_0_0004BD80:
-	lea.l abs_0_0004C074(pc),a1
+	lea.l sceneryHeightStyleRowSamples_height_32(pc),a1
 	moveq.l #15,d6
 abs_0_0004BD86:
-	move.w (a1)+,(a0)
-	move.w (a1)+,$0100(a0)
+	move.w (a1)+,(a0)	; operand 1: SceneryHeightStyleSample_height at (a1)+
+	move.w (a1)+,$0100(a0)	; operand 1: SceneryHeightStyleSample_style at (a1)+
 	addq.w #2,a0
 	dbf.w d6,abs_0_0004BD86
 	dbf.w d7,abs_0_0004BD80
 	moveq.l #0,d7
 abs_0_0004BD98:
-	lea.l abs_0_0004C034(pc),a1
+	lea.l sceneryHeightStyleRowSamples_height_16(pc),a1
 	moveq.l #15,d6
 abs_0_0004BD9E:
-	move.w (a1)+,(a0)
-	move.w (a1)+,$0100(a0)
+	move.w (a1)+,(a0)	; operand 1: SceneryHeightStyleSample_height at (a1)+
+	move.w (a1)+,$0100(a0)	; operand 1: SceneryHeightStyleSample_style at (a1)+
 	addq.w #2,a0
 	dbf.w d6,abs_0_0004BD9E
 	dbf.w d7,abs_0_0004BD98
 	moveq.l #4,d7
 abs_0_0004BDB0:
-	lea.l abs_0_0004BFF4(pc),a1
+	lea.l sceneryHeightStyleRowSamples(pc),a1
 	moveq.l #15,d6
 abs_0_0004BDB6:
-	move.w (a1)+,(a0)
-	move.w (a1)+,$0100(a0)
+	move.w (a1)+,(a0)	; operand 1: SceneryHeightStyleSample_height at (a1)+
+	move.w (a1)+,$0100(a0)	; operand 1: SceneryHeightStyleSample_style at (a1)+
 	addq.w #2,a0
 	dbf.w d6,abs_0_0004BDB6
 	dbf.w d7,abs_0_0004BDB0
-abs_0_0004BDC6:
+ScenerySourceCheckFixedMinus3:
 	cmp.w #$FFFD,d5
-	bne.w abs_0_0004BE18
+	bne.w ScenerySourceCheckFixedMinus4
 	moveq.l #2,d7
 abs_0_0004BDD0:
-	lea.l abs_0_0004C0B4(pc),a1
+	lea.l sceneryHeightStyleRowSamples_height_48(pc),a1
 	moveq.l #15,d6
 abs_0_0004BDD6:
-	move.w (a1)+,(a0)
-	move.w (a1)+,$0100(a0)
+	move.w (a1)+,(a0)	; operand 1: SceneryHeightStyleSample_height at (a1)+
+	move.w (a1)+,$0100(a0)	; operand 1: SceneryHeightStyleSample_style at (a1)+
 	addq.w #2,a0
 	dbf.w d6,abs_0_0004BDD6
 	dbf.w d7,abs_0_0004BDD0
 	moveq.l #2,d7
 abs_0_0004BDE8:
-	lea.l abs_0_0004C0F4(pc),a1
+	lea.l sceneryHeightStyleRowSamples_height_64(pc),a1
 	moveq.l #15,d6
 abs_0_0004BDEE:
-	move.w (a1)+,(a0)
-	move.w (a1)+,$0100(a0)
+	move.w (a1)+,(a0)	; operand 1: SceneryHeightStyleSample_height at (a1)+
+	move.w (a1)+,$0100(a0)	; operand 1: SceneryHeightStyleSample_style at (a1)+
 	addq.w #2,a0
 	dbf.w d6,abs_0_0004BDEE
 	dbf.w d7,abs_0_0004BDE8
 	moveq.l #1,d7
 abs_0_0004BE00:
-	lea.l abs_0_0004C0B4(pc),a1
+	lea.l sceneryHeightStyleRowSamples_height_48(pc),a1
 	moveq.l #15,d6
 abs_0_0004BE06:
-	move.w (a1)+,(a0)
-	move.w (a1)+,$0100(a0)
+	move.w (a1)+,(a0)	; operand 1: SceneryHeightStyleSample_height at (a1)+
+	move.w (a1)+,$0100(a0)	; operand 1: SceneryHeightStyleSample_style at (a1)+
 	addq.w #2,a0
 	dbf.w d6,abs_0_0004BE06
 	dbf.w d7,abs_0_0004BE00
 	rts
-abs_0_0004BE18:
+ScenerySourceCheckFixedMinus4:
 	cmp.w #$FFFC,d5
-	bne.w abs_0_0004BE52
+	bne.w ScenerySourceCheckFixedMinus5
 	moveq.l #0,d7
 abs_0_0004BE22:
-	lea.l abs_0_0004C174(pc),a1
+	lea.l sceneryHeightStyleRowSamples_height_96(pc),a1
 	moveq.l #15,d6
 abs_0_0004BE28:
-	move.w (a1)+,(a0)
-	move.w (a1)+,$0100(a0)
+	move.w (a1)+,(a0)	; operand 1: SceneryHeightStyleSample_height at (a1)+
+	move.w (a1)+,$0100(a0)	; operand 1: SceneryHeightStyleSample_style at (a1)+
 	addq.w #2,a0
 	dbf.w d6,abs_0_0004BE28
 	dbf.w d7,abs_0_0004BE22
 	moveq.l #6,d7
 abs_0_0004BE3A:
-	lea.l abs_0_0004C134(pc),a1
+	lea.l sceneryHeightStyleRowSamples_height_80(pc),a1
 	moveq.l #15,d6
 abs_0_0004BE40:
-	move.w (a1)+,(a0)
-	move.w (a1)+,$0100(a0)
+	move.w (a1)+,(a0)	; operand 1: SceneryHeightStyleSample_height at (a1)+
+	move.w (a1)+,$0100(a0)	; operand 1: SceneryHeightStyleSample_style at (a1)+
 	addq.w #2,a0
 	dbf.w d6,abs_0_0004BE40
 	dbf.w d7,abs_0_0004BE3A
 	rts
-abs_0_0004BE52:
+ScenerySourceCheckFixedMinus5:
 	cmp.w #$FFFB,d5
-	bne.b abs_0_0004BE72
+	bne.b ScenerySourceCheckRepeatedMinus5A
 	moveq.l #7,d7
 abs_0_0004BE5A:
-	lea.l abs_0_0004C1B4(pc),a1
+	lea.l sceneryHeightStyleRowSamples_height_112(pc),a1
 	moveq.l #15,d6
 abs_0_0004BE60:
-	move.w (a1)+,(a0)
-	move.w (a1)+,$0100(a0)
+	move.w (a1)+,(a0)	; operand 1: SceneryHeightStyleSample_height at (a1)+
+	move.w (a1)+,$0100(a0)	; operand 1: SceneryHeightStyleSample_style at (a1)+
 	addq.w #2,a0
 	dbf.w d6,abs_0_0004BE60
 	dbf.w d7,abs_0_0004BE5A
 	rts
-abs_0_0004BE72:
+    ; The earlier -5 match already returned. With unchanged D5 this repeated -5 test and the following repeated test cannot select their retained copy recipes. Preserve the original comparisons.
+ScenerySourceCheckRepeatedMinus5A:
 	cmp.w #$FFFB,d5
-	bne.b abs_0_0004BEF2
+	bne.b ScenerySourceCheckRepeatedMinus5B
 	moveq.l #0,d7
 abs_0_0004BE7A:
-	lea.l abs_0_0004C1B4(pc),a1
+	lea.l sceneryHeightStyleRowSamples_height_112(pc),a1
 	moveq.l #15,d6
 abs_0_0004BE80:
-	move.w (a1)+,(a0)
-	move.w (a1)+,$0100(a0)
+	move.w (a1)+,(a0)	; operand 1: SceneryHeightStyleSample_height at (a1)+
+	move.w (a1)+,$0100(a0)	; operand 1: SceneryHeightStyleSample_style at (a1)+
 	addq.w #2,a0
 	dbf.w d6,abs_0_0004BE80
 	dbf.w d7,abs_0_0004BE7A
 	moveq.l #0,d7
 abs_0_0004BE92:
-	lea.l abs_0_0004C1F4(pc),a1
+	lea.l sceneryHeightStyleRowSamples_height_128(pc),a1
 	moveq.l #15,d6
 abs_0_0004BE98:
-	move.w (a1)+,(a0)
-	move.w (a1)+,$0100(a0)
+	move.w (a1)+,(a0)	; operand 1: SceneryHeightStyleSample_height at (a1)+
+	move.w (a1)+,$0100(a0)	; operand 1: SceneryHeightStyleSample_style at (a1)+
 	addq.w #2,a0
 	dbf.w d6,abs_0_0004BE98
 	dbf.w d7,abs_0_0004BE92
 	moveq.l #3,d7
 abs_0_0004BEAA:
-	lea.l abs_0_0004C234(pc),a1
+	lea.l sceneryHeightStyleRowSamples_height_144(pc),a1
 	moveq.l #15,d6
 abs_0_0004BEB0:
-	move.w (a1)+,(a0)
-	move.w (a1)+,$0100(a0)
+	move.w (a1)+,(a0)	; operand 1: SceneryHeightStyleSample_height at (a1)+
+	move.w (a1)+,$0100(a0)	; operand 1: SceneryHeightStyleSample_style at (a1)+
 	addq.w #2,a0
 	dbf.w d6,abs_0_0004BEB0
 	dbf.w d7,abs_0_0004BEAA
 	moveq.l #0,d7
 abs_0_0004BEC2:
-	lea.l abs_0_0004C1F4(pc),a1
+	lea.l sceneryHeightStyleRowSamples_height_128(pc),a1
 	moveq.l #15,d6
 abs_0_0004BEC8:
-	move.w (a1)+,(a0)
-	move.w (a1)+,$0100(a0)
+	move.w (a1)+,(a0)	; operand 1: SceneryHeightStyleSample_height at (a1)+
+	move.w (a1)+,$0100(a0)	; operand 1: SceneryHeightStyleSample_style at (a1)+
 	addq.w #2,a0
 	dbf.w d6,abs_0_0004BEC8
 	dbf.w d7,abs_0_0004BEC2
 	moveq.l #0,d7
 abs_0_0004BEDA:
-	lea.l abs_0_0004C1B4(pc),a1
+	lea.l sceneryHeightStyleRowSamples_height_112(pc),a1
 	moveq.l #15,d6
 abs_0_0004BEE0:
-	move.w (a1)+,(a0)
-	move.w (a1)+,$0100(a0)
+	move.w (a1)+,(a0)	; operand 1: SceneryHeightStyleSample_height at (a1)+
+	move.w (a1)+,$0100(a0)	; operand 1: SceneryHeightStyleSample_style at (a1)+
 	addq.w #2,a0
 	dbf.w d6,abs_0_0004BEE0
 	dbf.w d7,abs_0_0004BEDA
 	rts
-abs_0_0004BEF2:
+ScenerySourceCheckRepeatedMinus5B:
 	cmp.w #$FFFB,d5
-	bne.b abs_0_0004BF72
+	bne.b ScenerySourceCheckFixedMinus6
 	moveq.l #0,d7
 abs_0_0004BEFA:
-	lea.l abs_0_0004C1B4(pc),a1
+	lea.l sceneryHeightStyleRowSamples_height_112(pc),a1
 	moveq.l #15,d6
 abs_0_0004BF00:
-	move.w (a1)+,(a0)
-	move.w (a1)+,$0100(a0)
+	move.w (a1)+,(a0)	; operand 1: SceneryHeightStyleSample_height at (a1)+
+	move.w (a1)+,$0100(a0)	; operand 1: SceneryHeightStyleSample_style at (a1)+
 	addq.w #2,a0
 	dbf.w d6,abs_0_0004BF00
 	dbf.w d7,abs_0_0004BEFA
 	moveq.l #0,d7
 abs_0_0004BF12:
-	lea.l abs_0_0004C274(pc),a1
+	lea.l sceneryHeightStyleRowSamples_height_160(pc),a1
 	moveq.l #15,d6
 abs_0_0004BF18:
-	move.w (a1)+,(a0)
-	move.w (a1)+,$0100(a0)
+	move.w (a1)+,(a0)	; operand 1: SceneryHeightStyleSample_height at (a1)+
+	move.w (a1)+,$0100(a0)	; operand 1: SceneryHeightStyleSample_style at (a1)+
 	addq.w #2,a0
 	dbf.w d6,abs_0_0004BF18
 	dbf.w d7,abs_0_0004BF12
 	moveq.l #3,d7
 abs_0_0004BF2A:
-	lea.l abs_0_0004C2B4(pc),a1
+	lea.l sceneryHeightStyleRowSamples_height_176(pc),a1
 	moveq.l #15,d6
 abs_0_0004BF30:
-	move.w (a1)+,(a0)
-	move.w (a1)+,$0100(a0)
+	move.w (a1)+,(a0)	; operand 1: SceneryHeightStyleSample_height at (a1)+
+	move.w (a1)+,$0100(a0)	; operand 1: SceneryHeightStyleSample_style at (a1)+
 	addq.w #2,a0
 	dbf.w d6,abs_0_0004BF30
 	dbf.w d7,abs_0_0004BF2A
 	moveq.l #0,d7
 abs_0_0004BF42:
-	lea.l abs_0_0004C274(pc),a1
+	lea.l sceneryHeightStyleRowSamples_height_160(pc),a1
 	moveq.l #15,d6
 abs_0_0004BF48:
-	move.w (a1)+,(a0)
-	move.w (a1)+,$0100(a0)
+	move.w (a1)+,(a0)	; operand 1: SceneryHeightStyleSample_height at (a1)+
+	move.w (a1)+,$0100(a0)	; operand 1: SceneryHeightStyleSample_style at (a1)+
 	addq.w #2,a0
 	dbf.w d6,abs_0_0004BF48
 	dbf.w d7,abs_0_0004BF42
 	moveq.l #0,d7
 abs_0_0004BF5A:
-	lea.l abs_0_0004C1B4(pc),a1
+	lea.l sceneryHeightStyleRowSamples_height_112(pc),a1
 	moveq.l #15,d6
 abs_0_0004BF60:
-	move.w (a1)+,(a0)
-	move.w (a1)+,$0100(a0)
+	move.w (a1)+,(a0)	; operand 1: SceneryHeightStyleSample_height at (a1)+
+	move.w (a1)+,$0100(a0)	; operand 1: SceneryHeightStyleSample_style at (a1)+
 	addq.w #2,a0
 	dbf.w d6,abs_0_0004BF60
 	dbf.w d7,abs_0_0004BF5A
 	rts
-abs_0_0004BF72:
+ScenerySourceCheckFixedMinus6:
 	cmp.w #$FFFA,d5
-	bne.b abs_0_0004BFF2
+	bne.b ScenerySourceReturnWithoutPageCopy
 	moveq.l #0,d7
 abs_0_0004BF7A:
-	lea.l abs_0_0004C1B4(pc),a1
+	lea.l sceneryHeightStyleRowSamples_height_112(pc),a1
 	moveq.l #15,d6
 abs_0_0004BF80:
-	move.w (a1)+,(a0)
-	move.w (a1)+,$0100(a0)
+	move.w (a1)+,(a0)	; operand 1: SceneryHeightStyleSample_height at (a1)+
+	move.w (a1)+,$0100(a0)	; operand 1: SceneryHeightStyleSample_style at (a1)+
 	addq.w #2,a0
 	dbf.w d6,abs_0_0004BF80
 	dbf.w d7,abs_0_0004BF7A
 	moveq.l #0,d7
 abs_0_0004BF92:
-	lea.l abs_0_0004C1F4(pc),a1
+	lea.l sceneryHeightStyleRowSamples_height_128(pc),a1
 	moveq.l #15,d6
 abs_0_0004BF98:
-	move.w (a1)+,(a0)
-	move.w (a1)+,$0100(a0)
+	move.w (a1)+,(a0)	; operand 1: SceneryHeightStyleSample_height at (a1)+
+	move.w (a1)+,$0100(a0)	; operand 1: SceneryHeightStyleSample_style at (a1)+
 	addq.w #2,a0
 	dbf.w d6,abs_0_0004BF98
 	dbf.w d7,abs_0_0004BF92
 	moveq.l #3,d7
 abs_0_0004BFAA:
-	lea.l abs_0_0004C2B4(pc),a1
+	lea.l sceneryHeightStyleRowSamples_height_176(pc),a1
 	moveq.l #15,d6
 abs_0_0004BFB0:
-	move.w (a1)+,(a0)
-	move.w (a1)+,$0100(a0)
+	move.w (a1)+,(a0)	; operand 1: SceneryHeightStyleSample_height at (a1)+
+	move.w (a1)+,$0100(a0)	; operand 1: SceneryHeightStyleSample_style at (a1)+
 	addq.w #2,a0
 	dbf.w d6,abs_0_0004BFB0
 	dbf.w d7,abs_0_0004BFAA
 	moveq.l #0,d7
 abs_0_0004BFC2:
-	lea.l abs_0_0004C1F4(pc),a1
+	lea.l sceneryHeightStyleRowSamples_height_128(pc),a1
 	moveq.l #15,d6
 abs_0_0004BFC8:
-	move.w (a1)+,(a0)
-	move.w (a1)+,$0100(a0)
+	move.w (a1)+,(a0)	; operand 1: SceneryHeightStyleSample_height at (a1)+
+	move.w (a1)+,$0100(a0)	; operand 1: SceneryHeightStyleSample_style at (a1)+
 	addq.w #2,a0
 	dbf.w d6,abs_0_0004BFC8
 	dbf.w d7,abs_0_0004BFC2
 	moveq.l #0,d7
 abs_0_0004BFDA:
-	lea.l abs_0_0004C1B4(pc),a1
+	lea.l sceneryHeightStyleRowSamples_height_112(pc),a1
 	moveq.l #15,d6
 abs_0_0004BFE0:
-	move.w (a1)+,(a0)
-	move.w (a1)+,$0100(a0)
+	move.w (a1)+,(a0)	; operand 1: SceneryHeightStyleSample_height at (a1)+
+	move.w (a1)+,$0100(a0)	; operand 1: SceneryHeightStyleSample_style at (a1)+
 	addq.w #2,a0
 	dbf.w d6,abs_0_0004BFE0
 	dbf.w d7,abs_0_0004BFDA
 	rts
-abs_0_0004BFF2:
+    ; Original kinds 30/31 select -7/-8 and reach this return after marker clear, without copying height/style. This is a conditional source result, not proof of a visible defect.
+ScenerySourceReturnWithoutPageCopy:
 	rts
-abs_0_0004BFF4:
-	dc.b $00,$00,$00,$16,$00,$00,$00,$1A,$00,$00,$00,$1A,$00,$20,$00,$1D
-	dc.b $00,$40,$00,$1A,$00,$40,$00,$1A,$00,$40,$00,$1F,$00,$40,$00,$1F
-	dc.b $00,$40,$00,$1F,$00,$40,$00,$1F,$00,$40,$00,$1A,$00,$40,$00,$1A
-	dc.b $00,$20,$00,$1D,$00,$00,$00,$1A,$00,$00,$00,$1A,$00,$00,$00,$16
-abs_0_0004C034:
-	dc.b $00,$00,$00,$16,$00,$00,$00,$1A,$00,$00,$00,$1A,$00,$00,$00,$1A
-	dc.b $00,$00,$00,$1A,$00,$00,$00,$1A,$00,$00,$00,$1A,$00,$00,$00,$1A
-	dc.b $00,$00,$00,$1A,$00,$00,$00,$1A,$00,$00,$00,$1A,$00,$00,$00,$1A
-	dc.b $00,$00,$00,$1A,$00,$00,$00,$1A,$00,$00,$00,$1A,$00,$00,$00,$16
-abs_0_0004C074:
-	dc.b $00,$00,$00,$16,$00,$00,$00,$16,$00,$00,$00,$16,$00,$00,$00,$16
-	dc.b $00,$00,$00,$16,$00,$00,$00,$16,$00,$00,$00,$16,$00,$00,$00,$16
-	dc.b $00,$00,$00,$16,$00,$00,$00,$16,$00,$00,$00,$16,$00,$00,$00,$16
-	dc.b $00,$00,$00,$16,$00,$00,$00,$16,$00,$00,$00,$16,$00,$00,$00,$16
-abs_0_0004C0B4:
-	dc.b $00,$00,$00,$1A,$00,$00,$00,$1A,$00,$00,$00,$1A,$FF,$E0,$00,$1D
-	dc.b $FF,$E0,$00,$1D,$FF,$C0,$00,$1A,$FF,$C0,$00,$1F,$FF,$C0,$00,$1F
-	dc.b $FF,$C0,$00,$1F,$FF,$C0,$00,$1F,$FF,$C0,$00,$1A,$FF,$E0,$00,$1D
-	dc.b $FF,$E0,$00,$1D,$00,$00,$00,$1A,$00,$00,$00,$1A,$00,$00,$00,$1A
-abs_0_0004C0F4:
-	dc.b $00,$00,$00,$1A,$00,$00,$00,$1A,$00,$00,$00,$1A,$FF,$9C,$00,$1D
-	dc.b $FF,$9C,$00,$06,$FF,$9C,$00,$06,$FF,$9C,$00,$00,$FF,$9C,$00,$00
-	dc.b $FF,$9C,$00,$00,$FF,$9C,$00,$00,$FF,$9C,$00,$06,$FF,$9C,$00,$06
-	dc.b $FF,$9C,$00,$1D,$00,$00,$00,$1A,$00,$00,$00,$1A,$00,$00,$00,$1A
-abs_0_0004C134:
-	dc.b $00,$00,$00,$0C,$00,$00,$00,$0C,$00,$00,$00,$0C,$00,$00,$00,$0C
-	dc.b $00,$00,$00,$0C,$00,$00,$00,$0C,$00,$00,$00,$0C,$00,$00,$00,$0C
-	dc.b $00,$00,$00,$0C,$00,$00,$00,$0C,$00,$00,$00,$0C,$00,$00,$00,$0C
-	dc.b $00,$00,$00,$0C,$00,$00,$00,$0C,$00,$00,$00,$0C,$00,$00,$00,$0C
-abs_0_0004C174:
-	dc.b $00,$00,$00,$1B,$00,$00,$00,$1B,$00,$00,$00,$1B,$00,$00,$00,$1B
-	dc.b $00,$00,$00,$1B,$00,$00,$00,$1B,$00,$00,$00,$1B,$00,$00,$00,$1B
-	dc.b $00,$00,$00,$1B,$00,$00,$00,$1B,$00,$00,$00,$1B,$00,$00,$00,$1B
-	dc.b $00,$00,$00,$1B,$00,$00,$00,$1B,$00,$00,$00,$1B,$00,$00,$00,$1B
-abs_0_0004C1B4:
-	dc.b $00,$00,$00,$00,$00,$00,$00,$1A,$00,$00,$00,$1A,$00,$00,$00,$1A
-	dc.b $00,$00,$00,$1A,$00,$00,$00,$1A,$00,$00,$00,$00,$00,$00,$00,$1A
-	dc.b $00,$00,$00,$1A,$00,$00,$00,$1A,$00,$00,$00,$1A,$00,$00,$00,$1A
-	dc.b $00,$00,$00,$1A,$00,$00,$00,$1A,$00,$00,$00,$1A,$00,$00,$00,$1A
-abs_0_0004C1F4:
-	dcb.b $3F,$00
-	dc.b $1A
-abs_0_0004C234:
-	dc.b $00,$00,$00,$1A,$00,$00,$00,$1A,$00,$00,$00,$1A,$00,$00,$00,$1A
-	dc.b $00,$00,$00,$1A,$00,$00,$00,$1A,$00,$00,$00,$1A,$00,$00,$00,$1A
-	dc.b $00,$00,$00,$1A,$00,$00,$00,$1A,$00,$00,$00,$1A,$00,$00,$00,$1A
-	dc.b $00,$00,$00,$1A,$00,$00,$00,$1A,$00,$00,$00,$00,$00,$00,$00,$1A
-abs_0_0004C274:
-	dc.b $00,$00,$00,$00,$00,$00,$00,$1A,$00,$00,$00,$1A,$00,$00,$00,$1A
-	dc.b $00,$00,$00,$1A,$00,$00,$00,$1A,$00,$00,$00,$00,$00,$00,$00,$1A
-	dcb.b $1F,$00
-	dc.b $1A
-abs_0_0004C2B4:
-	dc.b $00,$00,$00,$00,$00,$00,$00,$1A,$00,$00,$00,$1A,$00,$00,$00,$1A
-	dc.b $00,$00,$00,$1A,$00,$00,$00,$1A,$00,$00,$00,$1A,$00,$00,$00,$1A
-	dc.b $00,$00,$00,$1A,$00,$00,$00,$1A,$00,$00,$00,$1A,$00,$00,$00,$1A
-	dc.b $00,$00,$00,$1A,$00,$00,$00,$1A,$00,$00,$00,$00,$00,$00,$00,$1A
-abs_0_0004C2F4:
-	dc.b $FF,$FF,$00,$00,$FF,$FF,$00,$00,$FF,$FE,$00,$00,$FF,$FD,$00,$00
-	dc.b $00,$00,$00,$11,$00,$00,$00,$11,$00,$00,$00,$11,$00,$00,$00,$11
-	dc.b $00,$3F,$00,$11,$00,$7F,$00,$11,$00,$7F,$00,$11,$00,$3F,$00,$11
-	dc.b $00,$00,$00,$11,$00,$00,$00,$11,$00,$00,$00,$11,$00,$00,$00,$11
-	dc.b $00,$00,$00,$11,$00,$00,$00,$11,$00,$00,$00,$11,$00,$00,$00,$11
-	dc.b $00,$00,$FF,$F4,$00,$00,$FF,$F4,$00,$00,$FF,$F4,$FF,$FC,$FF,$F4
-	dc.b $00,$0F,$00,$01,$00,$1F,$00,$01,$00,$3F,$00,$01,$00,$0F,$00,$01
-	dc.b $FF,$FB,$FF,$E6,$FF,$FA,$FF,$E6,$FF,$F9,$FF,$E6,$FF,$F8,$FF,$E6
+    ; Twelve 16-sample rows interleave height/style WORDs. Copy loops restart A1 for repeats and split each pair into height at +0 and style at +256; two recipes sit behind repeated -5 tests.
+sceneryHeightStyleRowSamples:
+	dc.w $0000	; height
+	dc.w $0016	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0020	; height
+	dc.w $001D	; style
+	dc.w $0040	; height
+	dc.w $001A	; style
+	dc.w $0040	; height
+	dc.w $001A	; style
+	dc.w $0040	; height
+	dc.w $001F	; style
+	dc.w $0040	; height
+	dc.w $001F	; style
+	dc.w $0040	; height
+	dc.w $001F	; style
+	dc.w $0040	; height
+	dc.w $001F	; style
+	dc.w $0040	; height
+	dc.w $001A	; style
+	dc.w $0040	; height
+	dc.w $001A	; style
+	dc.w $0020	; height
+	dc.w $001D	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $0016	; style
+sceneryHeightStyleRowSamples_height_16:
+	dc.w $0000	; height
+	dc.w $0016	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $0016	; style
+sceneryHeightStyleRowSamples_height_32:
+	dc.w $0000	; height
+	dc.w $0016	; style
+	dc.w $0000	; height
+	dc.w $0016	; style
+	dc.w $0000	; height
+	dc.w $0016	; style
+	dc.w $0000	; height
+	dc.w $0016	; style
+	dc.w $0000	; height
+	dc.w $0016	; style
+	dc.w $0000	; height
+	dc.w $0016	; style
+	dc.w $0000	; height
+	dc.w $0016	; style
+	dc.w $0000	; height
+	dc.w $0016	; style
+	dc.w $0000	; height
+	dc.w $0016	; style
+	dc.w $0000	; height
+	dc.w $0016	; style
+	dc.w $0000	; height
+	dc.w $0016	; style
+	dc.w $0000	; height
+	dc.w $0016	; style
+	dc.w $0000	; height
+	dc.w $0016	; style
+	dc.w $0000	; height
+	dc.w $0016	; style
+	dc.w $0000	; height
+	dc.w $0016	; style
+	dc.w $0000	; height
+	dc.w $0016	; style
+sceneryHeightStyleRowSamples_height_48:
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $FFE0	; height
+	dc.w $001D	; style
+	dc.w $FFE0	; height
+	dc.w $001D	; style
+	dc.w $FFC0	; height
+	dc.w $001A	; style
+	dc.w $FFC0	; height
+	dc.w $001F	; style
+	dc.w $FFC0	; height
+	dc.w $001F	; style
+	dc.w $FFC0	; height
+	dc.w $001F	; style
+	dc.w $FFC0	; height
+	dc.w $001F	; style
+	dc.w $FFC0	; height
+	dc.w $001A	; style
+	dc.w $FFE0	; height
+	dc.w $001D	; style
+	dc.w $FFE0	; height
+	dc.w $001D	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+sceneryHeightStyleRowSamples_height_64:
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $FF9C	; height
+	dc.w $001D	; style
+	dc.w $FF9C	; height
+	dc.w $0006	; style
+	dc.w $FF9C	; height
+	dc.w $0006	; style
+	dc.w $FF9C	; height
+	dc.w $0000	; style
+	dc.w $FF9C	; height
+	dc.w $0000	; style
+	dc.w $FF9C	; height
+	dc.w $0000	; style
+	dc.w $FF9C	; height
+	dc.w $0000	; style
+	dc.w $FF9C	; height
+	dc.w $0006	; style
+	dc.w $FF9C	; height
+	dc.w $0006	; style
+	dc.w $FF9C	; height
+	dc.w $001D	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+sceneryHeightStyleRowSamples_height_80:
+	dc.w $0000	; height
+	dc.w $000C	; style
+	dc.w $0000	; height
+	dc.w $000C	; style
+	dc.w $0000	; height
+	dc.w $000C	; style
+	dc.w $0000	; height
+	dc.w $000C	; style
+	dc.w $0000	; height
+	dc.w $000C	; style
+	dc.w $0000	; height
+	dc.w $000C	; style
+	dc.w $0000	; height
+	dc.w $000C	; style
+	dc.w $0000	; height
+	dc.w $000C	; style
+	dc.w $0000	; height
+	dc.w $000C	; style
+	dc.w $0000	; height
+	dc.w $000C	; style
+	dc.w $0000	; height
+	dc.w $000C	; style
+	dc.w $0000	; height
+	dc.w $000C	; style
+	dc.w $0000	; height
+	dc.w $000C	; style
+	dc.w $0000	; height
+	dc.w $000C	; style
+	dc.w $0000	; height
+	dc.w $000C	; style
+	dc.w $0000	; height
+	dc.w $000C	; style
+sceneryHeightStyleRowSamples_height_96:
+	dc.w $0000	; height
+	dc.w $001B	; style
+	dc.w $0000	; height
+	dc.w $001B	; style
+	dc.w $0000	; height
+	dc.w $001B	; style
+	dc.w $0000	; height
+	dc.w $001B	; style
+	dc.w $0000	; height
+	dc.w $001B	; style
+	dc.w $0000	; height
+	dc.w $001B	; style
+	dc.w $0000	; height
+	dc.w $001B	; style
+	dc.w $0000	; height
+	dc.w $001B	; style
+	dc.w $0000	; height
+	dc.w $001B	; style
+	dc.w $0000	; height
+	dc.w $001B	; style
+	dc.w $0000	; height
+	dc.w $001B	; style
+	dc.w $0000	; height
+	dc.w $001B	; style
+	dc.w $0000	; height
+	dc.w $001B	; style
+	dc.w $0000	; height
+	dc.w $001B	; style
+	dc.w $0000	; height
+	dc.w $001B	; style
+	dc.w $0000	; height
+	dc.w $001B	; style
+sceneryHeightStyleRowSamples_height_112:
+	dc.w $0000	; height
+	dc.w $0000	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $0000	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+sceneryHeightStyleRowSamples_height_128:
+	dc.w $0000	; height
+	dc.w $0000	; style
+	dc.w $0000	; height
+	dc.w $0000	; style
+	dc.w $0000	; height
+	dc.w $0000	; style
+	dc.w $0000	; height
+	dc.w $0000	; style
+	dc.w $0000	; height
+	dc.w $0000	; style
+	dc.w $0000	; height
+	dc.w $0000	; style
+	dc.w $0000	; height
+	dc.w $0000	; style
+	dc.w $0000	; height
+	dc.w $0000	; style
+	dc.w $0000	; height
+	dc.w $0000	; style
+	dc.w $0000	; height
+	dc.w $0000	; style
+	dc.w $0000	; height
+	dc.w $0000	; style
+	dc.w $0000	; height
+	dc.w $0000	; style
+	dc.w $0000	; height
+	dc.w $0000	; style
+	dc.w $0000	; height
+	dc.w $0000	; style
+	dc.w $0000	; height
+	dc.w $0000	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+sceneryHeightStyleRowSamples_height_144:
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $0000	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+sceneryHeightStyleRowSamples_height_160:
+	dc.w $0000	; height
+	dc.w $0000	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $0000	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $0000	; style
+	dc.w $0000	; height
+	dc.w $0000	; style
+	dc.w $0000	; height
+	dc.w $0000	; style
+	dc.w $0000	; height
+	dc.w $0000	; style
+	dc.w $0000	; height
+	dc.w $0000	; style
+	dc.w $0000	; height
+	dc.w $0000	; style
+	dc.w $0000	; height
+	dc.w $0000	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+sceneryHeightStyleRowSamples_height_176:
+	dc.w $0000	; height
+	dc.w $0000	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+	dc.w $0000	; height
+	dc.w $0000	; style
+	dc.w $0000	; height
+	dc.w $001A	; style
+    ; 32 four-byte kind rows: signed mode/mask WORD, then a style WORD read only by nonnegative modes. Positive mode masks randomness, zero is flat; negative selects fixed copies. No live bound.
+scenerySourceKindParameters:
+	dc.w $FFFF	; heightMaskOrPattern
+	dc.w $0000	; styleParameter
+	dc.w $FFFF	; heightMaskOrPattern
+	dc.w $0000	; styleParameter
+	dc.w $FFFE	; heightMaskOrPattern
+	dc.w $0000	; styleParameter
+	dc.w $FFFD	; heightMaskOrPattern
+	dc.w $0000	; styleParameter
+	dc.w $0000	; heightMaskOrPattern
+	dc.w $0011	; styleParameter
+	dc.w $0000	; heightMaskOrPattern
+	dc.w $0011	; styleParameter
+	dc.w $0000	; heightMaskOrPattern
+	dc.w $0011	; styleParameter
+	dc.w $0000	; heightMaskOrPattern
+	dc.w $0011	; styleParameter
+	dc.w $003F	; heightMaskOrPattern
+	dc.w $0011	; styleParameter
+	dc.w $007F	; heightMaskOrPattern
+	dc.w $0011	; styleParameter
+	dc.w $007F	; heightMaskOrPattern
+	dc.w $0011	; styleParameter
+	dc.w $003F	; heightMaskOrPattern
+	dc.w $0011	; styleParameter
+	dc.w $0000	; heightMaskOrPattern
+	dc.w $0011	; styleParameter
+	dc.w $0000	; heightMaskOrPattern
+	dc.w $0011	; styleParameter
+	dc.w $0000	; heightMaskOrPattern
+	dc.w $0011	; styleParameter
+	dc.w $0000	; heightMaskOrPattern
+	dc.w $0011	; styleParameter
+	dc.w $0000	; heightMaskOrPattern
+	dc.w $0011	; styleParameter
+	dc.w $0000	; heightMaskOrPattern
+	dc.w $0011	; styleParameter
+	dc.w $0000	; heightMaskOrPattern
+	dc.w $0011	; styleParameter
+	dc.w $0000	; heightMaskOrPattern
+	dc.w $0011	; styleParameter
+	dc.w $0000	; heightMaskOrPattern
+	dc.w $FFF4	; styleParameter
+	dc.w $0000	; heightMaskOrPattern
+	dc.w $FFF4	; styleParameter
+	dc.w $0000	; heightMaskOrPattern
+	dc.w $FFF4	; styleParameter
+	dc.w $FFFC	; heightMaskOrPattern
+	dc.w $FFF4	; styleParameter
+	dc.w $000F	; heightMaskOrPattern
+	dc.w $0001	; styleParameter
+	dc.w $001F	; heightMaskOrPattern
+	dc.w $0001	; styleParameter
+	dc.w $003F	; heightMaskOrPattern
+	dc.w $0001	; styleParameter
+	dc.w $000F	; heightMaskOrPattern
+	dc.w $0001	; styleParameter
+	dc.w $FFFB	; heightMaskOrPattern
+	dc.w $FFE6	; styleParameter
+	dc.w $FFFA	; heightMaskOrPattern
+	dc.w $FFE6	; styleParameter
+	dc.w $FFF9	; heightMaskOrPattern
+	dc.w $FFE6	; styleParameter
+	dc.w $FFF8	; heightMaskOrPattern
+	dc.w $FFE6	; styleParameter
     ; Build eight rows of sixteen XY pairs and style WORDs from four source pages. Each page has 128 height WORDs followed by 128 styles. Selector and arithmetic domains remain conditional.
 BuildSceneryPointAndStyleRows:
 	lea.l sceneryHeightStylePage2(pc),a0
@@ -59176,7 +59590,8 @@ sceneryMarkerFlagPage2:
 sceneryMarkerFlagPage3:
 	dcb.w $80,$0000
 	dcb.w $200,$0000
-abs_0_0004D850:
+    ; CLR.W resets this flag each call; kinds 16..19 set only its high BYTE. TST.W gates marker randomness. Fixed-mode entry clears the whole marker page independently.
+gScenerySourceMarkersEnabled:
 	dc.w $0000
 	dc.w $0000
     ; Eight rows of sixteen signed WORD marker offsets. The writer stores -1 or a ten-byte record offset and excludes edge columns. The draw helper uses only its proved row subset.

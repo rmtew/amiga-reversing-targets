@@ -4,7 +4,7 @@ Ranges are half-open decoded-member source offsets. Embedded views are not added
 
 ## boot
 
-Revision `9d492246eae0c1e41d723c63430c14153d4df9dec0b2f72cbb889a56033b8cc8`; payload SHA-256 `b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1`.
+Revision `0a1b62451025bdc2693b94362399e6816474c7cb69fe946d641a45fe00b5e905`; payload SHA-256 `b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1`.
 
 | Start | End | Bytes | Evidence |
 |---:|---:|---:|---|
@@ -25,7 +25,7 @@ No recorded synchronous inbound (not dead): .
 
 ## main
 
-Revision `9d492246eae0c1e41d723c63430c14153d4df9dec0b2f72cbb889a56033b8cc8`; payload SHA-256 `85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b`.
+Revision `0a1b62451025bdc2693b94362399e6816474c7cb69fe946d641a45fe00b5e905`; payload SHA-256 `85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b`.
 
 | Start | End | Bytes | Evidence |
 |---:|---:|---:|---|
@@ -824,7 +824,7 @@ Revision `9d492246eae0c1e41d723c63430c14153d4df9dec0b2f72cbb889a56033b8cc8`; pay
 | `$4A304` | `$4A404` | 256 | Recognized; semantic completeness unmeasured |
 | `$4A404` | `$4A4B8` | 180 | Supported typed record layout |
 | `$4A4B8` | `$4B7F4` | 4924 | Recognized; semantic completeness unmeasured |
-| `$4B7F4` | `$4BB74` | 896 | Unclassified by accepted ownership |
+| `$4B7F4` | `$4BB74` | 896 | Supported typed record layout |
 | `$4BB74` | `$4BCF4` | 384 | Recognized; semantic completeness unmeasured |
 | `$4BCF4` | `$4C4F4` | 2048 | Supported typed record layout |
 | `$4C4F4` | `$4DA0A` | 5398 | Recognized; semantic completeness unmeasured |
@@ -919,7 +919,7 @@ No recorded synchronous inbound (not dead): `$10080`, `$102E4`, `$18C18`, `$2657
 
 ## music-5
 
-Revision `9d492246eae0c1e41d723c63430c14153d4df9dec0b2f72cbb889a56033b8cc8`; payload SHA-256 `3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190`.
+Revision `0a1b62451025bdc2693b94362399e6816474c7cb69fe946d641a45fe00b5e905`; payload SHA-256 `3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190`.
 
 | Start | End | Bytes | Evidence |
 |---:|---:|---:|---|
@@ -1673,14 +1673,6 @@ Source `$48C00..$49000`: unclassified=4, recognized=934, structure=0, assets=86.
 ### main tile 00049000
 
 Source `$49000..$49400`: unclassified=10, recognized=1014, structure=0, assets=0.
-
-### main tile 0004B400
-
-Source `$4B400..$4B800`: unclassified=12, recognized=1012, structure=0, assets=0.
-
-### main tile 0004B800
-
-Source `$4B800..$4BC00`: unclassified=884, recognized=140, structure=0, assets=0.
 
 ### main tile 0004D800
 
