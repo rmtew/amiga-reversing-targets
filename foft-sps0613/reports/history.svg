@@ -1,103 +1,115 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="720" height="566" role="img" aria-label="Publication history by source evidence level">
 <style>text{fill:#20232a;font:11px sans-serif}@media(prefers-color-scheme:dark){text{fill:#e3e7ed}}</style>
 <text x="8" y="15">Main native unclassified bytes (B)</text>
-<text x="8" y="29">Value range: 10504..14074 B; identity breaks are not connected</text>
+<text x="8" y="29">Value range: 4891..14074 B; identity breaks are not connected</text>
 <circle cx="40.00" cy="38.00" r="5" fill="#d65d0e"/>
 <text x="10.00" y="80">14074 B</text>
 <text x="10.00" y="98">7ee5fd8f</text>
 <text x="10.00" y="112">date unavailable</text>
-<circle cx="146.67" cy="39.55" r="5" fill="#d65d0e"/>
-<text x="116.67" y="80">13890 B</text>
-<text x="116.67" y="98">584181d7</text>
-<text x="116.67" y="112">2026-12-05</text>
-<circle cx="253.33" cy="39.55" r="5" fill="#d65d0e"/>
-<text x="223.33" y="80">13890 B</text>
-<text x="223.33" y="98">2937da49</text>
-<text x="223.33" y="112">2026-12-05</text>
-<path d="M253.33,39.55L360.00,40.22" stroke="#d65d0e" fill="none"/>
-<circle cx="360.00" cy="40.22" r="5" fill="#d65d0e"/>
-<text x="330.00" y="80">13810 B</text>
-<text x="330.00" y="98">05998646</text>
-<text x="330.00" y="112">2026-12-05</text>
-<circle cx="466.67" cy="47.75" r="5" fill="#d65d0e"/>
-<text x="436.67" y="80">12914 B</text>
-<text x="436.67" y="98">15254871</text>
-<text x="436.67" y="112">2026-12-05</text>
-<path d="M466.67,47.75L573.33,52.20" stroke="#d65d0e" fill="none"/>
-<circle cx="573.33" cy="52.20" r="5" fill="#d65d0e"/>
-<text x="543.33" y="80">12384 B</text>
-<text x="543.33" y="98">609a16ac</text>
-<text x="543.33" y="112">2026-12-05</text>
-<path d="M573.33,52.20L680.00,68.00" stroke="#d65d0e" fill="none"/>
+<circle cx="131.43" cy="38.60" r="5" fill="#d65d0e"/>
+<text x="101.43" y="80">13890 B</text>
+<text x="101.43" y="98">584181d7</text>
+<text x="101.43" y="112">2026-12-05</text>
+<circle cx="222.86" cy="38.60" r="5" fill="#d65d0e"/>
+<text x="192.86" y="80">13890 B</text>
+<text x="192.86" y="98">2937da49</text>
+<text x="192.86" y="112">2026-12-05</text>
+<path d="M222.86,38.60L314.29,38.86" stroke="#d65d0e" fill="none"/>
+<circle cx="314.29" cy="38.86" r="5" fill="#d65d0e"/>
+<text x="284.29" y="80">13810 B</text>
+<text x="284.29" y="98">05998646</text>
+<text x="284.29" y="112">2026-12-05</text>
+<circle cx="405.71" cy="41.79" r="5" fill="#d65d0e"/>
+<text x="375.71" y="80">12914 B</text>
+<text x="375.71" y="98">15254871</text>
+<text x="375.71" y="112">2026-12-05</text>
+<path d="M405.71,41.79L497.14,43.52" stroke="#d65d0e" fill="none"/>
+<circle cx="497.14" cy="43.52" r="5" fill="#d65d0e"/>
+<text x="467.14" y="80">12384 B</text>
+<text x="467.14" y="98">609a16ac</text>
+<text x="467.14" y="112">2026-12-05</text>
+<path d="M497.14,43.52L588.57,49.66" stroke="#d65d0e" fill="none"/>
+<circle cx="588.57" cy="49.66" r="5" fill="#d65d0e"/>
+<text x="558.57" y="80">10504 B</text>
+<text x="558.57" y="98">2cd6032f</text>
+<text x="558.57" y="112">2026-12-05</text>
 <circle cx="680.00" cy="68.00" r="5" fill="#d65d0e"/>
-<text x="620.00" y="80">10504 B</text>
-<text x="620.00" y="98">2cd6032f</text>
+<text x="620.00" y="80">4891 B</text>
+<text x="620.00" y="98">6e35d274</text>
 <text x="620.00" y="112">2026-12-05</text>
 <text x="8" y="143">Main classified bytes: owner minus native unknown (B)</text>
-<text x="8" y="157">Value range: 475398..478968 B; identity breaks are not connected</text>
+<text x="8" y="157">Value range: 475398..484581 B; identity breaks are not connected</text>
 <circle cx="40.00" cy="196.00" r="5" fill="#1675c7"/>
 <text x="10.00" y="208">475398 B</text>
 <text x="10.00" y="226">7ee5fd8f</text>
 <text x="10.00" y="240">date unavailable</text>
-<circle cx="146.67" cy="194.45" r="5" fill="#1675c7"/>
-<text x="116.67" y="208">475582 B</text>
-<text x="116.67" y="226">584181d7</text>
-<text x="116.67" y="240">2026-12-05</text>
-<circle cx="253.33" cy="194.45" r="5" fill="#1675c7"/>
-<text x="223.33" y="208">475582 B</text>
-<text x="223.33" y="226">2937da49</text>
-<text x="223.33" y="240">2026-12-05</text>
-<path d="M253.33,194.45L360.00,193.78" stroke="#1675c7" fill="none"/>
-<circle cx="360.00" cy="193.78" r="5" fill="#1675c7"/>
-<text x="330.00" y="208">475662 B</text>
-<text x="330.00" y="226">05998646</text>
-<text x="330.00" y="240">2026-12-05</text>
-<circle cx="466.67" cy="186.25" r="5" fill="#1675c7"/>
-<text x="436.67" y="208">476558 B</text>
-<text x="436.67" y="226">15254871</text>
-<text x="436.67" y="240">2026-12-05</text>
-<path d="M466.67,186.25L573.33,181.80" stroke="#1675c7" fill="none"/>
-<circle cx="573.33" cy="181.80" r="5" fill="#1675c7"/>
-<text x="543.33" y="208">477088 B</text>
-<text x="543.33" y="226">609a16ac</text>
-<text x="543.33" y="240">2026-12-05</text>
-<path d="M573.33,181.80L680.00,166.00" stroke="#1675c7" fill="none"/>
+<circle cx="131.43" cy="195.40" r="5" fill="#1675c7"/>
+<text x="101.43" y="208">475582 B</text>
+<text x="101.43" y="226">584181d7</text>
+<text x="101.43" y="240">2026-12-05</text>
+<circle cx="222.86" cy="195.40" r="5" fill="#1675c7"/>
+<text x="192.86" y="208">475582 B</text>
+<text x="192.86" y="226">2937da49</text>
+<text x="192.86" y="240">2026-12-05</text>
+<path d="M222.86,195.40L314.29,195.14" stroke="#1675c7" fill="none"/>
+<circle cx="314.29" cy="195.14" r="5" fill="#1675c7"/>
+<text x="284.29" y="208">475662 B</text>
+<text x="284.29" y="226">05998646</text>
+<text x="284.29" y="240">2026-12-05</text>
+<circle cx="405.71" cy="192.21" r="5" fill="#1675c7"/>
+<text x="375.71" y="208">476558 B</text>
+<text x="375.71" y="226">15254871</text>
+<text x="375.71" y="240">2026-12-05</text>
+<path d="M405.71,192.21L497.14,190.48" stroke="#1675c7" fill="none"/>
+<circle cx="497.14" cy="190.48" r="5" fill="#1675c7"/>
+<text x="467.14" y="208">477088 B</text>
+<text x="467.14" y="226">609a16ac</text>
+<text x="467.14" y="240">2026-12-05</text>
+<path d="M497.14,190.48L588.57,184.34" stroke="#1675c7" fill="none"/>
+<circle cx="588.57" cy="184.34" r="5" fill="#1675c7"/>
+<text x="558.57" y="208">478968 B</text>
+<text x="558.57" y="226">2cd6032f</text>
+<text x="558.57" y="240">2026-12-05</text>
 <circle cx="680.00" cy="166.00" r="5" fill="#1675c7"/>
-<text x="620.00" y="208">478968 B</text>
-<text x="620.00" y="226">2cd6032f</text>
+<text x="620.00" y="208">484581 B</text>
+<text x="620.00" y="226">6e35d274</text>
 <text x="620.00" y="240">2026-12-05</text>
 <text x="8" y="271">Main supported record-layout bytes (B)</text>
-<text x="8" y="285">Value range: 43862..46288 B; identity breaks are not connected</text>
+<text x="8" y="285">Value range: 43862..51904 B; identity breaks are not connected</text>
 <circle cx="40.00" cy="324.00" r="5" fill="#14866f"/>
 <text x="10.00" y="336">43862 B</text>
 <text x="10.00" y="354">7ee5fd8f</text>
 <text x="10.00" y="368">date unavailable</text>
-<circle cx="146.67" cy="321.63" r="5" fill="#14866f"/>
-<text x="116.67" y="336">44054 B</text>
-<text x="116.67" y="354">584181d7</text>
-<text x="116.67" y="368">2026-12-05</text>
-<circle cx="253.33" cy="320.44" r="5" fill="#14866f"/>
-<text x="223.33" y="336">44150 B</text>
-<text x="223.33" y="354">2937da49</text>
-<text x="223.33" y="368">2026-12-05</text>
-<path d="M253.33,320.44L360.00,318.66" stroke="#14866f" fill="none"/>
-<circle cx="360.00" cy="318.66" r="5" fill="#14866f"/>
-<text x="330.00" y="336">44294 B</text>
-<text x="330.00" y="354">05998646</text>
-<text x="330.00" y="368">2026-12-05</text>
-<circle cx="466.67" cy="307.58" r="5" fill="#14866f"/>
-<text x="436.67" y="336">45190 B</text>
-<text x="436.67" y="354">15254871</text>
-<text x="436.67" y="368">2026-12-05</text>
-<path d="M466.67,307.58L573.33,301.02" stroke="#14866f" fill="none"/>
-<circle cx="573.33" cy="301.02" r="5" fill="#14866f"/>
-<text x="543.33" y="336">45720 B</text>
-<text x="543.33" y="354">609a16ac</text>
-<text x="543.33" y="368">2026-12-05</text>
-<path d="M573.33,301.02L680.00,294.00" stroke="#14866f" fill="none"/>
+<circle cx="131.43" cy="323.28" r="5" fill="#14866f"/>
+<text x="101.43" y="336">44054 B</text>
+<text x="101.43" y="354">584181d7</text>
+<text x="101.43" y="368">2026-12-05</text>
+<circle cx="222.86" cy="322.93" r="5" fill="#14866f"/>
+<text x="192.86" y="336">44150 B</text>
+<text x="192.86" y="354">2937da49</text>
+<text x="192.86" y="368">2026-12-05</text>
+<path d="M222.86,322.93L314.29,322.39" stroke="#14866f" fill="none"/>
+<circle cx="314.29" cy="322.39" r="5" fill="#14866f"/>
+<text x="284.29" y="336">44294 B</text>
+<text x="284.29" y="354">05998646</text>
+<text x="284.29" y="368">2026-12-05</text>
+<circle cx="405.71" cy="319.05" r="5" fill="#14866f"/>
+<text x="375.71" y="336">45190 B</text>
+<text x="375.71" y="354">15254871</text>
+<text x="375.71" y="368">2026-12-05</text>
+<path d="M405.71,319.05L497.14,317.07" stroke="#14866f" fill="none"/>
+<circle cx="497.14" cy="317.07" r="5" fill="#14866f"/>
+<text x="467.14" y="336">45720 B</text>
+<text x="467.14" y="354">609a16ac</text>
+<text x="467.14" y="368">2026-12-05</text>
+<path d="M497.14,317.07L588.57,314.95" stroke="#14866f" fill="none"/>
+<circle cx="588.57" cy="314.95" r="5" fill="#14866f"/>
+<text x="558.57" y="336">46288 B</text>
+<text x="558.57" y="354">2cd6032f</text>
+<text x="558.57" y="368">2026-12-05</text>
 <circle cx="680.00" cy="294.00" r="5" fill="#14866f"/>
-<text x="620.00" y="336">46288 B</text>
-<text x="620.00" y="354">2cd6032f</text>
+<text x="620.00" y="336">51904 B</text>
+<text x="620.00" y="354">6e35d274</text>
 <text x="620.00" y="368">2026-12-05</text>
 <text x="8" y="399">Main intentional asset bytes (B); separate from code understanding</text>
 <text x="8" y="413">Value range: 155695..155695 B; identity breaks are not connected</text>
@@ -105,32 +117,36 @@
 <text x="10.00" y="464">155695 B</text>
 <text x="10.00" y="482">7ee5fd8f</text>
 <text x="10.00" y="496">date unavailable</text>
-<circle cx="146.67" cy="439.00" r="5" fill="#878787"/>
-<text x="116.67" y="464">155695 B</text>
-<text x="116.67" y="482">584181d7</text>
-<text x="116.67" y="496">2026-12-05</text>
-<circle cx="253.33" cy="439.00" r="5" fill="#878787"/>
-<text x="223.33" y="464">155695 B</text>
-<text x="223.33" y="482">2937da49</text>
-<text x="223.33" y="496">2026-12-05</text>
-<path d="M253.33,439.00L360.00,439.00" stroke="#878787" fill="none"/>
-<circle cx="360.00" cy="439.00" r="5" fill="#878787"/>
-<text x="330.00" y="464">155695 B</text>
-<text x="330.00" y="482">05998646</text>
-<text x="330.00" y="496">2026-12-05</text>
-<circle cx="466.67" cy="439.00" r="5" fill="#878787"/>
-<text x="436.67" y="464">155695 B</text>
-<text x="436.67" y="482">15254871</text>
-<text x="436.67" y="496">2026-12-05</text>
-<path d="M466.67,439.00L573.33,439.00" stroke="#878787" fill="none"/>
-<circle cx="573.33" cy="439.00" r="5" fill="#878787"/>
-<text x="543.33" y="464">155695 B</text>
-<text x="543.33" y="482">609a16ac</text>
-<text x="543.33" y="496">2026-12-05</text>
-<path d="M573.33,439.00L680.00,439.00" stroke="#878787" fill="none"/>
+<circle cx="131.43" cy="439.00" r="5" fill="#878787"/>
+<text x="101.43" y="464">155695 B</text>
+<text x="101.43" y="482">584181d7</text>
+<text x="101.43" y="496">2026-12-05</text>
+<circle cx="222.86" cy="439.00" r="5" fill="#878787"/>
+<text x="192.86" y="464">155695 B</text>
+<text x="192.86" y="482">2937da49</text>
+<text x="192.86" y="496">2026-12-05</text>
+<path d="M222.86,439.00L314.29,439.00" stroke="#878787" fill="none"/>
+<circle cx="314.29" cy="439.00" r="5" fill="#878787"/>
+<text x="284.29" y="464">155695 B</text>
+<text x="284.29" y="482">05998646</text>
+<text x="284.29" y="496">2026-12-05</text>
+<circle cx="405.71" cy="439.00" r="5" fill="#878787"/>
+<text x="375.71" y="464">155695 B</text>
+<text x="375.71" y="482">15254871</text>
+<text x="375.71" y="496">2026-12-05</text>
+<path d="M405.71,439.00L497.14,439.00" stroke="#878787" fill="none"/>
+<circle cx="497.14" cy="439.00" r="5" fill="#878787"/>
+<text x="467.14" y="464">155695 B</text>
+<text x="467.14" y="482">609a16ac</text>
+<text x="467.14" y="496">2026-12-05</text>
+<path d="M497.14,439.00L588.57,439.00" stroke="#878787" fill="none"/>
+<circle cx="588.57" cy="439.00" r="5" fill="#878787"/>
+<text x="558.57" y="464">155695 B</text>
+<text x="558.57" y="482">2cd6032f</text>
+<text x="558.57" y="496">2026-12-05</text>
 <circle cx="680.00" cy="439.00" r="5" fill="#878787"/>
 <text x="620.00" y="464">155695 B</text>
-<text x="620.00" y="482">2cd6032f</text>
+<text x="620.00" y="482">6e35d274</text>
 <text x="620.00" y="496">2026-12-05</text>
 <text x="8" y="526">X: revision order (date spacing unavailable or same day). Each series has its own labeled byte scale.</text>
 <text x="8" y="542">Explicitly reviewed source bytes: unavailable; names are not a byte-understanding measure.</text>

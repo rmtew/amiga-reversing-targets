@@ -1712,6 +1712,29 @@ SystemBodyOverviewRecord_spanBPlane3 RS.W 1
     RS.B 4
 SystemBodyOverviewRecord_SIZEOF EQU __RS
 
+; STRUCT UserDiskTrackLink
+    RSRESET
+UserDiskTrackLink_nextTrackOrEnd RS.B 1
+UserDiskTrackLink_SIZEOF EQU __RS
+
+; STRUCT SCPTextLineSlot
+    RSRESET
+SCPTextLineSlot_inputBytes RS.B 31
+SCPTextLineSlot_appendedTerminator RS.B 1
+SCPTextLineSlot_SIZEOF EQU __RS
+
+; STRUCT LongValueCell
+    RSRESET
+LongValueCell_value RS.L 1
+LongValueCell_SIZEOF EQU __RS
+
+; STRUCT UserDiskCatalogueRowPrefix
+    RSRESET
+UserDiskCatalogueRowPrefix_x RS.W 1
+UserDiskCatalogueRowPrefix_y RS.W 1
+UserDiskCatalogueRowPrefix_filename RS.B 8
+UserDiskCatalogueRowPrefix_SIZEOF EQU __RS
+
 ADKF_CLRALL	EQU	$7FFF
 INTF_CLRALL	EQU	$7FFF
 _ciaa	EQU	$BFE001
@@ -43643,42 +43666,47 @@ tableFormatDiscTexts:
 	dc.w $0051
 	dc.b "  DO NOT USE THE GAME DISC",$00
 	dc.b $00	; opaque_data
+    ; CAT copies eight filename bytes per 14-byte entry using the stored count. It does not check the directory-read error flag before using that shared state.
 fCatCommand:
 	movem.l d0-d7/a0-a6,-(a7)
 	jsr ReadUserDiskDirectory.l
 	lea.l userDiskEntries.l,a6
 	move.w userDiskHeader.l,d0
-	beq.b abs_0_000302A4
+	beq.b ShowEmptyUserDiskCatalogueMessage
 	subq.w #1,d0
-abs_0_0003026E:
-	lea.l abs_0_000302D8.l,a0
-	move.l TextXCoord.l,(a0)
+CatalogueNextUserDiskEntry:
+	lea.l userDiskCatalogueTextPrefix.l,a0
+	move.l TextXCoord.l,(a0)	; operand 2: UserDiskCatalogueRowPrefix_x at (a0)
 	clr.w d3
-abs_0_0003027C:
+CopyUserDiskCatalogueNameByte:
 	move.b $4(a6,d3.w),$4(a0,d3.w)
 	addq.w #1,d3
 	cmp.w #$8,d3
-	bne.b abs_0_0003027C
+	bne.b CopyUserDiskCatalogueNameByte
 	movem.l d0-d2/a6,-(a7)
 	bsr.w DisplayText1
 	movem.l (a7)+,d0-d2/a6
 	adda.w #$E,a6
-	dbf.w d0,abs_0_0003026E
-abs_0_0003029E:
+	dbf.w d0,CatalogueNextUserDiskEntry
+ReturnFromUserDiskCatalogue:
 	movem.l (a7)+,d0-d7/a0-a6
 	rts
-abs_0_000302A4:
-	lea.l abs_0_000302B6.l,a0
+ShowEmptyUserDiskCatalogueMessage:
+	lea.l textUserDiskEmptyOrUninitialized.l,a0
 	move.l TextXCoord.l,(a0)
 	bsr.w DisplayText1
-	bra.b abs_0_0003029E
-abs_0_000302B6:
+	bra.b ReturnFromUserDiskCatalogue
+textUserDiskEmptyOrUninitialized:
 	dc.w $0000
 	dc.w $0000
 	dc.b $44,$69,$73,$63,$20,$65,$6D,$70,$74,$79,$20,$6F,$72,$20,$75,$6E	; opaque_data
 	dc.b $20,$69,$6E,$69,$74,$69,$61,$6C,$69,$73,$65,$64,$00,$00
-abs_0_000302D8:
-	dcb.b $2C,$00
+    ; Only position WORDs and eight copied filename bytes are bound. The following 32 bytes remain separate; an initial zero there is not a global terminator or lifetime proof.
+userDiskCatalogueTextPrefix:
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dcb.b $8,$00	; filename
+	dcb.b $20,$00
 fQuitCommand:
 	jsr abs_0_0000BD2E.l
 	clr.w abs_0_0004E716.l
@@ -48927,6 +48955,7 @@ fNewCommand:
 	move.w #$0,gSCPProgramLineCount.l
 	move.w #$0,gSCPEditorLine.l
 	rts
+    ; SAVE serializes 3924 bytes from the text-slot base, plus 16*zero-extended program count. The prefix ends at program records; count, source capacity and disk allocation remain unvalidated.
 fSaveCommand:
 	movem.l d0-d7/a0-a6,-(a7)
 	lea.l scpTextLineSlots(pc),a5
@@ -51157,10 +51186,211 @@ hexChars:
 	dcb.b $81,$00
 flagDecimalNegative:
 	dc.w $0000
+    ; 100 physical 32-byte slots. Insertion copies 31 input bytes and appends NUL; slot number comes from fresh input, not line count. Loaded files need not preserve that terminator.
 scpTextLineSlots:
-	dcb.b $C80,$00
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+	dcb.b $1F,$00	; inputBytes
+	dc.b $00	; appendedTerminator
+    ; NEW clears this reserved LONG plus 99 label LONGs and resets count/cursor; it does not erase text/program storage. This cell is also part of the saved memory-image prefix.
 scpLabelTableReserved:
-	dc.b $00,$00,$00,$00
+	dc.l $00000000	; value
 scpLabelRecordPointers:
 	dc.l $00000000	; pointer_table
 	dc.l $00000000	; pointer_table
@@ -53385,13 +53615,14 @@ textFileNotFound:
 	dc.w $0000
 	dc.b "File Not Found",$00
 	dc.b $00	; opaque_data
+    ; Format 160 tracks, clear 2408 logical directory bytes, then set DIRA and reserve track 0. The disk writer still emits 6000 bytes; this is not a padding fix or live format test.
 FormatUserDisk:
 	lea.l textFormattingTrack(pc),a0
 	jsr DisplayText1.l
 	move sr,-(a7)
-abs_0_0003F52A:
+WaitUserDiskFormatKeyboardIdle:
 	tst.w gKeyboardSerialHandlerActive.l
-	bne.b abs_0_0003F52A
+	bne.b WaitUserDiskFormatKeyboardIdle
 	jsr abs_0_00010CC6.l
 	jsr abs_0_0004F396.l
 	move #$2700,sr
@@ -53399,7 +53630,7 @@ abs_0_0003F52A:
 	jsr ResetDiskMaybe(pc)
 	jsr WaitDisk0Ready(pc)
 	move.w #$0,gUserDiskTrackCursor.l
-abs_0_0003F558:
+FormatNextUserDiskTrack:
 	movem.l d0-d7/a0-a6,-(a7)
 	moveq.l #27,d0
 	moveq.l #99,d1
@@ -53410,25 +53641,25 @@ abs_0_0003F558:
 	move.w gUserDiskTrackCursor(pc),d0
 	bsr.w abs_0_00046C42
 	or.w diskReadFailedFlag.l,d1
-	bne.w abs_0_0003F600
+	bne.w ReportUserDiskFormatFailure
 	bsr.w StepDiskNextTrack
 	addq.w #1,gUserDiskTrackCursor.l
 	cmpi.w #160,gUserDiskTrackCursor.l
-	bne.b abs_0_0003F558
+	bne.b FormatNextUserDiskTrack
 	lea.l textAddingDirectory(pc),a0
 	jsr DisplayText1.l
 	lea.l userDiskEntries.l,a0
 	move.w #$967,d0
-abs_0_0003F5B0:
+ClearUserDiskDirectoryImageByte:
 	clr.b (a0)+
-	dbf.w d0,abs_0_0003F5B0
+	dbf.w d0,ClearUserDiskDirectoryImageByte
 	move.l #$44495241,userDiskHeader_signature.l
 	lea.l userDiskEntries.l,a0
 	move.b #$FF,userDiskTrackChain.l
 	moveq.l #0,d0
 	move.l #$968,d1
 	bsr.w WriteUserDiskTracks
-abs_0_0003F5DA:
+FinishUserDiskFormat:
 	lea.l _custom.l,a6
 	move.w #INTF_CLRALL,intreq(a6)
 	move.w #DMAF_SETCLR|DMAF_SPRITE,dmacon(a6)
@@ -53437,12 +53668,12 @@ abs_0_0003F5DA:
 	jsr DisplayText1.l
 	move.w #DMAF_SETCLR|DMAF_SPRITE,dmacon(a6)
 	rts
-abs_0_0003F600:
+ReportUserDiskFormatFailure:
 	lea.l textDiskWriteProtected(pc),a0
 	jsr DisplayText1.l
 	jsr PulseSelectDisk0.l
 	move.w #DMAF_SETCLR|DMAF_SPRITE,dmacon(a6)
-	bra.b abs_0_0003F5DA
+	bra.b FinishUserDiskFormat
 UserDiskFileOperationFailed:
 	st.b diskReadFailedFlag.l
 	move.w #$8020,$0096(a6)
@@ -53451,6 +53682,7 @@ UserDiskAllocationFailed:
 	st.b diskReadFailedFlag.l
 	move.w #$8020,$0096(a6)
 	rts
+    ; D1 is a logical remaining count. Every physical write consumes 6000 source bytes, including the final short logical chunk; caller capacity and following bytes remain separate.
 WriteUserDiskTracks:
 	move sr,-(a7)
 	move #$2700,sr
@@ -53459,7 +53691,7 @@ WriteUserDiskTracks:
 	move.w d0,gUserDiskTrackCursor.l
 	jsr MoveDiskToTrack.l
 	movea.l (a7),a0
-abs_0_0003F64C:
+WriteNextUserDiskDataTrack:
 	move.w gUserDiskTrackCursor.l,d0
 	jsr Write6000ByteTrackFromA0.l
 	jsr StepDiskNextTrack.l
@@ -53468,12 +53700,12 @@ abs_0_0003F64C:
 	move.l (a7)+,d1
 	adda.w #$1770,a0
 	subi.l #6000,d1
-	bmi.b abs_0_0003F67C
-	beq.b abs_0_0003F67C
+	bmi.b FinishUserDiskTrackWrite
+	beq.b FinishUserDiskTrackWrite
 	move.l d1,-(a7)
 	move.l a0,-(a7)
-	bra.b abs_0_0003F64C
-abs_0_0003F67C:
+	bra.b WriteNextUserDiskDataTrack
+FinishUserDiskTrackWrite:
 	jsr PulseSelectDisk0.l
 	lea.l _custom.l,a6
 	move.w #INTF_CLRALL,intreq(a6)
@@ -53501,14 +53733,653 @@ ReadUserDiskDirectory:
 	move.w #DMAF_SETCLR|DMAF_SPRITE,dmacon(a6)
 	movem.l (a7)+,d0-d7/a0-a6
 	rts
+    ; 160 physical 14-byte entries: length LONG, eight name bytes and first-track WORD. Header count is not capacity-checked; stored NUL can accept a name prefix. Loaded validity is separate.
 userDiskEntries:
 	dc.b $00	; opaque_data
-	dcb.b $8BF,$00
+	dc.b $00,$00,$00
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+	dc.l $00000000	; byte_count
+	dcb.b $8,$00	; filename
+	dc.w $0000	; start_track
+    ; Bind track cells 0..159. Zero is free; FF is terminal/reserved, and format reserves cell 0. The next two bytes stay unassigned; loaded links are not proved in range.
 userDiskTrackChain:
-	dc.b $00	; opaque_data
-userDiskTrackChainFirstDataTrack:
-	dc.b $00	; opaque_data
-	dcb.b $A0,$00
+	dc.b $00	; nextTrackOrEnd
+userDiskTrackChain_nextTrackOrEnd_1:
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.b $00	; nextTrackOrEnd
+	dc.w $0000
 userDiskHeader:
 	dc.w $0000	; entry_count
 userDiskHeader_signature:
@@ -53616,8 +54487,9 @@ SaveUserDiskFile:
 	cmp.w #$8,d5
 	beq.w .find_first_free_track
 	bra.b .copy_name
+    ; First-free scan tests chain indices 1..158. It returns on zero and refuses when the increment reaches 159; 160 physical slots do not prove every stored index is valid.
 .find_first_free_track:
-	lea.l userDiskTrackChainFirstDataTrack.l,a1
+	lea.l userDiskTrackChain_nextTrackOrEnd_1.l,a1
 	moveq.l #1,d5
 .scan_free_track:
 	tst.b (a1)
@@ -53652,6 +54524,7 @@ SaveUserDiskFile:
 	ble.b .commit_directory
 	adda.l #$1770,a5
 	lea.l (a1),a2
+    ; D5 advances before (A1)+ is tested; A1 backs up and A2 keeps the prior cell. Logical track and chain cursor are distinct. Preserve this ordering rather than recomputing a link target.
 .find_next_free_track:
 	addq.w #1,d5
 	tst.b (a1)+
@@ -53662,6 +54535,7 @@ SaveUserDiskFile:
 	move.b #$FF,(a1)
 	move.b d5,(a2)
 	bra.b .write_track
+    ; Commit increments directory count and writes FF through retained A1 before saving track 0. It does not recompute that cell from D5; track/cell correspondence is a separate premise.
 .commit_directory:
 	addq.w #1,userDiskHeader.l
 	move.b #$FF,(a1)

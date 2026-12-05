@@ -937,3 +937,44 @@ rise by three as native branch labels and explicit callback roots enter the map;
 neither measure proves deadness or natural execution. The normal export build
 entry point passed with 489,472 bytes and the original Main SHA-256
 `85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b`.
+
+
+## FOFT editor file image and user-directory ownership
+
+Canonical facts at [6e35d27426edf24ee88235196b6ba3c9f61a2292](https://github.com/rmtew/amiga-reversing2/commit/6e35d27426edf24ee88235196b6ba3c9f61a2292)
+join SCP text insertion and EDI LOAD/SAVE to the original user-directory,
+format/read/write/lookup/erase and catalogue paths. Five checked bindings cover
+5,616 bytes as 422 records and 844 field instances (ten field definitions). The existing fourteen-byte directory
+entry type and fixed BYTE-span convention are reused; existing program records,
+label pointers, all prior fields and journal prefixes stay intact.
+
+The [source contract](https://github.com/rmtew/amiga-reversing2/blob/6e35d27426edf24ee88235196b6ba3c9f61a2292/docs/analysis/foft-edi-user-file-ownership.md)
+separates the 3,924-byte serialized prefix, count-derived program bytes,
+160 physical entry/track cells, logical lengths and 6,000-byte physical writes.
+Two track-chain bytes and the catalogue row's 32-byte tail remain unassigned.
+The original retained link cursor and repeated start-track stores are documented
+conditionally, without claiming a played file failure or changing behavior.
+
+Source review caught a packed numeric action value colliding with a new data
+label. A separate generic framework fix adds checked numeric presentation for
+native immediate elements, preserving relocations by conservative refusal.
+One ordinary scoped numeric fact restores the scalar's readable meaning.
+Two checked target applies were needed; only the corrected final revision was
+sent to the independent whole-media gate. No source or journal was hand-edited.
+
+Main unclassified bytes changed 10,504 to 4,891, ranges
+216 to 214, record-layout bytes
+46,288 to 51,904, generic labels 1,398 to 1,385
+and no-recorded-inbound blocks 15 to 15.
+The rendering backend changed, so the retained history marks an analyzer identity
+break; paired artifact values are descriptive, not a continuous same-analyzer trend.
+Classification, structured layout, independent byte proof and runtime proof differ.
+
+Final facts `4d6a172eb00dbada52ff49f86a66e2525817df00877eff34ebbb6b2c17e59857` passed deterministic regeneration, independent
+native/vasm assembly, all four direct and one embedded placements, independent
+re-decode and an original-identical rebuilt IPF. All 37 INCBINs and other member
+sources remain unchanged. The normal export build and manifest checks pass.
+One hundred twenty-five distinct focused cases cover records, representations, provenance,
+undo/replay, source/revision/member rejection and relocation preservation.
+The two recorded unrelated baseline failures were not rerun. No game/emulator,
+user-file I/O, gameplay patch, new media or viewer work is included.
