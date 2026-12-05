@@ -978,3 +978,54 @@ One hundred twenty-five distinct focused cases cover records, representations, p
 undo/replay, source/revision/member rejection and relocation preservation.
 The two recorded unrelated baseline failures were not rerun. No game/emulator,
 user-file I/O, gameplay patch, new media or viewer work is included.
+
+
+## FOFT Sand Dispenser purchase and display templates
+
+[Analysis 1b348fa6d859968272441e5100b299fafb7f86f6](https://github.com/rmtew/amiga-reversing2/commit/1b348fa6d859968272441e5100b299fafb7f86f6)
+reconstructs the existing Sand Dispenser menu continuation from its accepted
+A6 producer and selected-key dispatcher. Native discovery admits the reviewed
+point and recovers 268 bytes as 67 instructions, rather than forcing a range or
+conflating it with the distinct point-cloud model callback.
+
+The [source contract](https://github.com/rmtew/amiga-reversing2/blob/1b348fa6d859968272441e5100b299fafb7f86f6/docs/analysis/foft-sand-purchase-display.md)
+connects the fixed 202-credit debit, shared refusal refund, indexed replacement
+resale, type4 installation/unit/damage writes and selected 28-byte live glyph
+payload. The common dispatcher tests D7+1 key WORDs and discards its BSR return
+before the selected handler; the generated routine preserves that stack contract.
+Seventeen bindings cover 176 physical bytes/152 field bytes, 34 records and 56
+field instances. Two new types and two reused types supply eight definitions.
+The four single-glyph streams stop at +6; their 24 trailing bytes stay unassigned.
+Two confirmed text anchors retain original overlapping import provenance while
+rendering the correct position WORDs and characters. All prior owners/types,
+aliases, numeric presentations and journal prefixes are preserved.
+
+Main native unclassified bytes changed 4,891 to 4,549, ranges
+214 to 212, record-layout bytes
+51,904 to 52,080, generic labels 1,385 to 1,384
+and no-recorded-inbound blocks 15 to 16.
+The report retains actual comparison identities and every break. Native record-
+layout bytes include the 24 unassigned gap bytes; only 152 bytes have declared
+fields. The new no-recorded-inbound entry at source $32548 has a source-proved
+A6 producer but still lacks native indirect-edge closure. Classification,
+layout evidence, original-byte equality and runtime witnessing remain separate.
+No global old-type/grade bound, live purchase, capacity interpretation or game bug
+is inferred. The adjacent pointer-looking menu has no proved ordinary reader
+here and remains unchanged; no extra cell is invented for Drone selection.
+
+Static history joins retained public Git reports by exact revision/Main identity,
+recording UTC export commit times and package hashes. Eight prior exports are
+recovered without native work; the new export time remains pending until the next
+ordinary publication. Identity breaks stay gaps, not interpolated comparisons.
+The optional viewer/index/Pages remain unchanged historical snapshots.
+
+Final facts `700a9a0b7e031143c3919e454a670be3570ee4410ac49adf8413e7997699a1c9` passed deterministic regeneration, independent
+native/vasm byte identity, all four direct and one embedded placements, independent
+re-decode and an original-identical rebuilt IPF. All 37 assets and other member
+sources are unchanged; the normal exported build and file manifest checks pass.
+Ninety distinct named-entry/ownership/address-record cases and fourteen report
+cases passed across focused runs. The two recorded unrelated baseline failures
+were not rerun. One compatible apply and one independent final media gate were
+used; no emulator, guest edit, private media, raw capture or gameplay patch is
+published. A future EDI save/reopen test requires a validated raw-track fixture;
+the default sector-backed blank extended ADF is not accepted as that proof.

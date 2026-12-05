@@ -1735,6 +1735,20 @@ UserDiskCatalogueRowPrefix_y RS.W 1
 UserDiskCatalogueRowPrefix_filename RS.B 8
 UserDiskCatalogueRowPrefix_SIZEOF EQU __RS
 
+; STRUCT SingleGlyphStreamSlot
+    RSRESET
+SingleGlyphStreamSlot_glyphIndex RS.W 1
+SingleGlyphStreamSlot_x RS.W 1
+SingleGlyphStreamSlot_y RS.W 1
+SingleGlyphStreamSlot_terminator RS.W 1
+    RS.B 6
+SingleGlyphStreamSlot_SIZEOF EQU __RS
+
+; STRUCT TextLineAddressCell
+    RSRESET
+TextLineAddressCell_textAddress RS.L 1
+TextLineAddressCell_SIZEOF EQU __RS
+
 ADKF_CLRALL	EQU	$7FFF
 INTF_CLRALL	EQU	$7FFF
 _ciaa	EQU	$BFE001
@@ -45466,7 +45480,7 @@ abs_0_0003235E:
 	tst.w $000C(a0)
 	beq.w ShowGaussGunPurchaseMenu
 	tst.w $000E(a0)
-	beq.w abs_0_00032D26
+	beq.w ShowSandDispenserPurchaseMenu
 	tst.w $0010(a0)
 	beq.w ShowDronePurchaseMenu
 	tst.w $0020(a0)
@@ -46189,51 +46203,133 @@ gaussTertiaryDisplayRecords:
 	dc.w $0076	; x
 	dc.w $0034	; y
 	dc.w $0000	; terminator
-abs_0_00032D26:
+ShowSandDispenserPurchaseMenu:
 	bsr.w fClsCommand
-	lea.l abs_0_00033B92(pc),a6
+	lea.l sandDispenserPurchaseMenu(pc),a6
 	bsr.w DrawTextLines
 	bsr.w DrawMarketAccountSummary
-abs_0_00032D36:
+WaitSandDispenserPurchaseChoice:
 	jsr DrawPlaneWordOccupancyGrid.l
 	moveq.l #1,d7
-	lea.l abs_0_00032D48(pc),a6
+	lea.l HandleSandDispenserPurchase(pc),a6
 	bsr.w DispatchStoreSystemChoice
-	bra.b abs_0_00032D36
-abs_0_00032D48:
-	dc.b $20,$3C,$00,$00,$00,$CA,$41,$F9,$00,$04,$E7,$28,$23,$C0,$00,$03
-	dc.b $31,$7C,$91,$A8,$00,$34,$6A,$14,$D1,$A8,$00,$34,$41,$FA,$00,$EE
-	dc.b $61,$00,$2E,$2E,$61,$00,$1E,$B6,$60,$00,$F5,$DA,$41,$FA,$01,$04
-	dc.b $61,$00,$2E,$1E,$4E,$B9,$00,$00,$BC,$AA,$41,$F9,$00,$01,$02,$F6
-	dc.b $4A,$68,$00,$3E,$66,$26,$43,$F9,$00,$04,$E2,$F8,$41,$F9,$00,$03
-	dc.b $2E,$A0,$45,$F9,$00,$04,$E3,$3A,$0C,$79,$00,$04,$00,$04,$E2,$FA
-	dc.b $66,$00,$00,$36,$61,$00,$03,$12,$60,$00,$F5,$9A,$4A,$68,$00,$28
-	dc.b $66,$C2,$43,$F9,$00,$04,$E2,$FA,$41,$F9,$00,$03,$2E,$BC,$45,$F9
-	dc.b $00,$04,$E3,$56,$0C,$79,$00,$04,$00,$04,$E2,$F8,$66,$00,$00,$0A
-	dc.b $61,$00,$02,$E6,$60,$00,$F5,$6E,$4A,$51,$6A,$0A,$52,$79,$00,$04
-	dc.b $E3,$34,$60,$00,$00,$36,$30,$11,$D0,$40,$D0,$40,$47,$FA,$FB,$40
-	dc.b $D6,$C0,$49,$FA,$0C,$36,$D8,$C0,$26,$53,$28,$54,$30,$2B,$00,$02
-	dc.b $42,$6B,$00,$02,$53,$40,$D0,$40,$D0,$40,$20,$34,$00,$00,$E2,$88
-	dc.b $47,$F9,$00,$04,$E7,$28,$D1,$AB,$00,$34,$32,$BC,$00,$04,$33,$FC
-	dc.b $00,$01,$00,$04,$E2,$E0,$42,$79,$00,$04,$E2,$E2,$33,$FC,$00,$64
-	dc.b $00,$04,$E2,$DE,$24,$D8,$24,$D8,$24,$D8,$24,$D8,$24,$D8,$24,$D8
-	dc.b $24,$D8,$42,$79,$00,$01,$02,$EE,$60,$00,$F4,$FA,$00,$04,$00
-	dc.b "lSorry Insufficent Funds         ",$00
-	dc.b $00,$00,$04,$00
-	dc.b $6C,$52,$65,$70,$6C,$61,$63,$65,$20,$28,$53,$29,$65,$63,$6F,$6E	; opaque_data
-	dc.b $64,$61,$72,$79,$20,$2C,$20,$28,$54,$29,$65,$72,$74,$69,$61,$72
-	dc.b $79,$00,$00
-	dc.b $00,$39,$00,$32,$00,$36
-	dcb.b $9,$00
-	dc.b $39,$00,$69,$00,$36
-	dcb.b $9,$00
-	dc.b $39,$00,$27,$00,$36
-	dcb.b $9,$00
-	dc.b $39,$00,$76,$00,$36
-	dcb.b $8,$00
+	bra.b WaitSandDispenserPurchaseChoice
+    ; Debits 202 before slot choice; refusal paths refund it. Replacement credits half the old indexed base price. Installs type 4, units 100, installation 1, damage 0; copies 28 display bytes.
+HandleSandDispenserPurchase:
+	move.l #$CA,d0
+	lea.l tradeAccountBase.l,a0
+	move.l d0,gSystemPurchaseDebit.l
+	sub.l d0,$0034(a0)
+	bpl.b abs_0_00032D74
+	add.l d0,$0034(a0)
+	lea.l textSandPurchaseInsufficientFunds(pc),a0
+	bsr.w DisplayText1
+	bsr.w abs_0_00034C24
+	bra.w ShowWeaponryStoreMenu
+abs_0_00032D74:
+	lea.l textChooseSandReplacementSlot(pc),a0
+	bsr.w DisplayText1
+abs_0_00032D7C:
+	jsr DrawPlaneWordOccupancyGrid.l
+	lea.l bufferKeyboardState.l,a0
+	tst.w $003E(a0)
+	bne.b abs_0_00032DB4
+	lea.l gSecondarySystemType.l,a1
+	lea.l sandSecondaryDisplayRecords.l,a0
+	lea.l secondarySystemDisplayRecords.l,a2
+	cmpi.w #4,gTertiarySystemType.l
+	bne.w abs_0_00032DE0
+	bsr.w RefundRejectedSystemPurchase
+	bra.w ShowWeaponryStoreMenu
+abs_0_00032DB4:
+	tst.w $0028(a0)
+	bne.b abs_0_00032D7C
+	lea.l gTertiarySystemType.l,a1
+	lea.l sandTertiaryDisplayRecords.l,a0
+	lea.l tertiarySystemDisplayRecords.l,a2
+	cmpi.w #4,gSecondarySystemType.l
+	bne.w abs_0_00032DE0
+	bsr.w RefundRejectedSystemPurchase
+	bra.w ShowWeaponryStoreMenu
+abs_0_00032DE0:
+	tst.w (a1)
+	bpl.b abs_0_00032DEE
+	addq.w #1,abs_0_0004E334.l
+	bra.w abs_0_00032E22
+abs_0_00032DEE:
+	move.w (a1),d0
+	add.w d0,d0
+	add.w d0,d0
+	lea.l installedSystemStatePointers(pc),a3
+	adda.w d0,a3
+	lea.l installedSystemPricePointers(pc),a4
+	adda.w d0,a4
+	movea.l (a3),a3
+	movea.l (a4),a4
+	move.w $0002(a3),d0
+	clr.w $0002(a3)
+	subq.w #1,d0
+	add.w d0,d0
+	add.w d0,d0
+	move.l $0(a4,d0.w),d0
+	lsr.l #1,d0
+	lea.l tradeAccountBase.l,a3
+	add.l d0,$0034(a3)
+abs_0_00032E22:
+	move.w #$4,(a1)
+	move.w #$1,gSandRefillGateWord.l
+	clr.w installedSystemRecords_damageWord_4.l
+	move.w #$64,gSystemType4RemainingUnits.l
+	move.l (a0)+,(a2)+	; operand 1: SingleGlyphStreamSlot_glyphIndex at (a0)+ | operand 2: GlyphPositionRecord_glyphIndex at (a2)+
+	move.l (a0)+,(a2)+	; operand 1: SingleGlyphStreamSlot_y at (a0)+
+	move.l (a0)+,(a2)+
+	move.l (a0)+,(a2)+
+	move.l (a0)+,(a2)+
+	move.l (a0)+,(a2)+
+	move.l (a0)+,(a2)+
+	clr.w flagKeyDownEvent.l
+	bra.w ShowWeaponryStoreMenu
+textSandPurchaseInsufficientFunds:
+	dc.w $0004	; x
+	dc.w $006C	; y
+sandPurchaseFundsCharacters:
+	dc.b "Sorry Insufficent Funds         ",$00
+	dc.b $00
+textChooseSandReplacementSlot:
+	dc.w $0004	; x
+	dc.w $006C	; y
+sandReplacementPromptCharacters:
+	dc.b "Replace (S)econdary , (T)ertiary",$00
+	dc.b $00	; opaque_data
+sandSecondaryDisplayRecords:
+	dc.w $0039	; glyphIndex
+	dc.w $0032	; x
+	dc.w $0036	; y
+	dc.w $0000	; terminator
+sandSecondaryDisplayRecords_gap_8_0:
+	dc.b $00,$00,$00,$00,$00,$00	; typed data block gap
+	dc.w $0039	; glyphIndex
+	dc.w $0069	; x
+	dc.w $0036	; y
+	dc.w $0000	; terminator
+sandSecondaryDisplayRecords_gap_16_1:
+	dc.b $00,$00,$00,$00,$00,$00	; typed data block gap
+sandTertiaryDisplayRecords:
+	dc.w $0039	; glyphIndex
+	dc.w $0027	; x
+	dc.w $0036	; y
+	dc.w $0000	; terminator
+sandTertiaryDisplayRecords_gap_8_0:
+	dc.b $00,$00,$00,$00,$00,$00	; typed data block gap
+	dc.w $0039	; glyphIndex
+	dc.w $0076	; x
+	dc.w $0036	; y
+	dc.w $0000	; terminator
+sandTertiaryDisplayRecords_gap_16_1:
+	dc.b $00,$00,$00,$00,$00,$00	; typed data block gap
 ShowDronePurchaseMenu:
 	bsr.w fClsCommand
-	lea.l dronePurchaseMenu(pc),a6
+	lea.l dronePurchaseTextPointers(pc),a6
 	bsr.w DrawTextLines
 	bsr.w DrawMarketAccountSummary
 abs_0_00032EE8:
@@ -46249,7 +46345,7 @@ HandleDronePurchase:
 	move.w d6,abs_0_00033086.l
 	add.w d6,d6
 	add.w d6,d6
-	lea.l abs_0_0003426C(pc),a0
+	lea.l droneBasePrices(pc),a0
 	move.l $0(a0,d6.w),d0
 	move.l d0,d1
 	cmp.l #$64,d1
@@ -46585,7 +46681,7 @@ textEscapePodAlreadyFitted:
 CheckGeneralSandOrder:
 	cmp.w #$1,d0
 	bne.b CheckGeneralGaussScrapOrder
-    ; General sand refill writes 100 to this gate WORD at $4E2E0. Recognized type-4 activation consumes $4E2DE instead; do not conflate them while installation remains raw.
+    ; General refill writes 100 to installation/refill WORD $4E2E0; purchase writes 1. Activation tests and debits the separate units WORD at $4E2DE. Keep their roles separate.
 	move.w #$64,gSandRefillGateWord.l
 	clr.w flagKeyDownEvent.l
 	bra.w ShowCentralStoresMenu
@@ -46919,9 +47015,9 @@ installedSystemPricePointers:
 	dc.l laserBasePrices
 	dc.l plasmaProjectorBasePrices
 	dc.l gaussGunBasePrices
-	dc.l abs_0_00033BF6
+	dc.l sandDispenserBasePrice
 	dc.l fusionGunBasePrices
-	dc.l abs_0_0003426C
+	dc.l droneBasePrices
 centralStoresMenu:
 	dc.l abs_0_00033BFA
 	dc.l abs_0_00033C1A
@@ -47013,11 +47109,11 @@ gaussGunPurchaseMenu:
 	dc.l abs_0_000341A0
 	dc.l textGalnetGoodsPrompt
 	dc.l $00000000	; pointer_table
-abs_0_00033B92:
-	dc.l $00033BFA
-	dc.l $000341CA
-	dc.l $000341E2
-	dc.l $000344C2
+sandDispenserPurchaseMenu:
+	dc.l abs_0_00033BFA	; textAddress
+	dc.l textSandDispenserMenuHeading
+	dc.l textSandDispenserStandardPrice
+	dc.l textGalnetGoodsPrompt
 	dc.l $00000000
 	dc.l $00033BFA
 	dc.l $000340A8
@@ -47028,21 +47124,21 @@ abs_0_00033B92:
 	dc.l $00034122
 	dc.l $000344C2
 	dc.l $00000000
-dronePurchaseMenu:
-	dc.l $00033BFA
-	dc.l $00034202
-	dc.l $00034212
-	dc.l $00034230
-	dc.l $0003424E
-	dc.l $000344C2
+dronePurchaseTextPointers:
+	dc.l abs_0_00033BFA	; textAddress
+	dc.l textDronePurchaseMenuHeading
+	dc.l textDroneStandardPrice
+	dc.l textDroneIntelligentPrice
+	dc.l textDroneSentientPrice
+	dc.l textGalnetGoodsPrompt
 	dc.l $00000000
-abs_0_00033BE6:
-	dc.l $00034278
-	dc.l $0003428C
-	dc.l $000344C2
+storeAccountSummaryMenu:
+	dc.l textStoreFreeHardpoints	; textAddress
+	dc.l textStoreBankBalance
+	dc.l textGalnetGoodsPrompt
 	dc.l $00000000
-abs_0_00033BF6:
-	dc.l $000000C8
+sandDispenserBasePrice:
+	dc.l $000000C8	; value
 abs_0_00033BFA:
 	dc.w $0004
 	dc.w $0012
@@ -47308,35 +47404,45 @@ gaussGunBasePrices:
 	dc.l $000007D0
 	dc.l $00000BB8
 	dc.l $00001770
-	dc.w $0008
-	dc.w $001B
+textSandDispenserMenuHeading:
+	dc.w $0008	; x
+	dc.w $001B	; y
 	dc.b "     Sand Dispenser",$00
-	dc.w $0008
-	dc.w $002D
+textSandDispenserStandardPrice:
+	dc.w $0008	; x
+	dc.w $002D	; y
 	dc.b "1 Standard          200",$00
 	dc.b $00,$00,$00,$C8
-	dc.w $0008
-	dc.w $001B
+textDronePurchaseMenuHeading:
+	dc.w $0008	; x
+	dc.w $001B	; y
 	dc.b "     Drones",$00
-	dc.w $0008
-	dc.w $002D
+textDroneStandardPrice:
+	dc.w $0008	; x
+	dc.w $002D	; y
 	dc.b "1 Standard          2000",$00
 	dc.b $00
-	dc.w $0008
-	dc.w $0036
+textDroneIntelligentPrice:
+	dc.w $0008	; x
+	dc.w $0036	; y
 	dc.b "2 Highly Inteligent 5000",$00
 	dc.b $00
-	dc.w $0008
-	dc.w $003F
+textDroneSentientPrice:
+	dc.w $0008	; x
+	dc.w $003F	; y
 	dc.b "3 Sentient         15000",$00
 	dc.b $00
-abs_0_0003426C:
-	dc.b $00,$00,$07,$D0,$00,$00,$13,$88,$00,$00,$3A,$98
-	dc.w $0008
-	dc.w $005A
+droneBasePrices:
+	dc.l $000007D0	; value
+	dc.l $00001388	; value
+	dc.l $00003A98	; value
+textStoreFreeHardpoints:
+	dc.w $0008	; x
+	dc.w $005A	; y
 	dc.b "Free Hardpoints",$00
-	dc.w $0008
-	dc.w $0063
+textStoreBankBalance:
+	dc.w $0008	; x
+	dc.w $0063	; y
 	dc.b "Bank Balance",$00
 	dc.b $00
 abs_0_0003429E:
@@ -47717,6 +47823,7 @@ abs_0_00034862:
 	clr.w flagKeyDownEvent.l
 	move.l (a7)+,d0
 	bra.w ShowStandardMarketMenu
+    ; Tests D7+1 active-low key WORDs from keyboard +4. A selected key discards this BSR return before JMP (A6); Q also discards it and branches to Weaponry. Unselected polling returns normally.
 DispatchStoreSystemChoice:
 	lea.l bufferKeyboardState.l,a0
 	addq.w #4,a0
@@ -47989,7 +48096,7 @@ textHowManyToBuy:
 	dc.b $00	; opaque_data
     ; Displays credits from +$34 and the WORD at +$38 beside Free Hardpoints. Only this display meaning is established for the latter field here.
 DrawMarketAccountSummary:
-	lea.l abs_0_00033BE6(pc),a6
+	lea.l storeAccountSummaryMenu(pc),a6
 	bsr.w DrawTextLines
 	moveq.l #25,d0
 	moveq.l #99,d1
