@@ -1441,3 +1441,21 @@ rebuild and 37 unchanged assets. Main unknown bytes:
 3,471 → 3,296;
 supported layout bytes: 55,182 → 58,002.
 No runtime or gameplay-change claim.
+
+
+## FOFT IRQ clocks, packed snapshots and GalNet return
+
+[Framework state 660c0e4446761d52f0b65458b12bca472f970d9f](https://github.com/rmtew/amiga-reversing2/commit/660c0e4446761d52f0b65458b12bca472f970d9f)
+restores the 50/60/60 clock, GalNet's partial reset and nonlocal return, and the
+separate two-WORD thousand-tick counter copied/reset as a LONG by frame paths.
+Four bounded bindings cover 16 bytes. Repair observes the carry WORD; the
+snapshot remains a packed LONG with no direct reader recorded. These are static
+service-count contracts, not measured elapsed time or global alias bounds.
+The shared renderer restores quoted text only from retained ASCII evidence.
+[Exact verification receipt](https://github.com/rmtew/amiga-reversing2/blob/660c0e4446761d52f0b65458b12bca472f970d9f/docs/validation/foft-connection-clock-return.json):
+deterministic native/vasm, five placements, independently identical IPF and
+37 unchanged assets. Main unknown bytes:
+3,296 → 3,296;
+supported layout bytes: 58,002 → 58,018.
+The renderer backend changed; report history retains that identity break.
+No runtime or gameplay-change claim.

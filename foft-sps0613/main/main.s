@@ -2017,6 +2017,19 @@ GalNetBulletinTextRecord_textBytes RS.B 21
 GalNetBulletinTextRecord_trailingNulByte RS.B 1
 GalNetBulletinTextRecord_SIZEOF EQU __RS
 
+; STRUCT IrqClockTimeRecord
+    RSRESET
+IrqClockTimeRecord_seconds RS.W 1
+IrqClockTimeRecord_minutes RS.W 1
+IrqClockTimeRecord_hours RS.W 1
+IrqClockTimeRecord_SIZEOF EQU __RS
+
+; STRUCT IrqServiceTickWordsRecord
+    RSRESET
+IrqServiceTickWordsRecord_ticksWithinThousand RS.W 1
+IrqServiceTickWordsRecord_thousandTickCarry RS.W 1
+IrqServiceTickWordsRecord_SIZEOF EQU __RS
+
 ADKF_CLRALL	EQU	$7FFF
 INTF_CLRALL	EQU	$7FFF
 _ciaa	EQU	$BFE001
@@ -2046,7 +2059,7 @@ EntrypointIrq:
 	move.w #$2,gEscapePodState.l
     ; Initialize the LONG draw-bank byte offset to zero. The name describes address use; aliases, loaded callbacks and interrupted lifetimes do not establish a global two-value domain.
 	move.l #$0,gDrawBankByteOffset.l
-	move.w #$FFFF,counterIrq1000s.l
+	move.w #$FFFF,gIrqThousandTickCarry.l
 	lea.l BasePlaneBuffer.l,a0
 	lea.l absolute_slot_00078000.l,a1
     ; (8000/2)-1
@@ -2192,10 +2205,10 @@ DrawSelectedKeyboardMarker:
 	dbf.w d7,.wait_100_loop
 	jsr RestoreKeyboardMapping.l
 	rts
-    ; Record/reset the IRQ counter, then present the prior draw bank before mode gates. Later clear, scene and overlay work is branch-specific; no universal current-frame visibility is implied.
+    ; Copy/reset two IRQ WORDs, then present the prior draw bank before mode gates; no universal current-frame visibility. The LONG holds packed ticks/carry, not one elapsed counter.
 MainFlightFrameLoop:
-	move.l counterIrq1000.l,abs_0_000016FE.l
-	clr.l counterIrq1000.l
+	move.l irqServiceTickWords.l,gLastIrqCounterSnapshot.l
+	clr.l irqServiceTickWords.l
 	jsr WaitIrqAndPresentDrawBuffer.l
 	tst.w encounterIndicatorWords.l
 	bne.b abs_0_00000AE6
@@ -2941,8 +2954,8 @@ gFlightNoticeGateWord:
     ; Signed delta accesses use only the first WORD of this inherited LONG. The trailing two bytes have no proved role; retain the import until scoped scalar splitting is supported.
 gFlapperScaleStepDelta:
 	dc.l $00010000
-abs_0_000016FE:
-	dc.l $00000000
+gLastIrqCounterSnapshot:
+	dc.l $00000000	; value
 	dc.l $00000000
     ; Nonzero notice WORDs decrement once per call and draw two text records, including the call reaching zero. The main-loop gate can skip calls; these are not measured frame durations.
 CheckInSpaceNotifications:
@@ -6092,8 +6105,8 @@ abs_0_00006D0C:
 	jsr PlaySoundN.l
 	move.w #$100,d6
 abs_0_00006D18:
-	move.l counterIrq1000.l,abs_0_000016FE.l
-	move.l #$0,counterIrq1000.l
+	move.l irqServiceTickWords.l,gLastIrqCounterSnapshot.l
+	move.l #$0,irqServiceTickWords.l
 	jsr WaitIrqAndPresentDrawBuffer.l
 	lea.l BasePlaneBuffer.l,a0
 	adda.l gDrawBankByteOffset.l,a0
@@ -7674,7 +7687,7 @@ ContactInstrumentAdvanceElevation:
 	jsr Draw4BitplanePixel.l
     ; One 20-row service sweep per changed IRQ counter value, not catch-up ticks. WORD countdown expiry clears its target and returns allocated droids; no global positive/alias bound is proved.
 SystemRepairServiceTail:
-	move.w counterIrq1000s.l,d0
+	move.w gIrqThousandTickCarry.l,d0
 	cmp.w gRepairServiceLastTickWord.l,d0
 	beq.w abs_0_0000CE36
 	move.w d0,gRepairServiceLastTickWord.l
@@ -10649,10 +10662,10 @@ flagKeyDownEvent:
 	dc.w $0000
 musicTickSuppressed:
 	dc.w $0000
-counterIrq1000:
-	dc.w $0000
-counterIrq1000s:
-	dc.w $0000
+irqServiceTickWords:
+	dc.w $0000	; ticksWithinThousand
+gIrqThousandTickCarry:
+	dc.w $0000	; thousandTickCarry
     ; Initial storage is 512 WORDs of $FFFF. KEY scans only the first 115; the ordinary IRQ writes a translated index. Preserve the wider imported extent without claiming writer closure.
 bufferKeyboardState:
 	dcb.w $200,$FFFF
@@ -10660,12 +10673,12 @@ bufferKeyboardState:
 gJoy1InputBits:
 	dc.b $00
 	dc.b $00
-counterIrqMinute:
-	dc.w $0000
-counterIrqHour:
-	dc.w $0000
-counterIrqHours:
-	dc.w $0000
+irqClockTimeWords:
+	dc.w $0000	; seconds
+gIrqClockMinutes:
+	dc.w $0000	; minutes
+gIrqClockHours:
+	dc.w $0000	; hours
     ; DEAD CODE
 	dc.b $33,$F9,$00,$01,$07,$0A,$00,$DF,$F1,$80,$4E,$73
 	dc.w $0000
@@ -10758,26 +10771,28 @@ SelectLevel3IrqService:
 	move.w (a7)+,d0
     ; Save fifteen LONG registers after the entry D0 pop. This leaves 66 local bytes including the standard 68000 frame, outside called helpers and higher-priority interrupts.
 	movem.l d0-d7/a0-a6,-(a7)
-	addq.w #1,counterIrq1000.l
-	move.w counterIrq1000.l,d0
+    ; The counter is two WORDs: the first carries at equality 1000 into the second. Main-flight and outward-shift LONG clears reset both; repair compares only the second WORD, not elapsed time.
+	addq.w #1,irqServiceTickWords.l
+	move.w irqServiceTickWords.l,d0
 	cmp.w #$3E8,d0
-	bne.w abs_0_000108CA
-	clr.w counterIrq1000.l
-	addq.w #1,counterIrq1000s.l
-abs_0_000108CA:
-	addq.w #1,counterIrqSecond.l
-	cmpi.w #50,counterIrqSecond.l
+	bne.w AdvanceIrqClockTick
+	clr.w irqServiceTickWords.l
+	addq.w #1,gIrqThousandTickCarry.l
+    ; Increment a WORD; equality 50 clears it and carries into seconds, then equality 60 carries twice. COPER priority can skip this VBlank arm; no wall-clock rate or global value bound is proved.
+AdvanceIrqClockTick:
+	addq.w #1,gIrqClockSubsecondTicks.l
+	cmpi.w #50,gIrqClockSubsecondTicks.l
 	bne.b SelectVBlankAudioService
-	clr.w counterIrqSecond.l
-	addq.w #1,counterIrqMinute.l
-	cmpi.w #60,counterIrqMinute.l
+	clr.w gIrqClockSubsecondTicks.l
+	addq.w #1,irqClockTimeWords.l
+	cmpi.w #60,irqClockTimeWords.l
 	bne.b SelectVBlankAudioService
-	clr.w counterIrqMinute.l
-	addq.w #1,counterIrqHour.l
-	cmpi.w #60,counterIrqHour.l
+	clr.w irqClockTimeWords.l
+	addq.w #1,gIrqClockMinutes.l
+	cmpi.w #60,gIrqClockMinutes.l
 	bne.b SelectVBlankAudioService
-	clr.w counterIrqHour.l
-	addq.w #1,counterIrqHours.l
+	clr.w gIrqClockMinutes.l
+	addq.w #1,gIrqClockHours.l
 SelectVBlankAudioService:
 	tst.w musicTickSuppressed.l
 	bne.b abs_0_00010924
@@ -10877,8 +10892,8 @@ RestoreVBlankFrameAndReleaseWait:
 	clr.w gIrqWaitPending.l
 NullIrqHandler:
 	rte
-counterIrqSecond:
-	dc.w $0000
+gIrqClockSubsecondTicks:
+	dc.w $0000	; value
 pSPR0PTH:
 	dc.l dataSprite
 pSPR1PTH:
@@ -21201,7 +21216,7 @@ abs_0_0001CDCE:
 	dbf.w d0,abs_0_0001CDC8
 	tst.w gPendingSystemDamageAmount.l
 	bne.w abs_0_0001CDF4
-	move.w counterIrq1000s.l,d0
+	move.w gIrqThousandTickCarry.l,d0
 	cmp.w gRepairServiceLastTickWord.l,d0
 	beq.w abs_0_0001CE12
 abs_0_0001CDF4:
@@ -44471,10 +44486,11 @@ fQuitCommand:
 	bset.b #5,gSceneControlWord.l
 abs_0_00030324:
 	rts
+    ; Clear hours/minutes/seconds on entry, but retain the separate subsecond WORD. IRQ updates continue through login and command polling; this is not an atomic wall-clock reset.
 fNetCommand:
-	clr.w counterIrqHours.l
-	clr.w counterIrqHour.l
-	clr.w counterIrqMinute.l
+	clr.w gIrqClockHours.l
+	clr.w gIrqClockMinutes.l
+	clr.w irqClockTimeWords.l
 	bsr.w fClsCommand
 	lea.l abs_0_000305FA(pc),a4
 GalNetDrawWelcomeLine:
@@ -44593,6 +44609,7 @@ GalNetScanCommandBindings:
 	dbf.w d5,GalNetScanCommandBindings
 	bsr.w UnknownEDICommand
 	bra.b GalNetPollCommandKeys
+    ; JSR adds the GalNet polling continuation above the EDI command return. Ordinary handlers return here; quit deliberately discards this one continuation before its RTS.
 GalNetInvokeSelectedCommand:
 	movea.l (a1),a0
 	jsr (a0)
@@ -45562,304 +45579,304 @@ galNetMessageTextPointers:
 galNetMessageTextRecords:
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dc.b $57,$65,$6C,$63,$6F,$6D,$65,$20,$74,$6F,$20,$74,$68,$65,$20,$77
-	dc.b $6F,$72,$6C,$64,$20,$6F,$66,$20,$74,$68,$65,$20
+	dc.b "Welcome to the w"
+	dc.b "orld of the "
 	dc.b $00	; trailingNulByte
 	dc.b $00	; alignmentByte
 textGalnetWelcome2:
 	dc.w $0000	; x
 	dc.w $0000	; y
 sGalnetX:
-	dc.b $47,$61,$6C,$6E,$65,$74,$20,$54,$68,$65,$20,$6E,$65,$74,$20,$69
-	dc.b $73,$20,$79,$6F,$75,$72,$20,$20,$20,$20,$20,$20
+	dc.b "Galnet The net i"
+	dc.b "s your      "
 	dc.b $00	; trailingNulByte
 	dc.b $00	; alignmentByte
 textGalnetWelcome3:
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dc.b $67,$61,$74,$65,$77,$61,$79,$20,$74,$6F,$20,$74,$68,$65,$20,$73
-	dc.b $74,$61,$72,$73,$20,$61,$6E,$64,$20,$63,$61,$6E
+	dc.b "gateway to the s"
+	dc.b "tars and can"
 	dc.b $00	; trailingNulByte
 	dc.b $00	; alignmentByte
 textGalnetWelcome4:
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dc.b $68,$61,$6E,$64,$6C,$65,$20,$61,$6C,$6C,$20,$79,$6F,$75,$72,$20
-	dc.b $74,$72,$61,$64,$69,$6E,$67,$20,$61,$6E,$64,$20
+	dc.b "handle all your "
+	dc.b "trading and "
 	dc.b $00	; trailingNulByte
 	dc.b $00	; alignmentByte
 textGalnetWelcome5:
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dc.b $63,$6F,$6D,$6D,$75,$6E,$69,$63,$61,$74,$69,$6F,$6E,$20,$6E,$65
-	dc.b $65,$64,$73,$20,$77,$68,$69,$6C,$65,$20,$69,$6E
+	dc.b "communication ne"
+	dc.b "eds while in"
 	dc.b $00	; trailingNulByte
 	dc.b $00	; alignmentByte
 textGalnetWelcome6:
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dc.b $74,$68,$69,$73,$20,$43,$6F,$73,$6D,$6F,$73,$20,$49,$66,$20,$79
-	dc.b $6F,$75,$20,$68,$61,$76,$65,$20,$61,$6E,$79,$20
+	dc.b "this Cosmos If y"
+	dc.b "ou have any "
 	dc.b $00	; trailingNulByte
 	dc.b $00	; alignmentByte
 textGalnetWelcome7:
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dc.b $70,$72,$6F,$62,$6C,$65,$6D,$73,$20,$77,$69,$74,$68,$20,$74,$68
-	dc.b $65,$20,$6E,$65,$74,$20,$70,$6C,$65,$61,$73,$65
+	dc.b "problems with th"
+	dc.b "e net please"
 	dc.b $00	; trailingNulByte
 	dc.b $00	; alignmentByte
 textGalnetWelcome8:
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dc.b $72,$65,$66,$65,$72,$20,$74,$6F,$20,$74,$68,$65,$20,$6D,$61,$6E
-	dc.b $75,$61,$6C,$20,$73,$75,$70,$70,$6C,$69,$65,$64
+	dc.b "refer to the man"
+	dc.b "ual supplied"
 	dc.b $00	; trailingNulByte
 	dc.b $00	; alignmentByte
 textGalnetWelcome9:
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dc.b $6F,$72,$20,$70,$72,$65,$73,$73,$20,$68,$20,$66,$6F,$72,$20,$68
-	dc.b $65,$6C,$70
-	dcb.b $9,$20
+	dc.b "or press h for h"
+	dc.b "elp"
+	dc.b "         "
 	dc.b $00	; trailingNulByte
 	dc.b $00	; alignmentByte
 textFatherFriend1:
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dc.b $59,$6F,$75,$20,$64,$6F,$6E,$74,$20,$6B,$6E,$6F,$77,$20,$6D,$65
-	dc.b $20,$62,$75,$74,$20,$49,$20,$77,$61,$73,$20,$61
+	dc.b "You dont know me"
+	dc.b " but I was a"
 	dc.b $00	; trailingNulByte
 	dc.b $00	; alignmentByte
 textFatherFriend2:
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dc.b $66,$72,$69,$65,$6E,$64,$20,$6F,$66,$20,$79,$6F,$75,$72,$20,$66
-	dc.b $61,$74,$68,$65,$72,$73,$20,$61,$6E,$64,$20,$20
+	dc.b "friend of your f"
+	dc.b "athers and  "
 	dc.b $00	; trailingNulByte
 	dc.b $00	; alignmentByte
 textFatherFriend3:
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dc.b $65,$76,$65,$72,$20,$73,$69,$6E,$63,$65,$20,$74,$68,$65,$20,$61
-	dc.b $63,$63,$69,$64,$65,$6E,$74,$20,$49,$20,$20,$20
+	dc.b "ever since the a"
+	dc.b "ccident I   "
 	dc.b $00	; trailingNulByte
 	dc.b $00	; alignmentByte
 textFatherFriend4:
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dc.b $68,$61,$76,$65,$20,$6B,$65,$70,$74,$20,$6D,$79,$20,$65,$79,$65
-	dc.b $20,$6F,$6E,$20,$79,$6F,$75,$2E,$4E,$6F,$77,$20
+	dc.b "have kept my eye"
+	dc.b " on you.Now "
 	dc.b $00	; trailingNulByte
 	dc.b $00	; alignmentByte
 textFatherFriend5:
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dc.b $49,$20,$68,$65,$72,$65,$20,$79,$6F,$75,$20,$68,$61,$76,$65,$20
-	dc.b $62,$65,$63,$6F,$6D,$65,$20,$61,$20,$20,$20,$20
+	dc.b "I here you have "
+	dc.b "become a    "
 	dc.b $00	; trailingNulByte
 	dc.b $00	; alignmentByte
 textFatherFriend6:
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dc.b $46,$72,$65,$65,$20,$54,$72,$61,$64,$65,$72,$2E,$57,$65,$6C,$6C
-	dc.b $20,$79,$6F,$75,$72,$20,$64,$61,$64,$73,$20,$20
+	dc.b "Free Trader.Well"
+	dc.b " your dads  "
 	dc.b $00	; trailingNulByte
 	dc.b $00	; alignmentByte
 textFatherFriend7:
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dc.b $6F,$6C,$64,$20,$73,$68,$69,$70,$20,$77,$69,$6C,$6C,$20,$73,$65
-	dc.b $72,$76,$65,$20,$79,$6F,$75,$20,$77,$65,$6C,$6C
+	dc.b "old ship will se"
+	dc.b "rve you well"
 	dc.b $00	; trailingNulByte
 	dc.b $00	; alignmentByte
 textFatherFriend8:
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dc.b $69,$66,$20,$79,$6F,$75,$20,$6C,$6F,$6F,$6B,$20,$61,$66,$74,$65
-	dc.b $72,$20,$69,$74,$20,$61,$6E,$64,$20,$20,$20,$20
+	dc.b "if you look afte"
+	dc.b "r it and    "
 	dc.b $00	; trailingNulByte
 	dc.b $00	; alignmentByte
 textFatherFriend9:
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dc.b $74,$72,$65,$61,$74,$20,$69,$74,$20,$72,$69,$67,$68,$74,$2C,$62
-	dc.b $75,$74,$20,$61,$20,$73,$68,$69,$70,$73,$20,$20
+	dc.b "treat it right,b"
+	dc.b "ut a ships  "
 	dc.b $00	; trailingNulByte
 	dc.b $00	; alignmentByte
 textFatherFriend10:
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dc.b $4F,$6E,$6C,$79,$20,$61,$73,$20,$67,$6F,$6F,$64,$20,$61,$73,$20
-	dc.b $74,$68,$65,$20,$70,$69,$6C,$6F,$74,$20,$73,$6F
+	dc.b "Only as good as "
+	dc.b "the pilot so"
 	dc.b $00	; trailingNulByte
 	dc.b $00	; alignmentByte
 textFatherFriend11:
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dc.b $6B,$65,$65,$70,$20,$79,$6F,$75,$72,$20,$73,$68,$69,$65,$6C,$64
-	dc.b $73,$20,$75,$70,$20,$61,$6E,$64,$20,$20,$20,$20
+	dc.b "keep your shield"
+	dc.b "s up and    "
 	dc.b $00	; trailingNulByte
 	dc.b $00	; alignmentByte
 textFatherFriend12:
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dc.b $79,$6F,$75,$72,$20,$6C,$61,$73,$65,$72,$73,$20,$68,$6F,$74,$20
-	dc.b $62,$6F,$79,$2E,$41,$73,$20,$69,$20,$20,$20,$20
+	dc.b "your lasers hot "
+	dc.b "boy.As i    "
 	dc.b $00	; trailingNulByte
 	dc.b $00	; alignmentByte
 textFatherFriend13:
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dc.b $72,$65,$6D,$65,$6D,$62,$65,$72,$20,$69,$74,$20,$74,$68,$61,$74
-	dc.b $20,$6F,$6C,$64,$20,$72,$75,$73,$74,$20,$20,$20
+	dc.b "remember it that"
+	dc.b " old rust   "
 	dc.b $00	; trailingNulByte
 	dc.b $00	; alignmentByte
 textFatherFriend14:
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dc.b $62,$75,$63,$6B,$65,$74,$20,$63,$6F,$75,$6C,$64,$20,$64,$6F,$20
-	dc.b $77,$69,$74,$68,$20,$61,$20,$62,$69,$74,$20,$20
+	dc.b "bucket could do "
+	dc.b "with a bit  "
 	dc.b $00	; trailingNulByte
 	dc.b $00	; alignmentByte
 textFatherFriend15:
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dc.b $6F,$66,$20,$77,$6F,$72,$6B,$20,$61,$6E,$64,$20,$6E,$6F,$20,$64
-	dc.b $6F,$75,$62,$74,$20,$79,$6F,$75,$20,$20,$20,$20
+	dc.b "of work and no d"
+	dc.b "oubt you    "
 	dc.b $00	; trailingNulByte
 	dc.b $00	; alignmentByte
 textFatherFriend16:
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dc.b $62,$6C,$65,$77,$20,$74,$68,$65,$20,$6C,$61,$73,$74,$20,$6F,$66
-	dc.b $20,$79,$6F,$75,$72,$20,$63,$72,$65,$64,$73,$20
+	dc.b "blew the last of"
+	dc.b " your creds "
 	dc.b $00	; trailingNulByte
 	dc.b $00	; alignmentByte
 textFatherFriend17:
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dc.b $69,$6E,$20,$74,$68,$65,$20,$62,$61,$72,$20,$6C,$61,$73,$74,$20
-	dc.b $6E,$69,$67,$68,$74,$20,$73,$6F,$20,$69,$76,$65
+	dc.b "in the bar last "
+	dc.b "night so ive"
 	dc.b $00	; trailingNulByte
 	dc.b $00	; alignmentByte
 textFatherFriend18:
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dc.b $64,$72,$6F,$70,$70,$65,$64,$20,$61,$20,$6C,$69,$74,$74,$6C,$65
-	dc.b $20,$73,$6F,$6D,$65,$74,$68,$69,$6E,$67,$20,$20
+	dc.b "dropped a little"
+	dc.b " something  "
 	dc.b $00	; trailingNulByte
 	dc.b $00	; alignmentByte
 textFatherFriend19:
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dc.b $69,$6E,$74,$6F,$20,$79,$6F,$75,$72,$20,$62,$61,$6E,$6B,$20,$61
-	dc.b $63,$63,$6F,$75,$6E,$74,$20,$74,$6F,$20,$20,$20
+	dc.b "into your bank a"
+	dc.b "ccount to   "
 	dc.b $00	; trailingNulByte
 	dc.b $00	; alignmentByte
 textFatherFriend20:
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dc.b $68,$65,$6C,$70,$20,$79,$6F,$75,$20,$61,$6C,$6F,$6E,$67,$2E,$4D
-	dc.b $61,$6B,$65,$20,$67,$6F,$6F,$64,$20,$75,$73,$65
+	dc.b "help you along.M"
+	dc.b "ake good use"
 	dc.b $00	; trailingNulByte
 	dc.b $00	; alignmentByte
 textFatherFriend21:
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dc.b $6F,$66,$20,$69,$74,$20,$2E
-	dcb.b $15,$20
+	dc.b "of it ."
+	dc.b "                     "
 	dc.b $00	; trailingNulByte
 	dc.b $00	; alignmentByte
 textFatherFriend22:
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dcb.b $1C,$20
+	dc.b "                            "
 	dc.b $00	; trailingNulByte
 	dc.b $00	; alignmentByte
 textFatherFriend23:
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dcb.b $8,$20
-	dc.b $4C,$2E,$42,$2E
-	dcb.b $10,$20
+	dc.b "        "
+	dc.b "L.B."
+	dc.b "                "
 	dc.b $00	; trailingNulByte
 	dc.b $00	; alignmentByte
 textFatherFriend24:
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dcb.b $1C,$20
+	dc.b "                            "
 	dc.b $00	; trailingNulByte
 	dc.b $00	; alignmentByte
 textFatherFriend25:
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dcb.b $1C,$20
+	dc.b "                            "
 	dc.b $00	; trailingNulByte
 	dc.b $00	; alignmentByte
 textFatherFriend26:
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dcb.b $1C,$20
+	dc.b "                            "
 	dc.b $00	; trailingNulByte
 	dc.b $00	; alignmentByte
 textFatherFriend27:
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dcb.b $1C,$20
+	dc.b "                            "
 	dc.b $00	; trailingNulByte
 	dc.b $00	; alignmentByte
 textAlienRaid1:
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dc.b $45,$6D,$65,$72,$67,$65,$6E,$63,$79,$20,$61,$6C,$6C,$20,$46,$65
-	dc.b $64,$65,$72,$61,$74,$69,$6F,$6E,$20,$20,$20,$20
+	dc.b "Emergency all Fe"
+	dc.b "deration    "
 	dc.b $00	; trailingNulByte
 	dc.b $00	; alignmentByte
 textAlienRaid2:
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dc.b $6D,$65,$6D,$62,$65,$72,$73,$20,$74,$6F,$20,$62,$61,$74,$74,$6C
-	dc.b $65,$20,$73,$74,$61,$74,$69,$6F,$6E,$73,$20,$20
+	dc.b "members to battl"
+	dc.b "e stations  "
 	dc.b $00	; trailingNulByte
 	dc.b $00	; alignmentByte
 textAlienRaid3:
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dc.b $61,$6C,$69,$65,$6E,$20,$72,$61,$69,$64,$20,$69,$6E,$20,$67,$61
-	dc.b $6C,$61,$78,$79,$20,$32,$37,$33,$20,$20,$20,$20
+	dc.b "alien raid in ga"
+	dc.b "laxy 273    "
 	dc.b $00	; trailingNulByte
 	dc.b $00	; alignmentByte
 textAlienRaid4:
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dc.b $61,$6C,$6C,$20,$70,$69,$6C,$6F,$74,$73,$20,$74,$6F,$20,$73,$79
-	dc.b $73,$74,$65,$6D,$20,$32,$37,$33,$2E,$32,$20,$20
+	dc.b "all pilots to sy"
+	dc.b "stem 273.2  "
 	dc.b $00	; trailingNulByte
 	dc.b $00	; alignmentByte
 textAlienRaid5:
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dc.b $69,$6D,$6D,$65,$64,$69,$61,$74,$6C,$79
-	dcb.b $12,$20
+	dc.b "immediatly"
+	dc.b "                  "
 	dc.b $00	; trailingNulByte
 	dc.b $00	; alignmentByte
 textAlienRaid6:
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dcb.b $1C,$20
+	dc.b "                            "
 	dc.b $00	; trailingNulByte
 	dc.b $00	; alignmentByte
 textAlienRaid7:
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dcb.b $1C,$20
+	dc.b "                            "
 	dc.b $00	; trailingNulByte
 	dc.b $00	; alignmentByte
 textAlienRaid8:
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dcb.b $1C,$20
+	dc.b "                            "
 	dc.b $00	; trailingNulByte
 	dc.b $00	; alignmentByte
 textAlienRaid9:
@@ -46019,100 +46036,101 @@ galNetBulletinTextPairs:
 galNetBulletinTextRecords:
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dc.b $61,$6E,$79,$6F,$6E,$65,$20,$67,$6F,$74,$20,$61,$20,$66,$6F,$75
-	dc.b $72,$20,$66,$6F,$72
+	dc.b "anyone got a fou"
+	dc.b "r for"
 	dc.b $00	; trailingNulByte
 sBridgePDB:
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dc.b $62,$72,$69,$64,$67,$65,$20,$50,$44,$42
-	dcb.b $B,$20
+	dc.b "bridge PDB"
+	dc.b "           "
 	dc.b $00	; trailingNulByte
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dc.b $42,$65,$77,$61,$72,$65,$20,$73,$79,$73,$74,$65,$6D,$20,$32,$37
-	dc.b $33,$20,$20,$20,$20
+	dc.b "Beware system 27"
+	dc.b "3    "
 	dc.b $00	; trailingNulByte
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dc.b $69,$74,$73,$20,$67,$6F,$74,$20,$61,$6C,$69,$65,$6E,$73,$20,$46
-	dc.b $54,$42,$20,$20,$20
+	dc.b "its got aliens F"
+	dc.b "TB   "
 	dc.b $00	; trailingNulByte
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dc.b $61,$6E,$79,$6F,$6E,$65,$20,$67,$6F,$74,$20,$61,$20,$73,$70,$61
-	dc.b $72,$65,$20,$20,$20
+	dc.b "anyone got a spa"
+	dc.b "re   "
 	dc.b $00	; trailingNulByte
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dc.b $77,$61,$6E,$67,$65,$6C
-	dcb.b $F,$20
+	dc.b "wangel"
+	dc.b "               "
 	dc.b $00	; trailingNulByte
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dc.b $41,$6E,$79,$6F,$6E,$65,$20,$68,$65,$61,$72,$64,$20,$6F,$66,$20
-	dc.b $45,$6C,$69,$74,$65
+	dc.b "Anyone heard of "
+	dc.b "Elite"
 	dc.b $00	; trailingNulByte
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dcb.b $15,$20
+	dc.b "                     "
 	dc.b $00	; trailingNulByte
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dc.b $41,$6E,$79,$6F,$6E,$65,$20,$68,$65,$61,$72,$64,$20,$6F,$66,$20
-	dc.b $45,$6C,$69,$74,$65
+	dc.b "Anyone heard of "
+	dc.b "Elite"
 	dc.b $00	; trailingNulByte
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dcb.b $15,$20
+	dc.b "                     "
 	dc.b $00	; trailingNulByte
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dc.b $41,$6E,$79,$6F,$6E,$65,$20,$68,$65,$61,$72,$64,$20,$6F,$66,$20
-	dc.b $45,$6C,$69,$74,$65
+	dc.b "Anyone heard of "
+	dc.b "Elite"
 	dc.b $00	; trailingNulByte
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dcb.b $15,$20
+	dc.b "                     "
 	dc.b $00	; trailingNulByte
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dc.b $41,$6E,$79,$6F,$6E,$65,$20,$68,$65,$61,$72,$64,$20,$6F,$66,$20
-	dc.b $45,$6C,$69,$74,$65
+	dc.b "Anyone heard of "
+	dc.b "Elite"
 	dc.b $00	; trailingNulByte
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dcb.b $15,$20
+	dc.b "                     "
 	dc.b $00	; trailingNulByte
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dc.b $41,$6E,$79,$6F,$6E,$65,$20,$68,$65,$61,$72,$64,$20,$6F,$66,$20
-	dc.b $45,$6C,$69,$74,$65
+	dc.b "Anyone heard of "
+	dc.b "Elite"
 	dc.b $00	; trailingNulByte
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dcb.b $15,$20
+	dc.b "                     "
 	dc.b $00	; trailingNulByte
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dc.b $41,$6E,$79,$6F,$6E,$65,$20,$68,$65,$61,$72,$64,$20,$6F,$66,$20
-	dc.b $45,$6C,$69,$74,$65
+	dc.b "Anyone heard of "
+	dc.b "Elite"
 	dc.b $00	; trailingNulByte
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dcb.b $15,$20
+	dc.b "                     "
 	dc.b $00	; trailingNulByte
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dc.b $41,$6E,$79,$6F,$6E,$65,$20,$68,$65,$61,$72,$64,$20,$6F,$66,$20
-	dc.b $45,$6C,$69,$74,$65
+	dc.b "Anyone heard of "
+	dc.b "Elite"
 	dc.b $00	; trailingNulByte
 	dc.w $0000	; x
 	dc.w $0000	; y
-	dcb.b $15,$20
+	dc.b "                     "
 	dc.b $00	; trailingNulByte
 	dc.b $00,$05,$00,$05,$00,$05
 	dcb.b $E,$00
+    ; Read time components separately with draw calls between. Drop the GalNet JSR continuation; RTS uses the outer EDI command return, conditional on ordinary intact helper returns.
 netCmdQuitGalNet:
 	bsr.w fClsCommand
 	lea.l sEDIBye(pc),a0
@@ -46123,17 +46141,17 @@ netCmdQuitGalNet:
 	moveq.l #18,d0
 	moveq.l #45,d1
 	bsr.w MoveCursor
-	move.w counterIrqHours.l,d2
+	move.w gIrqClockHours.l,d2
 	bsr.w DrawBase10Number
 	moveq.l #24,d0
 	moveq.l #45,d1
 	bsr.w MoveCursor
-	move.w counterIrqHour.l,d2
+	move.w gIrqClockMinutes.l,d2
 	bsr.w DrawBase10Number
 	moveq.l #29,d0
 	moveq.l #45,d1
 	bsr.w MoveCursor
-	move.w counterIrqMinute.l,d2
+	move.w irqClockTimeWords.l,d2
 	bsr.w DrawBase10Number
 	jsr AdvanceTerminalTextLine.l
 	move.l (a7)+,d1
