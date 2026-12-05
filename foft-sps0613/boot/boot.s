@@ -21,6 +21,45 @@ DiskResourceDescriptor_track_offset RS.L 1
 DiskResourceDescriptor_remaining_bytes RS.L 1
 DiskResourceDescriptor_SIZEOF EQU __RS
 
+; STRUCT BootTrackReadState
+    RSRESET
+BootTrackReadState_recoveryBudget RS.W 1
+BootTrackReadState_savedTrackForRecovery RS.W 1
+BootTrackReadState_currentLogicalTrack RS.W 1
+BootTrackReadState_captureBudget RS.W 1
+BootTrackReadState_sectorRecordsRemaining RS.W 1
+BootTrackReadState_SIZEOF EQU __RS
+
+; STRUCT BootSectorCompletion
+    RSRESET
+BootSectorCompletion_sector0Seen RS.B 1
+BootSectorCompletion_sector1Seen RS.B 1
+BootSectorCompletion_sector2Seen RS.B 1
+BootSectorCompletion_completionLowByte RS.B 1
+BootSectorCompletion_SIZEOF EQU __RS
+
+; STRUCT BootCopperMove
+    RSRESET
+BootCopperMove_registerOffset RS.W 1
+BootCopperMove_value RS.W 1
+BootCopperMove_SIZEOF EQU __RS
+
+; STRUCT BootCopperWait
+    RSRESET
+BootCopperWait_beamMatch RS.W 1
+BootCopperWait_beamMask RS.W 1
+BootCopperWait_SIZEOF EQU __RS
+
+; STRUCT BootPaletteColor
+    RSRESET
+BootPaletteColor_rgb12 RS.W 1
+BootPaletteColor_SIZEOF EQU __RS
+
+; STRUCT ByteValueCell
+    RSRESET
+ByteValueCell_value RS.B 1
+ByteValueCell_SIZEOF EQU __RS
+
 _ciaa	EQU	$BFE001
 _ciab	EQU	$BFD000
 _custom	EQU	$DFF000
@@ -35,10 +74,11 @@ m68k_vector_privilege_violation	EQU	$20
 BootLoaderEntry:
     ORG $78000
 abs_0_00078000:
-	lea.l abs_0_0007800C(pc),a0
+	lea.l ConfigureBootTitleDisplay(pc),a0
 	move.l a0,m68k_vector_privilege_violation.w
 	move #$2700,sr
-abs_0_0007800C:
+    ; Sets up four title planes and the fixed Copper list, loads resource 0, then deinterleaves its 32000 bytes and loads 16 colors. Main loads follow the sync-word check.
+ConfigureBootTitleDisplay:
 	lea.l _custom.l,a6
 	move.w #$FFF,color(a6)
 	move.w #(4<<PLNCNTSHFT)|COLORON,bplcon0(a6)	; display 4 bitplanes lores color
@@ -50,7 +90,7 @@ abs_0_0007800C:
 	move.w #$F4C1,diwstop(a6)	; display window stop v=$F4 h=$C1
 	move.w #$38,ddfstrt(a6)	; display fetch start $38
 	move.w #$D0,ddfstop(a6)	; display fetch stop $D0
-	move.l #$788B2,cop1lc(a6)	; copper_list pointer
+	move.l #bootTitleBitplaneMoves,cop1lc(a6)	; copper_list pointer
 	clr.w copjmp1(a6)
 	clr.w _custom+color.l	; palette color 0
 	jsr InitializeBootFloppyReader(pc)
@@ -60,29 +100,30 @@ abs_0_0007800C:
 	lea.l absolute_slot_00058000.l,a0
 	lea.l absolute_slot_00070000.l,a1
 	move.w #$F9F,d7
-abs_0_0007807E:
+    ; Copies 4000 groups of four WORDs from the 32000-byte title resource into four 8000-byte planes at $70000, $71F40, $73E80 and $75DC0.
+CopyBootTitlePlaneWords:
 	move.w (a0)+,(a1)
 	move.w (a0)+,$1F40(a1)
 	move.w (a0)+,$3E80(a1)
 	move.w (a0)+,$5DC0(a1)
 	addq.w #2,a1
-	dbf.w d7,abs_0_0007807E
-	lea.l abs_0_0007891A(pc),a0
+	dbf.w d7,CopyBootTitlePlaneWords
+	lea.l bootTitlePalette(pc),a0
 	lea.l color(a6),a1
 	moveq.l #15,d7
-abs_0_0007809C:
-	move.w (a0)+,(a1)+
-	dbf.w d7,abs_0_0007809C
+LoadBootTitlePaletteWord:
+	move.w (a0)+,(a1)+	; operand 1: BootPaletteColor_rgb12 at (a0)+
+	dbf.w d7,LoadBootTitlePaletteWord
 	move.w #DMAF_SETCLR|DMAF_BLITHOG|DMAF_MASTER|DMAF_RASTER|DMAF_COPPER|DMAF_BLITTER|DMAF_DISK,dmacon(a6)
-abs_0_000780A8:
+RetryBootSyncWordCheck:
 	move.w #$F00,_custom+color.l
 	move.w #$9E,d0
 	jsr SeekBootLogicalTrack(pc)
 	lea.l disk_buffer_00000800.l,a0
-	jsr abs_0_000780FA(pc)
+	jsr ReadBootSyncPatternTrack(pc)
 	lea.l absolute_slot_00000800.l,a0
-	jsr abs_0_00078138.l
-	bmi.w abs_0_000780A8
+	jsr CheckBootSyncWordSeparation.l
+	bmi.w RetryBootSyncWordCheck
 	clr.w _custom+color.l	; palette color 0
 	moveq.l #1,d0
 	jsr LoadBootResource(pc)
@@ -90,10 +131,10 @@ abs_0_000780A8:
 	move.w #DMAF_RASTER,dmacon(a6)
 	moveq.l #2,d0
 	jsr LoadBootResource(pc)
-	jsr abs_0_00078610(pc)
+	jsr StopBootDrive0Motor(pc)
 	jmp $00000800.l
-abs_0_000780FA:
-	jsr abs_0_00078676(pc)
+ReadBootSyncPatternTrack:
+	jsr WaitBootIndexEvent(pc)
 	lea.l _custom.l,a6
 	move.w #INTF_DSKBLK,intreq(a6)
 	move.l a0,dskpt(a6)	; disk_buffer pointer $00000800
@@ -105,7 +146,8 @@ abs_0_000780FA:
 	move.w #$9B58,dsklen(a6)	; disk DMA read 14000 bytes
 	jsr WaitBootDiskDma(pc)
 	rts
-abs_0_00078138:
+    ; Requires the first $4124 WORD, then counts intervening WORDs until another $4124. The scan has no explicit bound. Preserve the signed 6400 comparison and original failure paths.
+CheckBootSyncWordSeparation:
 	move.w #$4124,d1
 	cmp.w (a0)+,d1
 	bne.w abs_0_0007815A
@@ -140,41 +182,46 @@ InitializeBootFloppyReader:
 	move.b #$FF,ciaddrb(a4)
 	move.b #$3,ciaddra(a5)
 	jsr StartBootDrive0Motor(pc)
-	jsr abs_0_000785C4(pc)
-	jsr abs_0_00078610(pc)
+	jsr RecalibrateBootDrive(pc)
+	jsr StopBootDrive0Motor(pc)
 	rts
-abs_0_000781C8:
-	dc.l $00000000
+bootSectorSeenFlags:
+	dc.b $00	; sector0Seen
+	dc.b $00	; sector1Seen
+	dc.b $00	; sector2Seen
+	dc.b $00	; completionLowByte
+    ; Clears four completion bytes once per call. Each capture scans three 4040-byte sector records; accepted IDs 0..2 decode 2000 bytes each. Recovery keeps already-set sector flags.
 ReadBootDecodedTrack:
 	lea.l _custom.l,a6
-	move.l #$0,abs_0_000781C8.l
-	move.w #$5,abs_0_00078898.l
-	move.w #$A,abs_0_0007889E.l
-abs_0_000781EC:
-	jsr abs_0_00078676(pc)
-abs_0_000781F0:
+	move.l #$0,bootSectorSeenFlags.l
+	move.w #$5,gBootTrackReader.l
+	move.w #$A,gBootTrackReader_captureBudget.l
+WaitBeforeBootTrackRetry:
+	jsr WaitBootIndexEvent(pc)
+RetryBootTrackCapture:
 	jsr ReadBootRawTrack(pc)
 	move.w $0007A4FC.l,d0
 	jsr DecodeBootMfmByte(pc)
-	cmp.w abs_0_0007889C(pc),d0
-	beq.b abs_0_00078214
-	subq.w #1,abs_0_00078898.l
-	bmi.w abs_0_000782D6
-	jsr abs_0_000787E8(pc)
-	bra.b abs_0_000781F0
-abs_0_00078214:
-	move.w #$2,abs_0_000788A0.l
+	cmp.w gBootTrackReader_currentLogicalTrack(pc),d0
+	beq.b BeginBootSectorScan
+	subq.w #1,gBootTrackReader.l
+	bmi.w BootTrackReadFailed
+	jsr RecoverBootTrackPosition(pc)
+	bra.b RetryBootTrackCapture
+BeginBootSectorScan:
+	move.w #$2,gBootTrackReader_sectorRecordsRemaining.l
 	lea.l absolute_slot_0007A4F8.l,a5
-abs_0_00078222:
+    ; Decode masks the ID to 0..255; signed BGT 2 therefore admits only 0..2. Skip seen sectors; compare the encoded-word XOR before decoding 2000 bytes at decoded base + ID*2000.
+ReadNextBootSectorRecord:
 	move.w $0006(a5),d0
 	jsr DecodeBootMfmByte(pc)
 	cmp.w #$2,d0
-	bgt.w abs_0_0007828E
-	lea.l abs_0_000781C8(pc),a4
+	bgt.w AdvanceBootSectorRecord
+	lea.l bootSectorSeenFlags(pc),a4
 	tst.b $0(a4,d0.w)
-	bne.b abs_0_0007828E
+	bne.b AdvanceBootSectorRecord
 	move.w d0,d7
-	lea.l abs_0_00078942.l,a0
+	lea.l bootDecodedTrackMemberPrefix.l,a0
 	mulu.w #$7D0,d0
 	adda.l d0,a0
 	movea.l a0,a2
@@ -189,40 +236,41 @@ abs_0_00078222:
 	move.w #$3E7,d0
 	jsr ChecksumBootEncodedWords(pc)
 	cmp.w d1,d4
-	beq.b abs_0_00078274
-	bra.b abs_0_0007828E
-abs_0_00078274:
+	beq.b AcceptBootDecodedSector
+	bra.b AdvanceBootSectorRecord
+AcceptBootDecodedSector:
 	move.w d7,d0
 	move.w #$7CF,d0
 	movea.l a2,a0
 	lea.l $0008(a5),a1
 	jsr DecodeBootMfmBytes(pc)
-	lea.l abs_0_000781C8(pc),a4
+	lea.l bootSectorSeenFlags(pc),a4
 	move.b #$FF,$0(a4,d7.w)
-abs_0_0007828E:
+AdvanceBootSectorRecord:
 	lea.l $0FC8(a5),a5
-	subq.w #1,abs_0_000788A0.l
-	bpl.w abs_0_00078222
-	move.l abs_0_000781C8(pc),d0
+	subq.w #1,gBootTrackReader_sectorRecordsRemaining.l
+	bpl.w ReadNextBootSectorRecord
+	move.l bootSectorSeenFlags(pc),d0
 	cmp.l #$FFFFFF00,d0
-	beq.b abs_0_000782DE
-	subq.w #1,abs_0_0007889E.l
-	cmpi.w #5,abs_0_0007889E.l
-	bgt.w abs_0_000781F0
-	bpl.w abs_0_000781EC
-	subq.w #1,abs_0_00078898.l
-	bmi.b abs_0_000782D6
-	jsr abs_0_000787E8(pc)
-	move.w #$A,abs_0_0007889E.l
-	bra.w abs_0_000781F0
-abs_0_000782D6:
-	move.l abs_0_000781C8(pc),d1
+	beq.b BootTrackReadSucceeded
+	subq.w #1,gBootTrackReader_captureBudget.l
+	cmpi.w #5,gBootTrackReader_captureBudget.l
+	bgt.w RetryBootTrackCapture
+	bpl.w WaitBeforeBootTrackRetry
+	subq.w #1,gBootTrackReader.l
+	bmi.b BootTrackReadFailed
+	jsr RecoverBootTrackPosition(pc)
+	move.w #$A,gBootTrackReader_captureBudget.l
+	bra.w RetryBootTrackCapture
+BootTrackReadFailed:
+	move.l bootSectorSeenFlags(pc),d1
 	moveq.l #-1,d0
 	rts
-abs_0_000782DE:
-	move.l abs_0_000781C8(pc),d1
+BootTrackReadSucceeded:
+	move.l bootSectorSeenFlags(pc),d1
 	moveq.l #0,d0
 	rts
+    ; Reads 6076 WORDs to $7A4F8 using $4489 sync, then waits for DSKBLK. The three sector records use 4040-byte stride. This is a static DMA programming contract, not a timing witness.
 ReadBootRawTrack:
 	move.w #$2,$009C(a6)
 	move.l #$7A4F8,$0020(a6)
@@ -271,6 +319,7 @@ abs_0_000784E8:
 	beq.b abs_0_000784E8
 	move.w #INTF_DSKBLK,intreq(a6)
 	rts
+    ; D0.W selects side by bit 0 and cylinder by shifting right. Signed values >=160 return after the side write; no global nonnegative track bound is established.
 SeekBootLogicalTrack:
 	move.w d0,d1
 	lea.l _ciaa.l,a5
@@ -283,7 +332,7 @@ abs_0_0007851A:
 	cmpi.w #160,d1
 	bge.b abs_0_0007856E
 	move.w d1,d2
-	move.w abs_0_0007889C(pc),d0
+	move.w gBootTrackReader_currentLogicalTrack(pc),d0
 	lsr.w #1,d0
 	lsr.w #1,d1
 	sub.w d0,d1
@@ -309,19 +358,19 @@ abs_0_00078560:
 	dbf.w d0,abs_0_00078560
 	dbf.w d1,abs_0_00078542
 abs_0_00078568:
-	lea.l abs_0_0007889C(pc),a4
-	move.w d2,(a4)
+	lea.l gBootTrackReader_currentLogicalTrack(pc),a4
+	move.w d2,(a4)	; operand 2: BootTrackReadState_currentLogicalTrack at (a4)
 abs_0_0007856E:
 	rts
 AdvanceBootLogicalTrack:
 	lea.l _ciab.l,a4
 	bclr.b #CIAB_DSKDIREC,ciaprb(a4)
-	move.w abs_0_0007889C(pc),d0
+	move.w gBootTrackReader_currentLogicalTrack(pc),d0
 	addq.w #1,d0
 	cmpi.w #160,d0
 	beq.b abs_0_000785C2
-	lea.l abs_0_0007889C(pc),a0
-	move.w d0,(a0)
+	lea.l gBootTrackReader_currentLogicalTrack(pc),a0
+	move.w d0,(a0)	; operand 2: BootTrackReadState_currentLogicalTrack at (a0)
 	bclr.b #CIAB_DSKSIDE,ciaprb(a4)
 	lsr.w #1,d0
 	bcc.b abs_0_000785A0
@@ -340,7 +389,8 @@ abs_0_000785BE:
 	dbf.w d0,abs_0_000785BE
 abs_0_000785C2:
 	rts
-abs_0_000785C4:
+    ; After clearing current track, A4 still points at $7889C. BCLR at +$100 changes decoded BYTE +$5A ($7899C), not CIA storage. Recovery leaves sector-seen flags intact.
+RecalibrateBootDrive:
 	lea.l _ciaa.l,a5
 	lea.l _ciab.l,a4
 	bset.b #CIAB_DSKDIREC,ciaprb(a4)
@@ -359,11 +409,11 @@ abs_0_000785FC:
 	dbf.w d0,abs_0_000785FC
 	bra.b abs_0_000785D6
 abs_0_00078602:
-	lea.l abs_0_0007889C(pc),a4
-	clr.w (a4)
+	lea.l gBootTrackReader_currentLogicalTrack(pc),a4
+	clr.w (a4)	; operand 1: BootTrackReadState_currentLogicalTrack at (a4)
 	bclr.b #2,$0100(a4)
 	rts
-abs_0_00078610:
+StopBootDrive0Motor:
 	lea.l _ciab.l,a4
 	bset.b #CIAB_DSKSEL0,ciaprb(a4)
 	bset.b #CIAB_DSKMOTOR,ciaprb(a4)
@@ -394,7 +444,7 @@ abs_0_0007866C:
 	btst.b #CIAB_DSKRDY,ciapra.w(a4)
 	bne.b abs_0_0007866C
 	rts
-abs_0_00078676:
+WaitBootIndexEvent:
 	lea.l _ciab.l,a4
 abs_0_0007867C:
 	btst.b #CIAICRB_FLG,ciaicr(a4)
@@ -403,6 +453,7 @@ abs_0_00078684:
 	btst.b #CIAICRB_FLG,ciaicr(a4)
 	beq.b abs_0_00078684
 	rts
+    ; D0.W is byte count minus one. Each input WORD contributes eight data bits to one output BYTE; A1 advances two bytes and A0 one. Sector callers pass 1999.
 DecodeBootMfmBytes:
 	moveq.l #0,d1
 	moveq.l #7,d2
@@ -443,12 +494,12 @@ abs_0_000786A8:
 	dc.b $4E,$BA,$FE,$FE,$43,$F9,$00,$07,$A4,$F8,$33,$7C,$44,$89,$00,$1A
 	dc.b $33,$7C,$44,$89,$00,$1C,$33,$7C,$44,$89,$0F,$E2,$33,$7C,$44,$89
 	dc.b $0F,$E4,$33,$7C,$44,$89,$1F,$AA,$33,$7C,$44,$89,$1F,$AC,$4E,$75
-abs_0_000787E8:
-	move.w abs_0_0007889C(pc),abs_0_0007889A.l
-	jsr abs_0_000785C4(pc)
-	jsr abs_0_00078610(pc)
+RecoverBootTrackPosition:
+	move.w gBootTrackReader_currentLogicalTrack(pc),gBootTrackReader_savedTrackForRecovery.l
+	jsr RecalibrateBootDrive(pc)
+	jsr StopBootDrive0Motor(pc)
 	jsr StartBootDrive0Motor(pc)
-	move.w abs_0_0007889A(pc),d0
+	move.w gBootTrackReader_savedTrackForRecovery(pc),d0
 	jsr SeekBootLogicalTrack(pc)
 	rts
 ChecksumBootEncodedWords:
@@ -464,6 +515,7 @@ abs_0_0007880C:
 	move.w (a7)+,d2
 	rts
     ; Original resource order 0: title, 1: $800/456000 bytes, 2: $6FD40/33472 bytes; main segments are adjacent.
+    ; Copies one 16-byte descriptor, then copies min(6000-offset, remaining) decoded bytes and advances track/destination. Read failure sets a separate BYTE and returns; entry does not test it.
 LoadBootResource:
 	lea.l bootResourceCatalog(pc),a0
 	lea.l bootResourceWork(pc),a1
@@ -479,14 +531,14 @@ abs_0_00078830:
 abs_0_0007883E:
 	jsr ReadBootDecodedTrack(pc)
 	tst.w d0
-	bmi.b abs_0_0007888C
+	bmi.b MarkBootResourceReadError
 	move.l #$1770,d0
 	sub.l DiskResourceDescriptor_track_offset(a3),d0
 	cmp.l DiskResourceDescriptor_remaining_bytes(a3),d0
 	ble.b abs_0_0007885A
 	move.l DiskResourceDescriptor_remaining_bytes(a3),d0
 abs_0_0007885A:
-	lea.l abs_0_00078942.l,a0
+	lea.l bootDecodedTrackMemberPrefix.l,a0
 	adda.l DiskResourceDescriptor_track_offset(a3),a0
 	move.l d0,d1
 	subq.w #1,d0
@@ -503,25 +555,45 @@ abs_0_0007886C:
 	bpl.b abs_0_0007883E
 abs_0_0007888A:
 	rts
-abs_0_0007888C:
-	jsr abs_0_00078610(pc)
-	st.b abs_0_0007893A.l
+MarkBootResourceReadError:
+	jsr StopBootDrive0Motor(pc)
+	st.b bootResourceReadError.l
 	rts
-abs_0_00078898:
-	dc.w $0000
-abs_0_0007889A:
-	dc.w $0000
-abs_0_0007889C:
-	dc.w $0000
-abs_0_0007889E:
-	dc.w $0000
-abs_0_000788A0:
-	dc.w $0000
+gBootTrackReader:
+	dc.w $0000	; recoveryBudget
+gBootTrackReader_savedTrackForRecovery:
+	dc.w $0000	; savedTrackForRecovery
+gBootTrackReader_currentLogicalTrack:
+	dc.w $0000	; currentLogicalTrack
+gBootTrackReader_captureBudget:
+	dc.w $0000	; captureBudget
+gBootTrackReader_sectorRecordsRemaining:
+	dc.w $0000	; sectorRecordsRemaining
 bootResourceWork:
 	dc.l $00000000,$00000000,$00000000,$00000000
-	dc.b $00,$E0,$00,$07,$00,$E2,$00,$00,$00,$E4,$00,$07,$00,$E6,$1F,$40
-	dc.b $00,$E8,$00,$07,$00,$EA,$3E,$80,$00,$EC,$00,$07,$00,$EE,$5D,$C0
-	dc.b $F3,$DF,$FF,$FE,$FF,$FF,$FF,$FE
+    ; Eight MOVE pairs set four plane pointers to $70000 + n*8000. Two following WAIT pairs retain their distinct format. Programming the list does not prove active Copper/DMA timing.
+bootTitleBitplaneMoves:
+	dc.w $00E0	; registerOffset
+	dc.w $0007	; value
+	dc.w $00E2	; registerOffset
+	dc.w $0000	; value
+	dc.w $00E4	; registerOffset
+	dc.w $0007	; value
+	dc.w $00E6	; registerOffset
+	dc.w $1F40	; value
+	dc.w $00E8	; registerOffset
+	dc.w $0007	; value
+	dc.w $00EA	; registerOffset
+	dc.w $3E80	; value
+	dc.w $00EC	; registerOffset
+	dc.w $0007	; value
+	dc.w $00EE	; registerOffset
+	dc.w $5DC0	; value
+bootTitleCopperWaits:
+	dc.w $F3DF	; beamMatch
+	dc.w $FFFE	; beamMask
+	dc.w $FFFF	; beamMatch
+	dc.w $FFFE	; beamMask
 abs_0_000788DA:
 	lea.l abs_0_000788DA(pc),a0
 	lea.l $0014(a0),a1
@@ -534,12 +606,14 @@ bootResourceCatalog:	; ARRAY DiskResourceDescriptor[3]
 	dc.l $00058000,$00000055,$00000000,$00007D00
 	dc.l $00000800,$00000003,$00000000,$0006F540
 	dc.l $0006FD40,$0000004F,$00000000,$000082C0
-abs_0_0007891A:
-	dc.b $00,$00,$0C,$02,$0E,$22,$0E,$66,$00,$48,$02,$6A,$06,$66,$0C,$00
-	dc.b $0A,$02,$08,$64,$0C,$A8,$0A,$EA,$08,$88,$0E,$E0,$0A,$AA,$0E,$EE
-abs_0_0007893A:
-	dcb.b $8,$00
-abs_0_00078942:
+bootTitlePalette:	; ARRAY BootPaletteColor[16]
+	dc.w $0000,$0C02,$0E22,$0E66,$0048,$026A,$0666,$0C00
+	dc.w $0A02,$0864,$0CA8,$0AEA,$0888,$0EE0,$0AAA,$0EEE
+bootResourceReadError:	; ARRAY ByteValueCell[1]
+	dc.b $00
+	dc.b $00,$00,$00,$00,$00,$00,$00
+    ; Initial member-backed prefix only: 1630 bytes of the 6000-byte decoded window at $78942. The other 4370 bytes lie beyond Boot. No allocation, continuous preservation or track integrity claim.
+bootDecodedTrackMemberPrefix:	; ARRAY ByteValueCell[1630]
 	dcb.b $9,$00
 	dc.b $01,$00,$01
 	dcb.b $13,$00

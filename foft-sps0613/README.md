@@ -1,6 +1,6 @@
 # F.O.F.T. SPS 0613 reconstruction map
 
-Analysis: [1b348fa6](https://github.com/rmtew/amiga-reversing2/commit/1b348fa6d859968272441e5100b299fafb7f86f6). Facts revision `700a9a0b7e031143c3919e454a670be3570ee4410ac49adf8413e7997699a1c9`.
+Analysis: [d79eefdb](https://github.com/rmtew/amiga-reversing2/commit/d79eefdb45ec768a5f32e83802a2ce025086eff3). Facts revision `f1bdec29e65a151fabc68759722d71f09b62d5f9362f412c01eda1b775cf74f4`.
 
 This is a static evidence map, not a completion percentage. Byte-identical reconstruction, supported layouts, and runtime witnesses are different claims.
 
@@ -33,7 +33,7 @@ Legend: gray = unclassified; blue = recognized with semantic completeness unmeas
 
 | Member | Unclassified | Recognized | Record layout | Assets |
 |---|---:|---:|---:|---:|
-| boot | 2472 | 1528 | 0 | 0 |
+| boot | 763 | 1520 | 1717 | 0 |
 | main | 4549 | 277148 | 52080 | 155695 |
 | music-5 | 623 | 2961 | 2628 | 23366 |
 
@@ -43,7 +43,7 @@ Legend: gray = unclassified; blue = recognized with semantic completeness unmeas
 
 ![boot source evidence heatmap](reports/boot.svg)
 
-Unclassified tiles: [00000000 (226 B)](reports/ranges.md#boot-tile-00000000), [00000400 (530 B)](reports/ranges.md#boot-tile-00000400), [00000800 (788 B)](reports/ranges.md#boot-tile-00000800), [00000C00 (928 B)](reports/ranges.md#boot-tile-00000c00).
+Unclassified tiles: [00000000 (226 B)](reports/ranges.md#boot-tile-00000000), [00000400 (530 B)](reports/ranges.md#boot-tile-00000400), [00000800 (7 B)](reports/ranges.md#boot-tile-00000800).
 
 ### main
 
@@ -63,17 +63,17 @@ Unclassified tiles: [00000000 (6 B)](reports/ranges.md#music-5-tile-00000000), [
 
 History links only comparable payload/analyzer/metric identities; breaks are retained explicitly.
 
-The immediately preceding publication has no comparable full native snapshot. Its gap/label/block deltas are unavailable, not zero. The retained pre-edit profile provides the accepted-instruction control only. Scoped changes remain separate in the analysis receipt.
+The previous report matches the pinned pre-edit revision; comparable counts are preserved in summary JSON.
 
 ## Verification
 
-Independent native/vasm, five disk placements and exact IPF reconstruction: receipt `580269920c225b8a476861ee5f400d504c99a0179eec57b2e707d95caaaecdb6`. No emulator run is implied. See [provenance](../PROVENANCE.md) and the [analysis receipt](https://github.com/rmtew/amiga-reversing2/blob/1b348fa6d859968272441e5100b299fafb7f86f6/docs/validation/foft-sand-purchase-display.json).
+Independent native/vasm, five disk placements and exact IPF reconstruction: receipt `2fdd4931aa379730c28319243d0f48f375971220c4ef198507dd600bf32d648b`. No emulator run is implied. See [provenance](../PROVENANCE.md) and the [analysis receipt](https://github.com/rmtew/amiga-reversing2/blob/d79eefdb45ec768a5f32e83802a2ce025086eff3/docs/validation/foft-boot-resource-presentation.json).
 
 ## Native publication counts
 
 | Member | Unclassified ranges | Unclassified bytes | Blocks with no recorded inbound | Generic labels |
 |---|---:|---:|---:|---:|
-| boot | 6 | 2472 | 0 | 60 |
+| boot | 3 | 763 | 0 | 32 |
 | main | 212 | 4549 | 16 | 1384 |
 | music-5 | 12 | 623 | 4 | 56 |
 
@@ -91,7 +91,8 @@ History uses bytes: classified = fixed owner payload minus native unknown; inten
 | [609a16ac](https://github.com/rmtew/amiga-reversing2/commit/609a16ac87a175d826a35a353c7cba1e8e6c50b2) / 2026-12-05; export [c6a16b70](https://github.com/rmtew/amiga-reversing-targets/commit/c6a16b70b8bf3476cef181b4f6ebfb01c74c50b2) 2026-12-05T05:52:27Z | 12384 | 477088 | 45720 | 155695 | comparable |
 | [2cd6032f](https://github.com/rmtew/amiga-reversing2/commit/2cd6032f6caad2945a70e2bf30a4453e38ac420f) / 2026-12-05; export [56ac4a53](https://github.com/rmtew/amiga-reversing-targets/commit/56ac4a538b8fcfb00ee99ef42b4176b23f91f81f) 2026-12-05T06:35:14Z | 10504 | 478968 | 46288 | 155695 | comparable |
 | [6e35d274](https://github.com/rmtew/amiga-reversing2/commit/6e35d27426edf24ee88235196b6ba3c9f61a2292) / 2026-12-05; export [e49d11f8](https://github.com/rmtew/amiga-reversing-targets/commit/e49d11f8b9957f40ff5097000c52849ac6e479bc) 2026-12-05T08:11:12Z | 4891 | 484581 | 51904 | 155695 | changed identity: backend_sha256; changed identity: analysis_implementation_sha256 |
-| [1b348fa6](https://github.com/rmtew/amiga-reversing2/commit/1b348fa6d859968272441e5100b299fafb7f86f6) / 2026-12-05; export time pending | 4549 | 484923 | 52080 | 155695 | changed identity: analysis_implementation_sha256 |
+| [1b348fa6](https://github.com/rmtew/amiga-reversing2/commit/1b348fa6d859968272441e5100b299fafb7f86f6) / 2026-12-05; export [f1635e63](https://github.com/rmtew/amiga-reversing-targets/commit/f1635e63ebd102dd8769fb229d1e1b470358ea85) 2026-12-05T09:19:07Z | 4549 | 484923 | 52080 | 155695 | changed identity: analysis_implementation_sha256 |
+| [d79eefdb](https://github.com/rmtew/amiga-reversing2/commit/d79eefdb45ec768a5f32e83802a2ce025086eff3) / 2026-12-05; export time pending | 4549 | 484923 | 52080 | 155695 | comparable |
 
 ## Optional one-page viewer
 

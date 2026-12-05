@@ -1029,3 +1029,45 @@ were not rerun. One compatible apply and one independent final media gate were
 used; no emulator, guest edit, private media, raw capture or gameplay patch is
 published. A future EDI save/reopen test requires a validated raw-track fixture;
 the default sector-backed blank extended ADF is not accepted as that proof.
+
+
+## FOFT Boot resource and title presentation ownership
+
+[Analysis d79eefdb45ec768a5f32e83802a2ce025086eff3](https://github.com/rmtew/amiga-reversing2/commit/d79eefdb45ec768a5f32e83802a2ce025086eff3)
+connects the original resource descriptors, decoded-track checksum/completion and
+recovery state, title plane copy, palette, fixed Copper list and Main handoff.
+The [source contract](https://github.com/rmtew/amiga-reversing2/blob/d79eefdb45ec768a5f32e83802a2ce025086eff3/docs/analysis/foft-boot-resource-presentation.md)
+keeps all 367 previously accepted Boot instructions; no new code root or raw
+write/encoding body is admitted. Nineteen existing control points receive useful
+source names. Seven bounded layouts cover 1,717 bytes: a plain 1,630-byte initial
+prefix of the 6,000-byte runtime decoded buffer, plus 87 bytes of flags, reader
+state, Copper MOVE/WAIT records and palette. Six Boot type definitions are new.
+The prefix does not claim allocation/lifetime or rich per-byte semantics; the
+other 4,370 runtime bytes are outside the Boot member. The original typed work
+record and its symbolic A3 field operands remain intact after a redundant new
+declaration was withdrawn through ordinary journal undo, retaining all history.
+
+The exact recalibration A4 provenance identifies the bit clear at source $608 as
+a write to decoded byte +$5A, not CIA storage. Recovery retains sector flags, so
+completion is not a preservation proof. No played failure or patch is inferred.
+Boot's unclassified bytes change 2,472 to 763 (six ranges to three), generic labels
+60 to 32, and bounded record-layout bytes 0 to 1,717. The metric counts the plain
+byte prefix; the old zero did not exclude legacy descriptor struct annotations.
+Four typed obligations remain: two dynamic sector flag accesses, the unchanged
+catalogue index and recalibration's out-of-state byte write. No forced reference,
+callback or global bound is added. Main remains at 4,549 unclassified bytes; Main
+and music sources are unchanged. The two raw Boot bodies and seven error-adjacent
+bytes remain explicitly unclassified. All prior facts, imports and journal
+prefixes remain; all 37 assets are unchanged.
+
+Final facts `f1bdec29e65a151fabc68759722d71f09b62d5f9362f412c01eda1b775cf74f4` passed deterministic regeneration,
+independent native/vasm byte identity, four direct and one embedded placement,
+independent re-decode and original-identical IPF reconstruction (287 regenerated
+sectors). The normal exported Boot build/file identity checks pass. Thirty-six
+focused cases passed; an initial test setup failure was corrected with the test
+harness's explicit native DLL root. The two recorded unrelated baseline failures
+were not rerun. One independent final media gate took 613.6 seconds; changed Boot
+projection took 0.30 seconds and assembly 0.35 seconds. Static history uses retained
+UTC export commit times, preserves comparison breaks and leaves this export's own
+time pending until the next normal publication. No emulator, web-viewer, gameplay,
+protection or private media/state/capture change is published.
