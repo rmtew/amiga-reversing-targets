@@ -4,7 +4,7 @@ Ranges are half-open decoded-member source offsets. Embedded views are not added
 
 ## boot
 
-Revision `11155d87fc6b86ba488178f793234a871619ac5a8d76b611053ed1dc504e0a28`; payload SHA-256 `b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1`.
+Revision `cd7a375ff2cb7f5dbe7fcc87211dffa3d3cc4c14c59a00ee0ef97f7c2d7cbbd8`; payload SHA-256 `b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1`.
 
 | Start | End | Bytes | Evidence |
 |---:|---:|---:|---|
@@ -27,7 +27,7 @@ No recorded synchronous inbound (not dead): .
 
 ## main
 
-Revision `11155d87fc6b86ba488178f793234a871619ac5a8d76b611053ed1dc504e0a28`; payload SHA-256 `85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b`.
+Revision `cd7a375ff2cb7f5dbe7fcc87211dffa3d3cc4c14c59a00ee0ef97f7c2d7cbbd8`; payload SHA-256 `85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b`.
 
 | Start | End | Bytes | Evidence |
 |---:|---:|---:|---|
@@ -856,15 +856,19 @@ Revision `11155d87fc6b86ba488178f793234a871619ac5a8d76b611053ed1dc504e0a28`; pay
 | `$352B4` | `$35334` | 128 | Recognized; semantic completeness unmeasured |
 | `$35334` | `$35338` | 4 | Unclassified by accepted ownership |
 | `$35338` | `$35344` | 12 | Recognized; semantic completeness unmeasured |
-| `$35344` | `$35348` | 4 | Supported typed record layout |
-| `$35348` | `$3555A` | 530 | Recognized; semantic completeness unmeasured |
+| `$35344` | `$3534A` | 6 | Supported typed record layout |
+| `$3534A` | `$35394` | 74 | Recognized; semantic completeness unmeasured |
+| `$35394` | `$35398` | 4 | Supported typed record layout |
+| `$35398` | `$3555A` | 450 | Recognized; semantic completeness unmeasured |
 | `$3555A` | `$35564` | 10 | Supported typed record layout |
 | `$35564` | `$35590` | 44 | Recognized; semantic completeness unmeasured |
 | `$35590` | `$355CC` | 60 | Supported typed record layout |
 | `$355CC` | `$35602` | 54 | Recognized; semantic completeness unmeasured |
 | `$35602` | `$35604` | 2 | Supported typed record layout |
 | `$35604` | `$35704` | 256 | Intentional packaged asset |
-| `$35704` | `$36126` | 2594 | Recognized; semantic completeness unmeasured |
+| `$35704` | `$35E04` | 1792 | Recognized; semantic completeness unmeasured |
+| `$35E04` | `$35E08` | 4 | Supported typed record layout |
+| `$35E08` | `$36126` | 798 | Recognized; semantic completeness unmeasured |
 | `$36126` | `$3612C` | 6 | Supported typed record layout |
 | `$3612C` | `$361B2` | 134 | Recognized; semantic completeness unmeasured |
 | `$361B2` | `$361B4` | 2 | Unclassified by accepted ownership |
@@ -1084,7 +1088,7 @@ No recorded synchronous inbound (not dead): `$10080`, `$102E4`, `$18C18`, `$207F
 
 ## music-5
 
-Revision `11155d87fc6b86ba488178f793234a871619ac5a8d76b611053ed1dc504e0a28`; payload SHA-256 `3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190`.
+Revision `cd7a375ff2cb7f5dbe7fcc87211dffa3d3cc4c14c59a00ee0ef97f7c2d7cbbd8`; payload SHA-256 `3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190`.
 
 | Start | End | Bytes | Evidence |
 |---:|---:|---:|---|
@@ -1705,7 +1709,7 @@ Source `$34C00..$35000`: unclassified=19, recognized=977, structure=28, assets=0
 
 ### main tile 00035000
 
-Source `$35000..$35400`: unclassified=4, recognized=1006, structure=14, assets=0.
+Source `$35000..$35400`: unclassified=4, recognized=1000, structure=20, assets=0.
 
 ### main tile 00036000
 

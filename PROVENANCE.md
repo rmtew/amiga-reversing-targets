@@ -1478,3 +1478,25 @@ deterministic native/vasm, five placements, independently identical IPF and
 supported layout bytes: 58,018 → 58,104.
 The same analyzer and metric definitions support this paired comparison.
 No runtime or gameplay-change claim.
+
+
+## FOFT text cursor, pixel clearing and reset phases
+
+[Framework state 71fc8fd6bc1cfa2d5daa83f1551fb29297018aee](https://github.com/rmtew/amiga-reversing2/commit/71fc8fd6bc1cfa2d5daa83f1551fb29297018aee)
+connects the two separate runtime cursor cells, packed polling glyph, wrapped
+character phase, numeric trailing-column clears and CLS home/reset. Three
+bindings cover ten bytes; pointers retain runtime-only address roles with no
+pointee or global alias/lifetime claim. Wrapped output advances pointers while
+stored X remains four; polling saves XY and both pointers separately. CLS homes
+to fixed cursor addresses independently of its fill selector. The original
+seven-byte clear pitches, $A0 versus $28, remain distinct.
+The existing 2048-byte primitive font owner and its 256-byte opaque prefix asset
+are preserved. A checked full-font record refinement was withdrawn through
+normal journal undo after review showed the opaque asset would be inlined.
+[Exact verification receipt](https://github.com/rmtew/amiga-reversing2/blob/71fc8fd6bc1cfa2d5daa83f1551fb29297018aee/docs/validation/foft-text-cursor-pixels-lifecycle.json):
+deterministic native/vasm, five placements, independently identical IPF and
+37 unchanged assets. Main unknown bytes:
+3,294 → 3,294;
+supported layout bytes: 58,104 → 58,114.
+The same analyzer and metric definitions support this paired comparison.
+No runtime or gameplay-change claim.

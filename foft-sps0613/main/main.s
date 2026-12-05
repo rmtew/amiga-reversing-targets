@@ -2045,6 +2045,16 @@ DecimalLongDivisor_SIZEOF EQU __RS
 DecimalDigitWord_digit RS.W 1
 DecimalDigitWord_SIZEOF EQU __RS
 
+; STRUCT TextBankCursorCell
+    RSRESET
+TextBankCursorCell_cursorAddress RS.L 1
+TextBankCursorCell_SIZEOF EQU __RS
+
+; STRUCT TextPollingGlyphWord
+    RSRESET
+TextPollingGlyphWord_glyphAndNulWord RS.W 1
+TextPollingGlyphWord_SIZEOF EQU __RS
+
 ADKF_CLRALL	EQU	$7FFF
 INTF_CLRALL	EQU	$7FFF
 _ciaa	EQU	$BFE001
@@ -44607,6 +44617,7 @@ GalNetPollCommandKeys:
 	eori.b #63,d0
 	addi.b #32,d0
 	move.b d0,gEDIInputCursorGlyph.l
+    ; Save both cursor LONGs and packed XY around the polling glyph draw, then restore before scanning keys. Pixel writes and possible scrolling remain after the saved fields are restored.
 	move.l pTextBank0Cursor.l,-(a7)
 	move.l pTextBank1Cursor.l,-(a7)
 	move.l TextXCoord.l,-(a7)
@@ -48910,16 +48921,17 @@ DrawMarketAccountValueRecords:
 	bsr.w MoveCursor
 	move.w (a6)+,d0
 	cmp.w #$34,d0
-	beq.w abs_0_000347DC
+	beq.w DrawMarketLongAccountField
 	lea.l tradeAccountBase.l,a5
 	move.w $0(a5,d0.w),d2
 	bsr.w DrawSignedWordDecimal
-	bra.b abs_0_000347EA
-abs_0_000347DC:
+	bra.b ClearMarketAccountTrailingByteColumn
+DrawMarketLongAccountField:
 	lea.l tradeAccountBase.l,a5
 	move.l $0(a5,d0.w),d2
 	bsr.w DrawLongDecimalMagnitude
-abs_0_000347EA:
+    ; After numeric output, clear seven BYTEs per bank from cursor+2 at $A0 pitch. Stock/cargo/price field clears use $28 pitch. Keep the distinct footprints and saved cursor positions.
+ClearMarketAccountTrailingByteColumn:
 	movea.l pTextBank0Cursor.l,a4
 	addq.w #2,a4
 	clr.b (a4)
@@ -48997,10 +49009,11 @@ DrawSelectedMarketItem:
 	adda.w gMarketSelectionOffset(pc),a5
 	subq.w #4,a5
 	move.w (a5),d2
-	bpl.b abs_0_000348DA
+	bpl.b DrawNonnegativeMarketStockCount
 	clr.w d2
-abs_0_000348DA:
+DrawNonnegativeMarketStockCount:
 	bsr.w DrawSignedWordDecimal
+    ; Clear seven BYTEs at $28 pitch from the next text column in both banks. Space, minus and digit glyphs have a zero eighth row in this font. This is one byte column, not a whole-field erase.
 	movea.l pTextBank0Cursor.l,a4
 	addq.w #2,a4
 	clr.b (a4)
@@ -49027,9 +49040,9 @@ abs_0_000348DA:
 	bsr.w MoveCursor
 	clr.l d2
 	move.w (a5),d2
-	bpl.b abs_0_0003493E
+	bpl.b DrawNonnegativeMarketCargoCount
 	clr.w d2
-abs_0_0003493E:
+DrawNonnegativeMarketCargoCount:
 	bsr.w DrawSignedWordDecimal
 	movea.l pTextBank0Cursor.l,a4
 	addq.w #2,a4
@@ -50371,12 +50384,12 @@ TextXCoord:	; ARRAY PositionedTextCoordinates[1]
 	dc.b $00,$04
 TextYCoord:
 	dc.w $0024
-    ; High BYTE is the polling glyph; the original low zero supplies NUL for the live XY/glyph display prefix. Keep the inherited WORD packing.
+    ; Packed WORD: high BYTE polling glyph, low BYTE initially NUL for the adjacent XY/text prefix. Direct poll/editor stores touch the high BYTE; CLS homes XY/cursors without resetting this WORD.
 gEDIInputCursorGlyph:
-	dc.w $5F00
+	dc.w $5F00	; glyphAndNulWord
 abs_0_00035B4A:
 	dc.w $0000
-    ; Only incoming X>38 takes the wrap/Y-test path. For ordinary text coordinates, bank0=$70000+Y*40+X-2 and bank1=bank0+$8000; the glyph writer adds two.
+    ; Only signed X>38 wraps. Store XY; form $70000+unsignedY*40, then add X-2 to its low WORD. Bank1 is bank0+$8000. Keep finite-width arithmetic and the separate scroll gates.
 MoveCursor:
 	cmp.w #$26,d0
 	ble.b .store_position
@@ -50398,8 +50411,9 @@ MoveCursor:
 	addi.l #32768,d1
 	move.l d1,pTextBank1Cursor.l
 	rts
+    ; Runtime cursor LONG: MoveCursor sets it; glyph output reads cursor+2 and increments it. Poll helpers save/restore the slot. This runtime address role supplies no pointee or alias closure.
 pTextBank0Cursor:
-	dc.l $00000000
+	dc.l $00000000	; cursorAddress
     ; X coordinate
     ; Read X/Y WORDs before the nonempty byte text; stop at the next NUL. Lists point to the record prefix, not its character bytes. Keep the terminator separate from padding.
 DisplayText1:
@@ -50457,6 +50471,7 @@ DrawCharacter:
 	bsr.w ScrollTextRegionUnlessSuppressed
 	movem.l (a7)+,d7/a0-a2
 	move.w #$6D,TextYCoord.l
+    ; Wrap stores X=4 before MoveCursor rebuilds both pointers. The glyph loop then advances them once with X still4. Polling preserves XY and both cursor LONGs as separate phase state.
 .position_wrapped_line:
 	move.w TextXCoord(pc),d0
 	move.w TextYCoord(pc),d1
@@ -50746,15 +50761,16 @@ dataFontBytes:
 	dc.b $18,$18,$00,$00,$00,$00,$0F,$18,$D8,$70,$30,$00,$38,$6C,$6C,$6C
 	dc.b $6C,$00,$00,$00,$38,$6C,$18,$30,$7C,$00,$00,$00,$78,$0C,$38,$0C
 	dc.b $78,$00,$00,$00,$00,$FE,$00,$00,$00,$00,$00,$00
+    ; MoveCursor writes bank0+$8000 here. Glyph output and polling update/restore this separate LONG. The paired producer does not establish global lifetime or alias bounds.
 pTextBank1Cursor:
-	dc.l $00000000
+	dc.l $00000000	; cursorAddress
 	dc.w $0008
 	dc.w $001B
-    ; Clear both text regions with two selector toggles, restore the incoming selector and reset the cursor to (4,18). Ships restores its saved selector only after this call.
+    ; Fill V then V XOR $8000; restore V. Home (4,18) sets cursors $702D2/$782D2 independently of V. Ships restores its saved selector after this call. Preserve unknown bank/alias bounds.
 fClsCommand:
-	bsr.b .clear_buffer_region
+	bsr.b .fill_selected_text_background
 	eori.l #32768,gDrawBankByteOffset.l
-	bsr.b .clear_buffer_region
+	bsr.b .fill_selected_text_background
 	eori.l #32768,gDrawBankByteOffset.l
 	move.w #$4,TextXCoord.l
 	move.w #$12,TextYCoord.l
@@ -50763,7 +50779,7 @@ fClsCommand:
 	bsr.w MoveCursor
 	rts
     ; Per bank, rows 15..127 fill pixels 25..295 with bitplane pattern $A, preserving outside edge bits. This text-region fill differs from the view clear zero pattern.
-.clear_buffer_region:
+.fill_selected_text_background:
 	lea.l BasePlaneBuffer.l,a0
 	adda.l gDrawBankByteOffset.l,a0
 	lea.l $025A(a0),a0
