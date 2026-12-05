@@ -1690,6 +1690,28 @@ ScenerySourceKindParameters_heightMaskOrPattern RS.W 1
 ScenerySourceKindParameters_styleParameter RS.W 1
 ScenerySourceKindParameters_SIZEOF EQU __RS
 
+; STRUCT WordValueCell
+    RSRESET
+WordValueCell_value RS.W 1
+WordValueCell_SIZEOF EQU __RS
+
+; STRUCT SystemBodyOverviewRecord
+    RSRESET
+SystemBodyOverviewRecord_x RS.W 1
+SystemBodyOverviewRecord_y RS.W 1
+SystemBodyOverviewRecord_z RS.W 1
+    RS.B 6
+SystemBodyOverviewRecord_spanAPlane0 RS.W 1
+SystemBodyOverviewRecord_spanAPlane1 RS.W 1
+SystemBodyOverviewRecord_spanAPlane2 RS.W 1
+SystemBodyOverviewRecord_spanAPlane3 RS.W 1
+SystemBodyOverviewRecord_spanBPlane0 RS.W 1
+SystemBodyOverviewRecord_spanBPlane1 RS.W 1
+SystemBodyOverviewRecord_spanBPlane2 RS.W 1
+SystemBodyOverviewRecord_spanBPlane3 RS.W 1
+    RS.B 4
+SystemBodyOverviewRecord_SIZEOF EQU __RS
+
 ADKF_CLRALL	EQU	$7FFF
 INTF_CLRALL	EQU	$7FFF
 _ciaa	EQU	$BFE001
@@ -3328,7 +3350,7 @@ InitializeDestinationSystemState:
 	clr.l (a0)+
 	dbf.w d0,.clear_used_slots
 	moveq.l #1,d0
-	move.w d0,abs_0_0000F5B4.l
+	move.w d0,gSystemBodyReferenceRowCount.l
 	move.w d0,$0012(a6)
 	jsr NextProceduralValue.l
 	andi.w #15,d0
@@ -9254,7 +9276,8 @@ TransformSortAndDrawSystemBodies:
 	rts
 gCurrentSystemBodyCount:
 	dc.w $0002
-abs_0_0000F5B4:
+    ; InitializeDestinationSystemState writes one for the appended reference row. Overview adds this WORD to body count; later alias/IRQ preservation is a separate premise.
+gSystemBodyReferenceRowCount:
 	dc.w $0001
 gBodyViewOrigin0:
 	dc.w $0000
@@ -22741,12 +22764,13 @@ ShowCurrentSystemBodyOverview:
 	move.w viewOrientationWords_m22.l,galaxyMapTransformWords_m22.l
 	jsr BuildBodyViewSignedScaleTable.l
 	lea.l systemBodyPlacementStorage.l,a6
-	lea.l abs_0_0001F544.l,a5
+	lea.l systemBodyOverviewRows.l,a5
 	move.w gCurrentSystemBodyCount.l,d7
-	add.w abs_0_0000F5B4.l,d7
+	add.w gSystemBodyReferenceRowCount.l,d7
 	subq.w #1,d7
 	move.w d7,d6
-abs_0_0001F19C:
+    ; Copy XYZ and eight plane-mask WORDs, 22 bytes per 32-byte row; leave ten gap bytes alone. Fresh normal body count plus reference row is 2..16, not a global mutable bound.
+BodyOverviewCopyDefinedFields:
 	move.l (a6),(a5)
 	move.w $0004(a6),$0004(a5)
 	move.l $000C(a6),$000C(a5)
@@ -22755,65 +22779,68 @@ abs_0_0001F19C:
 	move.l $0018(a6),$0018(a5)
 	lea.l $0020(a6),a6
 	lea.l $0020(a5),a5
-	dbf.w d6,abs_0_0001F19C
-	lea.l abs_0_0001F544.l,a5
-abs_0_0001F1CE:
+	dbf.w d6,BodyOverviewCopyDefinedFields
+	lea.l systemBodyOverviewRows.l,a5
+    ; Overwrite XYZ using bits 1..7 of the absolute coordinate high byte. Each signed input consumes one 28-byte scale block; plane masks and row gaps stay untouched.
+BodyOverviewTransformNextRow:
 	lea.l bodyViewSignedScaleWords.l,a6
 	clr.w d2
 	clr.w d3
 	clr.w d4
 	moveq.l #2,d5
 	moveq.l #0,d6
-abs_0_0001F1DE:
+BodyOverviewAccumulateInputComponent:
 	move.w $0(a5,d6.w),d0
-	bpl.b abs_0_0001F1EA
+	bpl.b BodyOverviewScanMagnitudeBits
 	lea.l $000E(a6),a6
 	neg.w d0
-abs_0_0001F1EA:
+BodyOverviewScanMagnitudeBits:
 	lsr.w #8,d0
 	moveq.l #1,d1
-abs_0_0001F1EE:
+BodyOverviewAccumulateScaleBit:
 	btst d1,d0
-	beq.b abs_0_0001F1FC
+	beq.b BodyOverviewAdvanceScaleWeight
 	add.w (a6),d2
 	add.w $0054(a6),d3
 	add.w $00A8(a6),d4
-abs_0_0001F1FC:
+BodyOverviewAdvanceScaleWeight:
 	addq.w #2,a6
 	addq.w #1,d1
 	cmp.w #$8,d1
-	bne.b abs_0_0001F1EE
+	bne.b BodyOverviewAccumulateScaleBit
 	tst.w $0(a5,d6.w)
-	bmi.b abs_0_0001F210
+	bmi.b BodyOverviewAdvanceInputComponent
 	lea.l $000E(a6),a6
-abs_0_0001F210:
+BodyOverviewAdvanceInputComponent:
 	addq.w #2,d6
-	dbf.w d5,abs_0_0001F1DE
+	dbf.w d5,BodyOverviewAccumulateInputComponent
 	move.w d2,(a5)
 	move.w d3,$0002(a5)
 	addi.w #750,d4
 	move.w d4,$0004(a5)
 	lea.l $0020(a5),a5
-	dbf.w d7,abs_0_0001F1CE
-	lea.l abs_0_0001F544.l,a5
+	dbf.w d7,BodyOverviewTransformNextRow
+    ; With an intact freshly built scale table, each input contributes at most 128: XYZ sums fit +/-384 and adding 750 puts Z in 366..1134. Other projector callers retain their own depth contract.
+	lea.l systemBodyOverviewRows.l,a5
 	move.w gCurrentSystemBodyCount.l,d7
-	add.w abs_0_0000F5B4.l,d7
+	add.w gSystemBodyReferenceRowCount.l,d7
 	subq.w #1,d7
 	move.w d7,d6
 	asl.w #5,d6
-abs_0_0001F244:
+    ; Move the smallest signed Z to the remaining end slot, producing descending Z order. Swap XYZ and masks only; gap bytes do not follow the row. Fresh normal count is at least two.
+BodyOverviewSelectSmallestDepth:
 	move.w d6,d5
 	move.w d6,d4
 	subi.w #32,d5
 	move.w $4(a5,d4.w),d3
-abs_0_0001F250:
+BodyOverviewCompareEarlierDepth:
 	cmp.w $4(a5,d5.w),d3
-	ble.b abs_0_0001F25C
+	ble.b BodyOverviewContinueDepthSearch
 	move.w d5,d4
 	move.w $4(a5,d4.w),d3
-abs_0_0001F25C:
+BodyOverviewContinueDepthSearch:
 	subi.w #32,d5
-	bpl.b abs_0_0001F250
+	bpl.b BodyOverviewCompareEarlierDepth
 	move.l $0(a5,d4.w),d3
 	move.l $0(a5,d6.w),$0(a5,d4.w)
 	move.l d3,$0(a5,d6.w)
@@ -22833,14 +22860,16 @@ abs_0_0001F25C:
 	move.l $18(a5,d6.w),$18(a5,d4.w)
 	move.l d3,$18(a5,d6.w)
 	cmp.w d4,d2
-	bne.b abs_0_0001F2BC
+	bne.b BodyOverviewAdvanceSortDestination
 	move.w d6,d2
-abs_0_0001F2BC:
+    ; D2 enters the sort as the last transformed X. Preserve this index-shaped compare/update; a selected-body meaning is not established by this caller.
+BodyOverviewAdvanceSortDestination:
 	subi.w #32,d6
-	bne.b abs_0_0001F244
-	lea.l abs_0_0001F544.l,a5
+	bne.b BodyOverviewSelectSmallestDepth
+	lea.l systemBodyOverviewRows.l,a5
 	lea.l gProjectionInputX.l,a4
-abs_0_0001F2CE:
+    ; D0=0 projects one ten-byte ProjectedVertexRecord via shared input/output cells. The fresh-table local depth bound makes DIVS safe here; it does not bound other callers.
+BodyOverviewProjectAndDrawNextRow:
 	move.l (a5),(a4)	; operand 2: ProjectedVertexRecord_x at (a4)
 	move.w $0004(a5),ProjectedVertexRecord_z(a4)
 	movem.l d7/a3-a6,-(a7)
@@ -22851,50 +22880,52 @@ abs_0_0001F2CE:
 	move.w d0,gMaskedGlyphIndex_x.l
 	move.w d1,gMaskedGlyphIndex_y.l
 	cmp.w #$1A,d0
-	ble.w abs_0_0001F37C
+	ble.w BodyOverviewAdvanceDisplayRow
 	cmp.w #$122,d0
-	bge.w abs_0_0001F37C
+	bge.w BodyOverviewAdvanceDisplayRow
 	cmp.w #$A,d1
-	ble.w abs_0_0001F37C
+	ble.w BodyOverviewAdvanceDisplayRow
 	cmp.w #$6E,d1
-	bge.w abs_0_0001F37C
+	bge.w BodyOverviewAdvanceDisplayRow
 	clr.w d0
 	tst.w $000C(a5)
-	beq.b abs_0_0001F326
+	beq.b BodyOverviewTestSpanAPlane1
 	bset #0,d0
-abs_0_0001F326:
+BodyOverviewTestSpanAPlane1:
 	tst.w $000E(a5)
-	beq.b abs_0_0001F330
+	beq.b BodyOverviewTestSpanAPlane2
 	bset #1,d0
-abs_0_0001F330:
+BodyOverviewTestSpanAPlane2:
 	tst.w $0010(a5)
-	beq.b abs_0_0001F33A
+	beq.b BodyOverviewTestSpanAPlane3
 	bset #2,d0
-abs_0_0001F33A:
+BodyOverviewTestSpanAPlane3:
 	tst.w $0012(a5)
-	beq.b abs_0_0001F344
+	beq.b BodyOverviewChooseGlyphFromMask
 	bset #3,d0
-abs_0_0001F344:
+    ; Nonzero spanA plane WORDs form bits 0..3. Mask 15 uses the special branch; other masks shift right one into the first eight glyph WORDs, including numeric glyph zero.
+BodyOverviewChooseGlyphFromMask:
 	cmp.w #$F,d0
-	bne.b abs_0_0001F366
+	bne.b BodyOverviewLookupMaskedGlyph
 	move.w #$8F,gMaskedGlyphIndex.l
 	move.l $0014(a5),d1
 	cmp.w #$FFFF,d1
-	bne.b abs_0_0001F376
+	bne.b BodyOverviewDrawPreparedGlyph
 	move.w #$91,gMaskedGlyphIndex.l
-	bra.b abs_0_0001F376
-abs_0_0001F366:
+	bra.b BodyOverviewDrawPreparedGlyph
+BodyOverviewLookupMaskedGlyph:
 	lsr.w #1,d0
 	add.w d0,d0
-	lea.l abs_0_0001F4EC(pc),a0
+	lea.l bodyOverviewGlyphsByUpperPlaneMask(pc),a0
 	adda.w d0,a0
 	move.w (a0),gMaskedGlyphIndex.l
-abs_0_0001F376:
+    ; For mask 15, MOVE.L loads spanB planes 0/1 but CMP.W tests only plane 1: FFFF selects glyph 91, otherwise 8F. The all-FFFF reference row selects 91.
+BodyOverviewDrawPreparedGlyph:
 	jsr DrawMaskedGlyph16x16.l
-abs_0_0001F37C:
+BodyOverviewAdvanceDisplayRow:
 	movem.l (a7)+,d7/a3-a6
 	lea.l $0020(a5),a5
-	dbf.w d7,abs_0_0001F2CE
+	dbf.w d7,BodyOverviewProjectAndDrawNextRow
 	move.w gCurrentSystemIndex.l,d0
 	swap.w d0
 	move.w gCurrentSystemIndex.l,d0
@@ -22956,22 +22987,273 @@ abs_0_0001F37C:
 	move.w gViewObjectCount.l,d7
 	lea.l viewObjectRecords.l,a0
 	jsr UpdateViewStateAndDrawOverlays.l
-	move.w abs_0_0001F500.l,d0
+	move.w gBodyOverviewModulo512Counter.l,d0
 	addq.w #3,d0
 	andi.w #511,d0
-	move.w d0,abs_0_0001F500.l
+	move.w d0,gBodyOverviewModulo512Counter.l
 	lea.l bufferKeyboardState.l,a0
 	tst.w $0072(a0)
 	bne.w ShowCurrentSystemBodyOverview
 	clr.w gViewTurnInputSuppressed.l
 	bra.w abs_0_0001DA04
-abs_0_0001F4EC:
-	dc.b $00,$8B,$00,$8B,$00,$8D,$00,$8D,$00,$87,$00,$87,$00,$00,$00,$89
+    ; Only this eight-WORD glyph prefix is indexed here. The following two zero WORDs remain outside the declaration; numeric zero is not a pointer sentinel.
+bodyOverviewGlyphsByUpperPlaneMask:
+	dc.w $008B	; value
+	dc.w $008B	; value
+	dc.w $008D	; value
+	dc.w $008D	; value
+	dc.w $0087	; value
+	dc.w $0087	; value
+	dc.w $0000	; value
+	dc.w $0089	; value
 	dc.b $00,$00,$00,$00
-abs_0_0001F500:
-	dcb.b $44,$00
-abs_0_0001F544:
-	dcb.b $2C0,$00
+    ; Only proved direct use: add three and mask to 0..511 each overview iteration. Rotation instead uses pitch/roll five. Leave the following 66 bytes unassigned.
+gBodyOverviewModulo512Counter:
+	dc.w $0000	; value
+	dcb.b $42,$00
+    ; Sixteen 32-byte rows: XYZ plus eight plane-mask WORDs; ten uncopied gap bytes per row remain explicit. This prefix does not claim the following 192 bytes or allocation lifetime.
+systemBodyOverviewRows:
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.w $0000	; z
+systemBodyOverviewRows_gap_6_0:
+	dc.b $00,$00,$00,$00,$00,$00	; typed data block gap
+	dc.w $0000	; spanAPlane0
+	dc.w $0000	; spanAPlane1
+	dc.w $0000	; spanAPlane2
+	dc.w $0000	; spanAPlane3
+	dc.w $0000	; spanBPlane0
+	dc.w $0000	; spanBPlane1
+	dc.w $0000	; spanBPlane2
+	dc.w $0000	; spanBPlane3
+systemBodyOverviewRows_gap_1C_0:
+	dc.l $00000000	; typed data block gap
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.w $0000	; z
+systemBodyOverviewRows_gap_26_1:
+	dc.b $00,$00,$00,$00,$00,$00	; typed data block gap
+	dc.w $0000	; spanAPlane0
+	dc.w $0000	; spanAPlane1
+	dc.w $0000	; spanAPlane2
+	dc.w $0000	; spanAPlane3
+	dc.w $0000	; spanBPlane0
+	dc.w $0000	; spanBPlane1
+	dc.w $0000	; spanBPlane2
+	dc.w $0000	; spanBPlane3
+systemBodyOverviewRows_gap_3C_1:
+	dc.l $00000000	; typed data block gap
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.w $0000	; z
+systemBodyOverviewRows_gap_46_2:
+	dc.b $00,$00,$00,$00,$00,$00	; typed data block gap
+	dc.w $0000	; spanAPlane0
+	dc.w $0000	; spanAPlane1
+	dc.w $0000	; spanAPlane2
+	dc.w $0000	; spanAPlane3
+	dc.w $0000	; spanBPlane0
+	dc.w $0000	; spanBPlane1
+	dc.w $0000	; spanBPlane2
+	dc.w $0000	; spanBPlane3
+systemBodyOverviewRows_gap_5C_2:
+	dc.l $00000000	; typed data block gap
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.w $0000	; z
+systemBodyOverviewRows_gap_66_3:
+	dc.b $00,$00,$00,$00,$00,$00	; typed data block gap
+	dc.w $0000	; spanAPlane0
+	dc.w $0000	; spanAPlane1
+	dc.w $0000	; spanAPlane2
+	dc.w $0000	; spanAPlane3
+	dc.w $0000	; spanBPlane0
+	dc.w $0000	; spanBPlane1
+	dc.w $0000	; spanBPlane2
+	dc.w $0000	; spanBPlane3
+systemBodyOverviewRows_gap_7C_3:
+	dc.l $00000000	; typed data block gap
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.w $0000	; z
+systemBodyOverviewRows_gap_86_4:
+	dc.b $00,$00,$00,$00,$00,$00	; typed data block gap
+	dc.w $0000	; spanAPlane0
+	dc.w $0000	; spanAPlane1
+	dc.w $0000	; spanAPlane2
+	dc.w $0000	; spanAPlane3
+	dc.w $0000	; spanBPlane0
+	dc.w $0000	; spanBPlane1
+	dc.w $0000	; spanBPlane2
+	dc.w $0000	; spanBPlane3
+systemBodyOverviewRows_gap_9C_4:
+	dc.l $00000000	; typed data block gap
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.w $0000	; z
+systemBodyOverviewRows_gap_A6_5:
+	dc.b $00,$00,$00,$00,$00,$00	; typed data block gap
+	dc.w $0000	; spanAPlane0
+	dc.w $0000	; spanAPlane1
+	dc.w $0000	; spanAPlane2
+	dc.w $0000	; spanAPlane3
+	dc.w $0000	; spanBPlane0
+	dc.w $0000	; spanBPlane1
+	dc.w $0000	; spanBPlane2
+	dc.w $0000	; spanBPlane3
+systemBodyOverviewRows_gap_BC_5:
+	dc.l $00000000	; typed data block gap
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.w $0000	; z
+systemBodyOverviewRows_gap_C6_6:
+	dc.b $00,$00,$00,$00,$00,$00	; typed data block gap
+	dc.w $0000	; spanAPlane0
+	dc.w $0000	; spanAPlane1
+	dc.w $0000	; spanAPlane2
+	dc.w $0000	; spanAPlane3
+	dc.w $0000	; spanBPlane0
+	dc.w $0000	; spanBPlane1
+	dc.w $0000	; spanBPlane2
+	dc.w $0000	; spanBPlane3
+systemBodyOverviewRows_gap_DC_6:
+	dc.l $00000000	; typed data block gap
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.w $0000	; z
+systemBodyOverviewRows_gap_E6_7:
+	dc.b $00,$00,$00,$00,$00,$00	; typed data block gap
+	dc.w $0000	; spanAPlane0
+	dc.w $0000	; spanAPlane1
+	dc.w $0000	; spanAPlane2
+	dc.w $0000	; spanAPlane3
+	dc.w $0000	; spanBPlane0
+	dc.w $0000	; spanBPlane1
+	dc.w $0000	; spanBPlane2
+	dc.w $0000	; spanBPlane3
+systemBodyOverviewRows_gap_FC_7:
+	dc.l $00000000	; typed data block gap
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.w $0000	; z
+systemBodyOverviewRows_gap_106_8:
+	dc.b $00,$00,$00,$00,$00,$00	; typed data block gap
+	dc.w $0000	; spanAPlane0
+	dc.w $0000	; spanAPlane1
+	dc.w $0000	; spanAPlane2
+	dc.w $0000	; spanAPlane3
+	dc.w $0000	; spanBPlane0
+	dc.w $0000	; spanBPlane1
+	dc.w $0000	; spanBPlane2
+	dc.w $0000	; spanBPlane3
+systemBodyOverviewRows_gap_11C_8:
+	dc.l $00000000	; typed data block gap
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.w $0000	; z
+systemBodyOverviewRows_gap_126_9:
+	dc.b $00,$00,$00,$00,$00,$00	; typed data block gap
+	dc.w $0000	; spanAPlane0
+	dc.w $0000	; spanAPlane1
+	dc.w $0000	; spanAPlane2
+	dc.w $0000	; spanAPlane3
+	dc.w $0000	; spanBPlane0
+	dc.w $0000	; spanBPlane1
+	dc.w $0000	; spanBPlane2
+	dc.w $0000	; spanBPlane3
+systemBodyOverviewRows_gap_13C_9:
+	dc.l $00000000	; typed data block gap
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.w $0000	; z
+systemBodyOverviewRows_gap_146_10:
+	dc.b $00,$00,$00,$00,$00,$00	; typed data block gap
+	dc.w $0000	; spanAPlane0
+	dc.w $0000	; spanAPlane1
+	dc.w $0000	; spanAPlane2
+	dc.w $0000	; spanAPlane3
+	dc.w $0000	; spanBPlane0
+	dc.w $0000	; spanBPlane1
+	dc.w $0000	; spanBPlane2
+	dc.w $0000	; spanBPlane3
+systemBodyOverviewRows_gap_15C_10:
+	dc.l $00000000	; typed data block gap
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.w $0000	; z
+systemBodyOverviewRows_gap_166_11:
+	dc.b $00,$00,$00,$00,$00,$00	; typed data block gap
+	dc.w $0000	; spanAPlane0
+	dc.w $0000	; spanAPlane1
+	dc.w $0000	; spanAPlane2
+	dc.w $0000	; spanAPlane3
+	dc.w $0000	; spanBPlane0
+	dc.w $0000	; spanBPlane1
+	dc.w $0000	; spanBPlane2
+	dc.w $0000	; spanBPlane3
+systemBodyOverviewRows_gap_17C_11:
+	dc.l $00000000	; typed data block gap
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.w $0000	; z
+systemBodyOverviewRows_gap_186_12:
+	dc.b $00,$00,$00,$00,$00,$00	; typed data block gap
+	dc.w $0000	; spanAPlane0
+	dc.w $0000	; spanAPlane1
+	dc.w $0000	; spanAPlane2
+	dc.w $0000	; spanAPlane3
+	dc.w $0000	; spanBPlane0
+	dc.w $0000	; spanBPlane1
+	dc.w $0000	; spanBPlane2
+	dc.w $0000	; spanBPlane3
+systemBodyOverviewRows_gap_19C_12:
+	dc.l $00000000	; typed data block gap
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.w $0000	; z
+systemBodyOverviewRows_gap_1A6_13:
+	dc.b $00,$00,$00,$00,$00,$00	; typed data block gap
+	dc.w $0000	; spanAPlane0
+	dc.w $0000	; spanAPlane1
+	dc.w $0000	; spanAPlane2
+	dc.w $0000	; spanAPlane3
+	dc.w $0000	; spanBPlane0
+	dc.w $0000	; spanBPlane1
+	dc.w $0000	; spanBPlane2
+	dc.w $0000	; spanBPlane3
+systemBodyOverviewRows_gap_1BC_13:
+	dc.l $00000000	; typed data block gap
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.w $0000	; z
+systemBodyOverviewRows_gap_1C6_14:
+	dc.b $00,$00,$00,$00,$00,$00	; typed data block gap
+	dc.w $0000	; spanAPlane0
+	dc.w $0000	; spanAPlane1
+	dc.w $0000	; spanAPlane2
+	dc.w $0000	; spanAPlane3
+	dc.w $0000	; spanBPlane0
+	dc.w $0000	; spanBPlane1
+	dc.w $0000	; spanBPlane2
+	dc.w $0000	; spanBPlane3
+systemBodyOverviewRows_gap_1DC_14:
+	dc.l $00000000	; typed data block gap
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.w $0000	; z
+systemBodyOverviewRows_gap_1E6_15:
+	dc.b $00,$00,$00,$00,$00,$00	; typed data block gap
+	dc.w $0000	; spanAPlane0
+	dc.w $0000	; spanAPlane1
+	dc.w $0000	; spanAPlane2
+	dc.w $0000	; spanAPlane3
+	dc.w $0000	; spanBPlane0
+	dc.w $0000	; spanBPlane1
+	dc.w $0000	; spanBPlane2
+	dc.w $0000	; spanBPlane3
+systemBodyOverviewRows_gap_1FC_15:
+	dc.l $00000000	; typed data block gap
+	dcb.b $C0,$00
     ; Generate shared details from the supplied seed. Selection zero can retain diameter; some mask predicates read descriptor-pointer WORDs. Preserve these inputs and procedural call order.
 GenerateSystemDetailState:
 	movem.l d0-d7/a0-a6,-(a7)

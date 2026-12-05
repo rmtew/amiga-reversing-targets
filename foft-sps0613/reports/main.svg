@@ -460,9 +460,10 @@
 <rect x="585" y="111.15625" width="18" height="0.84375" fill="#14866f"/>
 <path d="M585,94h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
 <rect class="border" x="585" y="94" width="18" height="18" fill="none"/></g>
-<g><title>0001EC00..0001F000: unclassified=788, recognized=236, structure=0, assets=0</title>
-<rect x="605" y="94.00000" width="18" height="13.85156" fill="#969ca8"/>
-<rect x="605" y="107.85156" width="18" height="4.14844" fill="#547fbd"/>
+<g><title>0001EC00..0001F000: unclassified=258, recognized=236, structure=530, assets=0</title>
+<rect x="605" y="94.00000" width="18" height="4.53516" fill="#969ca8"/>
+<rect x="605" y="98.53516" width="18" height="4.14844" fill="#547fbd"/>
+<rect x="605" y="102.68359" width="18" height="9.31641" fill="#14866f"/>
 <path d="M605,94h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
 <rect class="border" x="605" y="94" width="18" height="18" fill="none"/></g>
 <g><title>0001F000..0001F400: unclassified=4, recognized=1020, structure=0, assets=0</title>

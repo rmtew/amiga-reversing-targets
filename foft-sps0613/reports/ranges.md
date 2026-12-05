@@ -4,7 +4,7 @@ Ranges are half-open decoded-member source offsets. Embedded views are not added
 
 ## boot
 
-Revision `0a1b62451025bdc2693b94362399e6816474c7cb69fe946d641a45fe00b5e905`; payload SHA-256 `b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1`.
+Revision `3ce3c2fb9a8c41ad31728814e3a820dec63f31671098b59146cb4dc598dbd0d1`; payload SHA-256 `b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1`.
 
 | Start | End | Bytes | Evidence |
 |---:|---:|---:|---|
@@ -25,7 +25,7 @@ No recorded synchronous inbound (not dead): .
 
 ## main
 
-Revision `0a1b62451025bdc2693b94362399e6816474c7cb69fe946d641a45fe00b5e905`; payload SHA-256 `85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b`.
+Revision `3ce3c2fb9a8c41ad31728814e3a820dec63f31671098b59146cb4dc598dbd0d1`; payload SHA-256 `85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b`.
 
 | Start | End | Bytes | Evidence |
 |---:|---:|---:|---|
@@ -240,7 +240,12 @@ Revision `0a1b62451025bdc2693b94362399e6816474c7cb69fe946d641a45fe00b5e905`; pay
 | `$1E86A` | `$1E89A` | 48 | Supported typed record layout |
 | `$1E89A` | `$1E8A2` | 8 | Unclassified by accepted ownership |
 | `$1E8A2` | `$1ECEC` | 1098 | Recognized; semantic completeness unmeasured |
-| `$1ECEC` | `$1F004` | 792 | Unclassified by accepted ownership |
+| `$1ECEC` | `$1ECFC` | 16 | Supported typed record layout |
+| `$1ECFC` | `$1ED00` | 4 | Unclassified by accepted ownership |
+| `$1ED00` | `$1ED02` | 2 | Supported typed record layout |
+| `$1ED02` | `$1ED44` | 66 | Unclassified by accepted ownership |
+| `$1ED44` | `$1EF44` | 512 | Supported typed record layout |
+| `$1EF44` | `$1F004` | 192 | Unclassified by accepted ownership |
 | `$1F004` | `$1F48C` | 1160 | Recognized; semantic completeness unmeasured |
 | `$1F48C` | `$1F54C` | 192 | Supported typed record layout |
 | `$1F54C` | `$1F550` | 4 | Unclassified by accepted ownership |
@@ -919,7 +924,7 @@ No recorded synchronous inbound (not dead): `$10080`, `$102E4`, `$18C18`, `$2657
 
 ## music-5
 
-Revision `0a1b62451025bdc2693b94362399e6816474c7cb69fe946d641a45fe00b5e905`; payload SHA-256 `3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190`.
+Revision `3ce3c2fb9a8c41ad31728814e3a820dec63f31671098b59146cb4dc598dbd0d1`; payload SHA-256 `3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190`.
 
 | Start | End | Bytes | Evidence |
 |---:|---:|---:|---|
@@ -1452,7 +1457,7 @@ Source `$1E800..$1EC00`: unclassified=8, recognized=968, structure=48, assets=0.
 
 ### main tile 0001EC00
 
-Source `$1EC00..$1F000`: unclassified=788, recognized=236, structure=0, assets=0.
+Source `$1EC00..$1F000`: unclassified=258, recognized=236, structure=530, assets=0.
 
 ### main tile 0001F000
 

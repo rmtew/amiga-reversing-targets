@@ -849,3 +849,44 @@ is published with this source pass.
 The normal export entry point `python build.py --target foft-main --vasm <vasm>`
 also produced 489,472 bytes matching the pinned original Main hash. File-identity
 verification covers the final public manifest separately from native/media proof.
+
+
+## FOFT current-system body overview rows and glyph presentation
+
+Canonical facts at [609a16ac87a175d826a35a353c7cba1e8e6c50b2](https://github.com/rmtew/amiga-reversing2/commit/609a16ac87a175d826a35a353c7cba1e8e6c50b2)
+join the already recognized 1,022-byte overview to its copy, signed scale transform,
+descending signed-depth sort, one-point projection, mask/glyph draw and map return.
+Three new bindings cover 530 storage bytes: sixteen partial 32-byte rows, eight
+numeric glyph WORDs and one modulo-512 counter. Two shared types expose 185 WORD
+fields (370 bytes); 160 row-gap bytes remain explicit and 262 trailing bytes stay
+unassigned. This is reconstruction of bounded views, not new allocation ownership.
+
+The [source contract](https://github.com/rmtew/amiga-reversing2/blob/609a16ac87a175d826a35a353c7cba1e8e6c50b2/docs/analysis/foft-body-overview-records.md)
+distinguishes the original placement, overview temporary and ten-byte projection
+formats. An intact fresh signed-scale table bounds this caller's biased Z to
+366..1134; it does not give the general projector a global depth guarantee.
+The glyph selector loads two plane WORDs as a LONG but CMP.W tests only the low
+plane: the all-FFFF reference row selects glyph $91, not $8F. No original instruction
+or branch was changed and no game run or visible-result claim accompanies this pass.
+
+Main unclassified bytes changed 12,914 to 12,384, ranges
+217 to 219, supported record-layout bytes
+45,190 to 45,720, generic labels 1,418 to 1,395,
+and no-recorded-inbound blocks 12 to 12.
+The retained reports preserve exact identities and earlier history breaks; record
+extent, classification, human understanding and runtime proof remain separate.
+The optional viewer/index and Pages branch remain historical snapshots.
+
+Final facts revision `3ce3c2fb9a8c41ad31728814e3a820dec63f31671098b59146cb4dc598dbd0d1` passed deterministic regeneration,
+independent native/vasm identity, all four direct and one embedded placements,
+independent re-decode and original-identical IPF reconstruction. All 37 INCBINs and
+all other member sources are unchanged. SDK include normalization is the only
+export transformation. Exact catalog/codec preflight, exhaustive numeric WORD
+controls and the full instruction-stream review passed. The two recorded unrelated
+baseline failures were not rerun; no new framework implementation was introduced.
+Private inputs, states and raw captures are not published.
+
+The declaration exposes 27 additional `indexed_dynamic` typed-reader obligations
+(212 to 239 unresolved); resolved operands stay 7,024. These are retained gaps,
+not newly resolved propagation. The normal export build entry point also passed:
+489,472 bytes, original Main SHA-256 `85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b`.
