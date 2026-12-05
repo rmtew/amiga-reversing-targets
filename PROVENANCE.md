@@ -890,3 +890,50 @@ The declaration exposes 27 additional `indexed_dynamic` typed-reader obligations
 (212 to 239 unresolved); resolved operands stay 7,024. These are retained gaps,
 not newly resolved propagation. The normal export build entry point also passed:
 489,472 bytes, original Main SHA-256 `85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b`.
+
+
+## FOFT missile, satellite and lost-ship renderer bodies
+
+Canonical facts at [2cd6032f6caad2945a70e2bf30a4453e38ac420f](https://github.com/rmtew/amiga-reversing2/commit/2cd6032f6caad2945a70e2bf30a4453e38ac420f)
+classify three existing intended model entries from recognized state producers.
+Native discovery makes 1,656 formerly raw bytes buildable as 426 instructions,
+joining shared orientation, coefficient and scale preparation to seven/sixteen
+projected missile/satellite vertices and the lost-ship face/point passes.
+No byte range, guest register value or writable callback set is forced.
+
+The [source contract](https://github.com/rmtew/amiga-reversing2/blob/2cd6032f6caad2945a70e2bf30a4453e38ac420f/docs/analysis/foft-special-model-renderers.md)
+preserves the lost-ship orientation copy before XOR 7, signed ordering of its
+face and 23-point passes, and the separate shared scratch rebuild in each pass.
+The first/high color BYTE write and existing clipping remain unchanged.
+Entry provenance is not a natural callback, global count or visible-pixel proof.
+
+Ten face-run bindings reuse existing triangle, quad and hexagon types for 52
+records/566 bytes; one separate WORD counter makes 568 record-layout bytes.
+The 21 already-audited meteorite faces are included without a repeated game run.
+Mixed lengths, six meteorite trailing bytes, all original types and the body
+overview's explicit gaps/unassigned tail are preserved. No new type or manual
+per-cell pointer reference was needed.
+
+Main unclassified bytes changed 12,384 to 10,504, ranges
+219 to 216, supported record-layout bytes
+45,720 to 46,288, generic labels 1,395 to 1,398,
+and no-recorded-inbound blocks 12 to 15.
+Exact retained preimage/final-gate reports supply the comparison; earlier
+history breaks stay visible. Classification, layout and runtime proof differ.
+The viewer/index and Pages branch remain unchanged historical snapshots.
+
+Final facts revision `c2f9079a6c304b08f561881ad6d5481f9484c881043ea59db2b2781153ed10ce` passed deterministic regeneration,
+independent native/vasm identity, all four direct and one embedded placements,
+independent re-decode and original-identical IPF reconstruction. All 37 INCBINs
+and other member sources are unchanged. SDK include normalization is the only
+export transformation. Thirty-six code-entry/face-audit tests, exact catalog and
+codec preflight, direct XYZ-store controls and the instruction-stream review
+passed. The two recorded unrelated baseline failures were not rerun. No emulator
+run, private media, raw trace, state, gameplay patch or viewer work is published.
+
+Native typing gains 257 resolved operands (7,024 to 7,281), with unresolved
+operands unchanged at 239. Generic labels and no-recorded-inbound blocks each
+rise by three as native branch labels and explicit callback roots enter the map;
+neither measure proves deadness or natural execution. The normal export build
+entry point passed with 489,472 bytes and the original Main SHA-256
+`85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b`.
