@@ -1,6 +1,6 @@
 {
-  "analysis_commit": "7ee5fd8fc10d95756a271d97aa98100db6f9739b",
-  "analysis_receipt_url": "https://github.com/rmtew/amiga-reversing2/blob/7ee5fd8fc10d95756a271d97aa98100db6f9739b/docs/validation/foft-navigation-detail-tables.json",
+  "analysis_commit": "584181d7a47b44ab0f7267a2e7b521e095efed55",
+  "analysis_receipt_url": "https://github.com/rmtew/amiga-reversing2/blob/584181d7a47b44ab0f7267a2e7b521e095efed55/docs/validation/foft-system-detail-panel.json",
   "assets": [
     {
       "classification": "opaque_data",
@@ -412,616 +412,409 @@
   ],
   "comparison": {
     "after": {
-      "boot": {
-        "assets.incbin_bytes": {
-          "denominator": 4000,
-          "domain": {
-            "section_index": 0,
-            "selection": "union of source-package asset ranges",
-            "source_end": 4000,
-            "source_start": 0
-          },
-          "evidence": "validated package metadata",
-          "evidence_level": "package_record",
-          "status": "measured",
-          "unavailable_reason": null,
-          "unit": "bytes",
-          "value": 0
+      "assets.incbin_bytes": {
+        "denominator": 489472,
+        "domain": {
+          "section_index": 0,
+          "selection": "union of source-package asset ranges",
+          "source_end": 489472,
+          "source_start": 0
         },
-        "control.accepted_cfg_blocks": {
-          "denominator": 133,
-          "domain": {
-            "section_index": 0,
-            "selection": {
-              "async_roots": "vector_store_control_target; excluded from ordinary reachability",
-              "conditional_roots": "admitted conditional_controls; excluded from ordinary reachability",
-              "id": "native-synchronous-cfg-and-canonical-scopes-v2",
-              "ordinary_roots": [
-                {
-                  "section_index": 0,
-                  "source_offset": 0
-                }
-              ],
-              "scoped_labels": "unique canonical native symbol-origin identity/address; missing origins are unknown",
-              "supplemental_synchronous_evidence": [
-                "direct_control_target",
-                "dispatch_table_control_target",
-                "initial_pointer_control_target",
-                "initial_record_control_target",
-                "runtime_control_target",
-                "staged_record_control_target"
-              ]
-            },
-            "source_end": 4000,
-            "source_start": 0
-          },
-          "evidence": "accepted CFG and explicit control evidence; installation is not execution",
-          "evidence_level": "native_fact",
-          "status": "measured",
-          "unavailable_reason": null,
-          "unit": "blocks",
-          "value": 133
-        },
-        "control.blocks_without_inbound": {
-          "denominator": 133,
-          "domain": {
-            "section_index": 0,
-            "selection": {
-              "async_roots": "vector_store_control_target; excluded from ordinary reachability",
-              "conditional_roots": "admitted conditional_controls; excluded from ordinary reachability",
-              "id": "native-synchronous-cfg-and-canonical-scopes-v2",
-              "ordinary_roots": [
-                {
-                  "section_index": 0,
-                  "source_offset": 0
-                }
-              ],
-              "scoped_labels": "unique canonical native symbol-origin identity/address; missing origins are unknown",
-              "supplemental_synchronous_evidence": [
-                "direct_control_target",
-                "dispatch_table_control_target",
-                "initial_pointer_control_target",
-                "initial_record_control_target",
-                "runtime_control_target",
-                "staged_record_control_target"
-              ]
-            },
-            "source_end": 4000,
-            "source_start": 0
-          },
-          "evidence": "accepted CFG and explicit control evidence; installation is not execution",
-          "evidence_level": "native_fact",
-          "status": "measured",
-          "unavailable_reason": null,
-          "unit": "blocks",
-          "value": 0
-        },
-        "control.disconnected_accepted_blocks": {
-          "denominator": 133,
-          "domain": {
-            "section_index": 0,
-            "selection": {
-              "async_roots": "vector_store_control_target; excluded from ordinary reachability",
-              "conditional_roots": "admitted conditional_controls; excluded from ordinary reachability",
-              "id": "native-synchronous-cfg-and-canonical-scopes-v2",
-              "ordinary_roots": [
-                {
-                  "section_index": 0,
-                  "source_offset": 0
-                }
-              ],
-              "scoped_labels": "unique canonical native symbol-origin identity/address; missing origins are unknown",
-              "supplemental_synchronous_evidence": [
-                "direct_control_target",
-                "dispatch_table_control_target",
-                "initial_pointer_control_target",
-                "initial_record_control_target",
-                "runtime_control_target",
-                "staged_record_control_target"
-              ]
-            },
-            "source_end": 4000,
-            "source_start": 0
-          },
-          "evidence": "accepted CFG and explicit control evidence; installation is not execution",
-          "evidence_level": "native_fact",
-          "status": "measured",
-          "unavailable_reason": null,
-          "unit": "blocks",
-          "value": 0
-        },
-        "labels.generic": {
-          "denominator": null,
-          "domain": {
-            "section_index": 0,
-            "selection": "native source label/address bindings",
-            "source_end": 4000,
-            "source_start": 0
-          },
-          "evidence": "native accepted facts",
-          "evidence_level": "native_fact",
-          "status": "measured",
-          "unavailable_reason": null,
-          "unit": "identities",
-          "value": 60
-        },
-        "payload.unclassified_bytes": {
-          "denominator": 4000,
-          "domain": {
-            "section_index": 0,
-            "selection": "complement of union of accepted ownership",
-            "source_end": 4000,
-            "source_start": 0
-          },
-          "evidence": "native accepted facts",
-          "evidence_level": "native_fact",
-          "status": "measured",
-          "unavailable_reason": null,
-          "unit": "bytes",
-          "value": 2472
-        },
-        "payload.unclassified_intervals": {
-          "denominator": null,
-          "domain": {
-            "section_index": 0,
-            "selection": "complement of union of accepted ownership",
-            "source_end": 4000,
-            "source_start": 0
-          },
-          "evidence": "native accepted facts",
-          "evidence_level": "native_fact",
-          "status": "measured",
-          "unavailable_reason": null,
-          "unit": "intervals",
-          "value": 6
-        },
-        "typed.resolved": {
-          "denominator": 11,
-          "domain": {
-            "section_index": 0,
-            "selection": "unique native source operand",
-            "source_end": 4000,
-            "source_start": 0
-          },
-          "evidence": "native accepted facts",
-          "evidence_level": "native_fact",
-          "status": "measured",
-          "unavailable_reason": null,
-          "unit": "operands",
-          "value": 10
-        },
-        "typed.unresolved": {
-          "denominator": 11,
-          "domain": {
-            "section_index": 0,
-            "selection": "unique native source operand",
-            "source_end": 4000,
-            "source_start": 0
-          },
-          "evidence": "native accepted facts",
-          "evidence_level": "native_fact",
-          "status": "measured",
-          "unavailable_reason": null,
-          "unit": "operands",
-          "value": 1
-        }
+        "evidence": "validated package metadata",
+        "evidence_level": "package_record",
+        "status": "measured",
+        "unavailable_reason": null,
+        "unit": "bytes",
+        "value": 155695
       },
-      "main": {
-        "assets.incbin_bytes": {
-          "denominator": 489472,
-          "domain": {
-            "section_index": 0,
-            "selection": "union of source-package asset ranges",
-            "source_end": 489472,
-            "source_start": 0
+      "control.accepted_cfg_blocks": {
+        "denominator": 7478,
+        "domain": {
+          "section_index": 0,
+          "selection": {
+            "async_roots": "vector_store_control_target; excluded from ordinary reachability",
+            "conditional_roots": "admitted conditional_controls; excluded from ordinary reachability",
+            "id": "native-synchronous-cfg-and-canonical-scopes-v2",
+            "ordinary_roots": [
+              {
+                "section_index": 0,
+                "source_offset": 0
+              }
+            ],
+            "scoped_labels": "unique canonical native symbol-origin identity/address; missing origins are unknown",
+            "supplemental_synchronous_evidence": [
+              "direct_control_target",
+              "dispatch_table_control_target",
+              "initial_pointer_control_target",
+              "initial_record_control_target",
+              "runtime_control_target",
+              "staged_record_control_target"
+            ]
           },
-          "evidence": "validated package metadata",
-          "evidence_level": "package_record",
-          "status": "measured",
-          "unavailable_reason": null,
-          "unit": "bytes",
-          "value": 155695
+          "source_end": 489472,
+          "source_start": 0
         },
-        "control.accepted_cfg_blocks": {
-          "denominator": 7478,
-          "domain": {
-            "section_index": 0,
-            "selection": {
-              "async_roots": "vector_store_control_target; excluded from ordinary reachability",
-              "conditional_roots": "admitted conditional_controls; excluded from ordinary reachability",
-              "id": "native-synchronous-cfg-and-canonical-scopes-v2",
-              "ordinary_roots": [
-                {
-                  "section_index": 0,
-                  "source_offset": 0
-                }
-              ],
-              "scoped_labels": "unique canonical native symbol-origin identity/address; missing origins are unknown",
-              "supplemental_synchronous_evidence": [
-                "direct_control_target",
-                "dispatch_table_control_target",
-                "initial_pointer_control_target",
-                "initial_record_control_target",
-                "runtime_control_target",
-                "staged_record_control_target"
-              ]
-            },
-            "source_end": 489472,
-            "source_start": 0
-          },
-          "evidence": "accepted CFG and explicit control evidence; installation is not execution",
-          "evidence_level": "native_fact",
-          "status": "measured",
-          "unavailable_reason": null,
-          "unit": "blocks",
-          "value": 7478
-        },
-        "control.blocks_without_inbound": {
-          "denominator": 7478,
-          "domain": {
-            "section_index": 0,
-            "selection": {
-              "async_roots": "vector_store_control_target; excluded from ordinary reachability",
-              "conditional_roots": "admitted conditional_controls; excluded from ordinary reachability",
-              "id": "native-synchronous-cfg-and-canonical-scopes-v2",
-              "ordinary_roots": [
-                {
-                  "section_index": 0,
-                  "source_offset": 0
-                }
-              ],
-              "scoped_labels": "unique canonical native symbol-origin identity/address; missing origins are unknown",
-              "supplemental_synchronous_evidence": [
-                "direct_control_target",
-                "dispatch_table_control_target",
-                "initial_pointer_control_target",
-                "initial_record_control_target",
-                "runtime_control_target",
-                "staged_record_control_target"
-              ]
-            },
-            "source_end": 489472,
-            "source_start": 0
-          },
-          "evidence": "accepted CFG and explicit control evidence; installation is not execution",
-          "evidence_level": "native_fact",
-          "status": "measured",
-          "unavailable_reason": null,
-          "unit": "blocks",
-          "value": 12
-        },
-        "control.disconnected_accepted_blocks": {
-          "denominator": 7478,
-          "domain": {
-            "section_index": 0,
-            "selection": {
-              "async_roots": "vector_store_control_target; excluded from ordinary reachability",
-              "conditional_roots": "admitted conditional_controls; excluded from ordinary reachability",
-              "id": "native-synchronous-cfg-and-canonical-scopes-v2",
-              "ordinary_roots": [
-                {
-                  "section_index": 0,
-                  "source_offset": 0
-                }
-              ],
-              "scoped_labels": "unique canonical native symbol-origin identity/address; missing origins are unknown",
-              "supplemental_synchronous_evidence": [
-                "direct_control_target",
-                "dispatch_table_control_target",
-                "initial_pointer_control_target",
-                "initial_record_control_target",
-                "runtime_control_target",
-                "staged_record_control_target"
-              ]
-            },
-            "source_end": 489472,
-            "source_start": 0
-          },
-          "evidence": "accepted CFG and explicit control evidence; installation is not execution",
-          "evidence_level": "native_fact",
-          "status": "measured",
-          "unavailable_reason": null,
-          "unit": "blocks",
-          "value": 306
-        },
-        "labels.generic": {
-          "denominator": null,
-          "domain": {
-            "section_index": 0,
-            "selection": "native source label/address bindings",
-            "source_end": 489472,
-            "source_start": 0
-          },
-          "evidence": "native accepted facts",
-          "evidence_level": "native_fact",
-          "status": "measured",
-          "unavailable_reason": null,
-          "unit": "identities",
-          "value": 1546
-        },
-        "payload.unclassified_bytes": {
-          "denominator": 489472,
-          "domain": {
-            "section_index": 0,
-            "selection": "complement of union of accepted ownership",
-            "source_end": 489472,
-            "source_start": 0
-          },
-          "evidence": "native accepted facts",
-          "evidence_level": "native_fact",
-          "status": "measured",
-          "unavailable_reason": null,
-          "unit": "bytes",
-          "value": 14074
-        },
-        "payload.unclassified_intervals": {
-          "denominator": null,
-          "domain": {
-            "section_index": 0,
-            "selection": "complement of union of accepted ownership",
-            "source_end": 489472,
-            "source_start": 0
-          },
-          "evidence": "native accepted facts",
-          "evidence_level": "native_fact",
-          "status": "measured",
-          "unavailable_reason": null,
-          "unit": "intervals",
-          "value": 219
-        },
-        "typed.resolved": {
-          "denominator": 7084,
-          "domain": {
-            "section_index": 0,
-            "selection": "unique native source operand",
-            "source_end": 489472,
-            "source_start": 0
-          },
-          "evidence": "native accepted facts",
-          "evidence_level": "native_fact",
-          "status": "measured",
-          "unavailable_reason": null,
-          "unit": "operands",
-          "value": 6872
-        },
-        "typed.unresolved": {
-          "denominator": 7084,
-          "domain": {
-            "section_index": 0,
-            "selection": "unique native source operand",
-            "source_end": 489472,
-            "source_start": 0
-          },
-          "evidence": "native accepted facts",
-          "evidence_level": "native_fact",
-          "status": "measured",
-          "unavailable_reason": null,
-          "unit": "operands",
-          "value": 212
-        }
+        "evidence": "accepted CFG and explicit control evidence; installation is not execution",
+        "evidence_level": "native_fact",
+        "status": "measured",
+        "unavailable_reason": null,
+        "unit": "blocks",
+        "value": 7478
       },
-      "music-5": {
-        "assets.incbin_bytes": {
-          "denominator": 29578,
-          "domain": {
-            "section_index": 0,
-            "selection": "union of source-package asset ranges",
-            "source_end": 29578,
-            "source_start": 0
+      "control.blocks_without_inbound": {
+        "denominator": 7478,
+        "domain": {
+          "section_index": 0,
+          "selection": {
+            "async_roots": "vector_store_control_target; excluded from ordinary reachability",
+            "conditional_roots": "admitted conditional_controls; excluded from ordinary reachability",
+            "id": "native-synchronous-cfg-and-canonical-scopes-v2",
+            "ordinary_roots": [
+              {
+                "section_index": 0,
+                "source_offset": 0
+              }
+            ],
+            "scoped_labels": "unique canonical native symbol-origin identity/address; missing origins are unknown",
+            "supplemental_synchronous_evidence": [
+              "direct_control_target",
+              "dispatch_table_control_target",
+              "initial_pointer_control_target",
+              "initial_record_control_target",
+              "runtime_control_target",
+              "staged_record_control_target"
+            ]
           },
-          "evidence": "validated package metadata",
-          "evidence_level": "package_record",
-          "status": "measured",
-          "unavailable_reason": null,
-          "unit": "bytes",
-          "value": 23366
+          "source_end": 489472,
+          "source_start": 0
         },
-        "control.accepted_cfg_blocks": {
-          "denominator": 148,
-          "domain": {
-            "section_index": 0,
-            "selection": {
-              "async_roots": "vector_store_control_target; excluded from ordinary reachability",
-              "conditional_roots": "admitted conditional_controls; excluded from ordinary reachability",
-              "id": "native-synchronous-cfg-and-canonical-scopes-v2",
-              "ordinary_roots": [
-                {
-                  "section_index": 0,
-                  "source_offset": 0
-                }
-              ],
-              "scoped_labels": "unique canonical native symbol-origin identity/address; missing origins are unknown",
-              "supplemental_synchronous_evidence": [
-                "direct_control_target",
-                "dispatch_table_control_target",
-                "initial_pointer_control_target",
-                "initial_record_control_target",
-                "runtime_control_target",
-                "staged_record_control_target"
-              ]
-            },
-            "source_end": 29578,
-            "source_start": 0
+        "evidence": "accepted CFG and explicit control evidence; installation is not execution",
+        "evidence_level": "native_fact",
+        "status": "measured",
+        "unavailable_reason": null,
+        "unit": "blocks",
+        "value": 12
+      },
+      "control.disconnected_accepted_blocks": {
+        "denominator": 7478,
+        "domain": {
+          "section_index": 0,
+          "selection": {
+            "async_roots": "vector_store_control_target; excluded from ordinary reachability",
+            "conditional_roots": "admitted conditional_controls; excluded from ordinary reachability",
+            "id": "native-synchronous-cfg-and-canonical-scopes-v2",
+            "ordinary_roots": [
+              {
+                "section_index": 0,
+                "source_offset": 0
+              }
+            ],
+            "scoped_labels": "unique canonical native symbol-origin identity/address; missing origins are unknown",
+            "supplemental_synchronous_evidence": [
+              "direct_control_target",
+              "dispatch_table_control_target",
+              "initial_pointer_control_target",
+              "initial_record_control_target",
+              "runtime_control_target",
+              "staged_record_control_target"
+            ]
           },
-          "evidence": "accepted CFG and explicit control evidence; installation is not execution",
-          "evidence_level": "native_fact",
-          "status": "measured",
-          "unavailable_reason": null,
-          "unit": "blocks",
-          "value": 148
+          "source_end": 489472,
+          "source_start": 0
         },
-        "control.blocks_without_inbound": {
-          "denominator": 148,
-          "domain": {
-            "section_index": 0,
-            "selection": {
-              "async_roots": "vector_store_control_target; excluded from ordinary reachability",
-              "conditional_roots": "admitted conditional_controls; excluded from ordinary reachability",
-              "id": "native-synchronous-cfg-and-canonical-scopes-v2",
-              "ordinary_roots": [
-                {
-                  "section_index": 0,
-                  "source_offset": 0
-                }
-              ],
-              "scoped_labels": "unique canonical native symbol-origin identity/address; missing origins are unknown",
-              "supplemental_synchronous_evidence": [
-                "direct_control_target",
-                "dispatch_table_control_target",
-                "initial_pointer_control_target",
-                "initial_record_control_target",
-                "runtime_control_target",
-                "staged_record_control_target"
-              ]
-            },
-            "source_end": 29578,
-            "source_start": 0
-          },
-          "evidence": "accepted CFG and explicit control evidence; installation is not execution",
-          "evidence_level": "native_fact",
-          "status": "measured",
-          "unavailable_reason": null,
-          "unit": "blocks",
-          "value": 4
+        "evidence": "accepted CFG and explicit control evidence; installation is not execution",
+        "evidence_level": "native_fact",
+        "status": "measured",
+        "unavailable_reason": null,
+        "unit": "blocks",
+        "value": 306
+      },
+      "labels.generic": {
+        "denominator": null,
+        "domain": {
+          "section_index": 0,
+          "selection": "native source label/address bindings",
+          "source_end": 489472,
+          "source_start": 0
         },
-        "control.disconnected_accepted_blocks": {
-          "denominator": 148,
-          "domain": {
-            "section_index": 0,
-            "selection": {
-              "async_roots": "vector_store_control_target; excluded from ordinary reachability",
-              "conditional_roots": "admitted conditional_controls; excluded from ordinary reachability",
-              "id": "native-synchronous-cfg-and-canonical-scopes-v2",
-              "ordinary_roots": [
-                {
-                  "section_index": 0,
-                  "source_offset": 0
-                }
-              ],
-              "scoped_labels": "unique canonical native symbol-origin identity/address; missing origins are unknown",
-              "supplemental_synchronous_evidence": [
-                "direct_control_target",
-                "dispatch_table_control_target",
-                "initial_pointer_control_target",
-                "initial_record_control_target",
-                "runtime_control_target",
-                "staged_record_control_target"
-              ]
-            },
-            "source_end": 29578,
-            "source_start": 0
-          },
-          "evidence": "accepted CFG and explicit control evidence; installation is not execution",
-          "evidence_level": "native_fact",
-          "status": "measured",
-          "unavailable_reason": null,
-          "unit": "blocks",
-          "value": 139
+        "evidence": "native accepted facts",
+        "evidence_level": "native_fact",
+        "status": "measured",
+        "unavailable_reason": null,
+        "unit": "identities",
+        "value": 1531
+      },
+      "payload.unclassified_bytes": {
+        "denominator": 489472,
+        "domain": {
+          "section_index": 0,
+          "selection": "complement of union of accepted ownership",
+          "source_end": 489472,
+          "source_start": 0
         },
-        "labels.generic": {
-          "denominator": null,
-          "domain": {
-            "section_index": 0,
-            "selection": "native source label/address bindings",
-            "source_end": 29578,
-            "source_start": 0
-          },
-          "evidence": "native accepted facts",
-          "evidence_level": "native_fact",
-          "status": "measured",
-          "unavailable_reason": null,
-          "unit": "identities",
-          "value": 56
+        "evidence": "native accepted facts",
+        "evidence_level": "native_fact",
+        "status": "measured",
+        "unavailable_reason": null,
+        "unit": "bytes",
+        "value": 13890
+      },
+      "payload.unclassified_intervals": {
+        "denominator": null,
+        "domain": {
+          "section_index": 0,
+          "selection": "complement of union of accepted ownership",
+          "source_end": 489472,
+          "source_start": 0
         },
-        "payload.unclassified_bytes": {
-          "denominator": 29578,
-          "domain": {
-            "section_index": 0,
-            "selection": "complement of union of accepted ownership",
-            "source_end": 29578,
-            "source_start": 0
-          },
-          "evidence": "native accepted facts",
-          "evidence_level": "native_fact",
-          "status": "measured",
-          "unavailable_reason": null,
-          "unit": "bytes",
-          "value": 623
+        "evidence": "native accepted facts",
+        "evidence_level": "native_fact",
+        "status": "measured",
+        "unavailable_reason": null,
+        "unit": "intervals",
+        "value": 218
+      },
+      "typed.resolved": {
+        "denominator": 7084,
+        "domain": {
+          "section_index": 0,
+          "selection": "unique native source operand",
+          "source_end": 489472,
+          "source_start": 0
         },
-        "payload.unclassified_intervals": {
-          "denominator": null,
-          "domain": {
-            "section_index": 0,
-            "selection": "complement of union of accepted ownership",
-            "source_end": 29578,
-            "source_start": 0
-          },
-          "evidence": "native accepted facts",
-          "evidence_level": "native_fact",
-          "status": "measured",
-          "unavailable_reason": null,
-          "unit": "intervals",
-          "value": 12
+        "evidence": "native accepted facts",
+        "evidence_level": "native_fact",
+        "status": "measured",
+        "unavailable_reason": null,
+        "unit": "operands",
+        "value": 6872
+      },
+      "typed.unresolved": {
+        "denominator": 7084,
+        "domain": {
+          "section_index": 0,
+          "selection": "unique native source operand",
+          "source_end": 489472,
+          "source_start": 0
         },
-        "typed.resolved": {
-          "denominator": 221,
-          "domain": {
-            "section_index": 0,
-            "selection": "unique native source operand",
-            "source_end": 29578,
-            "source_start": 0
-          },
-          "evidence": "native accepted facts",
-          "evidence_level": "native_fact",
-          "status": "measured",
-          "unavailable_reason": null,
-          "unit": "operands",
-          "value": 218
-        },
-        "typed.unresolved": {
-          "denominator": 221,
-          "domain": {
-            "section_index": 0,
-            "selection": "unique native source operand",
-            "source_end": 29578,
-            "source_start": 0
-          },
-          "evidence": "native accepted facts",
-          "evidence_level": "native_fact",
-          "status": "measured",
-          "unavailable_reason": null,
-          "unit": "operands",
-          "value": 3
-        }
+        "evidence": "native accepted facts",
+        "evidence_level": "native_fact",
+        "status": "measured",
+        "unavailable_reason": null,
+        "unit": "operands",
+        "value": 212
       }
     },
     "before": {
-      "accepted_instructions": 31584,
-      "identity": {
-        "backend_sha256": "c879906b99909ed83a398abcbb03867bd8348af18f8c4cdd8d05600ec86c10aa",
-        "metric_implementation_sha256": {
-          "progress_scorecard": "a25202d0dad42b313f905ed3aae5bc0a45c3526ad7cdec22c8df7449ef98d856",
-          "source_inventory": "00a2d1490b59c2d2cfe03747c11ee363f38fe1cab17d7479efc91a45c3a4d710"
+      "assets.incbin_bytes": {
+        "denominator": 489472,
+        "domain": {
+          "section_index": 0,
+          "selection": "union of source-package asset ranges",
+          "source_end": 489472,
+          "source_start": 0
         },
-        "missing_seam": "DiskSet.query builds a fresh artifact; cached member inspection has no analysis_payload export operation. Full-media verify persists receipts/binaries, not analysis JSON. No cold construction performed for reporting.",
-        "native_snapshot_available_through_current_member_http": false,
-        "payload_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
-        "revision": "a0f1a1170e7dac4bb776ef9cda8c7c5b84b819585714ba8ffadd87b98ee1cb0a",
-        "target": "amiga_raw_foft/main"
+        "evidence": "validated package metadata",
+        "evidence_level": "package_record",
+        "status": "measured",
+        "unavailable_reason": null,
+        "unit": "bytes",
+        "value": 155695
       },
-      "reason": "No full native snapshot retained at the immediately preceding publication; no analysis was rerun for reporting.",
-      "status": "unavailable"
+      "control.accepted_cfg_blocks": {
+        "denominator": 7478,
+        "domain": {
+          "section_index": 0,
+          "selection": {
+            "async_roots": "vector_store_control_target; excluded from ordinary reachability",
+            "conditional_roots": "admitted conditional_controls; excluded from ordinary reachability",
+            "id": "native-synchronous-cfg-and-canonical-scopes-v2",
+            "ordinary_roots": [
+              {
+                "section_index": 0,
+                "source_offset": 0
+              }
+            ],
+            "scoped_labels": "unique canonical native symbol-origin identity/address; missing origins are unknown",
+            "supplemental_synchronous_evidence": [
+              "direct_control_target",
+              "dispatch_table_control_target",
+              "initial_pointer_control_target",
+              "initial_record_control_target",
+              "runtime_control_target",
+              "staged_record_control_target"
+            ]
+          },
+          "source_end": 489472,
+          "source_start": 0
+        },
+        "evidence": "accepted CFG and explicit control evidence; installation is not execution",
+        "evidence_level": "native_fact",
+        "status": "measured",
+        "unavailable_reason": null,
+        "unit": "blocks",
+        "value": 7478
+      },
+      "control.blocks_without_inbound": {
+        "denominator": 7478,
+        "domain": {
+          "section_index": 0,
+          "selection": {
+            "async_roots": "vector_store_control_target; excluded from ordinary reachability",
+            "conditional_roots": "admitted conditional_controls; excluded from ordinary reachability",
+            "id": "native-synchronous-cfg-and-canonical-scopes-v2",
+            "ordinary_roots": [
+              {
+                "section_index": 0,
+                "source_offset": 0
+              }
+            ],
+            "scoped_labels": "unique canonical native symbol-origin identity/address; missing origins are unknown",
+            "supplemental_synchronous_evidence": [
+              "direct_control_target",
+              "dispatch_table_control_target",
+              "initial_pointer_control_target",
+              "initial_record_control_target",
+              "runtime_control_target",
+              "staged_record_control_target"
+            ]
+          },
+          "source_end": 489472,
+          "source_start": 0
+        },
+        "evidence": "accepted CFG and explicit control evidence; installation is not execution",
+        "evidence_level": "native_fact",
+        "status": "measured",
+        "unavailable_reason": null,
+        "unit": "blocks",
+        "value": 12
+      },
+      "control.disconnected_accepted_blocks": {
+        "denominator": 7478,
+        "domain": {
+          "section_index": 0,
+          "selection": {
+            "async_roots": "vector_store_control_target; excluded from ordinary reachability",
+            "conditional_roots": "admitted conditional_controls; excluded from ordinary reachability",
+            "id": "native-synchronous-cfg-and-canonical-scopes-v2",
+            "ordinary_roots": [
+              {
+                "section_index": 0,
+                "source_offset": 0
+              }
+            ],
+            "scoped_labels": "unique canonical native symbol-origin identity/address; missing origins are unknown",
+            "supplemental_synchronous_evidence": [
+              "direct_control_target",
+              "dispatch_table_control_target",
+              "initial_pointer_control_target",
+              "initial_record_control_target",
+              "runtime_control_target",
+              "staged_record_control_target"
+            ]
+          },
+          "source_end": 489472,
+          "source_start": 0
+        },
+        "evidence": "accepted CFG and explicit control evidence; installation is not execution",
+        "evidence_level": "native_fact",
+        "status": "measured",
+        "unavailable_reason": null,
+        "unit": "blocks",
+        "value": 306
+      },
+      "labels.generic": {
+        "denominator": null,
+        "domain": {
+          "section_index": 0,
+          "selection": "native source label/address bindings",
+          "source_end": 489472,
+          "source_start": 0
+        },
+        "evidence": "native accepted facts",
+        "evidence_level": "native_fact",
+        "status": "measured",
+        "unavailable_reason": null,
+        "unit": "identities",
+        "value": 1546
+      },
+      "payload.unclassified_bytes": {
+        "denominator": 489472,
+        "domain": {
+          "section_index": 0,
+          "selection": "complement of union of accepted ownership",
+          "source_end": 489472,
+          "source_start": 0
+        },
+        "evidence": "native accepted facts",
+        "evidence_level": "native_fact",
+        "status": "measured",
+        "unavailable_reason": null,
+        "unit": "bytes",
+        "value": 14074
+      },
+      "payload.unclassified_intervals": {
+        "denominator": null,
+        "domain": {
+          "section_index": 0,
+          "selection": "complement of union of accepted ownership",
+          "source_end": 489472,
+          "source_start": 0
+        },
+        "evidence": "native accepted facts",
+        "evidence_level": "native_fact",
+        "status": "measured",
+        "unavailable_reason": null,
+        "unit": "intervals",
+        "value": 219
+      },
+      "typed.resolved": {
+        "denominator": 7084,
+        "domain": {
+          "section_index": 0,
+          "selection": "unique native source operand",
+          "source_end": 489472,
+          "source_start": 0
+        },
+        "evidence": "native accepted facts",
+        "evidence_level": "native_fact",
+        "status": "measured",
+        "unavailable_reason": null,
+        "unit": "operands",
+        "value": 6872
+      },
+      "typed.unresolved": {
+        "denominator": 7084,
+        "domain": {
+          "section_index": 0,
+          "selection": "unique native source operand",
+          "source_end": 489472,
+          "source_start": 0
+        },
+        "evidence": "native accepted facts",
+        "evidence_level": "native_fact",
+        "status": "measured",
+        "unavailable_reason": null,
+        "unit": "operands",
+        "value": 212
+      }
+    },
+    "identity_check": {
+      "comparable": false,
+      "reasons": [
+        "changed identity: analysis_implementation_sha256"
+      ]
     },
     "paired_native_counts_available": false
   },
   "decoded": {
     "boot": {
       "identity": {
-        "analysis_implementation_sha256": "54a4528d00bac6c7e2f448ebefe1ce19829a0cda78cccddb59135b6a42b18571",
+        "analysis_implementation_sha256": "7fab6721e81d2cbb27f3b7c22b320fdc189024f2d785212c6c34b0e4f269ae99",
         "analysis_sha256": "8072800a3581a7621c931eb9f95473ae036b3ca11486bf80ef06e6ee8124a292",
         "analyzer": {
           "native_backend_sha256": "c879906b99909ed83a398abcbb03867bd8348af18f8c4cdd8d05600ec86c10aa",
-          "source_revision": "e8687aa989df5376399e9f5885f7de96b985af74"
+          "source_revision": "d625c08e6362ca810a1b6626dcf8c10446b76a77"
         },
         "backend_sha256": "c879906b99909ed83a398abcbb03867bd8348af18f8c4cdd8d05600ec86c10aa",
         "inventory_implementation_sha256": "00a2d1490b59c2d2cfe03747c11ee363f38fe1cab17d7479efc91a45c3a4d710",
@@ -1030,7 +823,7 @@
         "package_manifest_sha256": "5c72e48f5917f38a202d5c5402821d0d78d5b1b1d6dc047c97a44c1891959b97",
         "payload_sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
         "scorecard_implementation_sha256": "a25202d0dad42b313f905ed3aae5bc0a45c3526ad7cdec22c8df7449ef98d856",
-        "source_version": "26de176cabc0c1a215b17285e7c99d55c4b63b88367970e4641164a6b112e003",
+        "source_version": "0b36d2a1b1d8e7d955d88be1902c6b20b1cd4d1377fa77986491313f83978ae2",
         "target": "amiga_raw_foft/boot"
       },
       "map_policy": "native-record-layout-map-v1",
@@ -1351,20 +1144,20 @@
     },
     "main": {
       "identity": {
-        "analysis_implementation_sha256": "54a4528d00bac6c7e2f448ebefe1ce19829a0cda78cccddb59135b6a42b18571",
-        "analysis_sha256": "2a384f1e4f8f63a2516c7571098410b36b21b9d9e2943baae26ea7378ccb1b78",
+        "analysis_implementation_sha256": "7fab6721e81d2cbb27f3b7c22b320fdc189024f2d785212c6c34b0e4f269ae99",
+        "analysis_sha256": "aa7b6ffaa703b69ad21fd26c23909f388e40664c186119786f8c71cf169063c2",
         "analyzer": {
           "native_backend_sha256": "c879906b99909ed83a398abcbb03867bd8348af18f8c4cdd8d05600ec86c10aa",
-          "source_revision": "e8687aa989df5376399e9f5885f7de96b985af74"
+          "source_revision": "d625c08e6362ca810a1b6626dcf8c10446b76a77"
         },
         "backend_sha256": "c879906b99909ed83a398abcbb03867bd8348af18f8c4cdd8d05600ec86c10aa",
         "inventory_implementation_sha256": "00a2d1490b59c2d2cfe03747c11ee363f38fe1cab17d7479efc91a45c3a4d710",
         "map_policy": "native-record-layout-map-v1",
-        "metadata_sha256": "76d1bfc331c84c14e1ae2d678baa618039cdd138f4d643838de3013170aed03d",
-        "package_manifest_sha256": "4340353b0f50af5d52efbdeec98cac15a594ab82aa0edcb5090bdf4c6c569a08",
+        "metadata_sha256": "4427d483d4876fd11d0a1dc1b0e5a2d55de6b1e4462a57057e948920cf7670f2",
+        "package_manifest_sha256": "a667907cf33f69b484f21b7baf301fa6d54fe79ef3038ec626a01603e54c8b79",
         "payload_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
         "scorecard_implementation_sha256": "a25202d0dad42b313f905ed3aae5bc0a45c3526ad7cdec22c8df7449ef98d856",
-        "source_version": "26de176cabc0c1a215b17285e7c99d55c4b63b88367970e4641164a6b112e003",
+        "source_version": "0b36d2a1b1d8e7d955d88be1902c6b20b1cd4d1377fa77986491313f83978ae2",
         "target": "amiga_raw_foft/main"
       },
       "map_policy": "native-record-layout-map-v1",
@@ -1499,7 +1292,7 @@
           "status": "measured",
           "unavailable_reason": null,
           "unit": "identities",
-          "value": 1546
+          "value": 1531
         },
         "payload.unclassified_bytes": {
           "denominator": 489472,
@@ -1514,7 +1307,7 @@
           "status": "measured",
           "unavailable_reason": null,
           "unit": "bytes",
-          "value": 14074
+          "value": 13890
         },
         "payload.unclassified_intervals": {
           "denominator": null,
@@ -1529,7 +1322,7 @@
           "status": "measured",
           "unavailable_reason": null,
           "unit": "intervals",
-          "value": 219
+          "value": 218
         },
         "typed.resolved": {
           "denominator": 7084,
@@ -2809,23 +2602,18 @@
         },
         {
           "category": "recognized",
-          "end": 128144,
+          "end": 128140,
           "start": 126980
         },
         {
-          "category": "unclassified",
-          "end": 128174,
-          "start": 128144
-        },
-        {
-          "category": "recognized",
-          "end": 128178,
-          "start": 128174
+          "category": "structure",
+          "end": 128332,
+          "start": 128140
         },
         {
           "category": "unclassified",
           "end": 128336,
-          "start": 128178
+          "start": 128332
         },
         {
           "category": "recognized",
@@ -7375,9 +7163,9 @@
         {
           "bytes": {
             "assets": 0,
-            "recognized": 596,
-            "structure": 132,
-            "unclassified": 296
+            "recognized": 588,
+            "structure": 324,
+            "unclassified": 112
           },
           "end": 129024,
           "start": 128000
@@ -10905,18 +10693,18 @@
       ],
       "totals": {
         "assets": 155695,
-        "recognized": 275841,
-        "structure": 43862,
-        "unclassified": 14074
+        "recognized": 275833,
+        "structure": 44054,
+        "unclassified": 13890
       }
     },
     "music-5": {
       "identity": {
-        "analysis_implementation_sha256": "54a4528d00bac6c7e2f448ebefe1ce19829a0cda78cccddb59135b6a42b18571",
+        "analysis_implementation_sha256": "7fab6721e81d2cbb27f3b7c22b320fdc189024f2d785212c6c34b0e4f269ae99",
         "analysis_sha256": "776cd7421e1b1b7ffb23ead502bd42c906b8d9c5d950b351c2f89b1fee2f8b5b",
         "analyzer": {
           "native_backend_sha256": "c879906b99909ed83a398abcbb03867bd8348af18f8c4cdd8d05600ec86c10aa",
-          "source_revision": "e8687aa989df5376399e9f5885f7de96b985af74"
+          "source_revision": "d625c08e6362ca810a1b6626dcf8c10446b76a77"
         },
         "backend_sha256": "c879906b99909ed83a398abcbb03867bd8348af18f8c4cdd8d05600ec86c10aa",
         "inventory_implementation_sha256": "00a2d1490b59c2d2cfe03747c11ee363f38fe1cab17d7479efc91a45c3a4d710",
@@ -10925,7 +10713,7 @@
         "package_manifest_sha256": "f651c91801ab50beb1aa5b5f7bbe7d20afbbca2fec27f9bc0f112bcffe757756",
         "payload_sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
         "scorecard_implementation_sha256": "a25202d0dad42b313f905ed3aae5bc0a45c3526ad7cdec22c8df7449ef98d856",
-        "source_version": "26de176cabc0c1a215b17285e7c99d55c4b63b88367970e4641164a6b112e003",
+        "source_version": "0b36d2a1b1d8e7d955d88be1902c6b20b1cd4d1377fa77986491313f83978ae2",
         "target": "amiga_raw_foft/music-5"
       },
       "map_policy": "native-record-layout-map-v1",
@@ -13683,6 +13471,14 @@
   "history": [
     {
       "analysis_commit": "7ee5fd8fc10d95756a271d97aa98100db6f9739b",
+      "evidence": {
+        "classified_bytes": 475398,
+        "explicitly_reviewed_source_bytes": null,
+        "intentional_asset_bytes": 155695,
+        "owner_bytes": 489472,
+        "supported_record_layout_bytes": 43862,
+        "unclassified_bytes": 14074
+      },
       "identity": {
         "analysis_implementation_sha256": "54a4528d00bac6c7e2f448ebefe1ce19829a0cda78cccddb59135b6a42b18571",
         "analysis_sha256": "2a384f1e4f8f63a2516c7571098410b36b21b9d9e2943baae26ea7378ccb1b78",
@@ -13712,9 +13508,56 @@
         "typed.unresolved": 212
       },
       "revision": "26de176cabc0c1a215b17285e7c99d55c4b63b88367970e4641164a6b112e003"
+    },
+    {
+      "analysis_commit": "584181d7a47b44ab0f7267a2e7b521e095efed55",
+      "comparison": {
+        "comparable": false,
+        "reasons": [
+          "changed identity: analysis_implementation_sha256"
+        ]
+      },
+      "evidence": {
+        "classified_bytes": 475582,
+        "explicitly_reviewed_source_bytes": null,
+        "intentional_asset_bytes": 155695,
+        "owner_bytes": 489472,
+        "supported_record_layout_bytes": 44054,
+        "unclassified_bytes": 13890
+      },
+      "identity": {
+        "analysis_implementation_sha256": "7fab6721e81d2cbb27f3b7c22b320fdc189024f2d785212c6c34b0e4f269ae99",
+        "analysis_sha256": "aa7b6ffaa703b69ad21fd26c23909f388e40664c186119786f8c71cf169063c2",
+        "analyzer": {
+          "native_backend_sha256": "c879906b99909ed83a398abcbb03867bd8348af18f8c4cdd8d05600ec86c10aa",
+          "source_revision": "d625c08e6362ca810a1b6626dcf8c10446b76a77"
+        },
+        "backend_sha256": "c879906b99909ed83a398abcbb03867bd8348af18f8c4cdd8d05600ec86c10aa",
+        "inventory_implementation_sha256": "00a2d1490b59c2d2cfe03747c11ee363f38fe1cab17d7479efc91a45c3a4d710",
+        "map_policy": "native-record-layout-map-v1",
+        "metadata_sha256": "4427d483d4876fd11d0a1dc1b0e5a2d55de6b1e4462a57057e948920cf7670f2",
+        "package_manifest_sha256": "a667907cf33f69b484f21b7baf301fa6d54fe79ef3038ec626a01603e54c8b79",
+        "payload_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+        "scorecard_implementation_sha256": "a25202d0dad42b313f905ed3aae5bc0a45c3526ad7cdec22c8df7449ef98d856",
+        "source_version": "0b36d2a1b1d8e7d955d88be1902c6b20b1cd4d1377fa77986491313f83978ae2",
+        "target": "amiga_raw_foft/main"
+      },
+      "metrics": {
+        "assets.incbin_bytes": 155695,
+        "control.accepted_cfg_blocks": 7478,
+        "control.blocks_without_inbound": 12,
+        "control.disconnected_accepted_blocks": 306,
+        "labels.generic": 1531,
+        "payload.unclassified_bytes": 13890,
+        "payload.unclassified_intervals": 218,
+        "typed.resolved": 6872,
+        "typed.unresolved": 212
+      },
+      "publication_date": "2026-12-05",
+      "revision": "0b36d2a1b1d8e7d955d88be1902c6b20b1cd4d1377fa77986491313f83978ae2"
     }
   ],
-  "history_note": "First exact native map point retained by this export workflow. The earlier project tally is historical; an immediately preceding native preimage is unavailable, so there is no fabricated trend. Future comparisons require equal payload, analyzer, metric and map-policy identities.",
+  "history_note": "History links only comparable payload/analyzer/metric identities; breaks are retained explicitly.",
   "media": [
     {
       "id": "game-disc",
@@ -13790,9 +13633,10 @@
       "source_offset_bias": 0
     }
   ],
-  "revision": "26de176cabc0c1a215b17285e7c99d55c4b63b88367970e4641164a6b112e003",
+  "publication_date": "2026-12-05",
+  "revision": "0b36d2a1b1d8e7d955d88be1902c6b20b1cd4d1377fa77986491313f83978ae2",
   "schema": "reconstruction-publication-map/v1",
-  "source_package_sha256": "7d9a15849c6a76ed0aa806321832a07ebb305f2c96b3cd26be263b65cb3674c3",
+  "source_package_sha256": "f58ea941898b9fe324d083a8fa0d14325145f8f9f4b5877549cb982eb923c46c",
   "unique_owner_bytes": 523050,
-  "verification_receipt": "4b435e9a23a55cc6d0bcc090502c4c61b122d598afd6683042ebeed567d57aa0"
+  "verification_receipt": "fa969c0a3cbe43182454180ff6c301796fab57d515658ac8c07a87336fad644c"
 }

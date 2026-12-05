@@ -655,3 +655,39 @@ original-identical IPF reconstruction pass. All 37 required FoFT INCBIN assets
 and other member source files are unchanged. The existing SDK-include
 normalization is the only source export transformation. No emulator run,
 gameplay change or patch is claimed by this checkpoint.
+
+
+## FOFT system-detail generation and panel presentation
+
+Canonical source at [584181d7a47b44ab0f7267a2e7b521e095efed55](https://github.com/rmtew/amiga-reversing2/commit/584181d7a47b44ab0f7267a2e7b521e095efed55)
+connects six technology-adjustment rows to the generated attributes and panel
+selectors. One 192-byte owner now renders as six SystemTechAdjustmentRow records
+with 96 WORD fields. Thirty-four source/owner names join the generator's internal
+mask continuations to their exact counted text targets. The 36 pointer/count
+records were already typed; this publication does not claim them as new data.
+
+The checked source distinguishes stored attributes from descriptor-pointer WORD
+predicates, preserves the out-of-view seventh starport-shaped record, and records
+the final bit 13 set/clear mask as local source algebra, not a played defect.
+All 31,584 instruction operands are unchanged after symbolic renaming. The original
+SERRAFORMATION glyph spelling, imported baseline and append-only journals remain.
+
+The [F.O.F.T. map](foft-sps0613/README.md) adds visible SVG keys, tiny-gap markers
+and separate static evidence series. Exact retained native counts show Main
+unclassified bytes 14074→13890,
+no-recorded-inbound blocks 12→12,
+and generic labels 1546→1531. Generic labels include ordinary
+generated branch/fallthrough labels, not the old filtered candidate population.
+Supported record-layout bytes are 43862→44054.
+Reviewed-source bytes remain unavailable; names do not create that measure.
+Native/metric source dependencies are unchanged; only report code/tests changed
+between the retained implementation manifests. The stricter whole-report history
+still shows that implementation-identity break instead of connecting it silently.
+Only the new publication has a recorded date; the earlier date stays unavailable.
+
+Independent final revision `0b36d2a1b1d8e7d955d88be1902c6b20b1cd4d1377fa77986491313f83978ae2` reproduces native and vasm bytes,
+deterministic source, four direct plus one embedded disk placements, independent
+287-sector re-decode and the original-identical IPF. All 37 original INCBIN assets,
+Boot and Music5 source are unchanged. The normal SDK include normalization is the
+only export transformation. No new game run or gameplay patch is claimed; no
+media, raw state, captures or native snapshot JSON are published.

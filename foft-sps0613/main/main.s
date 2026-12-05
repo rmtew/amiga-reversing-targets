@@ -1623,6 +1623,26 @@ TitleStageControlWords_captureBackgroundGate RS.W 1
 TitleStageControlWords_restoreBackgroundGate RS.W 1
 TitleStageControlWords_SIZEOF EQU __RS
 
+; STRUCT SystemTechAdjustmentRow
+    RSRESET
+SystemTechAdjustmentRow_adjustmentForIndex0 RS.W 1
+SystemTechAdjustmentRow_adjustmentForIndex1 RS.W 1
+SystemTechAdjustmentRow_adjustmentForIndex2 RS.W 1
+SystemTechAdjustmentRow_adjustmentForIndex3 RS.W 1
+SystemTechAdjustmentRow_adjustmentForIndex4 RS.W 1
+SystemTechAdjustmentRow_adjustmentForIndex5 RS.W 1
+SystemTechAdjustmentRow_adjustmentForIndex6 RS.W 1
+SystemTechAdjustmentRow_adjustmentForIndex7 RS.W 1
+SystemTechAdjustmentRow_adjustmentForIndex8 RS.W 1
+SystemTechAdjustmentRow_adjustmentForIndex9 RS.W 1
+SystemTechAdjustmentRow_adjustmentForIndex10 RS.W 1
+SystemTechAdjustmentRow_adjustmentForIndex11 RS.W 1
+SystemTechAdjustmentRow_adjustmentForIndex12 RS.W 1
+SystemTechAdjustmentRow_adjustmentForIndex13 RS.W 1
+SystemTechAdjustmentRow_adjustmentForIndex14 RS.W 1
+SystemTechAdjustmentRow_adjustmentForIndex15 RS.W 1
+SystemTechAdjustmentRow_SIZEOF EQU __RS
+
 ADKF_CLRALL	EQU	$7FFF
 INTF_CLRALL	EQU	$7FFF
 _ciaa	EQU	$BFE001
@@ -22232,7 +22252,7 @@ DrawSystemDetailLabelRecords:
 	add.w d0,d0
 	add.w d0,d0
 	add.w d0,d0
-	lea.l panelIndexedGlyphDescriptorsA(pc),a5
+	lea.l systemStarportTextDescriptors(pc),a5
 	adda.w d0,a5
 	move.l $0004(a5),d6
 	movea.l (a5),a5
@@ -22258,7 +22278,7 @@ DrawSystemDetailLabelRecords:
 	add.w d0,d0
 	add.w d0,d0
 	add.w d0,d0
-	lea.l panelIndexedGlyphDescriptorsB(pc),a5
+	lea.l systemAtmosphereTextDescriptors(pc),a5
 	adda.w d0,a5
 	move.l $0004(a5),d6
 	movea.l (a5),a5
@@ -22342,7 +22362,7 @@ DrawSystemDetailAuxLabelRecords:
 	bne.b DrawSystemDetailAuxLabelRecords
 	move.w #$63,gPanelFlagGlyphRow.l
 	move.w #$A,gPanelFlagGlyphPhasePosition.l
-	lea.l panelFlagGlyphDescriptors(pc),a4
+	lea.l systemPanelFlagTextDescriptors(pc),a4
 	clr.w d7
 abs_0_0001EAD4:
 	move.w gSystemPanelFlagMask(pc),d0
@@ -22386,88 +22406,88 @@ gPanelFlagGlyphRow:
 	dc.w $0000
 gPanelFlagGlyphPhasePosition:
 	dc.w $0000
-panelFlagGlyphDescriptors:
-	dc.l panelFlag0GlyphOffsets	; glyphOffsets
+systemPanelFlagTextDescriptors:
+	dc.l systemFlagCivilWarGlyphOffsets	; glyphOffsets
 	dc.l $00000009	; glyphCountLong
-	dc.l panelFlag1GlyphOffsets	; glyphOffsets
+	dc.l systemFlagInterstellarWarGlyphOffsets	; glyphOffsets
 	dc.l $00000010	; glyphCountLong
-	dc.l panelFlag2GlyphOffsets	; glyphOffsets
+	dc.l systemFlagEconomicCrisisGlyphOffsets	; glyphOffsets
 	dc.l $0000000F	; glyphCountLong
-	dc.l panelFlag3GlyphOffsets	; glyphOffsets
+	dc.l systemFlagMilitaryBaseGlyphOffsets	; glyphOffsets
 	dc.l $0000000D	; glyphCountLong
-	dc.l panelFlag4GlyphOffsets	; glyphOffsets
+	dc.l systemFlagPirateStrongholdGlyphOffsets	; glyphOffsets
 	dc.l $00000011	; glyphCountLong
-	dc.l panelFlag5GlyphOffsets	; glyphOffsets
+	dc.l systemFlagMiningBaseGlyphOffsets	; glyphOffsets
 	dc.l $0000000B	; glyphCountLong
-	dc.l panelFlag6GlyphOffsets	; glyphOffsets
+	dc.l systemFlagRestrictedAccessGlyphOffsets	; glyphOffsets
 	dc.l $00000011	; glyphCountLong
-	dc.l panelFlag7GlyphOffsets	; glyphOffsets
+	dc.l systemFlagWaterWorldGlyphOffsets	; glyphOffsets
 	dc.l $0000000B	; glyphCountLong
-	dc.l panelFlag8GlyphOffsets	; glyphOffsets
+	dc.l systemFlagRobotWorldGlyphOffsets	; glyphOffsets
 	dc.l $0000000B	; glyphCountLong
-	dc.l panelFlag9GlyphOffsets	; glyphOffsets
+	dc.l systemFlagPlaguedGlyphOffsets	; glyphOffsets
 	dc.l $00000007	; glyphCountLong
-	dc.l panelFlag10GlyphOffsets	; glyphOffsets
+	dc.l systemFlagRadioactiveGlyphOffsets	; glyphOffsets
 	dc.l $0000000B	; glyphCountLong
-	dc.l panelFlag11GlyphOffsets	; glyphOffsets
+	dc.l systemFlagHiveCommunityGlyphOffsets	; glyphOffsets
 	dc.l $0000000E	; glyphCountLong
-	dc.l panelFlag12GlyphOffsets	; glyphOffsets
+	dc.l systemFlagDesertWorldGlyphOffsets	; glyphOffsets
 	dc.l $0000000C	; glyphCountLong
-	dc.l panelFlag13GlyphOffsets	; glyphOffsets
+	dc.l systemFlagSerraformationGlyphOffsets	; glyphOffsets
 	dc.l $00000019	; glyphCountLong
-	dc.l panelFlag14GlyphOffsets	; glyphOffsets
+	dc.l systemFlagGalNetRepeaterGlyphOffsets	; glyphOffsets
 	dc.l $0000000F	; glyphCountLong
-	dc.l panelFlag15GlyphOffsets	; glyphOffsets
+	dc.l systemFlagPrisonPlanetGlyphOffsets	; glyphOffsets
 	dc.l $0000000D	; glyphCountLong
-panelFlag0GlyphOffsets:
+systemFlagCivilWarGlyphOffsets:
 	dc.w $003C,$005A,$009B,$005A,$0069,$00B4,$00A0,$0032
 	dc.w $0087
-panelFlag1GlyphOffsets:
+systemFlagInterstellarWarGlyphOffsets:
 	dc.w $005A,$0073,$0091,$0046,$0087,$008C,$0091,$0046
 	dc.w $0069,$0069,$0032,$0087,$00B4,$00A0,$0032,$0087
-panelFlag2GlyphOffsets:
+systemFlagEconomicCrisisGlyphOffsets:
 	dc.w $0046,$003C,$0078,$0073,$0078,$006E,$005A,$003C
 	dc.w $00B4,$003C,$0087,$005A,$008C,$005A,$008C
-panelFlag3GlyphOffsets:
+systemFlagMilitaryBaseGlyphOffsets:
 	dc.w $006E,$005A,$0069,$005A,$0091,$0032,$0087,$00AA
 	dc.w $00B4,$0037,$0032,$008C,$0046
-panelFlag4GlyphOffsets:
+systemFlagPirateStrongholdGlyphOffsets:
 	dc.w $007D,$005A,$0087,$0032,$0091,$0046,$00B4,$008C
 	dc.w $0091,$0087,$0078,$0073,$0050,$0055,$0078,$0069
 	dc.w $0041
-panelFlag5GlyphOffsets:
+systemFlagMiningBaseGlyphOffsets:
 	dc.w $006E,$005A,$0073,$005A,$0073,$0050,$00B4,$0037
 	dc.w $0032,$008C,$0046
-panelFlag6GlyphOffsets:
+systemFlagRestrictedAccessGlyphOffsets:
 	dc.w $0087,$0046,$008C,$0091,$0087,$005A,$003C,$0091
 	dc.w $0046,$0041,$00B4,$0032,$003C,$003C,$0046,$008C
 	dc.w $008C
-panelFlag7GlyphOffsets:
+systemFlagWaterWorldGlyphOffsets:
 	dc.w $00A0,$0032,$0091,$0046,$0087,$00B4,$00A0,$0078
 	dc.w $0087,$0069,$0041
-panelFlag8GlyphOffsets:
+systemFlagRobotWorldGlyphOffsets:
 	dc.w $0087,$0078,$0037,$0078,$0091,$00B4,$00A0,$0078
 	dc.w $0087,$0069,$0041
-panelFlag9GlyphOffsets:
+systemFlagPlaguedGlyphOffsets:
 	dc.w $007D,$0069,$0032,$0050,$0096,$0046,$0041
-panelFlag10GlyphOffsets:
+systemFlagRadioactiveGlyphOffsets:
 	dc.w $0087,$0032,$0041,$005A,$0078,$0032,$003C,$0091
 	dc.w $005A,$009B,$0046
-panelFlag11GlyphOffsets:
+systemFlagHiveCommunityGlyphOffsets:
 	dc.w $0055,$005A,$009B,$0046,$00B4,$003C,$0078,$006E
 	dc.w $006E,$0096,$0073,$005A,$0091,$00AA
-panelFlag12GlyphOffsets:
+systemFlagDesertWorldGlyphOffsets:
 	dc.w $0041,$0046,$008C,$0046,$0087,$0091,$00B4,$00A0
 	dc.w $0078,$0087,$0069,$0041
-panelFlag13GlyphOffsets:
+systemFlagSerraformationGlyphOffsets:
 	dc.w $0096,$0073,$0041,$0046,$0087,$0050,$0078,$005A
 	dc.w $0073,$0050,$00B4,$008C,$0046,$0087,$0087,$0032
 	dc.w $004B,$0078,$0087,$006E,$0032,$0091,$005A,$0078
 	dc.w $0073
-panelFlag14GlyphOffsets:
+systemFlagGalNetRepeaterGlyphOffsets:
 	dc.w $0050,$0032,$0069,$0073,$0046,$0091,$00B4,$0087
 	dc.w $0046,$007D,$0046,$0032,$0091,$0046,$0087
-panelFlag15GlyphOffsets:
+systemFlagPrisonPlanetGlyphOffsets:
 	dc.w $007D,$0087,$005A,$008C,$0078,$0073,$00B4,$007D
 	dc.w $0069,$0032,$0073,$0046,$0091
 panelGlyphDisplayRecords:
@@ -22557,7 +22577,7 @@ panelAuxField0GlyphOffsets:
 panelAuxField1GlyphOffsets:
 	dc.w $007D,$0046,$0087,$003C,$0046,$0073,$0091
 	dc.b $00,$32,$00,$50,$00,$46
-panelIndexedGlyphDescriptorsB:
+systemAtmosphereTextDescriptors:
 	dc.l panelIndexedB0GlyphOffsets	; glyphOffsets
 	dc.l $0000000D	; glyphCountLong
 	dc.l panelIndexedB1GlyphOffsets	; glyphOffsets
@@ -22621,7 +22641,7 @@ panelIndexedB11GlyphOffsets:
 panelIndexedB12GlyphOffsets:
 	dc.w $005A,$0073,$008C,$005A,$0041,$005A,$0078,$0096
 	dc.w $008C
-panelIndexedGlyphDescriptorsA:
+systemStarportTextDescriptors:
 	dc.l panelIndexedA0GlyphOffsets	; glyphOffsets
 	dc.l $00000009	; glyphCountLong
 	dc.l panelIndexedA1GlyphOffsets	; glyphOffsets
@@ -23081,163 +23101,239 @@ SystemDetailAccumulateTechAdjustment:
 	jsr NextProceduralValue.l
 	andi.w #15,d0
 	cmp.w #$A,d0
-	ble.b abs_0_0001FA46
+	ble.b SystemDetailSelectWarText
 	subq.w #8,d0
-abs_0_0001FA46:
+SystemDetailSelectWarText:
 	cmp.w #$9,d0
-	bne.b abs_0_0001FA6E
+	bne.b SystemDetailCheckFullWaterWorld
 	cmpi.w #7,gSystemPopulationIndex.l
-	blt.w abs_0_0001FA6E
+	blt.w SystemDetailCheckFullWaterWorld
 	bset #1,d6
 	cmpi.w #6,gSystemTechIndex.l
-	bgt.b abs_0_0001FA6E
+	bgt.b SystemDetailCheckFullWaterWorld
 	bclr #1,d6
 	bset #0,d6
-abs_0_0001FA6E:
+SystemDetailCheckFullWaterWorld:
 	cmpi.w #100,gSystemFreeWaterPercent.l
-	bne.w abs_0_0001FA7E
+	bne.w SystemDetailCheckPopulatedWaterWorld
 	bset #7,d6
-abs_0_0001FA7E:
+SystemDetailCheckPopulatedWaterWorld:
 	cmpi.w #90,gSystemFreeWaterPercent.l
-	bne.w abs_0_0001FA9A
+	bne.w SystemDetailCheckDesertWorld
 	cmpi.w #8,gSystemPopulationIndex.l
-	blt.w abs_0_0001FA9A
+	blt.w SystemDetailCheckDesertWorld
 	bset #7,d6
-abs_0_0001FA9A:
+SystemDetailCheckDesertWorld:
 	cmpi.w #10,gSystemFreeWaterPercent.l
-	bgt.w abs_0_0001FAB4
+	bgt.w SystemDetailCheckEconomicCrisis
 	tst.w gSystemAtmosphereTypeIndex.l
-	beq.w abs_0_0001FAB4
+	beq.w SystemDetailCheckEconomicCrisis
 	bset #12,d6
-abs_0_0001FAB4:
+SystemDetailCheckEconomicCrisis:
 	cmpi.w #4,gSystemDiameter.l
-	bgt.w abs_0_0001FADC
+	bgt.w SystemDetailSelectAirlessBodyText
 	cmpi.w #4,gSystemTechIndex.l
-	bgt.w abs_0_0001FADC
+	bgt.w SystemDetailSelectAirlessBodyText
 	cmpi.w #8,gSystemPopulationIndex.l
-	blt.w abs_0_0001FADC
+	blt.w SystemDetailSelectAirlessBodyText
 	bset #2,d6
-abs_0_0001FADC:
+SystemDetailSelectAirlessBodyText:
 	tst.w gSystemAtmosphereTypeIndex.l
-	bne.w abs_0_0001FB26
+	bne.w SystemDetailCheckPirateStronghold
 	bset #8,d6
 	cmpi.w #8,gSystemPopulationIndex.l
-	ble.w abs_0_0001FB02
+	ble.w SystemDetailSelectMilitaryOrRepeaterText
 	cmpi.w #9,gSystemTechIndex.l
-	bge.w abs_0_0001FB26
-abs_0_0001FB02:
+	bge.w SystemDetailCheckPirateStronghold
+SystemDetailSelectMilitaryOrRepeaterText:
 	bclr #8,d6
 	bset #3,d6
 	cmpi.w #3,gSystemPopulationIndex.l
-	bge.w abs_0_0001FB26
+	bge.w SystemDetailCheckPirateStronghold
 	bclr #3,d6
 	bset #14,d6
 	andi.w #20672,d6
-	bra.w abs_0_0001FC80
-abs_0_0001FB26:
+	bra.w SystemDetailStorePanelTextMask
+SystemDetailCheckPirateStronghold:
 	tst.w gSystemLawLevel.l
-	bne.w abs_0_0001FB6C
+	bne.w SystemDetailCheckMiningBase
 	cmpi.w #4,gSystemPopulationIndex.l
-	bgt.w abs_0_0001FB6C
+	bgt.w SystemDetailCheckMiningBase
 	cmpi.w #5,gSystemTechIndex.l
-	ble.w abs_0_0001FB6C
+	ble.w SystemDetailCheckMiningBase
 	cmpi.w #4,gSystemAtmosphereTypeIndex.l
-	ble.w abs_0_0001FB6C
+	ble.w SystemDetailCheckMiningBase
 	cmpi.w #7,gSystemAtmosphereTypeIndex.l
-	bge.w abs_0_0001FB6C
+	bge.w SystemDetailCheckMiningBase
 	bset #4,d6
 	andi.w #4240,d6
-	bra.w abs_0_0001FC80
-abs_0_0001FB6C:
+	bra.w SystemDetailStorePanelTextMask
+SystemDetailCheckMiningBase:
 	cmpi.w #5,gSystemPopulationIndex.l
-	bge.w abs_0_0001FBA0
+	bge.w SystemDetailCheckRestrictedOrPlaguedText
 	cmpi.w #7,gSystemTechIndex.l
-	blt.w abs_0_0001FBA0
-    ; Range/parity predicates below read the first glyph-pointer WORD in descriptor table B, not atmosphere. Preserve the operands; the image initializer is not a runtime invariant.
-	cmpi.w #5,panelIndexedGlyphDescriptorsB.l
-	blt.w abs_0_0001FB9C
-	cmpi.w #8,panelIndexedGlyphDescriptorsB.l
-	blt.w abs_0_0001FBA0
-abs_0_0001FB9C:
+	blt.w SystemDetailCheckRestrictedOrPlaguedText
+    ; Range/parity tests read the first glyph-pointer WORD of systemAtmosphereTextDescriptors, not the atmosphere index. Its image initializer is not a runtime invariant.
+	cmpi.w #5,systemAtmosphereTextDescriptors.l
+	blt.w SystemDetailSetMiningBaseText
+	cmpi.w #8,systemAtmosphereTextDescriptors.l
+	blt.w SystemDetailCheckRestrictedOrPlaguedText
+SystemDetailSetMiningBaseText:
 	bset #5,d6
-abs_0_0001FBA0:
-	move.w panelIndexedGlyphDescriptorsB(pc),d0
+SystemDetailCheckRestrictedOrPlaguedText:
+	move.w systemAtmosphereTextDescriptors(pc),d0
 	subi.w #5,d0
-	bmi.w abs_0_0001FBFE
+	bmi.w SystemDetailCheckRadioactiveText
 	cmp.w #$3,d0
-	bgt.w abs_0_0001FBFE
+	bgt.w SystemDetailCheckRadioactiveText
 	move.w gSystemDiameter(pc),d0
 	subi.w #5,d0
-	bmi.w abs_0_0001FBFE
+	bmi.w SystemDetailCheckRadioactiveText
 	cmp.w #$3,d0
-	bgt.w abs_0_0001FBFE
+	bgt.w SystemDetailCheckRadioactiveText
 	cmpi.w #4,gSystemStarportTypeIndex.l
-	ble.w abs_0_0001FBFE
+	ble.w SystemDetailCheckRadioactiveText
 	cmpi.w #4,gSystemPopulationIndex.l
-	bgt.w abs_0_0001FBFE
+	bgt.w SystemDetailCheckRadioactiveText
 	bset #6,d6
 	jsr NextProceduralValue.l
 	andi.w #7,d0
 	cmp.w #$3,d0
-	bgt.w abs_0_0001FBFE
+	bgt.w SystemDetailCheckRadioactiveText
 	bclr #6,d6
 	bset #9,d6
-abs_0_0001FBFE:
+SystemDetailCheckRadioactiveText:
 	tst.w gSystemStarportTypeIndex.l
-	bne.w abs_0_0001FC2C
+	bne.w SystemDetailCheckHiveCommunity
 	cmpi.w #3,gSystemPopulationIndex.l
-	bge.w abs_0_0001FC2C
-	move.w panelIndexedGlyphDescriptorsB(pc),d0
+	bge.w SystemDetailCheckHiveCommunity
+	move.w systemAtmosphereTextDescriptors(pc),d0
 	btst #0,d0
-	bne.w abs_0_0001FC2C
+	bne.w SystemDetailCheckHiveCommunity
 	bset #10,d6
 	andi.w #5568,d6
-	bra.w abs_0_0001FC80
-abs_0_0001FC2C:
+	bra.w SystemDetailStorePanelTextMask
+SystemDetailCheckHiveCommunity:
 	cmpi.w #8,gSystemPopulationIndex.l
-	ble.w abs_0_0001FC54
+	ble.w SystemDetailCheckLowPopulationLargeBody
 	cmpi.w #7,gSystemTechIndex.l
-	blt.w abs_0_0001FC54
+	blt.w SystemDetailCheckLowPopulationLargeBody
 	cmpi.w #4,gSystemDiameter.l
-	bge.w abs_0_0001FC54
+	bge.w SystemDetailCheckLowPopulationLargeBody
 	bset #11,d6
-abs_0_0001FC54:
+SystemDetailCheckLowPopulationLargeBody:
 	cmpi.w #3,gSystemPopulationIndex.l
-	bgt.w abs_0_0001FC80
+	bgt.w SystemDetailStorePanelTextMask
 	cmpi.w #7,gSystemDiameter.l
-	blt.w abs_0_0001FC80
+	blt.w SystemDetailStorePanelTextMask
 	cmpi.w #7,gSystemAtmosphereTypeIndex.l
-	bne.w abs_0_0001FC80
+	bne.w SystemDetailStorePanelTextMask
 	bset #13,d6
+    ; The preceding BSET sets bit 13, but this $90C8 mask clears it immediately. Starting from D6=0, this completed producer leaves bit 13 clear. Preserve the original mask.
 	andi.w #37064,d6
-    ; Store the procedural mask: D6 clear and recognized bit operations set only bits 0..14. This producer leaves bit 15 clear; other writers, live state and displayed results remain unproved.
-abs_0_0001FC80:
+    ; Store the generated panel-text mask. This local producer leaves bits 13 and 15 clear; the sixteen-entry display reader and later mutable state remain separate contracts.
+SystemDetailStorePanelTextMask:
 	move.w d6,gSystemPanelFlagMask.l
 	movem.l (a7)+,d0-d7/a0-a6
 	rts
     ; Six 16-WORD technology adjustment rows in attribute order. Additions are WORD arithmetic; the government row includes -2. Physical lookup capacity does not bound every mutable input.
 systemTechLevelAdjustments:
-	dc.l $00060004
-	dc.b $00,$02
-	dcb.b $1B,$00
-	dc.b $02
-	dc.l $00020001
-	dc.b $00,$01,$00,$01
-	dcb.b $17,$00
-	dc.b $01,$00,$01,$00,$01,$00,$01
-	dcb.b $D,$00
-	dc.b $01,$00,$01,$00,$01,$00,$01,$00,$01,$00,$01
-	dcb.b $13,$00
-	dc.b $01,$00,$02
-	dcb.b $D,$00
-	dc.b $01,$00,$01,$00,$01,$00,$01,$00,$01,$00,$00,$00,$00,$00,$00,$00
-	dc.b $02,$00,$04
-	dcb.b $B,$00
-	dc.b $01
-	dcb.b $9,$00
-	dc.b $01
-	dcb.b $E,$00
-	dc.b $FF,$FE,$00,$00,$00,$00
+	dc.w $0006	; adjustmentForIndex0
+	dc.w $0004	; adjustmentForIndex1
+	dc.w $0002	; adjustmentForIndex2
+	dc.w $0000	; adjustmentForIndex3
+	dc.w $0000	; adjustmentForIndex4
+	dc.w $0000	; adjustmentForIndex5
+	dc.w $0000	; adjustmentForIndex6
+	dc.w $0000	; adjustmentForIndex7
+	dc.w $0000	; adjustmentForIndex8
+	dc.w $0000	; adjustmentForIndex9
+	dc.w $0000	; adjustmentForIndex10
+	dc.w $0000	; adjustmentForIndex11
+	dc.w $0000	; adjustmentForIndex12
+	dc.w $0000	; adjustmentForIndex13
+	dc.w $0000	; adjustmentForIndex14
+	dc.w $0000	; adjustmentForIndex15
+	dc.w $0002	; adjustmentForIndex0
+	dc.w $0002	; adjustmentForIndex1
+	dc.w $0001	; adjustmentForIndex2
+	dc.w $0001	; adjustmentForIndex3
+	dc.w $0001	; adjustmentForIndex4
+	dc.w $0000	; adjustmentForIndex5
+	dc.w $0000	; adjustmentForIndex6
+	dc.w $0000	; adjustmentForIndex7
+	dc.w $0000	; adjustmentForIndex8
+	dc.w $0000	; adjustmentForIndex9
+	dc.w $0000	; adjustmentForIndex10
+	dc.w $0000	; adjustmentForIndex11
+	dc.w $0000	; adjustmentForIndex12
+	dc.w $0000	; adjustmentForIndex13
+	dc.w $0000	; adjustmentForIndex14
+	dc.w $0000	; adjustmentForIndex15
+	dc.w $0001	; adjustmentForIndex0
+	dc.w $0001	; adjustmentForIndex1
+	dc.w $0001	; adjustmentForIndex2
+	dc.w $0001	; adjustmentForIndex3
+	dc.w $0000	; adjustmentForIndex4
+	dc.w $0000	; adjustmentForIndex5
+	dc.w $0000	; adjustmentForIndex6
+	dc.w $0000	; adjustmentForIndex7
+	dc.w $0000	; adjustmentForIndex8
+	dc.w $0000	; adjustmentForIndex9
+	dc.w $0001	; adjustmentForIndex10
+	dc.w $0001	; adjustmentForIndex11
+	dc.w $0001	; adjustmentForIndex12
+	dc.w $0001	; adjustmentForIndex13
+	dc.w $0001	; adjustmentForIndex14
+	dc.w $0001	; adjustmentForIndex15
+	dc.w $0000	; adjustmentForIndex0
+	dc.w $0000	; adjustmentForIndex1
+	dc.w $0000	; adjustmentForIndex2
+	dc.w $0000	; adjustmentForIndex3
+	dc.w $0000	; adjustmentForIndex4
+	dc.w $0000	; adjustmentForIndex5
+	dc.w $0000	; adjustmentForIndex6
+	dc.w $0000	; adjustmentForIndex7
+	dc.w $0000	; adjustmentForIndex8
+	dc.w $0001	; adjustmentForIndex9
+	dc.w $0002	; adjustmentForIndex10
+	dc.w $0000	; adjustmentForIndex11
+	dc.w $0000	; adjustmentForIndex12
+	dc.w $0000	; adjustmentForIndex13
+	dc.w $0000	; adjustmentForIndex14
+	dc.w $0000	; adjustmentForIndex15
+	dc.w $0000	; adjustmentForIndex0
+	dc.w $0001	; adjustmentForIndex1
+	dc.w $0001	; adjustmentForIndex2
+	dc.w $0001	; adjustmentForIndex3
+	dc.w $0001	; adjustmentForIndex4
+	dc.w $0001	; adjustmentForIndex5
+	dc.w $0000	; adjustmentForIndex6
+	dc.w $0000	; adjustmentForIndex7
+	dc.w $0000	; adjustmentForIndex8
+	dc.w $0002	; adjustmentForIndex9
+	dc.w $0004	; adjustmentForIndex10
+	dc.w $0000	; adjustmentForIndex11
+	dc.w $0000	; adjustmentForIndex12
+	dc.w $0000	; adjustmentForIndex13
+	dc.w $0000	; adjustmentForIndex14
+	dc.w $0000	; adjustmentForIndex15
+	dc.w $0001	; adjustmentForIndex0
+	dc.w $0000	; adjustmentForIndex1
+	dc.w $0000	; adjustmentForIndex2
+	dc.w $0000	; adjustmentForIndex3
+	dc.w $0000	; adjustmentForIndex4
+	dc.w $0001	; adjustmentForIndex5
+	dc.w $0000	; adjustmentForIndex6
+	dc.w $0000	; adjustmentForIndex7
+	dc.w $0000	; adjustmentForIndex8
+	dc.w $0000	; adjustmentForIndex9
+	dc.w $0000	; adjustmentForIndex10
+	dc.w $0000	; adjustmentForIndex11
+	dc.w $0000	; adjustmentForIndex12
+	dc.w $FFFE	; adjustmentForIndex13
+	dc.w $0000	; adjustmentForIndex14
+	dc.w $0000	; adjustmentForIndex15
 abs_0_0001FD4C:
 	dc.w $0000
 abs_0_0001FD4E:
