@@ -759,3 +759,46 @@ immutable publication; deployment work is outside this source checkpoint.
 The normal `build.py --target foft-main --vasm ...` entry point also passed on
 this export, reproducing 489,472 bytes with the pinned Main SHA-256. That member
 entry does not stand in for the separately completed original-media gate.
+
+
+## FOFT shared generated attributes and market lifecycle
+
+Canonical durable facts at [059986467fe6f326dd4ec347abcc1d053408f75b](https://github.com/rmtew/amiga-reversing2/commit/059986467fe6f326dd4ec347abcc1d053408f75b)
+connect the shared detail generator and map, encounter, scenery and ordinary
+market readers to reset, save/load and panel-return boundaries. The connected
+[source contract](https://github.com/rmtew/amiga-reversing2/blob/059986467fe6f326dd4ec347abcc1d053408f75b/docs/analysis/foft-generated-state-lifecycle.md)
+keeps pre-commit destination setup distinct from explicit post-commit reset
+encounter generation. Map close can request later market regeneration; direct
+save/load image return uses the copier without that generator. Direct-copy
+inclusion does not certify later alias/IRQ preservation.
+
+Six category owners now bind 24 MarketValueDisplayRecord rows, 72 WORD fields
+and six separate two-byte zero-x terminators, preserving imported facts and
+following text headers. This adds 144 supported record bytes, not six phantom
+terminator records. A 20-byte common attribute owner retains ten existing WORD
+names; dependent custom-record binding remains deferred for accepted native
+context. Twenty-seven labels now express generation/countdown/service roles,
+plus the new gCargoServiceScanTailWord. The conditional 25-cell service scan is
+kept distinct from 24 standard cargo slots and the GalNet suffix. No callback,
+natural execution or 25th commodity is inferred.
+
+The existing [static map](foft-sps0613/README.md) reuses the final gate's artifacts:
+Main unclassified bytes 13,890 to 13,810, ranges
+218 to 218, supported record-layout bytes
+44,150 to 44,294, generic labels 1,485 to 1,459,
+no-recorded-inbound blocks 12 to 12. All history
+identity breaks remain explicit. No viewer/index or Pages change accompanies
+this source publication; their separate immutable pin remains historical.
+
+Final facts revision `9d492246eae0c1e41d723c63430c14153d4df9dec0b2f72cbb889a56033b8cc8` passed deterministic regeneration,
+independent native/vasm member identity, all four direct plus one embedded disk
+placements, independent re-decode and original-identical IPF reconstruction.
+All 37 original INCBINs and other member sources remain unchanged. SDK include
+normalization is the only export transformation. This checkpoint adds no runtime
+or player-visible gameplay claim, modifies no original behavior and publishes no
+private media, raw states or captures.
+
+The normal export entry point `python build.py --target foft-main --vasm <vasm>`
+also produced 489,472 bytes with the pinned original Main SHA-256. The
+57 focused record/field-presentation/source-global tests passed; the two
+recorded unrelated baseline failures were not rerun.

@@ -1671,6 +1671,13 @@ StandardCommodityWordVector_surgicalEquipment RS.W 1
 StandardCommodityWordVector_transplantOrgans RS.W 1
 StandardCommodityWordVector_SIZEOF EQU __RS
 
+; STRUCT MarketValueDisplayRecord
+    RSRESET
+MarketValueDisplayRecord_x RS.W 1
+MarketValueDisplayRecord_y RS.W 1
+MarketValueDisplayRecord_accountByteOffset RS.W 1
+MarketValueDisplayRecord_SIZEOF EQU __RS
+
 ADKF_CLRALL	EQU	$7FFF
 INTF_CLRALL	EQU	$7FFF
 _ciaa	EQU	$BFE001
@@ -2015,6 +2022,7 @@ abs_0_00000D74:
 	tst.w gGalaxyMapRequested.l
 	beq.b abs_0_00000D88
 	st.b abs_0_0004E712.l
+    ; Map/detail generation can replace shared attributes; camera restoration does not roll them back. Market effects on exit also depend on pending panel-transition flags.
 	jsr ShowGalaxyNavigationMap.l
 abs_0_00000D88:
 	tst.w abs_0_0004E716.l
@@ -2357,6 +2365,7 @@ abs_0_000012DA:
 	move.w gCurrentSystemIndex.l,-(a7)
 	jsr RebuildSystemCoordinateCatalogue.l
 	move.w (a7)+,gDestinationSystemIndex.l
+    ; Rebuild using loaded current restored as destination. No market-generator call occurs here; mode bit 4 gates arrival's encounter/detail refresh. Alias preservation remains separate.
 	jsr InitializeDestinationSystemState.l
 	bra.w abs_0_00001140
 abs_0_00001358:
@@ -3267,6 +3276,7 @@ InitializeDestinationSystemState:
 	bclr.b #0,abs_0_0004F304.l
 	btst.b #4,abs_0_0004E37C.l
 	bne.w .load_destination
+    ; Encounter setup runs before destination commitment and seeds details from the incoming current index. Mode bit 4 skips this call; the later body-placement rebuild is separate.
 	jsr InitializeSystemEncounterObjects.l
 .load_destination:
 	bclr.b #0,abs_0_0004E37C.l
@@ -13514,7 +13524,7 @@ WaitMissionDisplayHandshakes:
 	bne.b .wait_irq
 	dbf.w d7,.request_irq
 	rts
-    ; Generates market state first, then copies template WORDs to liveGameState until the next four bytes are FFFFFFFF. The bound original template copies 4178 bytes; later helpers still run.
+    ; Copy 4,178 template bytes after market generation. This overwrites all four 24-WORD market/cargo vectors; shared detail attributes lie outside the copy.
 ResetGameStateFromTemplate:
 	jsr GenerateStandardMarketState.l
 	lea.l defaultGameStateTemplate(pc),a0
@@ -13536,6 +13546,7 @@ ResetGameStateFromTemplate:
 	clr.w gCourseLocked.l
 	jsr RebuildSystemCoordinateCatalogue.l
 	jsr InitializeDestinationSystemState.l
+    ; Reset calls encounter setup after committing destination. It regenerates details for the new current index, not market vectors; selected zero can still retain prior diameter.
 	jsr InitializeSystemEncounterObjects.l
 	clr.w gMissileTargetSelectedWord.l
 	clr.w gMissileLaunchActiveWord.l
@@ -21976,6 +21987,7 @@ GalaxyMapCheckCloseKey:
 	clr.w gGalaxyMapHasSelection.l
 	btst.b #4,abs_0_0004E37C.l
 	beq.b abs_0_0001E182
+    ; Mode bit 4 makes this close request bit 5. The later inward-panel path calls GenerateStandardMarketState using current index/galaxy seed, separately from restoring orientation.
 	bset.b #5,abs_0_0004E37C.l
 abs_0_0001E182:
 	rts
@@ -22053,7 +22065,7 @@ GalaxyMapCheckCourseLockKey:
 abs_0_0001E29A:
 	tst.w $003E(a0)
 	bne.b abs_0_0001E2A4
-	bra.w abs_0_0001F0EE
+	bra.w ShowCurrentSystemBodyOverview
 abs_0_0001E2A4:
 	tst.w $0040(a0)
 	bne.w abs_0_0001DA04
@@ -22169,7 +22181,7 @@ ShowSelectedSystemDetailView:
 	clr.l (a0)
 	move.w gSystemDetailBodyCount(pc),d7
 	subq.w #1,d7
-	move.w gSystemDetailSelectedBodyNumber(pc),d6
+	move.w gSystemDetailSelectedBodyCountdown(pc),d6
 	subq.w #1,d6
 	move.w #$DC,gCircleRasterCenterX.l
 	move.w #$3C,gCircleRasterCenterY.l
@@ -22698,7 +22710,7 @@ panelIndexedA4GlyphOffsets:
 panelIndexedA5GlyphOffsets:
 	dc.w $0073,$0078,$0073,$0046
     ; Map continuation presents first, marks its shared view-state gate, then clears and rebuilds the selected-bank view. This is a separate branch from initial map entry.
-abs_0_0001F0EE:
+ShowCurrentSystemBodyOverview:
 	jsr WaitIrqAndPresentDrawBuffer.l
 	st.b gViewTurnInputSuppressed.l
 	jsr ClearViewRectangleFourPlanes.l
@@ -22938,7 +22950,7 @@ abs_0_0001F37C:
 	move.w d0,abs_0_0001F500.l
 	lea.l bufferKeyboardState.l,a0
 	tst.w $0072(a0)
-	bne.w abs_0_0001F0EE
+	bne.w ShowCurrentSystemBodyOverview
 	clr.w gViewTurnInputSuppressed.l
 	bra.w abs_0_0001DA04
 abs_0_0001F4EC:
@@ -22955,25 +22967,25 @@ GenerateSystemDetailState:
 	jsr GenerateSystemNameGlyphs.l
 	jsr NextProceduralValue.l
 	andi.w #15,d0
-	bne.b abs_0_0001F822
+	bne.b SystemDetailStoreBodyCount
 	moveq.l #3,d0
-abs_0_0001F822:
+SystemDetailStoreBodyCount:
 	move.w d0,gSystemDetailBodyCount.l
 	moveq.l #1,d0
 	move.w d0,abs_0_0001FD4E.l
 	jsr NextProceduralValue.l
 	andi.w #15,d0
 	cmp.w gSystemDetailBodyCount.l,d0
-	ble.w abs_0_0001F84A
+	ble.w SystemDetailStoreSelectedBodyCountdown
 	move.w gSystemDetailBodyCount.l,d0
-abs_0_0001F84A:
-	move.w d0,gSystemDetailSelectedBodyNumber.l
+SystemDetailStoreSelectedBodyCountdown:
+	move.w d0,gSystemDetailSelectedBodyCountdown.l
 	move.w gSystemDetailBodyCount(pc),d7
 	subq.w #1,d7
 	lea.l systemDetailBodySeedWords(pc),a2
-	move.w gSystemDetailSelectedBodyNumber(pc),d5
+	move.w gSystemDetailSelectedBodyCountdown(pc),d5
 	subq.w #1,d5
-abs_0_0001F860:
+SystemDetailGenerateBodySeedRow:
 	jsr NextProceduralValue.l
 	move.w d0,(a2)+
 	jsr NextProceduralValue.l
@@ -22982,113 +22994,113 @@ abs_0_0001F860:
 	move.w d0,(a2)+
 	jsr NextProceduralValue.l
 	cmp.w d5,d7
-	bne.w abs_0_0001F892
+	bne.w SystemDetailAdvanceBodySeedRow
 	andi.w #15,d0
-	bne.b abs_0_0001F88C
+	bne.b SystemDetailStoreSelectedBodyDiameter
 	moveq.l #1,d0
     ; Selection is a one-based remaining count in the DBF scan. Zero gives no match and skips this diameter store; the reader highlights the same countdown match. Do not assume a fresh diameter.
-abs_0_0001F88C:
+SystemDetailStoreSelectedBodyDiameter:
 	move.w d0,gSystemDiameter.l
-abs_0_0001F892:
-	dbf.w d7,abs_0_0001F860
+SystemDetailAdvanceBodySeedRow:
+	dbf.w d7,SystemDetailGenerateBodySeedRow
 	jsr NextProceduralValue.l
 	andi.w #7,d0
     ; Store an index from AND 7. The next CMP/conditional memory SUBQ maps 6/7 to 3/4, so this normal producer completes in 0..5; external writes and later live values remain unbounded.
 	move.w d0,gSystemStarportTypeIndex.l
 	cmp.w #$5,d0
-	ble.b abs_0_0001F8B2
+	ble.b SystemDetailGenerateAtmosphereIndex
 	subq.w #3,gSystemStarportTypeIndex.l
-abs_0_0001F8B2:
+SystemDetailGenerateAtmosphereIndex:
 	jsr NextProceduralValue.l
 	andi.w #15,d0
 	cmp.w #$A,d0
-	ble.b abs_0_0001F8C4
+	ble.b SystemDetailAddDiameterToAtmosphere
 	subq.w #8,d0
-abs_0_0001F8C4:
+SystemDetailAddDiameterToAtmosphere:
 	add.w gSystemDiameter(pc),d0
 	subq.w #7,d0
 	cmp.w #$D,d0
-	ble.b abs_0_0001F8D4
+	ble.b SystemDetailStoreAtmosphereIndex
 	move.w #$D,d0
     ; Store the signed cap of 13. Later branches clear nonpositive values or the low-selected-parameter case, leaving the normal producer index in 0..13; later writers remain unproved.
-abs_0_0001F8D4:
+SystemDetailStoreAtmosphereIndex:
 	move.w d0,gSystemAtmosphereTypeIndex.l
 	cmpi.w #1,gSystemDiameter.l
-	bgt.w abs_0_0001F908
+	bgt.w SystemDetailCheckNonpositiveAtmosphere
 	clr.w gSystemAtmosphereTypeIndex.l
 	jsr NextProceduralValue.l
 	andi.w #15,d0
 	cmp.w #$A,d0
-	ble.b abs_0_0001F8FE
+	ble.b SystemDetailClearSmallBodyWater
 	subq.w #8,d0
-abs_0_0001F8FE:
+SystemDetailClearSmallBodyWater:
 	clr.w gSystemFreeWaterPercent.l
-	bra.w abs_0_0001F962
-abs_0_0001F908:
+	bra.w SystemDetailGeneratePopulationIndex
+SystemDetailCheckNonpositiveAtmosphere:
 	tst.w gSystemAtmosphereTypeIndex.l
-	bgt.b abs_0_0001F932
+	bgt.b SystemDetailGenerateWaterIndex
 	jsr NextProceduralValue.l
 	andi.w #15,d0
 	cmp.w #$A,d0
-	ble.b abs_0_0001F922
+	ble.b SystemDetailClearAirlessAttributes
 	subq.w #8,d0
-abs_0_0001F922:
+SystemDetailClearAirlessAttributes:
 	clr.w gSystemAtmosphereTypeIndex.l
 	clr.w gSystemFreeWaterPercent.l
-	bra.w abs_0_0001F962
-abs_0_0001F932:
+	bra.w SystemDetailGeneratePopulationIndex
+SystemDetailGenerateWaterIndex:
 	jsr NextProceduralValue.l
 	andi.w #15,d0
 	cmp.w #$A,d0
-	ble.b abs_0_0001F944
+	ble.b SystemDetailAddDiameterToWaterIndex
 	subq.w #8,d0
-abs_0_0001F944:
+SystemDetailAddDiameterToWaterIndex:
 	add.w gSystemDiameter(pc),d0
 	subq.w #7,d0
 	cmp.w #$A,d0
-	ble.b abs_0_0001F952
+	ble.b SystemDetailStoreWaterIndex
 	moveq.l #10,d0
-abs_0_0001F952:
+SystemDetailStoreWaterIndex:
 	move.w d0,gSystemFreeWaterPercent.l
 	tst.w d0
-	bpl.b abs_0_0001F962
+	bpl.b SystemDetailGeneratePopulationIndex
 	clr.w gSystemFreeWaterPercent.l
-abs_0_0001F962:
+SystemDetailGeneratePopulationIndex:
 	jsr NextProceduralValue.l
 	andi.w #15,d0
 	cmp.w #$A,d0
-	ble.b abs_0_0001F974
+	ble.b SystemDetailApplyZeroWaterPopulationLimit
 	subq.w #8,d0
-abs_0_0001F974:
+SystemDetailApplyZeroWaterPopulationLimit:
 	tst.w gSystemFreeWaterPercent.l
-	bne.w abs_0_0001F982
+	bne.w SystemDetailStorePopulationIndex
 	andi.w #3,d0
     ; The normal nibble mapping produces 0..10, or 0..3 on the zero-water arm. This completed producer range supports the population suffix calculation, not every later mutable read.
-abs_0_0001F982:
+SystemDetailStorePopulationIndex:
 	move.w d0,gSystemPopulationIndex.l
 	jsr NextProceduralValue.l
 	andi.w #15,d0
 	cmp.w #$A,d0
-	ble.b abs_0_0001F99A
+	ble.b SystemDetailAddPopulationToGovernment
 	subq.w #8,d0
-abs_0_0001F99A:
+SystemDetailAddPopulationToGovernment:
 	add.w gSystemPopulationIndex(pc),d0
 	subq.w #4,d0
 	move.w d0,gSystemGovernmentIndex.l
 	tst.w d0
-	bpl.b abs_0_0001F9B0
+	bpl.b SystemDetailClampGovernmentUpperBound
 	clr.w gSystemGovernmentIndex.l
-abs_0_0001F9B0:
+SystemDetailClampGovernmentUpperBound:
 	cmp.w #$D,d0
-	ble.b abs_0_0001F9BE
+	ble.b SystemDetailGenerateLawLevel
 	move.w #$D,gSystemGovernmentIndex.l
-abs_0_0001F9BE:
+SystemDetailGenerateLawLevel:
 	jsr NextProceduralValue.l
 	andi.w #15,d0
 	cmp.w #$A,d0
-	ble.b abs_0_0001F9D0
+	ble.b SystemDetailAddGovernmentToLaw
 	subq.w #8,d0
-abs_0_0001F9D0:
+SystemDetailAddGovernmentToLaw:
 	add.w gSystemGovernmentIndex(pc),d0
 	subq.w #7,d0
 	move.w d0,gSystemLawLevel.l
@@ -23098,15 +23110,15 @@ abs_0_0001F9D0:
     ; Upper check changes only D0, not the stored law WORD; the following generator call replaces D0. The preceding negative-value arm separately clears the stored WORD.
 SystemDetailCheckTemporaryLawCap:
 	cmp.w #$9,d0
-	ble.b abs_0_0001F9EE
+	ble.b SystemDetailGenerateBaseTechIndex
 	subq.w #4,d0
-abs_0_0001F9EE:
+SystemDetailGenerateBaseTechIndex:
 	jsr NextProceduralValue.l
 	andi.w #15,d0
 	cmp.w #$A,d0
-	ble.b abs_0_0001FA00
+	ble.b SystemDetailPrepareTechnologyLookup
 	subq.w #8,d0
-abs_0_0001FA00:
+SystemDetailPrepareTechnologyLookup:
 	lsr.w #1,d0
 	addq.w #1,d0
 	lea.l systemTechLevelAdjustments(pc),a0
@@ -23366,6 +23378,7 @@ abs_0_0001FD4C:
 	dc.w $0000
 abs_0_0001FD4E:
 	dc.w $0000
+    ; Shared detail WORDs outside reset/save/load copies. Map/detail close restores orientation, not this block; attribute identity and diameter freshness remain caller-specific.
 gSystemStarportTypeIndex:
 	dc.w $0000
 gSystemDiameter:
@@ -23382,7 +23395,7 @@ gSystemTechIndex:
 	dc.w $0000
 gSystemLawLevel:
 	dc.w $0000
-gSystemDetailSelectedBodyNumber:
+gSystemDetailSelectedBodyCountdown:
 	dc.w $0000
 gSystemPanelFlagMask:
 	dc.w $0000
@@ -41298,13 +41311,14 @@ abs_0_0002EFB4:
 	bne.w abs_0_0002EFF4
 	lea.l cargoQuantityStorage.l,a0
 	moveq.l #24,d7
-abs_0_0002EFE4:
+    ; D7=24 scans at most 25 WORDs, including cargo+48, and decrements the first nonzero. Earlier phase equality gates this path; keep the commodity type at 24 slots.
+DriveServiceScanCargoAndTailWord:
 	tst.w (a0)
-	bne.b abs_0_0002EFF2
+	bne.b DriveServiceDecrementSelectedScanWord
 	addq.w #2,a0
-	dbf.w d7,abs_0_0002EFE4
+	dbf.w d7,DriveServiceScanCargoAndTailWord
 	bra.w abs_0_0002EFF4
-abs_0_0002EFF2:
+DriveServiceDecrementSelectedScanWord:
 	subq.w #1,(a0)
     ; Select the first nonzero grade among the first five drive slots; otherwise use the sixth, including its zero grade. Read the adjacent damage WORD separately.
 abs_0_0002EFF4:
@@ -42561,7 +42575,7 @@ RefreshStandardMarketStock:
 	dbf.w d7,.stock_slot
 	movem.l d0-d7/a0-a6,-(a7)
 	bra.w RecalculateStandardMarketPrices
-    ; WORD countdown: SUBQ followed by BMI triggers refresh; refresh reloads 40. The exact period requires no intervening writer, and no wall-clock interval is established.
+    ; Timer lies outside game-state copies. Reload 40 needs 41 undisturbed tick calls to refresh; market/GalNet polling drives it, not a frame counter.
 gMarketRefreshCountdown:
 	dc.w $0000
 EnterEDITerminal:
@@ -46571,11 +46585,24 @@ textGalnetGoodsPrompt:
 	dc.b "5 Silver",$00
 	dc.b $00	; opaque_data
 marketMetalsPriceDisplayRecords:
-	dc.w $001A
-	dc.w $003F
-	dc.b $00,$00,$00,$1A,$00,$48,$00,$02,$00,$1A,$00,$51,$00,$04,$00,$1A
-	dc.b $00,$5A,$00,$06,$00,$1A,$00,$63,$00,$08,$00,$00,$00,$08,$00,$2D
-	dc.b $41,$72,$6D,$73,$00,$00,$00,$08,$00
+	dc.w $001A	; x
+	dc.w $003F	; y
+	dc.w $0000	; accountByteOffset
+	dc.w $001A	; x
+	dc.w $0048	; y
+	dc.w $0002	; accountByteOffset
+	dc.w $001A	; x
+	dc.w $0051	; y
+	dc.w $0004	; accountByteOffset
+	dc.w $001A	; x
+	dc.w $005A	; y
+	dc.w $0006	; accountByteOffset
+	dc.w $001A	; x
+	dc.w $0063	; y
+	dc.w $0008	; accountByteOffset
+marketMetalsPriceDisplayEndX:
+	dc.w $0000	; market_price_xy_offset_word_records_with_zero_x_sentinel
+	dc.b $00,$08,$00,$2D,$41,$72,$6D,$73,$00,$00,$00,$08,$00
 	dc.b $3F,$31,$20,$53,$6D,$61,$6C,$6C,$20,$41,$72,$6D,$73,$00,$00	; opaque_data
 	dc.b $00,$08,$00
 	dc.b "H2 Heavy Weapons",$00
@@ -46584,8 +46611,21 @@ marketMetalsPriceDisplayRecords:
 	dc.b $00,$08,$00
 	dc.b $5A,$34,$20,$41,$6D,$6D,$75,$6E,$69,$74,$69,$6F,$6E,$00,$00	; opaque_data
 marketArmsPriceDisplayRecords:
-	dc.b $00,$1B,$00,$3F,$00,$0A,$00,$1B,$00,$48,$00,$0C,$00,$1B,$00,$51
-	dc.b $00,$0E,$00,$1B,$00,$5A,$00,$10,$00,$00,$00,$08,$00
+	dc.w $001B	; x
+	dc.w $003F	; y
+	dc.w $000A	; accountByteOffset
+	dc.w $001B	; x
+	dc.w $0048	; y
+	dc.w $000C	; accountByteOffset
+	dc.w $001B	; x
+	dc.w $0051	; y
+	dc.w $000E	; accountByteOffset
+	dc.w $001B	; x
+	dc.w $005A	; y
+	dc.w $0010	; accountByteOffset
+marketArmsPriceDisplayEndX:
+	dc.w $0000	; market_price_xy_offset_word_records_with_zero_x_sentinel
+	dc.b $00,$08,$00
 	dc.b "-Agricultural Goods",$00
 	dc.b $00,$00,$08,$00
 	dc.b $3F,$31,$20,$46,$6F,$6F,$64,$73,$74,$75,$66,$66,$73,$00,$00	; opaque_data
@@ -46596,8 +46636,21 @@ marketArmsPriceDisplayRecords:
 	dc.b $00,$08,$00
 	dc.b "Z4 Tools",$00
 marketAgriculturalPriceDisplayRecords:
-	dc.b $00,$16,$00,$3F,$00,$12,$00,$16,$00,$48,$00,$14,$00,$16,$00,$51
-	dc.b $00,$16,$00,$16,$00,$5A,$00,$18,$00,$00,$00,$08,$00
+	dc.w $0016	; x
+	dc.w $003F	; y
+	dc.w $0012	; accountByteOffset
+	dc.w $0016	; x
+	dc.w $0048	; y
+	dc.w $0014	; accountByteOffset
+	dc.w $0016	; x
+	dc.w $0051	; y
+	dc.w $0016	; accountByteOffset
+	dc.w $0016	; x
+	dc.w $005A	; y
+	dc.w $0018	; accountByteOffset
+marketAgriculturalPriceDisplayEndX:
+	dc.w $0000	; market_price_xy_offset_word_records_with_zero_x_sentinel
+	dc.b $00,$08,$00
 	dc.b "-Manufactured Items",$00
 	dc.b $00,$00,$08,$00
 	dc.b "?1 Electrical Goods",$00
@@ -46608,19 +46661,20 @@ marketAgriculturalPriceDisplayRecords:
 	dc.b $00,$00,$08,$00
 	dc.b "Z4 High Tech Goods",$00
 marketManufacturedPriceDisplayRecords:
-	dc.w $001C
-	dc.w $003F
-	dc.w $001A
-	dc.w $001C
-	dc.w $0048
-	dc.w $001C
-	dc.w $001C
-	dc.w $0051
-	dc.w $001E
-	dc.w $001C
-	dc.w $005A
-	dc.w $0020
-	dc.w $0000
+	dc.w $001C	; x
+	dc.w $003F	; y
+	dc.w $001A	; accountByteOffset
+	dc.w $001C	; x
+	dc.w $0048	; y
+	dc.w $001C	; accountByteOffset
+	dc.w $001C	; x
+	dc.w $0051	; y
+	dc.w $001E	; accountByteOffset
+	dc.w $001C	; x
+	dc.w $005A	; y
+	dc.w $0020	; accountByteOffset
+marketManufacturedPriceDisplayEndX:
+	dc.w $0000	; market_price_xy_offset_word_records_with_zero_x_sentinel
 abs_0_000346DA:
 	dc.w $0008
 	dc.w $002D
@@ -46639,8 +46693,17 @@ textDrugs3Organs:
 	dc.w $0051
 	dc.b "3 Transplant Organs",$00
 marketDrugsPriceDisplayRecords:
-	dc.w $001E,$003F,$002A,$001E,$0048,$002C,$001E,$0051
-	dc.w $002E,$0000
+	dc.w $001E	; x
+	dc.w $003F	; y
+	dc.w $002A	; accountByteOffset
+	dc.w $001E	; x
+	dc.w $0048	; y
+	dc.w $002C	; accountByteOffset
+	dc.w $001E	; x
+	dc.w $0051	; y
+	dc.w $002E	; accountByteOffset
+marketDrugsPriceDisplayEndX:
+	dc.w $0000	; market_price_xy_offset_word_records_with_zero_x_sentinel
 textLuxuryGoodsHeader:
 	dc.w $0008
 	dc.w $002D
@@ -46665,8 +46728,20 @@ abs_0_00034782:
 	dc.b "4 Furs",$00
 	dc.b $00	; opaque_data
 marketLuxuryPriceDisplayRecords:
-	dc.w $001A,$003F,$0022,$001A,$0048,$0024,$001A,$0051
-	dc.w $0026,$001A,$005A,$0028,$0000
+	dc.w $001A	; x
+	dc.w $003F	; y
+	dc.w $0022	; accountByteOffset
+	dc.w $001A	; x
+	dc.w $0048	; y
+	dc.w $0024	; accountByteOffset
+	dc.w $001A	; x
+	dc.w $0051	; y
+	dc.w $0026	; accountByteOffset
+	dc.w $001A	; x
+	dc.w $005A	; y
+	dc.w $0028	; accountByteOffset
+marketLuxuryPriceDisplayEndX:
+	dc.w $0000	; market_price_xy_offset_word_records_with_zero_x_sentinel
 gMarketKeyByteOffset:
 	dc.l $00000000
 gMarketSelectionOffset:
@@ -46948,6 +47023,7 @@ MarketBeginBuy:
 	andi.w #255,d0
 	add.w d0,d1
 	bra.b .buy_digit
+    ; Re-read stored stock after input; no foreground market tick occurs in the editor. The following signed compare rejects a nonnegative quantity when stock is negative.
 MarketBuyQuantityReady:
 	lea.l standardMarketStock.l,a1
 	adda.w gMarketSelectionOffset(pc),a1
@@ -59829,7 +59905,8 @@ cargoQuantityStorage:
 	dc.w $0000
 	dc.w $0000
 	dc.w $0000
-    ; Untyped WORD between the 24 standard cargo quantities and the 16-entry GalNet goods suffix.
+    ; Extra WORD in the conditional 25-cell service scan, outside 24 standard cargo slots and before the GalNet suffix. Reset copies zero here; no commodity identity or runtime visit is proved.
+gCargoServiceScanTailWord:
 	dc.w $0000
     ; 16 GalNet quantity WORDs, distinct from 24 standard cargo slots. Reset copies zeros here; the normal game save and load spans both include this suffix. Live trade updates remain separate.
 conversationGoodsQuantities:
