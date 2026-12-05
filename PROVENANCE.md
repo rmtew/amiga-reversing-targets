@@ -1258,3 +1258,52 @@ in ten warm inspections; one apply 686.0s
 no target retry, extra native report build, viewer work, emulator run or private
 media/state/capture publication occurred. Existing history identity breaks remain;
 this export's UTC commit time is filled on the next ordinary publication.
+
+
+## FOFT loss, terminal and shared-input return state
+
+[Analysis 2f9fb4ddce8a59936dac53a747ac90924447e04d](https://github.com/rmtew/amiga-reversing2/commit/2f9fb4ddce8a59936dac53a747ac90924447e04d)
+separates the flight/Hartley loss WORD from terminal mode, SCP stop/error and
+conversation flags. It names the connected frame/report/QUIT boundaries and
+binds four layouts covering 104 bytes: two WORDs, six editor-state bytes and a
+94-byte conditional token prefix. Twenty-seven direct loss uses distinguish
+WORD nonzero and exact F0F0 tests from high-BYTE setters. Negative D7 bypasses
+the main test; the escape caller clears escape before calling and has different
+local cleanup. No global alias or IRQ preservation follows from that census.
+
+The [source contract](https://github.com/rmtew/amiga-reversing2/blob/2f9fb4ddce8a59936dac53a747ac90924447e04d/docs/analysis/foft-loss-terminal-return-state.md)
+includes terminal-mode game reset/save/load membership, QUIT's discarded
+continuation and thirteen-row two-root planar mark. Shared editor state retains
+empty status across entry while resetting length; Return finalizes it, whereas
+left-edge erase can return early. Conversation tests length; SCP mutation tests
+empty status. The conservative token prefix requires a finalized<=30-character
+line and preserved state: filtering does not grow it, pronouns emit at most
+three bytes per source byte, and FF gives bound 94. Its 66-byte tail remains
+unbound. There is no general expansion, callback, allocation or loaded-state
+safety proof, emulator observation, malformed guest-input experiment or patch.
+
+Main unknown bytes change 3,702 to
+3,600; ranges change
+195 to 196.
+Supported record-layout bytes change 53,944
+to 54,048. Generic labels, typed operands
+and no-recorded-inbound counts remain separate in the comparable report; no
+completion percentage is inferred. All 32,077 instructions and their exact
+accepted-code map, Boot/music,37 assets, prior owners/types and journal prefixes
+remain intact.
+
+Final facts `75857fd64cb226493fcaf1dabffc6c4136f7b67a0bbee1d84972496b50805a2c` passed deterministic regeneration,
+independent native/vasm identity, all five placements, independent re-decode
+and original-identical IPF reconstruction. Catalog/codec, direct-state/copy
+arithmetic and literal-collision checks pass. Prior 50-case fixture evidence is
+reused after exact covered source/test/backend identity checks; those fixtures
+and the two recorded baseline failures were not rerun. Normal export build and
+file identities pass. Recorded collection took 833.9s
+including 509.9s in
+28 warm inspections. One apply took
+1063.3s (projection
+921.7s; assembly2.7s),
+and one independent gate 836.2s. There was no
+target retry, benchmark/report-only native run, viewer work or private-input/
+state/capture publication. Existing history identity breaks remain; this export's
+UTC commit time is retained on the next ordinary publication.

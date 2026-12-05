@@ -4,7 +4,7 @@ Ranges are half-open decoded-member source offsets. Embedded views are not added
 
 ## boot
 
-Revision `942c7e95204f65c22bab217c84c842f935ec6f96e9119f9c7a8541609531c1d6`; payload SHA-256 `b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1`.
+Revision `75857fd64cb226493fcaf1dabffc6c4136f7b67a0bbee1d84972496b50805a2c`; payload SHA-256 `b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1`.
 
 | Start | End | Bytes | Evidence |
 |---:|---:|---:|---|
@@ -27,7 +27,7 @@ No recorded synchronous inbound (not dead): .
 
 ## main
 
-Revision `942c7e95204f65c22bab217c84c842f935ec6f96e9119f9c7a8541609531c1d6`; payload SHA-256 `85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b`.
+Revision `75857fd64cb226493fcaf1dabffc6c4136f7b67a0bbee1d84972496b50805a2c`; payload SHA-256 `85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b`.
 
 | Start | End | Bytes | Evidence |
 |---:|---:|---:|---|
@@ -377,7 +377,9 @@ Revision `942c7e95204f65c22bab217c84c842f935ec6f96e9119f9c7a8541609531c1d6`; pay
 | `$2B394` | `$2B3A0` | 12 | Supported typed record layout |
 | `$2B3A0` | `$2B3A8` | 8 | Unclassified by accepted ownership |
 | `$2B3A8` | `$2B3AA` | 2 | Recognized; semantic completeness unmeasured |
-| `$2B3AA` | `$2B3E6` | 60 | Unclassified by accepted ownership |
+| `$2B3AA` | `$2B3D2` | 40 | Unclassified by accepted ownership |
+| `$2B3D2` | `$2B3D4` | 2 | Supported typed record layout |
+| `$2B3D4` | `$2B3E6` | 18 | Unclassified by accepted ownership |
 | `$2B3E6` | `$2C700` | 4890 | Recognized; semantic completeness unmeasured |
 | `$2C700` | `$2C714` | 20 | Supported typed record layout |
 | `$2C714` | `$2C71E` | 10 | Recognized; semantic completeness unmeasured |
@@ -827,8 +829,8 @@ Revision `942c7e95204f65c22bab217c84c842f935ec6f96e9119f9c7a8541609531c1d6`; pay
 | `$35348` | `$35604` | 700 | Recognized; semantic completeness unmeasured |
 | `$35604` | `$35704` | 256 | Intentional packaged asset |
 | `$35704` | `$36126` | 2594 | Recognized; semantic completeness unmeasured |
-| `$36126` | `$3612A` | 4 | Unclassified by accepted ownership |
-| `$3612A` | `$361B2` | 136 | Recognized; semantic completeness unmeasured |
+| `$36126` | `$3612C` | 6 | Supported typed record layout |
+| `$3612C` | `$361B2` | 134 | Recognized; semantic completeness unmeasured |
 | `$361B2` | `$361B4` | 2 | Unclassified by accepted ownership |
 | `$361B4` | `$361C4` | 16 | Supported typed record layout |
 | `$361C4` | `$3633E` | 378 | Recognized; semantic completeness unmeasured |
@@ -872,7 +874,8 @@ Revision `942c7e95204f65c22bab217c84c842f935ec6f96e9119f9c7a8541609531c1d6`; pay
 | `$3AA1A` | `$3AA41` | 39 | Recognized; semantic completeness unmeasured |
 | `$3AA41` | `$3AA42` | 1 | Unclassified by accepted ownership |
 | `$3AA42` | `$3AA94` | 82 | Recognized; semantic completeness unmeasured |
-| `$3AA94` | `$3AB34` | 160 | Unclassified by accepted ownership |
+| `$3AA94` | `$3AAF2` | 94 | Supported typed record layout |
+| `$3AAF2` | `$3AB34` | 66 | Unclassified by accepted ownership |
 | `$3AB34` | `$3AB85` | 81 | Recognized; semantic completeness unmeasured |
 | `$3AB85` | `$3AB86` | 1 | Unclassified by accepted ownership |
 | `$3AB86` | `$3ADB7` | 561 | Recognized; semantic completeness unmeasured |
@@ -966,7 +969,9 @@ Revision `942c7e95204f65c22bab217c84c842f935ec6f96e9119f9c7a8541609531c1d6`; pay
 | `$4DEC8` | `$4DECC` | 4 | Recognized; semantic completeness unmeasured |
 | `$4DECC` | `$4DF02` | 54 | Unclassified by accepted ownership |
 | `$4DF02` | `$4DF12` | 16 | Recognized; semantic completeness unmeasured |
-| `$4DF12` | `$4DF26` | 20 | Unclassified by accepted ownership |
+| `$4DF12` | `$4DF16` | 4 | Unclassified by accepted ownership |
+| `$4DF16` | `$4DF18` | 2 | Supported typed record layout |
+| `$4DF18` | `$4DF26` | 14 | Unclassified by accepted ownership |
 | `$4DF26` | `$4DF62` | 60 | Recognized; semantic completeness unmeasured |
 | `$4DF62` | `$4DF92` | 48 | Supported typed record layout |
 | `$4DF92` | `$4DF94` | 2 | Unclassified by accepted ownership |
@@ -1029,7 +1034,7 @@ No recorded synchronous inbound (not dead): `$10080`, `$102E4`, `$18C18`, `$207F
 
 ## music-5
 
-Revision `942c7e95204f65c22bab217c84c842f935ec6f96e9119f9c7a8541609531c1d6`; payload SHA-256 `3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190`.
+Revision `75857fd64cb226493fcaf1dabffc6c4136f7b67a0bbee1d84972496b50805a2c`; payload SHA-256 `3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190`.
 
 | Start | End | Bytes | Evidence |
 |---:|---:|---:|---|
@@ -1566,7 +1571,7 @@ Source `$29000..$29400`: unclassified=14, recognized=774, structure=236, assets=
 
 ### main tile 0002B000
 
-Source `$2B000..$2B400`: unclassified=534, recognized=40, structure=450, assets=0.
+Source `$2B000..$2B400`: unclassified=532, recognized=40, structure=452, assets=0.
 
 ### main tile 0002D000
 
@@ -1662,7 +1667,7 @@ Source `$35000..$35400`: unclassified=4, recognized=1008, structure=12, assets=0
 
 ### main tile 00036000
 
-Source `$36000..$36400`: unclassified=6, recognized=810, structure=208, assets=0.
+Source `$36000..$36400`: unclassified=2, recognized=808, structure=214, assets=0.
 
 ### main tile 00036400
 
@@ -1678,7 +1683,7 @@ Source `$37400..$37800`: unclassified=11, recognized=711, structure=302, assets=
 
 ### main tile 0003A800
 
-Source `$3A800..$3AC00`: unclassified=162, recognized=734, structure=128, assets=0.
+Source `$3A800..$3AC00`: unclassified=68, recognized=734, structure=222, assets=0.
 
 ### main tile 0003AC00
 
@@ -1722,7 +1727,7 @@ Source `$4D800..$4DC00`: unclassified=38, recognized=732, structure=254, assets=
 
 ### main tile 0004DC00
 
-Source `$4DC00..$4E000`: unclassified=126, recognized=150, structure=748, assets=0.
+Source `$4DC00..$4E000`: unclassified=124, recognized=150, structure=750, assets=0.
 
 ### main tile 0004E800
 

@@ -1832,6 +1832,18 @@ SCPProgramEditorStateRecord_lineCount RS.W 1
 SCPProgramEditorStateRecord_editorLine RS.W 1
 SCPProgramEditorStateRecord_SIZEOF EQU __RS
 
+; STRUCT EDIInputReadState
+    RSRESET
+EDIInputReadState_inputOnlyMode RS.W 1
+EDIInputReadState_emptyFlag RS.W 1
+EDIInputReadState_inputLength RS.W 1
+EDIInputReadState_SIZEOF EQU __RS
+
+; STRUCT ConversationTokenPrefix
+    RSRESET
+ConversationTokenPrefix_tokenBytes RS.B 94
+ConversationTokenPrefix_SIZEOF EQU __RS
+
 ADKF_CLRALL	EQU	$7FFF
 INTF_CLRALL	EQU	$7FFF
 _ciaa	EQU	$BFE001
@@ -2094,7 +2106,7 @@ abs_0_00000C10:
 	tst.w abs_0_0002CEAE.l
 	beq.b HandlePendingApproachTransition
 	jsr RunTitlePresentationLoop.l
-	clr.w abs_0_0002BBD2.l
+	clr.w gShipLossTransitionWord.l
 	bra.w MainFlightFrameLoop
     ; Pending transition also checks a second flag and whether the stored cue code is DD. The alternate code records F0F0 before the later object path; retain ordering and all gates.
 HandlePendingApproachTransition:
@@ -2104,7 +2116,7 @@ HandlePendingApproachTransition:
 	bne.b ResetApproachMotionState
 	cmpi.w #221,gApproachCueCode.l
 	beq.b ResetApproachMotionState
-	move.w #$F0F0,abs_0_0002BBD2.l
+	move.w #$F0F0,gShipLossTransitionWord.l
 	bra.w abs_0_00000CB2
 ResetApproachMotionState:
 	clr.w flightLocalPositionWords.l
@@ -2115,12 +2127,12 @@ ResetApproachMotionState:
 	clr.w gModelDrawInputZ.l
 	jsr RunHartleyControlView.l
 	clr.w gApproachTransitionPending.l
-	tst.w abs_0_0002BBD2.l
+	tst.w gShipLossTransitionWord.l
 	bne.b abs_0_00000CB2
 	tst.w gHartleyOrientationInputEnabled.l
 	bne.b abs_0_00000CB2
 	jsr InitializeSystemEncounterObjects.l
-	clr.w abs_0_0002BBD2.l
+	clr.w gShipLossTransitionWord.l
 	clr.w abs_0_0000B41C.l
 	clr.w gCourseLocked.l
 	clr.w gMissileTargetSelectedWord.l
@@ -2135,7 +2147,7 @@ abs_0_00000CC4:
 	beq.w abs_0_00000CEE
 	bsr.w RunPanelOutwardShift
 	clr.w abs_0_0000B41C.l
-	clr.w abs_0_0002BBD2.l
+	clr.w gShipLossTransitionWord.l
 	move.w #$5A,abs_0_00000CEC.l
 	bra.w MainFlightFrameLoop
 abs_0_00000CEC:
@@ -2174,12 +2186,12 @@ abs_0_00000D5C:
 	bra.w MainFlightFrameLoop
 abs_0_00000D74:
 	tst.w gGalaxyMapRequested.l
-	beq.b abs_0_00000D88
+	beq.b CheckEDITerminalEntry
 	st.b abs_0_0004E712.l
     ; Map/detail generation can replace shared attributes; camera restoration does not roll them back. Market effects on exit also depend on pending panel-transition flags.
 	jsr ShowGalaxyNavigationMap.l
-abs_0_00000D88:
-	tst.w abs_0_0004E716.l
+CheckEDITerminalEntry:
+	tst.w gEDITerminalActiveWord.l
 	beq.b abs_0_00000DC0
 	moveq.l #2,d7
 	move.w #$96,d1
@@ -2228,7 +2240,7 @@ abs_0_00000E38:
 	jsr DrawFixedProjectedPoints.l
     ; After body display, bit 7 gates a station countdown with bit 5, planetfall clearance and the existing latch. Bit 7 also has another producer; no complete flag layout is claimed.
 DrawBodiesAndCheckStationApproach:
-	tst.w abs_0_0004E716.l
+	tst.w gEDITerminalActiveWord.l
 	bne.b abs_0_00000E90
 	tst.w gHyperspaceEffectActive.l
 	bne.w CheckHyperspaceExitCountdown
@@ -2250,33 +2262,33 @@ abs_0_00000E90:
 	bpl.b abs_0_00000EB6
 	move.w #$0,gFlapperScaleStepIndex.l
 	move.w #$1,gFlapperScaleStepDelta.l
-	bra.b abs_0_00000EC4
+	bra.b BuildFlightViewsAndCheckLoss
 abs_0_00000EB6:
 	cmp.w #$4,d0
-	blt.b abs_0_00000EC4
+	blt.b BuildFlightViewsAndCheckLoss
 	move.w #$FFFF,gFlapperScaleStepDelta.l
-    ; Ordinary path: build packed views, dispatch actions, then transform/categorize accepted views. The nonzero transition flag takes a separate sequence and returns to the presentation root.
-abs_0_00000EC4:
+    ; After view/action build, negative D7 skips the loss test. Otherwise nonzero loss runs transition, clears status and resets cue/pending state before restarting the frame.
+BuildFlightViewsAndCheckLoss:
 	lea.l viewObjectRecords.l,a0
 	jsr BuildPackedObjectViewRecords.l
 	jsr DispatchObjectStateActions.l
 	tst.w d7
 	bmi.w abs_0_00000F0E
-	tst.w abs_0_0002BBD2.l
-	beq.b abs_0_00000F02
+	tst.w gShipLossTransitionWord.l
+	beq.b TransformFlightViewsAfterLossCheck
 	jsr RunShipLossTransition.l
-	clr.w abs_0_0002BBD2.l
+	clr.w gShipLossTransitionWord.l
 	move.w #$DD,gApproachCueCode.l
 	clr.w gApproachTransitionPending.l
 	bra.w MainFlightFrameLoop
-abs_0_00000F02:
+TransformFlightViewsAfterLossCheck:
 	jsr TransformAndCullObjectViewRecords.l
 	jsr UpdateContactCategoriesAndDistress.l
     ; Save the current view count and call the shared state/overlay updater before depth-ordered models. Terminal mode skips the later model/system/text layers.
 abs_0_00000F0E:
 	move.w d7,gViewObjectCount.l
 	jsr UpdateViewStateAndDrawOverlays.l
-	tst.w abs_0_0004E716.l
+	tst.w gEDITerminalActiveWord.l
 	bne.w PollFlightFrameAndMenuKeys
 	jsr DrawDepthOrderedObjectViews.l
     ; Ordinary flight calls system updates after the depth draw returns. Later selected-system activation may append state for a subsequent view build; retain this caller-specific order.
@@ -2634,7 +2646,7 @@ abs_0_0000150C:
 abs_0_00001518:
 	tst.w $0084(a0)
 	bne.b abs_0_0000152E
-	move.w #$FFFF,abs_0_0004E716.l
+	move.w #$FFFF,gEDITerminalActiveWord.l
 	move.w #$1,abs_0_00035B4A.l
 abs_0_0000152E:
 	tst.w $0088(a0)
@@ -2708,13 +2720,14 @@ abs_0_0000161A:
 	move.b #$4,gFlightModeFlagsWord.l
 abs_0_00001628:
 	tst.w $00E4(a0)
-	bne.w abs_0_0000164A
+	bne.w CheckEscapePodLossTransition
 	moveq.l #0,d0
 	move.w d0,sharedSpawnOrientationWords.l
 	move.w d0,sharedSpawnOrientationWords_orientation1.l
 	move.w d0,sharedSpawnOrientationWords_orientation0.l
 	move.w d0,gMissileTargetSelectedWord.l
-abs_0_0000164A:
+    ; Keyboard WORD +2 must be zero and escape state1. Clear escape before loss call, skipping its report/reset. Then set escape4 and mode bits without clearing loss here.
+CheckEscapePodLossTransition:
 	tst.w $0002(a0)
 	bne.w MainFlightFrameLoop
 	cmpi.w #1,gEscapePodState.l
@@ -6358,7 +6371,8 @@ DrawPlaneWordOccupancyGrid:
 	eori.l #32768,gDrawBankByteOffset.l
 	movem.l (a7)+,d0-d7/a0-a6
 	rts
-abs_0_0000BD2E:
+    ; QUIT paints 13 rows x3 bytes in both banks at base+17EE. Planes0/3 receive FF, planes1/2 zero. The selector is unchanged; no saved-image restore or presentation/timing claim.
+DrawTerminalExitMarkBothBanks:
 	lea.l BasePlaneBuffer.l,a0
 	adda.l gDrawBankByteOffset.l,a0
 	lea.l $17EE(a0),a0
@@ -13712,7 +13726,7 @@ ResetGameStateFromTemplate:
 	clr.w gPendingSystemDamageAmount.l
 	clr.w abs_0_0004E724.l
 	clr.w gGalaxyMapRequested.l
-	clr.w abs_0_0004E716.l
+	clr.w gEDITerminalActiveWord.l
 	move.w #$FFFF,hudIndicatorComparisonWords.l
 	lea.l viewObjectRecords.l,a0
 	move.w gViewObjectCount.l,d7
@@ -20450,12 +20464,12 @@ abs_0_0001C966:
 abs_0_0001C96A:
 	clr.w gRepairPanelRedrawRequestedWord.l
 	clr.w repairPanelSelectionWords.l
-	tst.w abs_0_0002BBD2.l
+	tst.w gShipLossTransitionWord.l
 	beq.w abs_0_0001C98E
 	eori.l #32768,gDrawBankByteOffset.l
 	bra.w abs_0_0001CED2
 abs_0_0001C98E:
-	tst.w abs_0_0002BBD2.l
+	tst.w gShipLossTransitionWord.l
 	beq.b abs_0_0001C99E
 	clr.w abs_0_0004E724.l
 	rts
@@ -37431,7 +37445,7 @@ BuildPackedObjectViewRecords\.check_depth_window:
 	cmp.l #$29DF8,d1
 	beq.w BuildPackedObjectViewRecords\.accept_view
 	move.w d0,gLossReportCategory.l
-	st.b abs_0_0002BBD2.l
+	st.b gShipLossTransitionWord.l
 	bra.w BuildPackedObjectViewRecords\.accept_view
 abs_0_0002A7B6:
 	movem.l d0-d7/a0-a6,-(a7)
@@ -38805,8 +38819,10 @@ objectMotionDelta_component2:
 gCategory3TurnCountdown:
 	dc.w $0000
 	dcb.b $28,$00
-abs_0_0002BBD2:
-	dcb.b $E,$00
+    ; WORD-tested loss state. Whole writes clear or store F0F0; ST.B sets the high byte and retains the low byte. Exact F0F0 selects re-entry text; arbitrary aliases are not closed.
+gShipLossTransitionWord:
+	dc.w $0000	; value
+	dcb.b $C,$00
 gCategory3TurnPassLatch:
 	dc.w $0000
 abs_0_0002BBE2:
@@ -42445,7 +42461,7 @@ abs_0_0002EE9A:
 	add.w d1,(a0)
 	cmpi.w #100,(a0)
 	blt.b abs_0_0002EEE8
-	st.b abs_0_0002BBD2.l
+	st.b gShipLossTransitionWord.l
 	move.w #$FFFF,gLossReportCategory.l
 	clr.w d1
 abs_0_0002EEE8:
@@ -42455,7 +42471,7 @@ abs_0_0002EEEA:
 	add.w d1,(a0)
 	cmpi.w #100,(a0)
 	blt.b abs_0_0002EEE8
-	st.b abs_0_0002BBD2.l
+	st.b gShipLossTransitionWord.l
 	clr.w d1
 	rts
 abs_0_0002EEFE:
@@ -42599,12 +42615,12 @@ ReadCenterWindowByteOr:
 	dbf.w d1,.next_plane
 	movea.l (a7)+,a0
 	rts
-    ; Shared ship-loss sequence with two recognized callers. It can skip the trader-loss report when the escape-state WORD is zero; the report branch waits for a key and resets game state.
+    ; Exact F0F0 selects palette/burn-up branches. Zero escape state skips report/reset and leaves loss state unchanged here. Each caller has its own cleanup; no common return clear is implied.
 RunShipLossTransition:
-	cmpi.w #61680,abs_0_0002BBD2.l
-	bne.b abs_0_0002F0E0
+	cmpi.w #61680,gShipLossTransitionWord.l
+	bne.b PrepareShipLossView
 	jsr RunHartleyPaletteTransition.l
-abs_0_0002F0E0:
+PrepareShipLossView:
 	jsr ResetAxisAlignedViewWords.l
 	clr.w sprite7Offset.l
 	clr.w sprite6Offset.l
@@ -42754,20 +42770,20 @@ abs_0_0002F336:
 	jsr ClearViewRectangleFourPlanes.l
 	eori.l #32768,gDrawBankByteOffset.l
 	tst.w gEscapePodState.l
-	beq.w abs_0_0002F48C
+	beq.w ReturnFromShipLossTransition
 	st.b gTextAutoNewlineEnabled.l
 	st.b gTextScrollSuppressed.l
 	lea.l tableTextTraderDeath(pc),a6
 	bsr.w DrawNullTerminatedTextRecordList
-	cmpi.w #61680,abs_0_0002BBD2.l
-	bne.b abs_0_0002F3C6
+	cmpi.w #61680,gShipLossTransitionWord.l
+	bne.b SelectShipLossCauseText
 	lea.l textDeathReentryBurnUp(pc),a0
 	jsr DisplayText1.l
-	bra.w abs_0_0002F402
+	bra.w ShowShipLossRankAndIdentity
     ; Negative report category selects Enemy Action. Otherwise scan the original seven category sets for a match. Preserve the outer zero pointer; this scanner does not test it before dereference.
-abs_0_0002F3C6:
+SelectShipLossCauseText:
 	tst.w gLossReportCategory.l
-	bmi.b abs_0_0002F3F8
+	bmi.b ShowEnemyActionLossCause
 	lea.l textDeathCollisionWith(pc),a0
 	jsr DisplayText1.l
 	move.w gLossReportCategory.l,d1
@@ -42781,11 +42797,11 @@ abs_0_0002F3E6:
 	cmp.w d1,d0
 	bne.b abs_0_0002F3E6
 	jsr DisplayText1.l
-	bra.w abs_0_0002F402
-abs_0_0002F3F8:
+	bra.w ShowShipLossRankAndIdentity
+ShowEnemyActionLossCause:
 	lea.l textDeathEnemyAction(pc),a0
 	jsr DisplayText1.l
-abs_0_0002F402:
+ShowShipLossRankAndIdentity:
 	move.w gRank.l,d0
 	add.w d0,d0
 	add.w d0,d0
@@ -42807,14 +42823,14 @@ abs_0_0002F402:
 	jsr DisplayText1.l
 	clr.w flagKeyDownEvent.l
     ; Wait for the ordinary key-event flag, clear text flags and call ResetGameStateFromTemplate. The separate zero escape-state branch reaches RTS without this report/reset path.
-abs_0_0002F46C:
+WaitShipLossReportKeyAndReset:
 	tst.w flagKeyDownEvent.l
-	beq.b abs_0_0002F46C
+	beq.b WaitShipLossReportKeyAndReset
 	clr.w gTextAutoNewlineEnabled.l
 	clr.w gTextScrollSuppressed.l
 	jsr ResetGameStateFromTemplate.l
-	clr.w abs_0_0002BBD2.l
-abs_0_0002F48C:
+	clr.w gShipLossTransitionWord.l
+ReturnFromShipLossTransition:
 	rts
 textDeathReentryBurnUp:
 	dc.w $000C	; x
@@ -44017,9 +44033,10 @@ userDiskCatalogueTextPrefix:
 	dc.w $0000	; y
 	dcb.b $8,$00	; filename
 	dcb.b $20,$00
+    ; Draw the mark, clear terminal mode and discard one BSR continuation before RTS to the outer caller. Mode bit4 conditionally sets bit5. This does not set SCP stop or ship-loss state.
 fQuitCommand:
-	jsr abs_0_0000BD2E.l
-	clr.w abs_0_0004E716.l
+	jsr DrawTerminalExitMarkBothBanks.l
+	clr.w gEDITerminalActiveWord.l
 	move.l (a7)+,d0
 	btst.b #4,abs_0_0004E37C.l
 	beq.b abs_0_00030324
@@ -50139,7 +50156,7 @@ ReadEDIInputLine:
 	bra.b ReadSharedTextInputLine
 ReadAndParseSCPInstruction:
 	clr.w gEDIInputOnlyMode.l
-    ; Reset length and the write cursor, then fill exactly 128 input bytes with spaces. The following two original bytes stay outside this initialized owner.
+    ; Reset count/cursor and fill 128 bytes. Append stops at count==30; Return appends space/NUL. Left-boundary erase returns before final flags/termination, so return alone is not a complete line.
 ReadSharedTextInputLine:
 	clr.w gEDIInputLength.l
 	move.b #$20,d0
@@ -50266,11 +50283,12 @@ tableRawKeyCharacters:
 	dcb.b $A,$2D
 	dc.b $00
 gEDIInputOnlyMode:
-	dc.w $0000
+	dc.w $0000	; inputOnlyMode
 gEDIInputEmpty:
-	dc.w $0000
+	dc.w $0000	; emptyFlag
 gEDIInputLength:
-	dc.w $000A,$0000,$0000,$0000
+	dc.w $000A	; inputLength
+	dc.b $00,$00,$00,$00,$00,$00
 bufferEDIInput:
 	dc.b $00	; opaque_data
 abs_0_00036933:
@@ -51168,6 +51186,7 @@ SCPSetTextPosition:
 	move.w d0,TextXCoord.l
 	move.w d1,TextYCoord.l
 	rts
+    ; RUN clears this WORD; ENDPROG and error paths set its high BYTE. RUN advances the record before testing it. Printer error clearing does not clear this separate stop state.
 gSCPStopRequested:
 	dc.w $0000
     ; PLOT honors skip, reads two coordinate WORDs and checks X=20..297,Y=15..128 before storing them. These caller checks are wider than the pixel helper accepted rectangle.
@@ -51765,6 +51784,7 @@ SCPVariableAccessErrorUnwind:
 textSCPVariableAccessError:	; ARRAY PositionedTextCoordinates[1]
 	dc.w $0000,$0000	; opaque_data
 	dc.b "Not Variable Access",$00
+    ; RUN clears the WORD; errors set its high BYTE or write FFFF. Printer-byte/string helpers clear it independently. RUN reads it only after stop is nonzero; it is not a sticky history bit.
 gSCPErrorRaised:
 	dc.w $0000
     ; Six source bytes yield twelve low-nibble-first hex digits. The caller clears/copies 24 bytes. Both views end before the canonical SCP variable cells.
@@ -52587,14 +52607,15 @@ abs_0_0003B280:
 	jsr DrawWrappedText.l
 	bsr.w AdvanceTerminalTextLine
 	bra.b GalNetConversationLoop
-    ; Raw token-storage base, 160 bytes before the next recognized routine. This gap alone does not prove capacity or bound either marker-terminated copy; leave it untyped.
-conversationTokenBuffer:
-	dcb.b $A0,$00
+    ; 94-byte prefix covers a finalized <=30-character line after filtering and pronoun expansion, with preserved editor state. No dynamic guard; early returns and aliases stay open. Tail unbound.
+conversationTokenWorkPrefix:
+	dcb.b $5E,$00	; tokenBytes
+	dcb.b $42,$00
     ; Extract/remove the first decimal run before token filtering. Later digit bytes can remain in tokens; retain the existing parsed-number flag and LONG contracts.
 TokenizeConversationInput:
 	bsr.w ExtractConversationDecimal
 	lea.l bufferEDIInput.l,a0
-	lea.l conversationTokenBuffer(pc),a1
+	lea.l conversationTokenWorkPrefix(pc),a1
     ; A run of spaces emits one NUL when its last space is read. No leading/trailing trim is added; discarded nonspace bytes do not themselves emit separators.
 .read_next_byte:
 	move.b (a0)+,d0
@@ -52632,13 +52653,13 @@ conversationPronounYouToI:
 	dc.b $00
     ; Copy through the first negative token byte into bufferEDIInput, then rewrite back into conversationTokenBuffer. The normal end marker is FF; the input line buffer is reused as scratch.
 RewriteConversationPronouns:
-	lea.l conversationTokenBuffer(pc),a1
+	lea.l conversationTokenWorkPrefix(pc),a1
 	lea.l bufferEDIInput.l,a2
 .copy_to_input_scratch:
 	move.b (a1)+,(a2)+
 	bpl.b .copy_to_input_scratch
 	lea.l bufferEDIInput.l,a1
-	lea.l conversationTokenBuffer(pc),a2
+	lea.l conversationTokenWorkPrefix(pc),a2
     ; At each token start, inspect its first byte to choose one of the three literal source/replacement pairs. A4 compares while A1 retains the original token start on mismatch.
 .begin_token:
 	lea.l (a1),a4
@@ -53765,7 +53786,7 @@ abs_0_0003DC8E:
 MatchConversationPattern:
 	clr.b flagConvAsterisk.l
 	clr.b flagConvAsteriskEquals.l
-	lea.l conversationTokenBuffer(pc),a1
+	lea.l conversationTokenWorkPrefix(pc),a1
 	move.l a1,pConversationInputCursor.l
 	lea.l conversationCaptureBuffer(pc),a1
 	move.l a1,pConversationCaptureWrite.l
@@ -56356,7 +56377,7 @@ sSongFoFTTheme:
     ; Initializes the Hartley control view and enters its shared iteration path. Existing mode exits and automatic sequences are preserved; this name does not assign a world-space scene identity.
 RunHartleyControlView:
 	clr.w gHartleyExitRequested.l
-	clr.w abs_0_0002BBD2.l
+	clr.w gShipLossTransitionWord.l
 	clr.w gHartleyFailureExitPending.l
 	st.b gHartleyOrientationInputEnabled.l
 	jsr UpdateViewStateAndDrawOverlays.l
@@ -56414,13 +56435,13 @@ RunHartleyControlView:
 	clr.w gViewPitchIncrement.l
 	clr.w gViewRollIncrement.l
 	clr.w flightLocalPositionWords.l
-	clr.w abs_0_0002BBD2.l
+	clr.w gShipLossTransitionWord.l
 	clr.w flightLocalPositionWords_position1.l
 	clr.w flightLocalPositionWords_position2.l
 	clr.w gHartleyLandingExitSelected.l
     ; Shared iteration/resume entry, also reached by the automatic sequence. The ordinary draw branch consumes cached connection/Hartley coordinates before their later producers run.
 HartleyControlViewIteration:
-	tst.w abs_0_0002BBD2.l
+	tst.w gShipLossTransitionWord.l
 	beq.w .check_auto_mode
 	tst.w gHartleyLandingExitSelected.l
 	bne.w .check_auto_mode
@@ -56428,7 +56449,7 @@ HartleyControlViewIteration:
 	eori.l #32768,gDrawBankByteOffset.l
 	bsr.w DrawHartleyExitPanelFrame
 	eori.l #32768,gDrawBankByteOffset.l
-	st.b abs_0_0002BBD2.l
+	st.b gShipLossTransitionWord.l
 	clr.w gHartleyOrientationInputEnabled.l
 	clr.w gHartleyFailureExitPending.l
 	clr.w gIrqPaletteCycleSuppressed.l
@@ -56517,7 +56538,7 @@ HartleyControlViewIteration:
 	eori.l #32768,gDrawBankByteOffset.l
 	clr.w gHartleyOrientationInputEnabled.l
 	clr.w gHartleyLandingExitSelected.l
-	clr.w abs_0_0002BBD2.l
+	clr.w gShipLossTransitionWord.l
 	clr.w gHartleyExitRequested.l
 	move.w gReferenceObjectOrigin0.l,gBodyViewOrigin0.l
 	move.w gReferenceObjectOrigin2.l,gBodyViewOrigin2.l
@@ -56529,7 +56550,7 @@ HartleyControlViewIteration:
 	rts
 .alternate_exit:
 	bsr.w RunHartleyAutomaticLanding
-	clr.w abs_0_0002BBD2.l
+	clr.w gShipLossTransitionWord.l
 	clr.w gHartleyFailureExitPending.l
 	bset.b #5,abs_0_0004E37C.l
 	st.b gHartleyOrientationInputEnabled.l
@@ -56782,14 +56803,14 @@ UpdateHartleyClearanceBarAndExitState:
 .select_landing_exit:
 	st.b gHartleyLandingExitSelected.l
 	st.b gHartleyExitRequested.l
-	clr.w abs_0_0002BBD2.l
+	clr.w gShipLossTransitionWord.l
 	rts
     ; Request the failure return and set the existing feedback countdown to 100. This state is checked after the ordinary instrument draw; no physical collision identity is assigned.
 .request_failure_exit:
 	move.w #$64,gLossReportCategory.l
 	st.b gHartleyFailureExitPending.l
 	clr.w gHartleyOrientationInputEnabled.l
-	st.b abs_0_0002BBD2.l
+	st.b gShipLossTransitionWord.l
 	clr.w gHartleyLandingExitSelected.l
 	rts
 .draw_clearance_bar:
@@ -56837,13 +56858,13 @@ UpdateHartleyClearanceBarAndExitState:
 .empty_landing:
 	st.b gHartleyLandingExitSelected.l
 	st.b gHartleyExitRequested.l
-	clr.w abs_0_0002BBD2.l
+	clr.w gShipLossTransitionWord.l
 	rts
 .empty_failure:
 	move.w #$64,gLossReportCategory.l
 	st.b gHartleyFailureExitPending.l
 	clr.w gHartleyOrientationInputEnabled.l
-	st.b abs_0_0002BBD2.l
+	st.b gShipLossTransitionWord.l
 	clr.w gHartleyLandingExitSelected.l
 	rts
     ; Exit request set by the height-derived bands test and landing selection. Ordinary iteration checks it after synchronization; automatic drawing does not test it here.
@@ -57082,7 +57103,7 @@ gHartleyOrientationInputEnabled:
     ; Failure return clears the request, disables orientation updates and clears the landing/exit flags. This bypasses the ordinary palette transition and origin-restore exit path.
 AbortHartleyControlView:
 	clr.w gHartleyFailureExitPending.l
-	st.b abs_0_0002BBD2.l
+	st.b gShipLossTransitionWord.l
 	clr.w gHartleyOrientationInputEnabled.l
 	clr.w gHartleyLandingExitSelected.l
 	clr.w gHartleyExitRequested.l
@@ -59584,7 +59605,7 @@ DrawSceneryOffsetMarkers:
 	blt.w .rasterize_marker
 	cmp.w #$44,d0
 	bgt.w .rasterize_marker
-	st.b abs_0_0002BBD2.l
+	st.b gShipLossTransitionWord.l
 	move.w #$C8,gLossReportCategory.l
 .rasterize_marker:
 	movem.l d0-d7/a0-a6,-(a7)
@@ -62642,8 +62663,9 @@ gMissionTypeAndRankReward:
 	dc.w $0000
 abs_0_0004E712:
 	dc.b $00,$00,$00,$00
-abs_0_0004E716:
-	dc.w $0000
+    ; WORD gate: keyboard sets FFFF; template/resource-1 load can replace it; reset/QUIT clear. Selects EDI entry and skips flight layers. Separate from loss and SCP stop/error.
+gEDITerminalActiveWord:
+	dc.w $0000	; value
 gHyperspaceEffectActive:
 	dc.w $0000
 gHyperspaceEntryCountdown:
