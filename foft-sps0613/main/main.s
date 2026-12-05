@@ -1772,6 +1772,42 @@ SystemStatusOutputRecord_receiverAddressWord RS.W 1
 SystemStatusOutputRecord_iconSelector RS.W 1
 SystemStatusOutputRecord_SIZEOF EQU __RS
 
+; STRUCT DrivePurchaseOptionRecord
+    RSRESET
+DrivePurchaseOptionRecord_headingAddress RS.L 1
+DrivePurchaseOptionRecord_classPricesAddress RS.L 1
+DrivePurchaseOptionRecord_SIZEOF EQU __RS
+
+; STRUCT DriveClassPriceRow
+    RSRESET
+DriveClassPriceRow_class1Credits RS.L 1
+DriveClassPriceRow_class2Credits RS.L 1
+DriveClassPriceRow_class3Credits RS.L 1
+DriveClassPriceRow_class4Credits RS.L 1
+DriveClassPriceRow_class5Credits RS.L 1
+DriveClassPriceRow_SIZEOF EQU __RS
+
+; STRUCT GlyphWordStreamAddressCell
+    RSRESET
+GlyphWordStreamAddressCell_glyphOffsetsAddress RS.L 1
+GlyphWordStreamAddressCell_SIZEOF EQU __RS
+
+; STRUCT FiveRowGlyphWordOffset
+    RSRESET
+FiveRowGlyphWordOffset_glyphWordOffset RS.W 1
+FiveRowGlyphWordOffset_SIZEOF EQU __RS
+
+; STRUCT RepairPanelSelectionRecord
+    RSRESET
+RepairPanelSelectionRecord_displayedRowCount RS.W 1
+RepairPanelSelectionRecord_selectionActiveWord RS.W 1
+RepairPanelSelectionRecord_selectedRowIndex RS.W 1
+RepairPanelSelectionRecord_selectionChangedWord RS.W 1
+RepairPanelSelectionRecord_recallRowOrdinal RS.W 1
+RepairPanelSelectionRecord_recallRequestedWord RS.W 1
+RepairPanelSelectionRecord_assignRowOrdinal RS.W 1
+RepairPanelSelectionRecord_SIZEOF EQU __RS
+
 ADKF_CLRALL	EQU	$7FFF
 INTF_CLRALL	EQU	$7FFF
 _ciaa	EQU	$BFE001
@@ -5961,9 +5997,9 @@ abs_0_00006EDC:
 	lsr.w #2,d2
 	addi.w #40,d2
 	move.w d2,gDriveCourseRange.l
-	tst.w abs_0_0003ADEA.l
+	tst.w gDriveRefreshOnlyWord.l
 	beq.b abs_0_00006F14
-	clr.w abs_0_0003ADEA.l
+	clr.w gDriveRefreshOnlyWord.l
 	rts
 abs_0_00006F14:
 	bclr.b #6,abs_0_0004E37C.l
@@ -7423,9 +7459,9 @@ ContactInstrumentAdvanceElevation:
     ; Service 20 repair rows with nonzero allocation/countdown. Expiry clears the target, refunds allocation and clears it. Preserve signed comparisons and the original WORD arithmetic.
 SystemRepairServiceTail:
 	move.w counterIrq1000s.l,d0
-	cmp.w abs_0_0001D6A0.l,d0
+	cmp.w gRepairServiceLastTickWord.l,d0
 	beq.w abs_0_0000CE36
-	move.w d0,abs_0_0001D6A0.l
+	move.w d0,gRepairServiceLastTickWord.l
 	moveq.l #19,d0
 	lea.l systemRepairCountdowns.l,a0
 	lea.l systemRepairTargets.l,a1
@@ -7435,7 +7471,7 @@ abs_0_0000CDEE:
 	beq.b abs_0_0000CE2C
 	tst.w (a3)	; operand 1: SystemRepairAllocationRecord_allocatedDroids at (a3)
 	beq.b abs_0_0000CE2C
-	st.b abs_0_0001D6A2.l
+	st.b gRepairPanelRedrawRequestedWord.l
 	movea.l (a1),a2	; operand 1: SystemRepairTargetRecord_stateWordAddress at (a1)
 	move.w (a2),d1
 	move.w (a0),d2	; operand 1: SystemRepairCountdownRecord_remainingSteps at (a0)
@@ -20330,9 +20366,9 @@ abs_0_0001C890:
 	dbf.w d0,abs_0_0001C890
 	addq.w #8,a1
 	dbf.w d1,abs_0_0001C88E
-	clr.w abs_0_0001D7D4.l
-	clr.w abs_0_0001D7D6.l
-	clr.w abs_0_0001D7CC.l
+	clr.w repairPanelSelectionWords_recallRequestedWord.l
+	clr.w repairPanelSelectionWords_assignRowOrdinal.l
+	clr.w repairPanelSelectionWords_selectionActiveWord.l
 	lea.l secondarySystemDisplayRecords.l,a6
     ; Read glyph/X/Y WORD triples until a zero glyph, without consuming its coordinates. The next stream is selected independently at +14; live first-glyph clears suppress that whole stream.
 abs_0_0001C8C2:
@@ -20388,8 +20424,8 @@ abs_0_0001C954:
 abs_0_0001C966:
 	dbf.w d7,abs_0_0001C954
 abs_0_0001C96A:
-	clr.w abs_0_0001D6A2.l
-	clr.w abs_0_0001D7CA.l
+	clr.w gRepairPanelRedrawRequestedWord.l
+	clr.w repairPanelSelectionWords.l
 	tst.w abs_0_0002BBD2.l
 	beq.w abs_0_0001C98E
 	eori.l #32768,gDrawBankByteOffset.l
@@ -20409,7 +20445,7 @@ abs_0_0001C99E:
 	lea.l systemRepairCountdowns.l,a4
 	tst.w gMissileModel.l
 	beq.w abs_0_0001C9D6
-	lea.l abs_0_0001D3AC(pc),a5
+	lea.l repairMissileCaptionGlyphOffsets(pc),a5
 	lea.l installedSystemRecords_damageWord_0.l,a6
 	moveq.l #0,d7
 	moveq.l #8,d6
@@ -20417,7 +20453,7 @@ abs_0_0001C99E:
 abs_0_0001C9D6:
 	tst.w gLaserGrade.l
 	beq.w abs_0_0001C9F2
-	lea.l abs_0_0001D3BC(pc),a5
+	lea.l repairLaserCaptionGlyphOffsets(pc),a5
 	moveq.l #2,d7
 	moveq.l #6,d6
 	lea.l installedSystemRecords_damageWord_1.l,a6
@@ -20425,7 +20461,7 @@ abs_0_0001C9D6:
 abs_0_0001C9F2:
 	tst.w gPlasmaProjectorGrade.l
 	beq.w abs_0_0001CA0E
-	lea.l abs_0_0001D3C8(pc),a5
+	lea.l repairPlasmaCaptionGlyphOffsets(pc),a5
 	moveq.l #4,d7
 	moveq.l #10,d6
 	lea.l installedSystemRecords_damageWord_2.l,a6
@@ -20433,7 +20469,7 @@ abs_0_0001C9F2:
 abs_0_0001CA0E:
 	tst.w gGaussGunGrade.l
 	beq.w abs_0_0001CA2A
-	lea.l abs_0_0001D3DC(pc),a5
+	lea.l repairGaussCaptionGlyphOffsets(pc),a5
 	moveq.l #9,d6
 	moveq.l #6,d7
 	lea.l installedSystemRecords_damageWord_3.l,a6
@@ -20441,7 +20477,7 @@ abs_0_0001CA0E:
 abs_0_0001CA2A:
 	tst.w gSandRefillGateWord.l
 	beq.w abs_0_0001CA46
-	lea.l abs_0_0001D3EE(pc),a5
+	lea.l repairSandCaptionGlyphOffsets(pc),a5
 	moveq.l #4,d6
 	moveq.l #8,d7
 	lea.l installedSystemRecords_damageWord_4.l,a6
@@ -20449,7 +20485,7 @@ abs_0_0001CA2A:
 abs_0_0001CA46:
 	tst.w gFusionGunGrade.l
 	beq.w abs_0_0001CA62
-	lea.l abs_0_0001D3F6(pc),a5
+	lea.l repairFusionCaptionGlyphOffsets(pc),a5
 	moveq.l #10,d6
 	moveq.l #10,d7
 	lea.l installedSystemRecords_damageWord_5.l,a6
@@ -20457,7 +20493,7 @@ abs_0_0001CA46:
 abs_0_0001CA62:
 	tst.w installedSystemRecords_installationWord_6.l
 	beq.w abs_0_0001CA7E
-	lea.l abs_0_0001D40A(pc),a5
+	lea.l repairDroneCaptionGlyphOffsets(pc),a5
 	moveq.l #5,d6
 	moveq.l #12,d7
 	lea.l installedSystemRecords_damageWord_6.l,a6
@@ -20465,7 +20501,7 @@ abs_0_0001CA62:
 abs_0_0001CA7E:
 	tst.w installedSystemRecords_installationWord_7.l
 	beq.w abs_0_0001CA9A
-	lea.l abs_0_0001D416(pc),a5
+	lea.l repairBombCaptionGlyphOffsets(pc),a5
 	moveq.l #5,d6
 	moveq.l #14,d7
 	lea.l installedSystemRecords_damageWord_7.l,a6
@@ -20475,7 +20511,7 @@ abs_0_0001CA9A:
 	bge.w abs_0_0001CBF4
 	tst.w driveInstallationSlots.l
 	beq.w abs_0_0001CABE
-	lea.l abs_0_0001D420(pc),a5
+	lea.l repairIonDriveCaptionGlyphOffsets(pc),a5
 	moveq.l #16,d7
 	moveq.l #9,d6
 	lea.l driveInstallationSlots_damageWord_0.l,a6
@@ -20485,7 +20521,7 @@ abs_0_0001CABE:
 	bge.w abs_0_0001CBF4
 	tst.w driveInstallationSlots_gradeWord_1.l
 	beq.w abs_0_0001CAE2
-	lea.l abs_0_0001D432(pc),a5
+	lea.l repairPlasmaDriveCaptionGlyphOffsets(pc),a5
 	moveq.l #18,d7
 	moveq.l #12,d6
 	lea.l driveInstallationSlots_damageWord_1.l,a6
@@ -20495,7 +20531,7 @@ abs_0_0001CAE2:
 	bge.w abs_0_0001CBF4
 	tst.w driveInstallationSlots_gradeWord_2.l
 	beq.w abs_0_0001CB06
-	lea.l abs_0_0001D44A(pc),a5
+	lea.l repairFusionDriveCaptionGlyphOffsets(pc),a5
 	moveq.l #20,d7
 	moveq.l #12,d6
 	lea.l driveInstallationSlots_damageWord_2.l,a6
@@ -20505,7 +20541,7 @@ abs_0_0001CB06:
 	bge.w abs_0_0001CBF4
 	tst.w driveInstallationSlots_gradeWord_5.l
 	beq.w abs_0_0001CB2A
-	lea.l abs_0_0001D462(pc),a5
+	lea.l repairPhotonDriveCaptionGlyphOffsets(pc),a5
 	moveq.l #12,d6
 	moveq.l #22,d7
 	lea.l driveInstallationSlots_damageWord_5.l,a6
@@ -20515,7 +20551,7 @@ abs_0_0001CB2A:
 	bge.w abs_0_0001CBF4
 	tst.w driveInstallationSlots_gradeWord_3.l
 	beq.w abs_0_0001CB4E
-	lea.l abs_0_0001D47A(pc),a5
+	lea.l repairAntimatterDriveCaptionGlyphOffsets(pc),a5
 	moveq.l #13,d6
 	moveq.l #24,d7
 	lea.l driveInstallationSlots_damageWord_3.l,a6
@@ -20525,7 +20561,7 @@ abs_0_0001CB4E:
 	bge.w abs_0_0001CBF4
 	tst.w driveInstallationSlots_gradeWord_4.l
 	beq.w abs_0_0001CB72
-	lea.l abs_0_0001D494(pc),a5
+	lea.l repairStarDriveCaptionGlyphOffsets(pc),a5
 	moveq.l #10,d6
 	moveq.l #26,d7
 	lea.l driveInstallationSlots_damageWord_4.l,a6
@@ -20533,67 +20569,67 @@ abs_0_0001CB4E:
 abs_0_0001CB72:
 	cmp.w #$7A,d4
 	bge.w abs_0_0001CBF4
-	lea.l abs_0_0001D4A8(pc),a5
+	lea.l repairHullCaptionGlyphOffsets(pc),a5
 	moveq.l #4,d6
 	moveq.l #28,d7
-	lea.l abs_0_0004E316.l,a6
+	lea.l gHullDamageWord.l,a6
 	bsr.w DrawAndEditSystemRepairRow
 	cmp.w #$7A,d4
 	bge.w abs_0_0001CBF4
-	lea.l abs_0_0001D4B0(pc),a5
+	lea.l repairHardpointsCaptionGlyphOffsets(pc),a5
 	moveq.l #11,d6
 	moveq.l #30,d7
-	lea.l abs_0_0004E31C.l,a6
+	lea.l gHardpointDamageWord.l,a6
 	bsr.w DrawAndEditSystemRepairRow
 	cmp.w #$7A,d4
 	bge.w abs_0_0001CBF4
-	lea.l abs_0_0001D4C6(pc),a5
+	lea.l repairLifeSupportCaptionGlyphOffsets(pc),a5
 	moveq.l #12,d6
 	moveq.l #32,d7
-	lea.l abs_0_0004E320.l,a6
+	lea.l gLifeSupportDamageWord.l,a6
 	bsr.w DrawAndEditSystemRepairRow
 	cmp.w #$7A,d4
 	bge.w abs_0_0001CBF4
-	lea.l abs_0_0001D4DE(pc),a5
+	lea.l repairFuelTankCaptionGlyphOffsets(pc),a5
 	moveq.l #10,d6
 	moveq.l #34,d7
-	lea.l abs_0_0004E326.l,a6
+	lea.l gFuelTankDamageWord.l,a6
 	bsr.w DrawAndEditSystemRepairRow
 	cmp.w #$7A,d4
 	bge.w abs_0_0001CBF4
-	lea.l abs_0_0001D506(pc),a5
+	lea.l repairPanelCargoHoldGlyphOffsets(pc),a5
 	moveq.l #10,d6
 	moveq.l #38,d7
-	lea.l abs_0_0004E32E.l,a6
+	lea.l gCargoHoldDamageWord.l,a6
 	bsr.w DrawAndEditSystemRepairRow
 abs_0_0001CBF4:
-	tst.w abs_0_0001D7CC.l
+	tst.w repairPanelSelectionWords_selectionActiveWord.l
 	beq.b abs_0_0001CC3C
-	clr.w abs_0_0001D7D0.l
+	clr.w repairPanelSelectionWords_selectionChangedWord.l
 	lea.l bufferKeyboardState.l,a0
 	tst.w $0096(a0)
 	bne.b abs_0_0001CC24
-	move.w abs_0_0001D7CE.l,d0
-	st.b abs_0_0001D7D0.l
+	move.w repairPanelSelectionWords_selectedRowIndex.l,d0
+	st.b repairPanelSelectionWords_selectionChangedWord.l
 	subq.w #1,d0
 	bmi.b abs_0_0001CC24
-	move.w d0,abs_0_0001D7CE.l
+	move.w d0,repairPanelSelectionWords_selectedRowIndex.l
 abs_0_0001CC24:
 	tst.w $009A(a0)
 	bne.b abs_0_0001CC4A
-	move.w abs_0_0001D7CE(pc),d0
+	move.w repairPanelSelectionWords_selectedRowIndex(pc),d0
 	addq.w #1,d0
-	st.b abs_0_0001D7D0.l
-	cmp.w abs_0_0001D7CA(pc),d0
+	st.b repairPanelSelectionWords_selectionChangedWord.l
+	cmp.w repairPanelSelectionWords(pc),d0
 	bge.b abs_0_0001CC4A
 abs_0_0001CC3C:
-	tst.w abs_0_0001D7CC.l
+	tst.w repairPanelSelectionWords_selectionActiveWord.l
 	beq.b abs_0_0001CCB2
-	move.w d0,abs_0_0001D7CE.l
+	move.w d0,repairPanelSelectionWords_selectedRowIndex.l
 abs_0_0001CC4A:
-	move.w abs_0_0001D7CE(pc),d0
-	sub.w abs_0_0004E334.l,d0
-	add.w abs_0_0001D7CA(pc),d0
+	move.w repairPanelSelectionWords_selectedRowIndex(pc),d0
+	sub.w gRepairPanelRowCountBaseline.l,d0
+	add.w repairPanelSelectionWords(pc),d0
 	bmi.b abs_0_0001CCC4
 	add.w d0,d0
 	move.w d0,d1
@@ -20628,12 +20664,12 @@ abs_0_0001CCB2:
 	lea.l bufferKeyboardState.l,a0
 	tst.w $0038(a0)
 	bne.b abs_0_0001CCC4
-	st.b abs_0_0001D7CC.l
+	st.b repairPanelSelectionWords_selectionActiveWord.l
 abs_0_0001CCC4:
 	moveq.l #117,d4
 	moveq.l #22,d5
 	moveq.l #5,d6
-	lea.l abs_0_0001D3A0(pc),a5
+	lea.l repairPanelDroidCountBlankGlyphOffsets(pc),a5
 	jsr DrawFiveRowGlyphRun.l
 	move.w gAvailableRepairDroids.l,d0
 	jsr PrepareSignedWordFiveRowGlyphOffsets.l
@@ -20684,7 +20720,7 @@ abs_0_0001CD70:
 	and.w d1,$6002(a5)
 	lea.l $0028(a5),a5
 	dbf.w d2,abs_0_0001CD70
-	lea.l abs_0_0001D360(pc),a0
+	lea.l repairPanelEncounterStatusPointers(pc),a0
 	movea.l $0(a0,d0.w),a5
 	moveq.l #6,d6
 	moveq.l #110,d4
@@ -20692,7 +20728,7 @@ abs_0_0001CD70:
 	jsr DrawFiveRowGlyphRun.l
 	move.w gEscapePodState.l,d0
 	asl.w #2,d0
-	lea.l abs_0_0001D300(pc),a0
+	lea.l repairPanelEscapeStatusPointers(pc),a0
 	movea.l $0(a0,d0.w),a5
 	moveq.l #10,d6
 	moveq.l #103,d4
@@ -20708,7 +20744,7 @@ abs_0_0001CDCE:
 	tst.w gPendingSystemDamageAmount.l
 	bne.w abs_0_0001CDF4
 	move.w counterIrq1000s.l,d0
-	cmp.w abs_0_0001D6A0.l,d0
+	cmp.w gRepairServiceLastTickWord.l,d0
 	beq.w abs_0_0001CE12
 abs_0_0001CDF4:
 	lea.l systemStatusBindings(pc),a6
@@ -20726,46 +20762,47 @@ abs_0_0001CE0E:
 abs_0_0001CE12:
 	tst.w gPendingSystemDamageAmount.l
 	beq.w abs_0_0001CE22
-	st.b abs_0_0001D6A2.l
+	st.b gRepairPanelRedrawRequestedWord.l
 abs_0_0001CE22:
 	move.w gViewObjectCount.l,d7
 	lea.l viewObjectRecords.l,a0
 	jsr UpdateViewStateAndDrawOverlays.l
-	tst.w abs_0_0001D6A2.l
+	tst.w gRepairPanelRedrawRequestedWord.l
 	bne.w abs_0_0001C96A
 	lea.l bufferKeyboardState.l,a0
 	tst.w $0072(a0)
 	beq.w abs_0_0001CED2
-	clr.w abs_0_0001D7D4.l
-	clr.w abs_0_0001D7D6.l
-	tst.w abs_0_0001D7CC.l
+	clr.w repairPanelSelectionWords_recallRequestedWord.l
+	clr.w repairPanelSelectionWords_assignRowOrdinal.l
+	tst.w repairPanelSelectionWords_selectionActiveWord.l
 	beq.w abs_0_0001CBF4
 	lea.l bufferKeyboardState.l,a0
 	tst.w $0094(a0)
 	bne.b abs_0_0001CE90
-	move.w abs_0_0001D7CE(pc),d0
-	sub.w abs_0_0004E334.l,d0
-	add.w abs_0_0001D7CA(pc),d0
+	move.w repairPanelSelectionWords_selectedRowIndex(pc),d0
+	sub.w gRepairPanelRowCountBaseline.l,d0
+	add.w repairPanelSelectionWords(pc),d0
 	addq.w #1,d0
 	bmi.b abs_0_0001CE90
-	move.w d0,abs_0_0001D7D2.l
-	st.b abs_0_0001D7D4.l
+	move.w d0,repairPanelSelectionWords_recallRowOrdinal.l
+	st.b repairPanelSelectionWords_recallRequestedWord.l
 	bra.w abs_0_0001C96A
+    ; Assign rebuilds countdowns before redraw adds the matching allocation. Recall decrements allocation and then rebuilds. Requests use displayed ordinals, not D7 fixed storage offsets.
 abs_0_0001CE90:
 	tst.w $009C(a0)
 	bne.b abs_0_0001CEC4
 	tst.w gAvailableRepairDroids.l
 	beq.b abs_0_0001CEC4
-	move.w abs_0_0001D7CE(pc),d0
-	sub.w abs_0_0004E334.l,d0
-	add.w abs_0_0001D7CA(pc),d0
+	move.w repairPanelSelectionWords_selectedRowIndex(pc),d0
+	sub.w gRepairPanelRowCountBaseline.l,d0
+	add.w repairPanelSelectionWords(pc),d0
 	addq.w #1,d0
-	move.w d0,abs_0_0001D7D6.l
+	move.w d0,repairPanelSelectionWords_assignRowOrdinal.l
 	subq.w #1,gAvailableRepairDroids.l
 	jsr BuildSystemRepairCountdowns.l
 	bra.w abs_0_0001C96A
 abs_0_0001CEC4:
-	tst.w abs_0_0001D7D0.l
+	tst.w repairPanelSelectionWords_selectionChangedWord.l
 	bne.w abs_0_0001C96A
 	bra.w abs_0_0001CBF4
 abs_0_0001CED2:
@@ -20820,22 +20857,22 @@ systemStatusBindings:
 	dc.l driveInstallationSlots_damageWord_4	; stateWordAddress
 	dc.l systemStatusGlyphOptions14	; glyphDescriptorAddress
 	dc.l systemStatusCoordinates14	; coordinateAddress
-	dc.l abs_0_0004E316	; stateWordAddress
+	dc.l gHullDamageWord	; stateWordAddress
 	dc.l systemStatusGlyphOptions15	; glyphDescriptorAddress
 	dc.l systemStatusCoordinates15	; coordinateAddress
-	dc.l abs_0_0004E31C	; stateWordAddress
+	dc.l gHardpointDamageWord	; stateWordAddress
 	dc.l systemStatusGlyphOptions16	; glyphDescriptorAddress
 	dc.l systemStatusCoordinates16	; coordinateAddress
-	dc.l abs_0_0004E320	; stateWordAddress
+	dc.l gLifeSupportDamageWord	; stateWordAddress
 	dc.l systemStatusGlyphOptions17	; glyphDescriptorAddress
 	dc.l systemStatusCoordinates17	; coordinateAddress
-	dc.l abs_0_0004E326	; stateWordAddress
+	dc.l gFuelTankDamageWord	; stateWordAddress
 	dc.l systemStatusGlyphOptions18	; glyphDescriptorAddress
 	dc.l systemStatusCoordinates18	; coordinateAddress
 	dc.l abs_0_0004E32A	; stateWordAddress
 	dc.l systemStatusGlyphOptions19	; glyphDescriptorAddress
 	dc.l systemStatusCoordinates19	; coordinateAddress
-	dc.l abs_0_0004E32E	; stateWordAddress
+	dc.l gCargoHoldDamageWord	; stateWordAddress
 systemStatusIndirectDescriptor0:
 	dc.w $FFFF	; tag
 	dc.l systemStatusSlotSelector0	; selectorAddress
@@ -21202,76 +21239,283 @@ systemStatusSlotSelector2:
 systemStatusSlotSelector3:
 	dc.l systemStatusSlotGlyphs3	; streamPairAddress
 	dc.w $0003	; secondarySystemType
-abs_0_0001D300:
-	dc.b $00,$01,$D3,$10,$00,$01,$D3,$24,$00,$01,$D3,$38,$00,$01,$D3,$4C
-	dc.w $0073,$0078,$0091,$00B4,$004B,$005A,$0091,$0091
-	dc.w $0046,$0041
-	dc.w $00B4,$00B4,$00B4,$00B4,$00B4,$0032,$0087,$006E
-	dc.w $0046,$0041
-	dc.w $00B4,$00B4,$0041,$005A,$008C,$0032,$0087,$006E
-	dc.w $0046,$0041
-	dc.w $00B4,$00B4,$00B4,$0041,$0032,$006E,$0032,$0050
-	dc.w $0046,$0041
-abs_0_0001D360:
-	dc.b $00,$01,$D3,$70,$00,$01,$D3,$7C,$00,$01,$D3,$88,$00,$01,$D3,$94
-	dc.w $00B4,$0087,$0046,$0041,$00B4,$00B4
-	dc.w $00AA,$0046,$0069,$0069,$0078,$00A0
-	dc.w $0050,$0087,$0046,$0046,$0073,$00B4
-	dc.w $00B4,$0037,$0069,$0096,$0046,$00B4
-abs_0_0001D3A0:
-	dc.w $00B4,$00B4,$00B4,$00B4,$00B4,$00B4
-abs_0_0001D3AC:
-	dc.w $006E,$005A,$008C,$008C,$005A,$0069,$0046,$008C
-abs_0_0001D3BC:
-	dc.w $0069,$0032,$008C,$0046,$0087,$008C
-abs_0_0001D3C8:
-	dc.w $007D,$0069,$0032,$008C,$006E,$0032,$00B4,$0050
-	dc.w $0096,$0073
-abs_0_0001D3DC:
-	dc.w $0050,$0032,$0096,$008C,$008C,$00B4,$0050,$0096
-	dc.w $0073
-abs_0_0001D3EE:
-	dc.w $008C,$0032,$0073,$0041
-abs_0_0001D3F6:
-	dc.w $004B,$0096,$008C,$005A,$0078,$0073,$00B4,$0050
-	dc.w $0096,$0073
-abs_0_0001D40A:
-	dc.w $0041,$0087,$0078,$0073,$0046,$008C
-abs_0_0001D416:
-	dc.w $0037,$0078,$006E,$0037,$008C
-abs_0_0001D420:
-	dc.w $005A,$0078,$0073,$00B4,$0041,$0087,$005A,$009B
-	dc.w $0046
-abs_0_0001D432:
-	dc.w $007D,$0069,$0032,$008C,$006E,$0032,$00B4,$0041
-	dc.w $0087,$005A,$009B,$0046
-abs_0_0001D44A:
-	dc.w $004B,$0096,$008C,$005A,$0078,$0073,$00B4,$0041
-	dc.w $0087,$005A,$009B,$0046
-abs_0_0001D462:
-	dc.w $007D,$0055,$0078,$0091,$0078,$0073,$00B4,$0041
-	dc.w $0087,$005A,$009B,$0046
-abs_0_0001D47A:
-	dc.w $0032,$0073,$0091,$005A,$006E,$0032,$0091,$00B4
-	dc.w $0041,$0087,$005A,$009B,$0046
-abs_0_0001D494:
-	dc.w $008C,$0091,$0032,$0087,$00B4,$0041,$0087,$005A
-	dc.w $009B,$0046
-abs_0_0001D4A8:
-	dc.w $0055,$0096,$0069,$0069
-abs_0_0001D4B0:
-	dc.w $0055,$0032,$0087,$0041,$00B4,$007D,$0078,$005A
-	dc.w $0073,$0091,$008C
-abs_0_0001D4C6:
-	dc.w $0069,$005A,$004B,$0046,$00B4,$008C,$0096,$007D
-	dc.w $007D,$0078,$0087,$0091
-abs_0_0001D4DE:
-	dc.w $004B,$0096,$0046,$0069,$00B4,$0091,$0032,$0073
-	dc.w $0064,$008C,$0041,$0087,$0078,$007D,$00B4,$0091
-	dc.w $0032,$0073,$0064,$008C
-abs_0_0001D506:
-	dc.w $003C,$0032,$0087,$0050,$0078,$00B4,$0055,$0078
-	dc.w $0069,$0041
+repairPanelEscapeStatusPointers:
+	dc.l repairPanelEscapeStatusGlyphOffsets	; glyphOffsetsAddress
+	dc.l repairPanelEscapeStatusGlyphOffsets+$14
+	dc.l repairPanelEscapeStatusGlyphOffsets+$28
+	dc.l repairPanelEscapeStatusGlyphOffsets+$3C
+repairPanelEscapeStatusGlyphOffsets:
+	dc.w $0073	; glyphWordOffset
+	dc.w $0078	; glyphWordOffset
+	dc.w $0091	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $004B	; glyphWordOffset
+	dc.w $005A	; glyphWordOffset
+	dc.w $0091	; glyphWordOffset
+	dc.w $0091	; glyphWordOffset
+	dc.w $0046	; glyphWordOffset
+	dc.w $0041	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $0032	; glyphWordOffset
+	dc.w $0087	; glyphWordOffset
+	dc.w $006E	; glyphWordOffset
+	dc.w $0046	; glyphWordOffset
+	dc.w $0041	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $0041	; glyphWordOffset
+	dc.w $005A	; glyphWordOffset
+	dc.w $008C	; glyphWordOffset
+	dc.w $0032	; glyphWordOffset
+	dc.w $0087	; glyphWordOffset
+	dc.w $006E	; glyphWordOffset
+	dc.w $0046	; glyphWordOffset
+	dc.w $0041	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $0041	; glyphWordOffset
+	dc.w $0032	; glyphWordOffset
+	dc.w $006E	; glyphWordOffset
+	dc.w $0032	; glyphWordOffset
+	dc.w $0050	; glyphWordOffset
+	dc.w $0046	; glyphWordOffset
+	dc.w $0041	; glyphWordOffset
+repairPanelEncounterStatusPointers:
+	dc.l repairPanelEncounterStatusGlyphOffsets	; glyphOffsetsAddress
+	dc.l repairPanelEncounterStatusGlyphOffsets+$C
+	dc.l repairPanelEncounterStatusGlyphOffsets+$18
+	dc.l repairPanelEncounterStatusGlyphOffsets+$24
+repairPanelEncounterStatusGlyphOffsets:
+	dc.w $00B4	; glyphWordOffset
+	dc.w $0087	; glyphWordOffset
+	dc.w $0046	; glyphWordOffset
+	dc.w $0041	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $00AA	; glyphWordOffset
+	dc.w $0046	; glyphWordOffset
+	dc.w $0069	; glyphWordOffset
+	dc.w $0069	; glyphWordOffset
+	dc.w $0078	; glyphWordOffset
+	dc.w $00A0	; glyphWordOffset
+	dc.w $0050	; glyphWordOffset
+	dc.w $0087	; glyphWordOffset
+	dc.w $0046	; glyphWordOffset
+	dc.w $0046	; glyphWordOffset
+	dc.w $0073	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $0037	; glyphWordOffset
+	dc.w $0069	; glyphWordOffset
+	dc.w $0096	; glyphWordOffset
+	dc.w $0046	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+repairPanelDroidCountBlankGlyphOffsets:
+	dc.w $00B4	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $00B4
+repairMissileCaptionGlyphOffsets:
+	dc.w $006E	; glyphWordOffset
+	dc.w $005A	; glyphWordOffset
+	dc.w $008C	; glyphWordOffset
+	dc.w $008C	; glyphWordOffset
+	dc.w $005A	; glyphWordOffset
+	dc.w $0069	; glyphWordOffset
+	dc.w $0046	; glyphWordOffset
+	dc.w $008C	; glyphWordOffset
+repairLaserCaptionGlyphOffsets:
+	dc.w $0069	; glyphWordOffset
+	dc.w $0032	; glyphWordOffset
+	dc.w $008C	; glyphWordOffset
+	dc.w $0046	; glyphWordOffset
+	dc.w $0087	; glyphWordOffset
+	dc.w $008C	; glyphWordOffset
+repairPlasmaCaptionGlyphOffsets:
+	dc.w $007D	; glyphWordOffset
+	dc.w $0069	; glyphWordOffset
+	dc.w $0032	; glyphWordOffset
+	dc.w $008C	; glyphWordOffset
+	dc.w $006E	; glyphWordOffset
+	dc.w $0032	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $0050	; glyphWordOffset
+	dc.w $0096	; glyphWordOffset
+	dc.w $0073	; glyphWordOffset
+repairGaussCaptionGlyphOffsets:
+	dc.w $0050	; glyphWordOffset
+	dc.w $0032	; glyphWordOffset
+	dc.w $0096	; glyphWordOffset
+	dc.w $008C	; glyphWordOffset
+	dc.w $008C	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $0050	; glyphWordOffset
+	dc.w $0096	; glyphWordOffset
+	dc.w $0073	; glyphWordOffset
+repairSandCaptionGlyphOffsets:
+	dc.w $008C	; glyphWordOffset
+	dc.w $0032	; glyphWordOffset
+	dc.w $0073	; glyphWordOffset
+	dc.w $0041	; glyphWordOffset
+repairFusionCaptionGlyphOffsets:
+	dc.w $004B	; glyphWordOffset
+	dc.w $0096	; glyphWordOffset
+	dc.w $008C	; glyphWordOffset
+	dc.w $005A	; glyphWordOffset
+	dc.w $0078	; glyphWordOffset
+	dc.w $0073	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $0050	; glyphWordOffset
+	dc.w $0096	; glyphWordOffset
+	dc.w $0073	; glyphWordOffset
+repairDroneCaptionGlyphOffsets:
+	dc.w $0041	; glyphWordOffset
+	dc.w $0087	; glyphWordOffset
+	dc.w $0078	; glyphWordOffset
+	dc.w $0073	; glyphWordOffset
+	dc.w $0046	; glyphWordOffset
+	dc.w $008C
+repairBombCaptionGlyphOffsets:
+	dc.w $0037	; glyphWordOffset
+	dc.w $0078	; glyphWordOffset
+	dc.w $006E	; glyphWordOffset
+	dc.w $0037	; glyphWordOffset
+	dc.w $008C	; glyphWordOffset
+repairIonDriveCaptionGlyphOffsets:
+	dc.w $005A	; glyphWordOffset
+	dc.w $0078	; glyphWordOffset
+	dc.w $0073	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $0041	; glyphWordOffset
+	dc.w $0087	; glyphWordOffset
+	dc.w $005A	; glyphWordOffset
+	dc.w $009B	; glyphWordOffset
+	dc.w $0046	; glyphWordOffset
+repairPlasmaDriveCaptionGlyphOffsets:
+	dc.w $007D	; glyphWordOffset
+	dc.w $0069	; glyphWordOffset
+	dc.w $0032	; glyphWordOffset
+	dc.w $008C	; glyphWordOffset
+	dc.w $006E	; glyphWordOffset
+	dc.w $0032	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $0041	; glyphWordOffset
+	dc.w $0087	; glyphWordOffset
+	dc.w $005A	; glyphWordOffset
+	dc.w $009B	; glyphWordOffset
+	dc.w $0046	; glyphWordOffset
+repairFusionDriveCaptionGlyphOffsets:
+	dc.w $004B	; glyphWordOffset
+	dc.w $0096	; glyphWordOffset
+	dc.w $008C	; glyphWordOffset
+	dc.w $005A	; glyphWordOffset
+	dc.w $0078	; glyphWordOffset
+	dc.w $0073	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $0041	; glyphWordOffset
+	dc.w $0087	; glyphWordOffset
+	dc.w $005A	; glyphWordOffset
+	dc.w $009B	; glyphWordOffset
+	dc.w $0046	; glyphWordOffset
+repairPhotonDriveCaptionGlyphOffsets:
+	dc.w $007D	; glyphWordOffset
+	dc.w $0055	; glyphWordOffset
+	dc.w $0078	; glyphWordOffset
+	dc.w $0091	; glyphWordOffset
+	dc.w $0078	; glyphWordOffset
+	dc.w $0073	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $0041	; glyphWordOffset
+	dc.w $0087	; glyphWordOffset
+	dc.w $005A	; glyphWordOffset
+	dc.w $009B	; glyphWordOffset
+	dc.w $0046	; glyphWordOffset
+repairAntimatterDriveCaptionGlyphOffsets:
+	dc.w $0032	; glyphWordOffset
+	dc.w $0073	; glyphWordOffset
+	dc.w $0091	; glyphWordOffset
+	dc.w $005A	; glyphWordOffset
+	dc.w $006E	; glyphWordOffset
+	dc.w $0032	; glyphWordOffset
+	dc.w $0091	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $0041	; glyphWordOffset
+	dc.w $0087	; glyphWordOffset
+	dc.w $005A	; glyphWordOffset
+	dc.w $009B	; glyphWordOffset
+	dc.w $0046	; glyphWordOffset
+repairStarDriveCaptionGlyphOffsets:
+	dc.w $008C	; glyphWordOffset
+	dc.w $0091	; glyphWordOffset
+	dc.w $0032	; glyphWordOffset
+	dc.w $0087	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $0041	; glyphWordOffset
+	dc.w $0087	; glyphWordOffset
+	dc.w $005A	; glyphWordOffset
+	dc.w $009B	; glyphWordOffset
+	dc.w $0046	; glyphWordOffset
+repairHullCaptionGlyphOffsets:
+	dc.w $0055	; glyphWordOffset
+	dc.w $0096	; glyphWordOffset
+	dc.w $0069	; glyphWordOffset
+	dc.w $0069	; glyphWordOffset
+repairHardpointsCaptionGlyphOffsets:
+	dc.w $0055	; glyphWordOffset
+	dc.w $0032	; glyphWordOffset
+	dc.w $0087	; glyphWordOffset
+	dc.w $0041	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $007D	; glyphWordOffset
+	dc.w $0078	; glyphWordOffset
+	dc.w $005A	; glyphWordOffset
+	dc.w $0073	; glyphWordOffset
+	dc.w $0091	; glyphWordOffset
+	dc.w $008C	; glyphWordOffset
+repairLifeSupportCaptionGlyphOffsets:
+	dc.w $0069	; glyphWordOffset
+	dc.w $005A	; glyphWordOffset
+	dc.w $004B	; glyphWordOffset
+	dc.w $0046	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $008C	; glyphWordOffset
+	dc.w $0096	; glyphWordOffset
+	dc.w $007D	; glyphWordOffset
+	dc.w $007D	; glyphWordOffset
+	dc.w $0078	; glyphWordOffset
+	dc.w $0087	; glyphWordOffset
+	dc.w $0091	; glyphWordOffset
+repairFuelTankCaptionGlyphOffsets:
+	dc.w $004B	; glyphWordOffset
+	dc.w $0096	; glyphWordOffset
+	dc.w $0046	; glyphWordOffset
+	dc.w $0069	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $0091	; glyphWordOffset
+	dc.w $0032	; glyphWordOffset
+	dc.w $0073	; glyphWordOffset
+	dc.w $0064	; glyphWordOffset
+	dc.w $008C	; glyphWordOffset
+	dc.w $0041,$0087,$0078,$007D,$00B4,$0091,$0032,$0073
+	dc.w $0064,$008C
+repairPanelCargoHoldGlyphOffsets:
+	dc.w $003C	; glyphWordOffset
+	dc.w $0032	; glyphWordOffset
+	dc.w $0087	; glyphWordOffset
+	dc.w $0050	; glyphWordOffset
+	dc.w $0078	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $0055	; glyphWordOffset
+	dc.w $0078	; glyphWordOffset
+	dc.w $0069	; glyphWordOffset
+	dc.w $0041	; glyphWordOffset
 systemRepairTargets:
 	dc.l installedSystemRecords_damageWord_0	; stateWordAddress
 	dc.l installedSystemRecords_damageWord_1
@@ -21287,12 +21531,12 @@ systemRepairTargets:
 	dc.l driveInstallationSlots_damageWord_5
 	dc.l driveInstallationSlots_damageWord_3
 	dc.l driveInstallationSlots_damageWord_4
-	dc.l abs_0_0004E316
-	dc.l abs_0_0004E31C
-	dc.l abs_0_0004E320
-	dc.l abs_0_0004E326
+	dc.l gHullDamageWord
+	dc.l gHardpointDamageWord
+	dc.l gLifeSupportDamageWord
+	dc.l gFuelTankDamageWord
 	dc.l abs_0_0004E32A
-	dc.l abs_0_0004E32E
+	dc.l gCargoHoldDamageWord
 abs_0_0001D56A:
 	dc.w $0000,$0001,$C9BA,$0001,$C9D6,$0001,$C9F2,$0001
 	dc.w $CA0E,$0001,$CA2A,$0001,$CA46,$0001,$CA62,$0001
@@ -21361,9 +21605,9 @@ abs_0_0001D5CA:
 	lea.l $0028(a0),a0
 	dbf.w d0,abs_0_0001D5CA
 	rts
-abs_0_0001D6A0:
+gRepairServiceLastTickWord:
 	dc.w $0000
-abs_0_0001D6A2:
+gRepairPanelRedrawRequestedWord:
 	dc.w $0000
     ; The first glyph WORD selects zero/positive/negative paths. Positive draws the base then one of four options; negative follows a selector into slot streams. Keep initial targets distinct.
 DrawSystemStatusDescriptor:
@@ -21443,20 +21687,21 @@ abs_0_0001D73E:
 	jsr DrawMaskedGlyph16x16.l
 abs_0_0001D7C6:
 	bra.w abs_0_0001D71E
-abs_0_0001D7CA:
-	dc.w $0000
-abs_0_0001D7CC:
-	dc.w $0000
-abs_0_0001D7CE:
-	dc.w $0000
-abs_0_0001D7D0:
-	dc.w $0000
-abs_0_0001D7D2:
-	dc.w $0000
-abs_0_0001D7D4:
-	dc.w $0000
-abs_0_0001D7D6:
-	dc.w $0000
+    ; Count is rebuilt per redraw; entry clears active/request WORDs but retains selected index. Flags use BYTE writes and WORD tests. Requests and fixed repair-array offsets remain distinct.
+repairPanelSelectionWords:
+	dc.w $0000	; displayedRowCount
+repairPanelSelectionWords_selectionActiveWord:
+	dc.w $0000	; selectionActiveWord
+repairPanelSelectionWords_selectedRowIndex:
+	dc.w $0000	; selectedRowIndex
+repairPanelSelectionWords_selectionChangedWord:
+	dc.w $0000	; selectionChangedWord
+repairPanelSelectionWords_recallRowOrdinal:
+	dc.w $0000	; recallRowOrdinal
+repairPanelSelectionWords_recallRequestedWord:
+	dc.w $0000	; recallRequestedWord
+repairPanelSelectionWords_assignRowOrdinal:
+	dc.w $0000	; assignRowOrdinal
     ; Write 20 countdown WORDs from the status-address column. If state and allocation are nonzero, apply the original WORD register shift. Zero allocation copies state unchanged.
 BuildSystemRepairCountdowns:
 	movem.l d0-d7/a0-a6,-(a7)
@@ -21481,8 +21726,9 @@ abs_0_0001D802:
 	dbf.w d7,abs_0_0001D7F0
 	movem.l (a7)+,d0-d7/a0-a6
 	rts
+    ; A5/D6 are a counted glyph stream; A6 addresses condition. D7 is a fixed even allocation/countdown offset. Displayed row count supplies the request ordinal, not that physical slot.
 DrawAndEditSystemRepairRow:
-	addq.w #1,abs_0_0001D7CA.l
+	addq.w #1,repairPanelSelectionWords.l
 	move.w d4,-(a7)
 	move.w d5,-(a7)
 	jsr DrawFiveRowGlyphRun.l
@@ -21496,15 +21742,15 @@ DrawAndEditSystemRepairRow:
 	lea.l fiveRowNumberDigitOffsets.l,a5
 	moveq.l #5,d6
 	jsr DrawFiveRowGlyphRun.l
-	move.w abs_0_0001D7CA(pc),d0
-	cmp.w abs_0_0001D7D6(pc),d0
+	move.w repairPanelSelectionWords(pc),d0
+	cmp.w repairPanelSelectionWords_assignRowOrdinal(pc),d0
 	bne.b abs_0_0001D850
 	addq.w #1,$0(a3,d7.w)
 abs_0_0001D850:
-	tst.w abs_0_0001D7D4.l
+	tst.w repairPanelSelectionWords_recallRequestedWord.l
 	beq.b abs_0_0001D878
-	move.w abs_0_0001D7CA(pc),d0
-	cmp.w abs_0_0001D7D2(pc),d0
+	move.w repairPanelSelectionWords(pc),d0
+	cmp.w repairPanelSelectionWords_recallRowOrdinal(pc),d0
 	bne.b abs_0_0001D878
 	tst.w $0(a3,d7.w)
 	beq.b abs_0_0001D878
@@ -42192,18 +42438,18 @@ abs_0_0002EEFE:
 	move.w (a7)+,d1
 	rts
 systemDamageTargetSelectors:
-	dc.l abs_0_0004E316
-	dc.l abs_0_0004E31C
+	dc.l gHullDamageWord
+	dc.l gHardpointDamageWord
 	dc.l $FFFFFFFF	; pointer_table
-	dc.l abs_0_0004E320
-	dc.l abs_0_0004E326
-	dc.l abs_0_0004E326
-	dc.l abs_0_0004E32E
+	dc.l gLifeSupportDamageWord
+	dc.l gFuelTankDamageWord
+	dc.l gFuelTankDamageWord
+	dc.l gCargoHoldDamageWord
 	dc.l abs_0_0004E374
 	dc.l $FFFFFFFF	; pointer_table
-	dc.l abs_0_0004E32E
+	dc.l gCargoHoldDamageWord
 	dc.l $FFFFFFFF	; pointer_table
-	dc.l abs_0_0004E316
+	dc.l gHullDamageWord
 	dc.l $FFFFFFFF	; pointer_table
 	dc.l $FFFFFFFF	; pointer_table
 	dc.l abs_0_0002EF6E
@@ -42230,7 +42476,7 @@ UpdateDrivePerformanceAndServiceState:
 	ble.b abs_0_0002EF88
 	clr.w gDriveServicePhaseWord.l
 abs_0_0002EF88:
-	move.w abs_0_0004E326.l,d0
+	move.w gFuelTankDamageWord.l,d0
 	beq.w abs_0_0002EFB4
 	tst.w playerVarFuel.l
 	beq.w abs_0_0002EFB4
@@ -42243,7 +42489,7 @@ abs_0_0002EF88:
 abs_0_0002EFB4:
 	cmpi.w #100,gCargoFreeUnits.l
 	bge.w abs_0_0002EFF4
-	move.w abs_0_0004E32E.l,d0
+	move.w gCargoHoldDamageWord.l,d0
 	beq.w abs_0_0002EFF4
 	lsr.w #3,d0
 	tst.w d0
@@ -45603,7 +45849,7 @@ ShowCentralStoresMenu:
 	tst.w $0004(a0)
 	beq.w ShowWeaponryStoreMenu
 	tst.w $0006(a0)
-	beq.w DriveNameFunc
+	beq.w ShowDriveAndShieldStore
 	tst.w $0008(a0)
 	beq.w ShowGeneralStoresMenu
 	tst.w $0020(a0)
@@ -45833,7 +46079,7 @@ HandleMissilePurchase:
 	move.l (a2)+,(a0)+
 	tst.w (a1)
 	bpl.b .refund_old_system
-	addq.w #1,abs_0_0004E334.l
+	addq.w #1,gRepairPanelRowCountBaseline.l
 	bra.w .install
 .refund_old_system:
 	move.w (a1),d0
@@ -45974,7 +46220,7 @@ HandleFusionGunPurchase:
 .replace_slot:
 	tst.w (a1)
 	bpl.b .refund_old_system
-	addq.w #1,abs_0_0004E334.l
+	addq.w #1,gRepairPanelRowCountBaseline.l
 	bra.w .install
 .refund_old_system:
 	move.w (a1),d0
@@ -46129,7 +46375,7 @@ HandlePlasmaProjectorPurchase:
 .replace_slot:
 	tst.w (a1)
 	bpl.b .refund_old_system
-	addq.w #1,abs_0_0004E334.l
+	addq.w #1,gRepairPanelRowCountBaseline.l
 	bra.w .install
 .refund_old_system:
 	move.w (a1),d0
@@ -46275,7 +46521,7 @@ HandleGaussGunPurchase:
 .replace_slot:
 	tst.w (a1)
 	bpl.b .refund_old_system
-	addq.w #1,abs_0_0004E334.l
+	addq.w #1,gRepairPanelRowCountBaseline.l
 	bra.w .install
 .refund_old_system:
 	move.w (a1),d0
@@ -46405,7 +46651,7 @@ abs_0_00032DB4:
 abs_0_00032DE0:
 	tst.w (a1)
 	bpl.b abs_0_00032DEE
-	addq.w #1,abs_0_0004E334.l
+	addq.w #1,gRepairPanelRowCountBaseline.l
 	bra.w abs_0_00032E22
 abs_0_00032DEE:
 	move.w (a1),d0
@@ -46546,7 +46792,7 @@ abs_0_00032F92:
 abs_0_00032FBE:
 	tst.w (a1)
 	bpl.b abs_0_00032FCC
-	addq.w #1,abs_0_0004E334.l
+	addq.w #1,gRepairPanelRowCountBaseline.l
 	bra.w abs_0_00033000
 abs_0_00032FCC:
 	move.w (a1),d0
@@ -46968,9 +47214,10 @@ textNoGaussGun:
 	dcb.b $9,$00
 	dc.b $39,$00,$76,$00,$36
 	dcb.b $8,$00
-DriveNameFunc:
+    ; Seven options pair a heading with five LONG prices. Six choices target drive slots; the last updates a separate shield class. The later first-installed trade-in scan has no end guard.
+ShowDriveAndShieldStore:
 	bsr.w fClsCommand
-	lea.l abs_0_00033A8E(pc),a6
+	lea.l driveAndShieldStoreTextPointers(pc),a6
 	bsr.w DrawTextLines
 	clr.w flagKeyDownEvent.l
 abs_0_0003368C:
@@ -46978,13 +47225,13 @@ abs_0_0003368C:
 	tst.w flagKeyDownEvent.l
 	beq.b abs_0_0003368C
 	lea.l bufferKeyboardState.l,a0
-	lea.l abs_0_0003383E(pc),a1
+	lea.l driveAndShieldPurchaseOptions(pc),a1
 	lea.l driveInstallationSlots.l,a5
 	addq.w #4,a0
 	moveq.l #6,d7
 abs_0_000336AE:
 	tst.w (a0)+
-	beq.b abs_0_000336D8
+	beq.b ShowDriveClassPrices
 	addq.w #4,a5
 	addq.w #8,a1
 	dbf.w d7,abs_0_000336AE
@@ -46996,7 +47243,8 @@ abs_0_000336AE:
 abs_0_000336CE:
 	clr.w flagKeyDownEvent.l
 	bra.w ShowCentralStoresMenu
-abs_0_000336D8:
+    ; Display five class prices from the selected row. The five-key loop produces new index 0..4 here; the old grade used for trade-in is independently loaded and has no bound check.
+ShowDriveClassPrices:
 	bsr.w fClsCommand
 	movea.l (a1)+,a0
 	movea.l (a1),a2
@@ -47004,7 +47252,7 @@ abs_0_000336D8:
 	jsr DisplayText1.l
 	lea.l abs_0_00033BFA.l,a0
 	jsr DisplayText1.l
-	lea.l abs_0_000339A8.l,a6
+	lea.l driveClassChoiceTextPointers.l,a6
 	bsr.w DrawTextLines
 	move.w #$4,d2
 	move.w #$2D,d1
@@ -47017,7 +47265,7 @@ abs_0_0003370A:
 	movem.l (a7)+,d0-d2
 	addi.w #9,d1
 	dbf.w d2,abs_0_0003370A
-abs_0_00033724:
+WaitDriveClassSelectionEvent:
 	clr.w flagKeyDownEvent.l
 abs_0_0003372A:
 	jsr DrawPlaneWordOccupancyGrid.l
@@ -47029,33 +47277,34 @@ abs_0_0003372A:
 	moveq.l #0,d6
 abs_0_00033744:
 	tst.w (a0)+
-	beq.b abs_0_00033764
+	beq.b TryPurchaseDriveOrShieldClass
 	addq.w #1,d6
 	dbf.w d7,abs_0_00033744
 	lea.l bufferKeyboardState.l,a0
 	tst.w $0020(a0)
-	bne.b abs_0_00033724
+	bne.b WaitDriveClassSelectionEvent
 	clr.w flagKeyDownEvent.l
-	bra.w DriveNameFunc
-abs_0_00033764:
+	bra.w ShowDriveAndShieldStore
+TryPurchaseDriveOrShieldClass:
 	add.w d6,d6
 	add.w d6,d6
 	move.l $0(a3,d6.w),d0
 	lea.l tradeAccountBase.l,a0
 	move.l $0034(a0),d1
 	sub.l d0,d1
-	bmi.w abs_0_000337DA
+	bmi.w ShowDrivePurchaseInsufficientFunds
 	cmpa.l #driveInstallationSlots_gradeWord_5,a5
-	bgt.w abs_0_00033812
+	bgt.w ApplyPurchasedShieldClass
 	lea.l driveInstallationSlots.l,a2
-	lea.l abs_0_0003383E(pc),a1
-abs_0_00033790:
+	lea.l driveAndShieldPurchaseOptions(pc),a1
+    ; Find the first nonzero grade at four-byte stride, without an end test. Clear that old grade/damage LONG; the later selected-slot store writes only its grade WORD.
+DrivePurchaseFindTradeInSlot:
 	tst.w (a2)
-	bne.b abs_0_0003379A
+	bne.b ApplyPurchasedDriveClass
 	addq.w #4,a2
 	addq.w #8,a1
-	bra.b abs_0_00033790
-abs_0_0003379A:
+	bra.b DrivePurchaseFindTradeInSlot
+ApplyPurchasedDriveClass:
 	move.w (a2),d0
 	clr.l (a2)
 	subq.w #1,d0
@@ -47072,30 +47321,31 @@ abs_0_0003379A:
 	move.w d1,(a5)
 	clr.w flagKeyDownEvent.l
 	movem.l d0-d7/a0-a6,-(a7)
-	st.b abs_0_0003ADEA.l
+	st.b gDriveRefreshOnlyWord.l
 	jsr RefreshDriveStateAndOptionalFlightView.l
 	movem.l (a7)+,d0-d7/a0-a6
-	bra.w DriveNameFunc
-abs_0_000337DA:
-	lea.l abs_0_000337FA(pc),a0
+	bra.w ShowDriveAndShieldStore
+ShowDrivePurchaseInsufficientFunds:
+	lea.l textDriveClassInsufficientFunds(pc),a0
 	bsr.w DisplayText1
 	clr.w flagKeyDownEvent.l
 abs_0_000337E8:
 	tst.w flagKeyDownEvent.l
 	beq.b abs_0_000337E8
 	clr.w flagKeyDownEvent.l
-	bra.w DriveNameFunc
-abs_0_000337FA:
-	dc.w $0004
-	dc.w $005A
+	bra.w ShowDriveAndShieldStore
+textDriveClassInsufficientFunds:
+	dc.w $0004	; x
+	dc.w $005A	; y
 	dc.b "Insufficent Funds ",$00
 	dc.b $00	; opaque_data
-abs_0_00033812:
+    ; Shield purchase uses its separate old class and price row, credits half the old base price and writes the new class. It does not clear a drive record or call drive refresh.
+ApplyPurchasedShieldClass:
 	move.w playerVarShieldsClass.l,d0
 	subq.w #1,d0
 	add.w d0,d0
 	add.w d0,d0
-	lea.l abs_0_00033994.l,a3
+	lea.l driveAndShieldClassPriceRows_class1Credits_6.l,a3
 	move.l $0(a3,d0.w),d0
 	lsr.l #1,d0
 	add.l d0,d1
@@ -47103,89 +47353,126 @@ abs_0_00033812:
 	lsr.w #2,d6
 	addq.w #1,d6
 	move.w d6,playerVarShieldsClass.l
-	bra.w DriveNameFunc
-abs_0_0003383E:
-	dc.l $00033876
-	dc.l $0003391C
-	dc.l $0003388C
-	dc.l $00033930
-	dc.l $000338A4
-	dc.l $00033944
-	dc.l $000338BC
-	dc.l $00033958
-	dc.l $000338D4
-	dc.l $0003396C
-	dc.l $000338F2
-	dc.l $00033980
-	dc.l $00033908
-	dc.l $00033994
+	bra.w ShowDriveAndShieldStore
+driveAndShieldPurchaseOptions:
+	dc.l textDrivesIon	; headingAddress
+	dc.l driveAndShieldClassPriceRows	; classPricesAddress
+	dc.l textDrivesPlasma	; headingAddress
+	dc.l driveAndShieldClassPriceRows+$14	; classPricesAddress
+	dc.l textDrivesFusionPlants	; headingAddress
+	dc.l driveAndShieldClassPriceRows+$28	; classPricesAddress
+	dc.l textDrivesPhotonDrives	; headingAddress
+	dc.l driveAndShieldClassPriceRows+$3C	; classPricesAddress
+	dc.l textDrivesMatterDrives	; headingAddress
+	dc.l driveAndShieldClassPriceRows+$50	; classPricesAddress
+	dc.l textDrivesStarDrives	; headingAddress
+	dc.l driveAndShieldClassPriceRows+$64	; classPricesAddress
+	dc.l textShields	; headingAddress
+	dc.l driveAndShieldClassPriceRows_class1Credits_6	; classPricesAddress
 textDrivesIon:
-	dc.w $0008
-	dc.w $001B
+	dc.w $0008	; x
+	dc.w $001B	; y
 	dc.b "      Ion Drives ",$00
 textDrivesPlasma:
-	dc.w $0008
-	dc.w $001B
+	dc.w $0008	; x
+	dc.w $001B	; y
 	dc.b "     Plasma Drives ",$00
 textDrivesFusionPlants:
-	dc.w $0008
-	dc.w $001B
+	dc.w $0008	; x
+	dc.w $001B	; y
 	dc.b "     Fusion Plants ",$00
 textDrivesPhotonDrives:
-	dc.w $0008
-	dc.w $001B
-	dc.b $20,$20,$20,$20,$20,$50,$68,$6F,$74,$6F,$6E,$20,$44,$72,$69,$76	; opaque_data
-	dc.b $65,$73,$00,$00
+	dc.w $0008	; x
+	dc.w $001B	; y
+textDrivesPhotonCharacters:
+	dc.b "     Photon Drives",$00
+	dc.b $00	; opaque_data
 textDrivesMatterDrives:
-	dc.w $0008
-	dc.w $001B
+	dc.w $0008	; x
+	dc.w $001B	; y
 	dc.b "Matter/Antimatter Drives",$00
 	dc.b $00	; opaque_data
 textDrivesStarDrives:
-	dc.w $0008
-	dc.w $001B
+	dc.w $0008	; x
+	dc.w $001B	; y
 	dc.b "     Star Drives ",$00
 textShields:
-	dc.w $0008
-	dc.w $001B
+	dc.w $0008	; x
+	dc.w $001B	; y
 	dc.b "        Shields",$00
-	dc.b $00,$00,$03,$E8,$00,$00,$07,$D0,$00,$00,$0B,$B8,$00,$00,$0F,$A0	; opaque_data
-	dc.b $00,$00,$13,$88,$00,$00,$05,$DC,$00,$00,$0B,$B8,$00,$00,$11,$94
-	dc.b $00,$00,$17,$70,$00,$00,$1D,$4C,$00,$00,$07,$D0,$00,$00,$0F,$A0
-	dc.b $00,$00,$17,$70,$00,$00,$1F,$40,$00,$00,$27,$10,$00,$00,$09,$C4
-	dc.b $00,$00,$13,$88,$00,$00,$1D,$4C,$00,$00,$27,$10,$00,$00,$30,$D4
-	dc.b $00,$00,$0F,$A0,$00,$00,$1F,$40,$00,$00,$2E,$E0,$00,$00,$3E,$80
-	dc.b $00,$00,$4E,$20,$00,$00,$13,$88,$00,$00,$27,$10,$00,$00,$3A,$98
-	dc.b $00,$00,$4E,$20,$00,$00,$61,$A8
-abs_0_00033994:
-	dc.l $000001F4,$000003E8,$000005DC,$000007D0
-	dc.l $00000BB8
-abs_0_000339A8:
-	dc.b $00,$03,$39,$C4,$00,$03,$39,$D4,$00,$03,$39,$E4,$00,$03,$39,$F4
-	dc.b $00,$03,$3A,$04,$00,$03,$3A,$14
+driveAndShieldClassPriceRows:
+	dc.l $000003E8	; class1Credits
+	dc.l $000007D0	; class2Credits
+	dc.l $00000BB8	; class3Credits
+	dc.l $00000FA0	; class4Credits
+	dc.l $00001388	; class5Credits
+	dc.l $000005DC	; class1Credits
+	dc.l $00000BB8	; class2Credits
+	dc.l $00001194	; class3Credits
+	dc.l $00001770	; class4Credits
+	dc.l $00001D4C	; class5Credits
+	dc.l $000007D0	; class1Credits
+	dc.l $00000FA0	; class2Credits
+	dc.l $00001770	; class3Credits
+	dc.l $00001F40	; class4Credits
+	dc.l $00002710	; class5Credits
+	dc.l $000009C4	; class1Credits
+	dc.l $00001388	; class2Credits
+	dc.l $00001D4C	; class3Credits
+	dc.l $00002710	; class4Credits
+	dc.l $000030D4	; class5Credits
+	dc.l $00000FA0	; class1Credits
+	dc.l $00001F40	; class2Credits
+	dc.l $00002EE0	; class3Credits
+	dc.l $00003E80	; class4Credits
+	dc.l $00004E20	; class5Credits
+	dc.l $00001388	; class1Credits
+	dc.l $00002710	; class2Credits
+	dc.l $00003A98	; class3Credits
+	dc.l $00004E20	; class4Credits
+	dc.l $000061A8	; class5Credits
+driveAndShieldClassPriceRows_class1Credits_6:
+	dc.l $000001F4	; class1Credits
+	dc.l $000003E8	; class2Credits
+	dc.l $000005DC	; class3Credits
+	dc.l $000007D0	; class4Credits
+	dc.l $00000BB8	; class5Credits
+driveClassChoiceTextPointers:
+	dc.l driveClass1ChoiceText	; textAddress
+	dc.l driveClass2ChoiceText
+	dc.l driveClass3ChoiceText
+	dc.l driveClass4ChoiceText
+	dc.l driveClass5ChoiceText
+	dc.l driveClassChoicePromptText
 	dc.l $00000000
-	dc.w $0008
-	dc.w $002D
+driveClass1ChoiceText:
+	dc.w $0008	; x
+	dc.w $002D	; y
 	dc.b "1  Class 1",$00
 	dc.b $00	; opaque_data
-	dc.w $0008
-	dc.w $0036
+driveClass2ChoiceText:
+	dc.w $0008	; x
+	dc.w $0036	; y
 	dc.b "2  Class 2",$00
 	dc.b $00	; opaque_data
-	dc.w $0008
-	dc.w $003F
+driveClass3ChoiceText:
+	dc.w $0008	; x
+	dc.w $003F	; y
 	dc.b "3  Class 3",$00
 	dc.b $00	; opaque_data
-	dc.w $0008
-	dc.w $0048
+driveClass4ChoiceText:
+	dc.w $0008	; x
+	dc.w $0048	; y
 	dc.b "4  Class 4",$00
 	dc.b $00	; opaque_data
-	dc.w $0008
-	dc.w $0051
+driveClass5ChoiceText:
+	dc.w $0008	; x
+	dc.w $0051	; y
 	dc.b "5  Class 5",$00
 	dc.b $00	; opaque_data
-	dc.w $0008
-	dc.w $005A
+driveClassChoicePromptText:
+	dc.w $0008	; x
+	dc.w $005A	; y
 	dc.b "Press 1 - 5 Or Q to Quit",$00
 	dc.b $00
 installedSystemPricePointers:
@@ -47214,16 +47501,16 @@ weaponryStoresMenu:
 	dc.l abs_0_00033CBA
 	dc.l textGalnetGoodsPrompt
 	dc.l $00000000	; pointer_table
-abs_0_00033A8E:
-	dc.l $00033BFA
-	dc.l $00033CC8
-	dc.l $00033CD8
-	dc.l $00033CEC
-	dc.l $00033D00
-	dc.l $00033D14
-	dc.l $00033D32
-	dc.l $00033D44
-	dc.l $000344C2
+driveAndShieldStoreTextPointers:
+	dc.l abs_0_00033BFA	; textAddress
+	dc.l driveStoreHeadingOptionText
+	dc.l driveStoreIonOptionText
+	dc.l driveStorePlasmaOptionText
+	dc.l driveStoreFusionOptionText
+	dc.l driveStorePhotonOptionText
+	dc.l driveStoreMatterAntimatterOptionText
+	dc.l driveStoreStarOptionText
+	dc.l textGalnetGoodsPrompt
 	dc.l $00000000
 generalStoresMenu:
 	dc.l abs_0_00033BFA
@@ -47366,30 +47653,37 @@ abs_0_00033CBA:
 	dc.w $005A
 	dc.b "7 Drones",$00
 	dc.b $00	; opaque_data
-	dc.w $0008
-	dc.w $0024
+driveStoreHeadingOptionText:
+	dc.w $0008	; x
+	dc.w $0024	; y
 	dc.b "1 Ion Drive",$00
-	dc.w $0008
-	dc.w $002D
+driveStoreIonOptionText:
+	dc.w $0008	; x
+	dc.w $002D	; y
 	dc.b "2 Plasma Drive",$00
 	dc.b $00	; opaque_data
-	dc.w $0008
-	dc.w $0036
+driveStorePlasmaOptionText:
+	dc.w $0008	; x
+	dc.w $0036	; y
 	dc.b "3 Fusion Plant",$00
 	dc.b $00	; opaque_data
-	dc.w $0008
-	dc.w $003F
+driveStoreFusionOptionText:
+	dc.w $0008	; x
+	dc.w $003F	; y
 	dc.b "4 Photon Drive",$00
 	dc.b $00	; opaque_data
-	dc.w $0008
-	dc.w $0048
+driveStorePhotonOptionText:
+	dc.w $0008	; x
+	dc.w $0048	; y
 	dc.b "5 Matter/Antimatter Drive",$00
-	dc.w $0008
-	dc.w $0051
+driveStoreMatterAntimatterOptionText:
+	dc.w $0008	; x
+	dc.w $0051	; y
 	dc.b "6 Star Drive",$00
 	dc.b $00	; opaque_data
-	dc.w $0008
-	dc.w $005A
+driveStoreStarOptionText:
+	dc.w $0008	; x
+	dc.w $005A	; y
 	dc.b "7 Shields",$00
 abs_0_00033D52:
 	dc.w $0008
@@ -51784,7 +52078,7 @@ gSCPEditorLine:
 	dc.w $0001
 scpProgramRecords:	; ARRAY SCPStoredProgramRecord[500]
 	dcb.l $7D0,$00000000
-abs_0_0003ADEA:
+gDriveRefreshOnlyWord:
 	dc.w $0000
     ; Reply output buffer, 128 bytes before sReplyStringError. Normal expansion has no general bounds check; consumers display this buffer.
 conversationReplyBuffer:
@@ -62075,26 +62369,27 @@ driveInstallationSlots_gradeWord_5:
 driveInstallationSlots_damageWord_5:
 	dc.w $0000	; damageWord
 	dc.b $00,$05
-abs_0_0004E316:
+gHullDamageWord:
 	dc.w $000A
 	dc.b $00,$0C,$00,$04
-abs_0_0004E31C:
+gHardpointDamageWord:
 	dc.b $00,$00,$00,$18
-abs_0_0004E320:
+gLifeSupportDamageWord:
 	dc.w $0000
 playerVarFuel:
 	dc.w $0032
 playerVarTankage:
 	dc.w $0064
-abs_0_0004E326:
+gFuelTankDamageWord:
 	dc.b $00,$00,$00,$00
 abs_0_0004E32A:
 	dc.b $00,$00,$00,$64
-abs_0_0004E32E:
+gCargoHoldDamageWord:
 	dc.b $00,$5A,$00,$05
 gDriveTurnStep:
 	dc.w $0009
-abs_0_0004E334:
+    ; Separate row-count baseline: empty-slot system purchases increment it. Reset supplies 8, loaded image 9. UI uses selectedIndex - baseline + displayedCount before one-based requests.
+gRepairPanelRowCountBaseline:
 	dc.b $00,$09
 gRepairDroidTotal:
 	dc.b $00,$03

@@ -1162,3 +1162,53 @@ identities pass. No emulator replay, gameplay patch, viewer change, private
 media/state/capture or speculative root is included. Reports reuse retained
 evidence, preserve existing identity breaks and leave this export's UTC commit
 time pending until the following ordinary publication.
+
+
+## FOFT drive installation through repair and display
+
+[Analysis 4356b1e17557afbebb097e1d52d07ec6be126a82](https://github.com/rmtew/amiga-reversing2/commit/4356b1e17557afbebb097e1d52d07ec6be126a82)
+connects seven drive/shield store choices and five-class price rows to the six
+physical drive records and separate shield receiver, replacement clearing and
+performance refresh, then nineteen counted repair-caption calls, selection,
+allocation/countdowns, service and status output. Thirty-four checked bindings
+cover 876 bytes, 302 records and 364 fields; most records are single glyph-WORD
+cells rather than newly decoded code. One separate ASCII/NUL anchor covers
+19 bytes. Thirty-seven data pointers render symbolically and two nulls remain
+literal. Existing types, layouts, meaningful drive headings, aliases and imports
+are preserved.
+
+The [source contract](https://github.com/rmtew/amiga-reversing2/blob/4356b1e17557afbebb097e1d52d07ec6be126a82/docs/analysis/foft-drive-install-service.md)
+keeps purchase/inventory order distinct from repair captions mapping Photon,
+Antimat and Star to physical slots 5/3/4. It separates the old grade/damage LONG
+clear from the new grade-only store, displayed request ordinals from D7 fixed
+repair offsets, assignment's pre-increment countdown build from recall's
+post-decrement build, and original-image values from reset defaults. The
+unread Drone plural WORD, blank tail, repeated fuel-tank phrase, slot-18 UI gap
+and nineteen address-looking cells remain explicit. No seventh drive record,
+callback root, global mutable-grade bound, gameplay fix or runtime claim is made.
+
+Main unknown bytes change 4,211 to
+4,149; ranges change
+202 to 196.
+Supported record-layout bytes change 52,616
+to 53,492. Generic labels, typed operand
+obligations and unchanged no-recorded-inbound counts are retained separately in
+the comparable report, without a completion percentage. All 32,077 Main
+instructions and their exact accepted-code map remain unchanged. Boot/music,
+all 37 assets, earlier layouts and journal prefixes are preserved.
+
+Final facts `ea2a43cd8491a5d820a7f21a63c3b686eeeb3c33ead21d5a7110416a61c896c7` passed deterministic regeneration,
+independent native/vasm identity, four direct and one embedded placement,
+independent re-decode and original-identical IPF reconstruction. Current cheap
+catalog/schema/codec, nineteen-call count and literal-collision checks pass.
+The prior 50-case fixture result is reused after covered sources/tests and the
+exact native backend were checked unchanged; those fixtures and the two known
+baseline failures were not rerun. The normal export build and file identities
+pass. Private collection took 1389.2s, one apply
+678.4s (projection
+538.4s, assembly 1.5s),
+and the single independent media gate 595.5s.
+There was no target retry, extra native report build, viewer work, emulator run
+or publication of private media/states/captures. Existing history identity
+breaks remain; this export's UTC commit time is pending until the next ordinary
+publication.
