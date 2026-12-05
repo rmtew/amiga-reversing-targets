@@ -1914,6 +1914,30 @@ ApproachPermissionNoticeRecord_immigrationNoticeLatchWord RS.W 1
 ApproachPermissionNoticeRecord_planetfallNoticeCountdown RS.W 1
 ApproachPermissionNoticeRecord_SIZEOF EQU __RS
 
+; STRUCT ShipConditionAndFuelRecord
+    RSRESET
+ShipConditionAndFuelRecord_hullDamage RS.W 1
+    RS.B 4
+ShipConditionAndFuelRecord_hardpointDamage RS.W 1
+    RS.B 2
+ShipConditionAndFuelRecord_lifeSupportDamage RS.W 1
+ShipConditionAndFuelRecord_fuel RS.W 1
+ShipConditionAndFuelRecord_tankage RS.W 1
+ShipConditionAndFuelRecord_fuelTankDamage RS.W 1
+    RS.B 2
+ShipConditionAndFuelRecord_repairRow18Condition RS.W 1
+    RS.B 2
+ShipConditionAndFuelRecord_cargoHoldDamage RS.W 1
+    RS.B 2
+ShipConditionAndFuelRecord_SIZEOF EQU __RS
+
+; STRUCT RepairDroidStateRecord
+    RSRESET
+RepairDroidStateRecord_panelRowCountBaseline RS.W 1
+RepairDroidStateRecord_totalDroids RS.W 1
+RepairDroidStateRecord_availableDroids RS.W 1
+RepairDroidStateRecord_SIZEOF EQU __RS
+
 ADKF_CLRALL	EQU	$7FFF
 INTF_CLRALL	EQU	$7FFF
 _ciaa	EQU	$BFE001
@@ -2246,7 +2270,7 @@ abs_0_00000D36:
 	bclr.b #5,gFlightModeFlagsWord.l
 	bsr.w InitializeDestinationSystemState
 abs_0_00000D4C:
-	tst.w abs_0_0004E374.l
+	tst.w gEscapePodDamageWord.l
 	beq.b CheckSystemStatusPanelRequest
 	move.w #$3,gEscapePodState.l
 CheckSystemStatusPanelRequest:
@@ -7568,7 +7592,7 @@ ContactInstrumentAdvanceElevation:
 	move.w #$A0,d0
 	move.w #$A0,d1
 	jsr Draw4BitplanePixel.l
-    ; Service 20 repair rows with nonzero allocation/countdown. Expiry clears the target, refunds allocation and clears it. Preserve signed comparisons and the original WORD arithmetic.
+    ; One 20-row service sweep per changed IRQ counter value, not catch-up ticks. WORD countdown expiry clears its target and returns allocated droids; no global positive/alias bound is proved.
 SystemRepairServiceTail:
 	move.w counterIrq1000s.l,d0
 	cmp.w gRepairServiceLastTickWord.l,d0
@@ -7605,7 +7629,7 @@ abs_0_0000CE1A:
 	movea.l (a1),a2	; operand 1: SystemRepairTargetRecord_stateWordAddress at (a1)
 	clr.w (a2)
 	move.w (a3),d1	; operand 1: SystemRepairAllocationRecord_allocatedDroids at (a3)
-	add.w d1,gAvailableRepairDroids.l
+	add.w d1,gRepairDroidState_availableDroids.l
 	clr.w (a3)	; operand 1: SystemRepairAllocationRecord_allocatedDroids at (a3)
 abs_0_0000CE2C:
 	addq.w #2,a0
@@ -20783,7 +20807,7 @@ abs_0_0001CCC4:
 	moveq.l #5,d6
 	lea.l repairPanelDroidCountBlankGlyphOffsets(pc),a5
 	jsr DrawFiveRowGlyphRun.l
-	move.w gAvailableRepairDroids.l,d0
+	move.w gRepairDroidState_availableDroids.l,d0
 	jsr PrepareSignedWordFiveRowGlyphOffsets.l
 	lea.l BasePlaneBuffer.l,a5
 	adda.l gDrawBankByteOffset.l,a5
@@ -20903,14 +20927,14 @@ abs_0_0001CE22:
 abs_0_0001CE90:
 	tst.w $009C(a0)
 	bne.b abs_0_0001CEC4
-	tst.w gAvailableRepairDroids.l
+	tst.w gRepairDroidState_availableDroids.l
 	beq.b abs_0_0001CEC4
 	move.w repairPanelSelectionWords_selectedRowIndex(pc),d0
 	sub.w gRepairPanelRowCountBaseline.l,d0
 	add.w repairPanelSelectionWords(pc),d0
 	addq.w #1,d0
 	move.w d0,repairPanelSelectionWords_assignRowOrdinal.l
-	subq.w #1,gAvailableRepairDroids.l
+	subq.w #1,gRepairDroidState_availableDroids.l
 	jsr BuildSystemRepairCountdowns.l
 	bra.w abs_0_0001C96A
 abs_0_0001CEC4:
@@ -20981,7 +21005,7 @@ systemStatusBindings:
 	dc.l gFuelTankDamageWord	; stateWordAddress
 	dc.l systemStatusGlyphOptions18	; glyphDescriptorAddress
 	dc.l systemStatusCoordinates18	; coordinateAddress
-	dc.l abs_0_0004E32A	; stateWordAddress
+	dc.l gHullDamageWord+$14	; stateWordAddress
 	dc.l systemStatusGlyphOptions19	; glyphDescriptorAddress
 	dc.l systemStatusCoordinates19	; coordinateAddress
 	dc.l gCargoHoldDamageWord	; stateWordAddress
@@ -21647,7 +21671,7 @@ systemRepairTargets:
 	dc.l gHardpointDamageWord
 	dc.l gLifeSupportDamageWord
 	dc.l gFuelTankDamageWord
-	dc.l abs_0_0004E32A
+	dc.l gHullDamageWord+$14
 	dc.l gCargoHoldDamageWord
 abs_0_0001D56A:
 	dc.w $0000,$0001,$C9BA,$0001,$C9D6,$0001,$C9F2,$0001
@@ -21718,9 +21742,9 @@ abs_0_0001D5CA:
 	dbf.w d0,abs_0_0001D5CA
 	rts
 gRepairServiceLastTickWord:
-	dc.w $0000
+	dc.w $0000	; value
 gRepairPanelRedrawRequestedWord:
-	dc.w $0000
+	dc.w $0000	; value
     ; The first glyph WORD selects zero/positive/negative paths. Positive draws the base then one of four options; negative follows a selector into slot streams. Keep initial targets distinct.
 DrawSystemStatusDescriptor:
 	movem.l d0-d7/a0-a6,-(a7)
@@ -21814,7 +21838,7 @@ repairPanelSelectionWords_recallRequestedWord:
 	dc.w $0000	; recallRequestedWord
 repairPanelSelectionWords_assignRowOrdinal:
 	dc.w $0000	; assignRowOrdinal
-    ; Write 20 countdown WORDs from the status-address column. If state and allocation are nonzero, apply the original WORD register shift. Zero allocation copies state unchanged.
+    ; Twenty countdown WORDs copy state for zero allocation, else use a 68k register-count LSR.W (low six count bits). Neither positivity nor a percentage/time unit is established.
 BuildSystemRepairCountdowns:
 	movem.l d0-d7/a0-a6,-(a7)
 	lea.l systemStatusBindings.l,a6
@@ -21867,7 +21891,7 @@ abs_0_0001D850:
 	tst.w $0(a3,d7.w)
 	beq.b abs_0_0001D878
 	subq.w #1,$0(a3,d7.w)
-	addq.w #1,gAvailableRepairDroids.l
+	addq.w #1,gRepairDroidState_availableDroids.l
 	jsr BuildSystemRepairCountdowns.l
 abs_0_0001D878:
 	move.w $0(a3,d7.w),d0
@@ -42479,7 +42503,7 @@ pCurrentObjectViewRecord:
 	dc.l $00000000
 gCurrentObjectViewLookupStatus:
 	dc.w $0000
-    ; Update condition first. Double the pending WORD, apply one randomized system-damage selection, then clear it. Scenery 0/2, category-2 collision and object-action paths accumulate this WORD.
+    ; Nonzero pending WORD selects once after doubling modulo 16 bits, then clears. This is not one selection per collision; condition/service update runs first, and callers can skip it.
 UpdateShipConditionAndPendingDamage:
 	movem.l d0-d7/a0-a6,-(a7)
 	bsr.w UpdateDrivePerformanceAndServiceState
@@ -42491,7 +42515,7 @@ UpdateShipConditionAndPendingDamage:
 abs_0_0002EE52:
 	movem.l (a7)+,d0-d7/a0-a6
 	rts
-    ; D1.W is the increment. AND 15 selects sixteen LONGs: direct WORD targets, -1 installed-selection branch, or the first-installed selector marker. Preserve stack pops and WORD arithmetic.
+    ; Sixteen LONG tokens mix direct WORD targets, five -1 installed selectors and two first-drive address markers. The marker is compared, not dereferenced; its contents are not a counter.
 ApplyRandomSystemDamage:
 	move.w d1,-(a7)
 	moveq.l #5,d0
@@ -42502,7 +42526,7 @@ ApplyRandomSystemDamage:
 	add.w d0,d0
 	add.w d0,d0
 	movea.l $0(a0,d0.w),a0
-	cmpa.l #$2EF6E,a0
+	cmpa.l #firstInstalledDriveDamageMarker,a0
 	bne.w abs_0_0002EE9A
 	lea.l driveInstallationSlots.l,a0
 abs_0_0002EE88:
@@ -42560,15 +42584,15 @@ systemDamageTargetSelectors:
 	dc.l gFuelTankDamageWord
 	dc.l gFuelTankDamageWord
 	dc.l gCargoHoldDamageWord
-	dc.l abs_0_0004E374
+	dc.l gEscapePodDamageWord
 	dc.l $FFFFFFFF	; pointer_table
 	dc.l gCargoHoldDamageWord
 	dc.l $FFFFFFFF	; pointer_table
 	dc.l gHullDamageWord
 	dc.l $FFFFFFFF	; pointer_table
 	dc.l $FFFFFFFF	; pointer_table
-	dc.l abs_0_0002EF6E
-	dc.l abs_0_0002EF6E
+	dc.l firstInstalledDriveDamageMarker
+	dc.l firstInstalledDriveDamageMarker
 installedDamageSelectionPointers:
 	dc.l gPrimarySystemType
 	dc.l gSecondarySystemType
@@ -42582,7 +42606,7 @@ installedDamageRecordPointers:
 	dc.l gSystemType4RemainingUnits
 	dc.l gFusionGunCharge
 	dc.l gSystemType6RemainingUnits
-abs_0_0002EF6E:
+firstInstalledDriveDamageMarker:
 	dc.l $00000000
     ; After AND 31, clear positive counter values. An uninterrupted local prefix leaves zero; intervening aliases/IRQ writes and visible fuel/cargo behavior are not proved here.
 UpdateDrivePerformanceAndServiceState:
@@ -47116,7 +47140,7 @@ ShowGeneralStoresMenu\.check_repair_droids:
 	tst.w $000A(a0)
 	bne.b ShowGeneralStoresMenu\.check_return
 	moveq.l #9,d2
-	sub.w gRepairDroidTotal.l,d2
+	sub.w gRepairDroidState_totalDroids.l,d2
 	move.l #$3E8,d1
 	moveq.l #3,d0
 	bra.w PrepareGeneralStoreOrder
@@ -47201,7 +47225,7 @@ DispatchGeneralEquipmentOrder:
     ; Original pod order accepts states 3 or 4, writes state 2 and clears the next WORD. Other states use the already-fitted message; broader state meanings remain unproved.
 InstallPurchasedEscapePod:
 	move.w #$2,gEscapePodState.l
-	clr.w abs_0_0004E374.l
+	clr.w gEscapePodDamageWord.l
 	clr.w flagKeyDownEvent.l
 	bra.w ShowCentralStoresMenu
 ShowEscapePodAlreadyFitted:
@@ -47235,8 +47259,8 @@ CheckGeneralDroidOrder:
 	cmp.w #$3,d0
 	bne.b ApplyGeneralTankExtension
     ; Repair-droid order adds the accepted quantity to total and available counts. Assignment consumes available droids; completion or return restores availability. Distinct from Weaponry Drones.
-	add.w d4,gRepairDroidTotal.l
-	add.w d4,gAvailableRepairDroids.l
+	add.w d4,gRepairDroidState_totalDroids.l
+	add.w d4,gRepairDroidState_availableDroids.l
 	clr.w flagKeyDownEvent.l
 	bra.w ShowCentralStoresMenu
     ; Tank extension adds accepted units*50 to capacity. The quote maximum is (400-current tankage)/50 and the advertised unit price is 300 credits.
@@ -62607,31 +62631,39 @@ driveInstallationSlots_damageWord_5:
 	dc.w $0000	; damageWord
 	dc.b $00,$05
 gHullDamageWord:
-	dc.w $000A
-	dc.b $00,$0C,$00,$04
+	dc.w $000A	; hullDamage
+gShipConditionAndFuel_gap_2:
+	dc.l $000C0004	; typed data block gap
 gHardpointDamageWord:
-	dc.b $00,$00,$00,$18
+	dc.w $0000	; hardpointDamage
+gShipConditionAndFuel_gap_8:
+	dc.w $0018	; typed data block gap
 gLifeSupportDamageWord:
-	dc.w $0000
+	dc.w $0000	; lifeSupportDamage
 playerVarFuel:
-	dc.w $0032
+	dc.w $0032	; fuel
 playerVarTankage:
-	dc.w $0064
+	dc.w $0064	; tankage
 gFuelTankDamageWord:
-	dc.b $00,$00,$00,$00
-abs_0_0004E32A:
-	dc.b $00,$00,$00,$64
+	dc.w $0000	; fuelTankDamage
+gShipConditionAndFuel_gap_12:
+	dc.w $0000	; typed data block gap
+	dc.w $0000	; repairRow18Condition
+gShipConditionAndFuel_gap_16:
+	dc.w $0064	; typed data block gap
 gCargoHoldDamageWord:
-	dc.b $00,$5A,$00,$05
+	dc.w $005A	; cargoHoldDamage
+gShipConditionAndFuel_gap_1A:
+	dc.w $0005	; typed data block gap
 gDriveTurnStep:
 	dc.w $0009
     ; Separate row-count baseline: empty-slot system purchases increment it. Reset supplies 8, loaded image 9. UI uses selectedIndex - baseline + displayedCount before one-based requests.
 gRepairPanelRowCountBaseline:
-	dc.b $00,$09
-gRepairDroidTotal:
-	dc.b $00,$03
-gAvailableRepairDroids:
-	dc.w $0000
+	dc.w $0009	; panelRowCountBaseline
+gRepairDroidState_totalDroids:
+	dc.w $0003	; totalDroids
+gRepairDroidState_availableDroids:
+	dc.w $0000	; availableDroids
 secondarySystemDisplayRecords:
 	dc.w $0055	; glyphIndex
 	dc.w $0033	; x
@@ -62666,8 +62698,8 @@ tertiarySystemAlternateGlyphStream:
 	dc.w $0000	; terminator
 gEscapePodState:
 	dc.w $0002
-abs_0_0004E374:
-	dc.w $0000
+gEscapePodDamageWord:
+	dc.w $0000	; value
 sprite7Offset:
 	dc.w $001E
 sprite6Offset:
@@ -62707,7 +62739,8 @@ gCurrentSystemIndex:
 gDriveCourseRange:
 	dc.w $0000
 gPendingSystemDamageAmount:
-	dc.b $00,$00,$00,$00
+	dc.w $0000	; value
+	dc.w $0000
 type6DeploymentState:
 	dc.w $0000	; activeWord
 type6DeploymentState_targetViewKey:

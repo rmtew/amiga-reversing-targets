@@ -1,310 +1,126 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="720" height="566" role="img" aria-label="Publication history by source evidence level">
-<style>text{fill:#20232a;font:11px sans-serif}@media(prefers-color-scheme:dark){text{fill:#e3e7ed}}</style>
-<text x="8" y="15">Main native unclassified bytes (B)</text>
-<text x="8" y="29">Value range: 3582..14074 B; identity breaks are not connected</text>
-<circle cx="40.00" cy="38.00" r="5" fill="#d65d0e"><title>7ee5fd8fc10d95756a271d97aa98100db6f9739b / 2026-12-05T00:05:10Z</title></circle>
-<text x="10.00" y="80">14074 B</text>
-<text x="10.00" y="98">7ee5fd8f</text>
-<text x="10.00" y="112">2026-12-05T00:05:10Z</text>
-<circle cx="79.00" cy="38.53" r="5" fill="#d65d0e"><title>584181d7a47b44ab0f7267a2e7b521e095efed55 / 2026-12-05T01:04:05Z</title></circle>
-<text x="49.00" y="80">13890 B</text>
-<text x="49.00" y="98">584181d7</text>
-<text x="49.00" y="112">2026-12-05T01:04:05Z</text>
-<circle cx="157.41" cy="38.53" r="5" fill="#d65d0e"><title>2937da49dbb03ec27e1824fd3584bfa7eaef6400 / 2026-12-05T03:02:31Z</title></circle>
-<text x="127.41" y="80">13890 B</text>
-<text x="127.41" y="98">2937da49</text>
-<text x="127.41" y="112">2026-12-05T03:02:31Z</text>
-<path d="M157.41,38.53L198.28,38.75" stroke="#d65d0e" fill="none"/>
-<circle cx="198.28" cy="38.75" r="5" fill="#d65d0e"><title>059986467fe6f326dd4ec347abcc1d053408f75b / 2026-12-05T04:04:15Z</title></circle>
-<text x="168.28" y="80">13810 B</text>
-<text x="168.28" y="98">05998646</text>
-<text x="168.28" y="112">2026-12-05T04:04:15Z</text>
-<circle cx="236.41" cy="41.32" r="5" fill="#d65d0e"><title>1525487172dda10bde7ecad9abcc6b1854084677 / 2026-12-05T05:01:51Z</title></circle>
-<text x="206.41" y="80">12914 B</text>
-<text x="206.41" y="98">15254871</text>
-<text x="206.41" y="112">2026-12-05T05:01:51Z</text>
-<path d="M236.41,41.32L269.91,42.83" stroke="#d65d0e" fill="none"/>
-<circle cx="269.91" cy="42.83" r="5" fill="#d65d0e"><title>609a16ac87a175d826a35a353c7cba1e8e6c50b2 / 2026-12-05T05:52:27Z</title></circle>
-<text x="239.91" y="80">12384 B</text>
-<text x="239.91" y="98">609a16ac</text>
-<text x="239.91" y="112">2026-12-05T05:52:27Z</text>
-<path d="M269.91,42.83L298.24,48.21" stroke="#d65d0e" fill="none"/>
-<circle cx="298.24" cy="48.21" r="5" fill="#d65d0e"><title>2cd6032f6caad2945a70e2bf30a4453e38ac420f / 2026-12-05T06:35:14Z</title></circle>
-<text x="268.24" y="80">10504 B</text>
-<text x="268.24" y="98">2cd6032f</text>
-<text x="268.24" y="112">2026-12-05T06:35:14Z</text>
-<circle cx="361.77" cy="64.26" r="5" fill="#d65d0e"><title>6e35d27426edf24ee88235196b6ba3c9f61a2292 / 2026-12-05T08:11:12Z</title></circle>
-<text x="331.77" y="80">4891 B</text>
-<text x="331.77" y="98">6e35d274</text>
-<text x="331.77" y="112">2026-12-05T08:11:12Z</text>
-<circle cx="406.73" cy="65.24" r="5" fill="#d65d0e"><title>1b348fa6d859968272441e5100b299fafb7f86f6 / 2026-12-05T09:19:07Z</title></circle>
-<text x="376.73" y="80">4549 B</text>
-<text x="376.73" y="98">1b348fa6</text>
-<text x="376.73" y="112">2026-12-05T09:19:07Z</text>
-<path d="M406.73,65.24L448.22,65.24" stroke="#d65d0e" fill="none"/>
-<circle cx="448.22" cy="65.24" r="5" fill="#d65d0e"><title>d79eefdb45ec768a5f32e83802a2ce025086eff3 / 2026-12-05T10:21:47Z</title></circle>
-<text x="418.22" y="80">4549 B</text>
-<text x="418.22" y="98">d79eefdb</text>
-<text x="418.22" y="112">2026-12-05T10:21:47Z</text>
-<path d="M448.22,65.24L496.77,66.02" stroke="#d65d0e" fill="none"/>
-<circle cx="496.77" cy="66.02" r="5" fill="#d65d0e"><title>d79eefdb45ec768a5f32e83802a2ce025086eff3 / 2026-12-05T11:35:07Z</title></circle>
-<text x="466.77" y="80">4273 B</text>
-<text x="466.77" y="98">d79eefdb</text>
-<text x="466.77" y="112">2026-12-05T11:35:07Z</text>
-<path d="M496.77,66.02L522.81,66.20" stroke="#d65d0e" fill="none"/>
-<circle cx="522.81" cy="66.20" r="5" fill="#d65d0e"><title>648594aaf48e0076118c110b97d43ab1df9c5684 / 2026-12-05T12:14:27Z</title></circle>
-<text x="492.81" y="80">4211 B</text>
-<text x="492.81" y="98">648594aa</text>
-<text x="492.81" y="112">2026-12-05T12:14:27Z</text>
-<path d="M522.81,66.20L560.46,66.38" stroke="#d65d0e" fill="none"/>
-<circle cx="560.46" cy="66.38" r="5" fill="#d65d0e"><title>e70183812a6c39cfc0e067973c73749f14a65b67 / 2026-12-05T13:11:19Z</title></circle>
-<text x="530.46" y="80">4149 B</text>
-<text x="530.46" y="98">e7018381</text>
-<text x="530.46" y="112">2026-12-05T13:11:19Z</text>
-<path d="M560.46,66.38L596.91,67.66" stroke="#d65d0e" fill="none"/>
-<circle cx="596.91" cy="67.66" r="5" fill="#d65d0e"><title>4356b1e17557afbebb097e1d52d07ec6be126a82 / 2026-12-05T14:06:23Z</title></circle>
-<text x="566.91" y="80">3702 B</text>
-<text x="566.91" y="98">4356b1e1</text>
-<text x="566.91" y="112">2026-12-05T14:06:23Z</text>
-<path d="M596.91,67.66L634.64,67.95" stroke="#d65d0e" fill="none"/>
-<circle cx="634.64" cy="67.95" r="5" fill="#d65d0e"><title>2f9fb4ddce8a59936dac53a747ac90924447e04d / 2026-12-05T15:03:22Z</title></circle>
-<text x="580.00" y="80">3600 B</text>
-<text x="580.00" y="98">2f9fb4dd</text>
-<text x="580.00" y="112">2026-12-05T15:03:22Z</text>
-<path d="M634.64,67.95L680.00,67.95" stroke="#d65d0e" fill="none"/>
-<circle cx="680.00" cy="67.95" r="5" fill="#d65d0e"><title>fc05685dd753d537bde26392bbef10f6b4e706af / 2026-12-05T16:11:53Z</title></circle>
-<text x="580.00" y="80">3600 B</text>
-<text x="580.00" y="98">fc05685d</text>
-<text x="580.00" y="112">2026-12-05T16:11:53Z</text>
-<text x="8" y="143">Main classified bytes: owner minus native unknown (B)</text>
-<text x="8" y="157">Value range: 475398..485890 B; identity breaks are not connected</text>
-<circle cx="40.00" cy="196.00" r="5" fill="#1675c7"><title>7ee5fd8fc10d95756a271d97aa98100db6f9739b / 2026-12-05T00:05:10Z</title></circle>
-<text x="10.00" y="208">475398 B</text>
-<text x="10.00" y="226">7ee5fd8f</text>
-<text x="10.00" y="240">2026-12-05T00:05:10Z</text>
-<circle cx="79.00" cy="195.47" r="5" fill="#1675c7"><title>584181d7a47b44ab0f7267a2e7b521e095efed55 / 2026-12-05T01:04:05Z</title></circle>
-<text x="49.00" y="208">475582 B</text>
-<text x="49.00" y="226">584181d7</text>
-<text x="49.00" y="240">2026-12-05T01:04:05Z</text>
-<circle cx="157.41" cy="195.47" r="5" fill="#1675c7"><title>2937da49dbb03ec27e1824fd3584bfa7eaef6400 / 2026-12-05T03:02:31Z</title></circle>
-<text x="127.41" y="208">475582 B</text>
-<text x="127.41" y="226">2937da49</text>
-<text x="127.41" y="240">2026-12-05T03:02:31Z</text>
-<path d="M157.41,195.47L198.28,195.25" stroke="#1675c7" fill="none"/>
-<circle cx="198.28" cy="195.25" r="5" fill="#1675c7"><title>059986467fe6f326dd4ec347abcc1d053408f75b / 2026-12-05T04:04:15Z</title></circle>
-<text x="168.28" y="208">475662 B</text>
-<text x="168.28" y="226">05998646</text>
-<text x="168.28" y="240">2026-12-05T04:04:15Z</text>
-<circle cx="236.41" cy="192.68" r="5" fill="#1675c7"><title>1525487172dda10bde7ecad9abcc6b1854084677 / 2026-12-05T05:01:51Z</title></circle>
-<text x="206.41" y="208">476558 B</text>
-<text x="206.41" y="226">15254871</text>
-<text x="206.41" y="240">2026-12-05T05:01:51Z</text>
-<path d="M236.41,192.68L269.91,191.17" stroke="#1675c7" fill="none"/>
-<circle cx="269.91" cy="191.17" r="5" fill="#1675c7"><title>609a16ac87a175d826a35a353c7cba1e8e6c50b2 / 2026-12-05T05:52:27Z</title></circle>
-<text x="239.91" y="208">477088 B</text>
-<text x="239.91" y="226">609a16ac</text>
-<text x="239.91" y="240">2026-12-05T05:52:27Z</text>
-<path d="M269.91,191.17L298.24,185.79" stroke="#1675c7" fill="none"/>
-<circle cx="298.24" cy="185.79" r="5" fill="#1675c7"><title>2cd6032f6caad2945a70e2bf30a4453e38ac420f / 2026-12-05T06:35:14Z</title></circle>
-<text x="268.24" y="208">478968 B</text>
-<text x="268.24" y="226">2cd6032f</text>
-<text x="268.24" y="240">2026-12-05T06:35:14Z</text>
-<circle cx="361.77" cy="169.74" r="5" fill="#1675c7"><title>6e35d27426edf24ee88235196b6ba3c9f61a2292 / 2026-12-05T08:11:12Z</title></circle>
-<text x="331.77" y="208">484581 B</text>
-<text x="331.77" y="226">6e35d274</text>
-<text x="331.77" y="240">2026-12-05T08:11:12Z</text>
-<circle cx="406.73" cy="168.76" r="5" fill="#1675c7"><title>1b348fa6d859968272441e5100b299fafb7f86f6 / 2026-12-05T09:19:07Z</title></circle>
-<text x="376.73" y="208">484923 B</text>
-<text x="376.73" y="226">1b348fa6</text>
-<text x="376.73" y="240">2026-12-05T09:19:07Z</text>
-<path d="M406.73,168.76L448.22,168.76" stroke="#1675c7" fill="none"/>
-<circle cx="448.22" cy="168.76" r="5" fill="#1675c7"><title>d79eefdb45ec768a5f32e83802a2ce025086eff3 / 2026-12-05T10:21:47Z</title></circle>
-<text x="418.22" y="208">484923 B</text>
-<text x="418.22" y="226">d79eefdb</text>
-<text x="418.22" y="240">2026-12-05T10:21:47Z</text>
-<path d="M448.22,168.76L496.77,167.98" stroke="#1675c7" fill="none"/>
-<circle cx="496.77" cy="167.98" r="5" fill="#1675c7"><title>d79eefdb45ec768a5f32e83802a2ce025086eff3 / 2026-12-05T11:35:07Z</title></circle>
-<text x="466.77" y="208">485199 B</text>
-<text x="466.77" y="226">d79eefdb</text>
-<text x="466.77" y="240">2026-12-05T11:35:07Z</text>
-<path d="M496.77,167.98L522.81,167.80" stroke="#1675c7" fill="none"/>
-<circle cx="522.81" cy="167.80" r="5" fill="#1675c7"><title>648594aaf48e0076118c110b97d43ab1df9c5684 / 2026-12-05T12:14:27Z</title></circle>
-<text x="492.81" y="208">485261 B</text>
-<text x="492.81" y="226">648594aa</text>
-<text x="492.81" y="240">2026-12-05T12:14:27Z</text>
-<path d="M522.81,167.80L560.46,167.62" stroke="#1675c7" fill="none"/>
-<circle cx="560.46" cy="167.62" r="5" fill="#1675c7"><title>e70183812a6c39cfc0e067973c73749f14a65b67 / 2026-12-05T13:11:19Z</title></circle>
-<text x="530.46" y="208">485323 B</text>
-<text x="530.46" y="226">e7018381</text>
-<text x="530.46" y="240">2026-12-05T13:11:19Z</text>
-<path d="M560.46,167.62L596.91,166.34" stroke="#1675c7" fill="none"/>
-<circle cx="596.91" cy="166.34" r="5" fill="#1675c7"><title>4356b1e17557afbebb097e1d52d07ec6be126a82 / 2026-12-05T14:06:23Z</title></circle>
-<text x="566.91" y="208">485770 B</text>
-<text x="566.91" y="226">4356b1e1</text>
-<text x="566.91" y="240">2026-12-05T14:06:23Z</text>
-<path d="M596.91,166.34L634.64,166.05" stroke="#1675c7" fill="none"/>
-<circle cx="634.64" cy="166.05" r="5" fill="#1675c7"><title>2f9fb4ddce8a59936dac53a747ac90924447e04d / 2026-12-05T15:03:22Z</title></circle>
-<text x="580.00" y="208">485872 B</text>
-<text x="580.00" y="226">2f9fb4dd</text>
-<text x="580.00" y="240">2026-12-05T15:03:22Z</text>
-<path d="M634.64,166.05L680.00,166.05" stroke="#1675c7" fill="none"/>
-<circle cx="680.00" cy="166.05" r="5" fill="#1675c7"><title>fc05685dd753d537bde26392bbef10f6b4e706af / 2026-12-05T16:11:53Z</title></circle>
-<text x="580.00" y="208">485872 B</text>
-<text x="580.00" y="226">fc05685d</text>
-<text x="580.00" y="240">2026-12-05T16:11:53Z</text>
-<text x="8" y="271">Main supported record-layout bytes (B)</text>
-<text x="8" y="285">Value range: 43862..54492 B; identity breaks are not connected</text>
-<circle cx="40.00" cy="324.00" r="5" fill="#14866f"><title>7ee5fd8fc10d95756a271d97aa98100db6f9739b / 2026-12-05T00:05:10Z</title></circle>
-<text x="10.00" y="336">43862 B</text>
-<text x="10.00" y="354">7ee5fd8f</text>
-<text x="10.00" y="368">2026-12-05T00:05:10Z</text>
-<circle cx="79.00" cy="323.46" r="5" fill="#14866f"><title>584181d7a47b44ab0f7267a2e7b521e095efed55 / 2026-12-05T01:04:05Z</title></circle>
-<text x="49.00" y="336">44054 B</text>
-<text x="49.00" y="354">584181d7</text>
-<text x="49.00" y="368">2026-12-05T01:04:05Z</text>
-<circle cx="157.41" cy="323.19" r="5" fill="#14866f"><title>2937da49dbb03ec27e1824fd3584bfa7eaef6400 / 2026-12-05T03:02:31Z</title></circle>
-<text x="127.41" y="336">44150 B</text>
-<text x="127.41" y="354">2937da49</text>
-<text x="127.41" y="368">2026-12-05T03:02:31Z</text>
-<path d="M157.41,323.19L198.28,322.78" stroke="#14866f" fill="none"/>
-<circle cx="198.28" cy="322.78" r="5" fill="#14866f"><title>059986467fe6f326dd4ec347abcc1d053408f75b / 2026-12-05T04:04:15Z</title></circle>
-<text x="168.28" y="336">44294 B</text>
-<text x="168.28" y="354">05998646</text>
-<text x="168.28" y="368">2026-12-05T04:04:15Z</text>
-<circle cx="236.41" cy="320.25" r="5" fill="#14866f"><title>1525487172dda10bde7ecad9abcc6b1854084677 / 2026-12-05T05:01:51Z</title></circle>
-<text x="206.41" y="336">45190 B</text>
-<text x="206.41" y="354">15254871</text>
-<text x="206.41" y="368">2026-12-05T05:01:51Z</text>
-<path d="M236.41,320.25L269.91,318.76" stroke="#14866f" fill="none"/>
-<circle cx="269.91" cy="318.76" r="5" fill="#14866f"><title>609a16ac87a175d826a35a353c7cba1e8e6c50b2 / 2026-12-05T05:52:27Z</title></circle>
-<text x="239.91" y="336">45720 B</text>
-<text x="239.91" y="354">609a16ac</text>
-<text x="239.91" y="368">2026-12-05T05:52:27Z</text>
-<path d="M269.91,318.76L298.24,317.15" stroke="#14866f" fill="none"/>
-<circle cx="298.24" cy="317.15" r="5" fill="#14866f"><title>2cd6032f6caad2945a70e2bf30a4453e38ac420f / 2026-12-05T06:35:14Z</title></circle>
-<text x="268.24" y="336">46288 B</text>
-<text x="268.24" y="354">2cd6032f</text>
-<text x="268.24" y="368">2026-12-05T06:35:14Z</text>
-<circle cx="361.77" cy="301.30" r="5" fill="#14866f"><title>6e35d27426edf24ee88235196b6ba3c9f61a2292 / 2026-12-05T08:11:12Z</title></circle>
-<text x="331.77" y="336">51904 B</text>
-<text x="331.77" y="354">6e35d274</text>
-<text x="331.77" y="368">2026-12-05T08:11:12Z</text>
-<circle cx="406.73" cy="300.81" r="5" fill="#14866f"><title>1b348fa6d859968272441e5100b299fafb7f86f6 / 2026-12-05T09:19:07Z</title></circle>
-<text x="376.73" y="336">52080 B</text>
-<text x="376.73" y="354">1b348fa6</text>
-<text x="376.73" y="368">2026-12-05T09:19:07Z</text>
-<path d="M406.73,300.81L448.22,300.81" stroke="#14866f" fill="none"/>
-<circle cx="448.22" cy="300.81" r="5" fill="#14866f"><title>d79eefdb45ec768a5f32e83802a2ce025086eff3 / 2026-12-05T10:21:47Z</title></circle>
-<text x="418.22" y="336">52080 B</text>
-<text x="418.22" y="354">d79eefdb</text>
-<text x="418.22" y="368">2026-12-05T10:21:47Z</text>
-<path d="M448.22,300.81L496.77,299.57" stroke="#14866f" fill="none"/>
-<circle cx="496.77" cy="299.57" r="5" fill="#14866f"><title>d79eefdb45ec768a5f32e83802a2ce025086eff3 / 2026-12-05T11:35:07Z</title></circle>
-<text x="466.77" y="336">52520 B</text>
-<text x="466.77" y="354">d79eefdb</text>
-<text x="466.77" y="368">2026-12-05T11:35:07Z</text>
-<path d="M496.77,299.57L522.81,299.29" stroke="#14866f" fill="none"/>
-<circle cx="522.81" cy="299.29" r="5" fill="#14866f"><title>648594aaf48e0076118c110b97d43ab1df9c5684 / 2026-12-05T12:14:27Z</title></circle>
-<text x="492.81" y="336">52616 B</text>
-<text x="492.81" y="354">648594aa</text>
-<text x="492.81" y="368">2026-12-05T12:14:27Z</text>
-<path d="M522.81,299.29L560.46,296.82" stroke="#14866f" fill="none"/>
-<circle cx="560.46" cy="296.82" r="5" fill="#14866f"><title>e70183812a6c39cfc0e067973c73749f14a65b67 / 2026-12-05T13:11:19Z</title></circle>
-<text x="530.46" y="336">53492 B</text>
-<text x="530.46" y="354">e7018381</text>
-<text x="530.46" y="368">2026-12-05T13:11:19Z</text>
-<path d="M560.46,296.82L596.91,295.55" stroke="#14866f" fill="none"/>
-<circle cx="596.91" cy="295.55" r="5" fill="#14866f"><title>4356b1e17557afbebb097e1d52d07ec6be126a82 / 2026-12-05T14:06:23Z</title></circle>
-<text x="566.91" y="336">53944 B</text>
-<text x="566.91" y="354">4356b1e1</text>
-<text x="566.91" y="368">2026-12-05T14:06:23Z</text>
-<path d="M596.91,295.55L634.64,295.25" stroke="#14866f" fill="none"/>
-<circle cx="634.64" cy="295.25" r="5" fill="#14866f"><title>2f9fb4ddce8a59936dac53a747ac90924447e04d / 2026-12-05T15:03:22Z</title></circle>
-<text x="580.00" y="336">54048 B</text>
-<text x="580.00" y="354">2f9fb4dd</text>
-<text x="580.00" y="368">2026-12-05T15:03:22Z</text>
-<path d="M634.64,295.25L680.00,294.13" stroke="#14866f" fill="none"/>
-<circle cx="680.00" cy="294.13" r="5" fill="#14866f"><title>fc05685dd753d537bde26392bbef10f6b4e706af / 2026-12-05T16:11:53Z</title></circle>
-<text x="580.00" y="336">54446 B</text>
-<text x="580.00" y="354">fc05685d</text>
-<text x="580.00" y="368">2026-12-05T16:11:53Z</text>
-<text x="8" y="399">Main intentional asset bytes (B); separate from code understanding</text>
-<text x="8" y="413">Value range: 155695..155695 B; identity breaks are not connected</text>
-<circle cx="40.00" cy="439.00" r="5" fill="#878787"><title>7ee5fd8fc10d95756a271d97aa98100db6f9739b / 2026-12-05T00:05:10Z</title></circle>
-<text x="10.00" y="464">155695 B</text>
-<text x="10.00" y="482">7ee5fd8f</text>
-<text x="10.00" y="496">2026-12-05T00:05:10Z</text>
-<circle cx="79.00" cy="439.00" r="5" fill="#878787"><title>584181d7a47b44ab0f7267a2e7b521e095efed55 / 2026-12-05T01:04:05Z</title></circle>
-<text x="49.00" y="464">155695 B</text>
-<text x="49.00" y="482">584181d7</text>
-<text x="49.00" y="496">2026-12-05T01:04:05Z</text>
-<circle cx="157.41" cy="439.00" r="5" fill="#878787"><title>2937da49dbb03ec27e1824fd3584bfa7eaef6400 / 2026-12-05T03:02:31Z</title></circle>
-<text x="127.41" y="464">155695 B</text>
-<text x="127.41" y="482">2937da49</text>
-<text x="127.41" y="496">2026-12-05T03:02:31Z</text>
-<path d="M157.41,439.00L198.28,439.00" stroke="#878787" fill="none"/>
-<circle cx="198.28" cy="439.00" r="5" fill="#878787"><title>059986467fe6f326dd4ec347abcc1d053408f75b / 2026-12-05T04:04:15Z</title></circle>
-<text x="168.28" y="464">155695 B</text>
-<text x="168.28" y="482">05998646</text>
-<text x="168.28" y="496">2026-12-05T04:04:15Z</text>
-<circle cx="236.41" cy="439.00" r="5" fill="#878787"><title>1525487172dda10bde7ecad9abcc6b1854084677 / 2026-12-05T05:01:51Z</title></circle>
-<text x="206.41" y="464">155695 B</text>
-<text x="206.41" y="482">15254871</text>
-<text x="206.41" y="496">2026-12-05T05:01:51Z</text>
-<path d="M236.41,439.00L269.91,439.00" stroke="#878787" fill="none"/>
-<circle cx="269.91" cy="439.00" r="5" fill="#878787"><title>609a16ac87a175d826a35a353c7cba1e8e6c50b2 / 2026-12-05T05:52:27Z</title></circle>
-<text x="239.91" y="464">155695 B</text>
-<text x="239.91" y="482">609a16ac</text>
-<text x="239.91" y="496">2026-12-05T05:52:27Z</text>
-<path d="M269.91,439.00L298.24,439.00" stroke="#878787" fill="none"/>
-<circle cx="298.24" cy="439.00" r="5" fill="#878787"><title>2cd6032f6caad2945a70e2bf30a4453e38ac420f / 2026-12-05T06:35:14Z</title></circle>
-<text x="268.24" y="464">155695 B</text>
-<text x="268.24" y="482">2cd6032f</text>
-<text x="268.24" y="496">2026-12-05T06:35:14Z</text>
-<circle cx="361.77" cy="439.00" r="5" fill="#878787"><title>6e35d27426edf24ee88235196b6ba3c9f61a2292 / 2026-12-05T08:11:12Z</title></circle>
-<text x="331.77" y="464">155695 B</text>
-<text x="331.77" y="482">6e35d274</text>
-<text x="331.77" y="496">2026-12-05T08:11:12Z</text>
-<circle cx="406.73" cy="439.00" r="5" fill="#878787"><title>1b348fa6d859968272441e5100b299fafb7f86f6 / 2026-12-05T09:19:07Z</title></circle>
-<text x="376.73" y="464">155695 B</text>
-<text x="376.73" y="482">1b348fa6</text>
-<text x="376.73" y="496">2026-12-05T09:19:07Z</text>
-<path d="M406.73,439.00L448.22,439.00" stroke="#878787" fill="none"/>
-<circle cx="448.22" cy="439.00" r="5" fill="#878787"><title>d79eefdb45ec768a5f32e83802a2ce025086eff3 / 2026-12-05T10:21:47Z</title></circle>
-<text x="418.22" y="464">155695 B</text>
-<text x="418.22" y="482">d79eefdb</text>
-<text x="418.22" y="496">2026-12-05T10:21:47Z</text>
-<path d="M448.22,439.00L496.77,439.00" stroke="#878787" fill="none"/>
-<circle cx="496.77" cy="439.00" r="5" fill="#878787"><title>d79eefdb45ec768a5f32e83802a2ce025086eff3 / 2026-12-05T11:35:07Z</title></circle>
-<text x="466.77" y="464">155695 B</text>
-<text x="466.77" y="482">d79eefdb</text>
-<text x="466.77" y="496">2026-12-05T11:35:07Z</text>
-<path d="M496.77,439.00L522.81,439.00" stroke="#878787" fill="none"/>
-<circle cx="522.81" cy="439.00" r="5" fill="#878787"><title>648594aaf48e0076118c110b97d43ab1df9c5684 / 2026-12-05T12:14:27Z</title></circle>
-<text x="492.81" y="464">155695 B</text>
-<text x="492.81" y="482">648594aa</text>
-<text x="492.81" y="496">2026-12-05T12:14:27Z</text>
-<path d="M522.81,439.00L560.46,439.00" stroke="#878787" fill="none"/>
-<circle cx="560.46" cy="439.00" r="5" fill="#878787"><title>e70183812a6c39cfc0e067973c73749f14a65b67 / 2026-12-05T13:11:19Z</title></circle>
-<text x="530.46" y="464">155695 B</text>
-<text x="530.46" y="482">e7018381</text>
-<text x="530.46" y="496">2026-12-05T13:11:19Z</text>
-<path d="M560.46,439.00L596.91,439.00" stroke="#878787" fill="none"/>
-<circle cx="596.91" cy="439.00" r="5" fill="#878787"><title>4356b1e17557afbebb097e1d52d07ec6be126a82 / 2026-12-05T14:06:23Z</title></circle>
-<text x="566.91" y="464">155695 B</text>
-<text x="566.91" y="482">4356b1e1</text>
-<text x="566.91" y="496">2026-12-05T14:06:23Z</text>
-<path d="M596.91,439.00L634.64,439.00" stroke="#878787" fill="none"/>
-<circle cx="634.64" cy="439.00" r="5" fill="#878787"><title>2f9fb4ddce8a59936dac53a747ac90924447e04d / 2026-12-05T15:03:22Z</title></circle>
-<text x="580.00" y="464">155695 B</text>
-<text x="580.00" y="482">2f9fb4dd</text>
-<text x="580.00" y="496">2026-12-05T15:03:22Z</text>
-<path d="M634.64,439.00L680.00,439.00" stroke="#878787" fill="none"/>
-<circle cx="680.00" cy="439.00" r="5" fill="#878787"><title>fc05685dd753d537bde26392bbef10f6b4e706af / 2026-12-05T16:11:53Z</title></circle>
-<text x="580.00" y="464">155695 B</text>
-<text x="580.00" y="482">fc05685d</text>
-<text x="580.00" y="496">2026-12-05T16:11:53Z</text>
-<text x="8" y="526">X: elapsed UTC export commit time. Each series has its own labeled byte scale.</text>
-<text x="8" y="542">Explicitly reviewed source bytes: unavailable; names are not a byte-understanding measure.</text>
-<text x="8" y="558">1 export time(s) pending; unplaced points stay in the table. Series overlap; assets count once.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="500" viewBox="0 0 1100 500" role="img" aria-label="Main cumulative byte coverage over publication time, one shared scale">
+<style>text{fill:#20232a;font:12px sans-serif}.grid{stroke:#888;stroke-opacity:.25}@media(prefers-color-scheme:dark){text{fill:#e3e7ed}}</style>
+<text x="12" y="20">Main cumulative byte evidence — not a percentage of source understanding</text>
+<text x="12" y="37">Fixed owner denominator: 489472 bytes (including intentional assets)</text>
+<line class="grid" x1="72" x2="1040" y1="298.00" y2="298.00"/>
+<text x="18" y="302.00">0%</text>
+<line class="grid" x1="72" x2="1040" y1="235.50" y2="235.50"/>
+<text x="18" y="239.50">25%</text>
+<line class="grid" x1="72" x2="1040" y1="173.00" y2="173.00"/>
+<text x="18" y="177.00">50%</text>
+<line class="grid" x1="72" x2="1040" y1="110.50" y2="110.50"/>
+<text x="18" y="114.50">75%</text>
+<line class="grid" x1="72" x2="1040" y1="48.00" y2="48.00"/>
+<text x="18" y="52.00">100%</text>
+<line data-point="0" data-series="layout" x1="68.00" x2="76.00" y1="282.79" y2="282.79" stroke="#14866f" stroke-width="2"><title>7ee5fd8fc10d95756a271d97aa98100db6f9739b: Minimum layout/native-classified intersection 29788 B</title></line>
+<line data-point="0" data-series="classified" x1="68.00" x2="76.00" y1="55.19" y2="55.19" stroke="#1675c7" stroke-width="2"><title>7ee5fd8fc10d95756a271d97aa98100db6f9739b: All native classified bytes (includes assets/layout) 475398 B</title></line>
+<line data-point="0" data-series="nonasset" x1="68.00" x2="76.00" y1="127.52" y2="127.52" stroke="#68798b" stroke-width="2"><title>7ee5fd8fc10d95756a271d97aa98100db6f9739b: Classified outside minimum asset band 333777 B</title></line>
+<line data-point="1" data-series="layout" x1="123.06" x2="131.06" y1="282.59" y2="282.59" stroke="#14866f" stroke-width="2"><title>584181d7a47b44ab0f7267a2e7b521e095efed55: Minimum layout/native-classified intersection 30164 B</title></line>
+<line data-point="1" data-series="classified" x1="123.06" x2="131.06" y1="55.09" y2="55.09" stroke="#1675c7" stroke-width="2"><title>584181d7a47b44ab0f7267a2e7b521e095efed55: All native classified bytes (includes assets/layout) 475582 B</title></line>
+<line data-point="1" data-series="nonasset" x1="123.06" x2="131.06" y1="127.52" y2="127.52" stroke="#68798b" stroke-width="2"><title>584181d7a47b44ab0f7267a2e7b521e095efed55: Classified outside minimum asset band 333777 B</title></line>
+<line data-point="2" data-series="layout" x1="233.75" x2="241.75" y1="282.54" y2="282.54" stroke="#14866f" stroke-width="2"><title>2937da49dbb03ec27e1824fd3584bfa7eaef6400: Minimum layout/native-classified intersection 30260 B</title></line>
+<line data-point="2" data-series="classified" x1="233.75" x2="241.75" y1="55.09" y2="55.09" stroke="#1675c7" stroke-width="2"><title>2937da49dbb03ec27e1824fd3584bfa7eaef6400: All native classified bytes (includes assets/layout) 475582 B</title></line>
+<line data-point="2" data-series="nonasset" x1="233.75" x2="241.75" y1="127.52" y2="127.52" stroke="#68798b" stroke-width="2"><title>2937da49dbb03ec27e1824fd3584bfa7eaef6400: Classified outside minimum asset band 333777 B</title></line>
+<polygon data-band="layout" data-from="2" data-to="3" points="237.75,298.00 295.44,298.00 295.44,282.43 237.75,282.54" fill="#14866f" fill-opacity=".16"/>
+<polygon data-band="other-recognized" data-from="2" data-to="3" points="237.75,282.54 295.44,282.43 295.44,127.52 237.75,127.52" fill="#1675c7" fill-opacity=".16"/>
+<polygon data-band="assets" data-from="2" data-to="3" points="237.75,127.52 295.44,127.52 295.44,55.05 237.75,55.09" fill="#888888" fill-opacity=".16"/>
+<polygon data-band="unknown" data-from="2" data-to="3" points="237.75,55.09 295.44,55.05 295.44,48.00 237.75,48.00" fill="#999999" fill-opacity=".16"/>
+<path data-series="layout" data-from="2" data-to="3" d="M237.75,282.54L295.44,282.43" stroke="#14866f" stroke-width="2" fill="none"><title>Minimum layout/native-classified intersection: 30260 to 30484 B</title></path>
+<path data-series="classified" data-from="2" data-to="3" d="M237.75,55.09L295.44,55.05" stroke="#1675c7" stroke-width="2" fill="none"><title>All native classified bytes (includes assets/layout): 475582 to 475662 B</title></path>
+<path data-series="nonasset" data-from="2" data-to="3" d="M237.75,127.52L295.44,127.52" stroke="#68798b" stroke-width="2" fill="none"><title>Classified outside minimum asset band: 333777 to 333777 B</title></path>
+<line data-point="4" data-series="layout" x1="345.27" x2="353.27" y1="281.51" y2="281.51" stroke="#14866f" stroke-width="2"><title>1525487172dda10bde7ecad9abcc6b1854084677: Minimum layout/native-classified intersection 32276 B</title></line>
+<line data-point="4" data-series="classified" x1="345.27" x2="353.27" y1="54.60" y2="54.60" stroke="#1675c7" stroke-width="2"><title>1525487172dda10bde7ecad9abcc6b1854084677: All native classified bytes (includes assets/layout) 476558 B</title></line>
+<line data-point="4" data-series="nonasset" x1="345.27" x2="353.27" y1="127.52" y2="127.52" stroke="#68798b" stroke-width="2"><title>1525487172dda10bde7ecad9abcc6b1854084677: Classified outside minimum asset band 333777 B</title></line>
+<polygon data-band="layout" data-from="4" data-to="5" points="349.27,298.00 396.56,298.00 396.56,280.97 349.27,281.51" fill="#14866f" fill-opacity=".16"/>
+<polygon data-band="other-recognized" data-from="4" data-to="5" points="349.27,281.51 396.56,280.97 396.56,127.52 349.27,127.52" fill="#1675c7" fill-opacity=".16"/>
+<polygon data-band="assets" data-from="4" data-to="5" points="349.27,127.52 396.56,127.52 396.56,54.33 349.27,54.60" fill="#888888" fill-opacity=".16"/>
+<polygon data-band="unknown" data-from="4" data-to="5" points="349.27,54.60 396.56,54.33 396.56,48.00 349.27,48.00" fill="#999999" fill-opacity=".16"/>
+<path data-series="layout" data-from="4" data-to="5" d="M349.27,281.51L396.56,280.97" stroke="#14866f" stroke-width="2" fill="none"><title>Minimum layout/native-classified intersection: 32276 to 33336 B</title></path>
+<path data-series="classified" data-from="4" data-to="5" d="M349.27,54.60L396.56,54.33" stroke="#1675c7" stroke-width="2" fill="none"><title>All native classified bytes (includes assets/layout): 476558 to 477088 B</title></path>
+<path data-series="nonasset" data-from="4" data-to="5" d="M349.27,127.52L396.56,127.52" stroke="#68798b" stroke-width="2" fill="none"><title>Classified outside minimum asset band: 333777 to 333777 B</title></path>
+<polygon data-band="layout" data-from="5" data-to="6" points="396.56,298.00 436.55,298.00 436.55,279.72 396.56,280.97" fill="#14866f" fill-opacity=".16"/>
+<polygon data-band="other-recognized" data-from="5" data-to="6" points="396.56,280.97 436.55,279.72 436.55,127.52 396.56,127.52" fill="#1675c7" fill-opacity=".16"/>
+<polygon data-band="assets" data-from="5" data-to="6" points="396.56,127.52 436.55,127.52 436.55,53.36 396.56,54.33" fill="#888888" fill-opacity=".16"/>
+<polygon data-band="unknown" data-from="5" data-to="6" points="396.56,54.33 436.55,53.36 436.55,48.00 396.56,48.00" fill="#999999" fill-opacity=".16"/>
+<path data-series="layout" data-from="5" data-to="6" d="M396.56,280.97L436.55,279.72" stroke="#14866f" stroke-width="2" fill="none"><title>Minimum layout/native-classified intersection: 33336 to 35784 B</title></path>
+<path data-series="classified" data-from="5" data-to="6" d="M396.56,54.33L436.55,53.36" stroke="#1675c7" stroke-width="2" fill="none"><title>All native classified bytes (includes assets/layout): 477088 to 478968 B</title></path>
+<path data-series="nonasset" data-from="5" data-to="6" d="M396.56,127.52L436.55,127.52" stroke="#68798b" stroke-width="2" fill="none"><title>Classified outside minimum asset band: 333777 to 333777 B</title></path>
+<line data-point="7" data-series="layout" x1="522.23" x2="530.23" y1="273.99" y2="273.99" stroke="#14866f" stroke-width="2"><title>6e35d27426edf24ee88235196b6ba3c9f61a2292: Minimum layout/native-classified intersection 47013 B</title></line>
+<line data-point="7" data-series="classified" x1="522.23" x2="530.23" y1="50.50" y2="50.50" stroke="#1675c7" stroke-width="2"><title>6e35d27426edf24ee88235196b6ba3c9f61a2292: All native classified bytes (includes assets/layout) 484581 B</title></line>
+<line data-point="7" data-series="nonasset" x1="522.23" x2="530.23" y1="127.52" y2="127.52" stroke="#68798b" stroke-width="2"><title>6e35d27426edf24ee88235196b6ba3c9f61a2292: Classified outside minimum asset band 333777 B</title></line>
+<line data-point="8" data-series="layout" x1="585.71" x2="593.71" y1="273.72" y2="273.72" stroke="#14866f" stroke-width="2"><title>1b348fa6d859968272441e5100b299fafb7f86f6: Minimum layout/native-classified intersection 47531 B</title></line>
+<line data-point="8" data-series="classified" x1="585.71" x2="593.71" y1="50.32" y2="50.32" stroke="#1675c7" stroke-width="2"><title>1b348fa6d859968272441e5100b299fafb7f86f6: All native classified bytes (includes assets/layout) 484923 B</title></line>
+<line data-point="8" data-series="nonasset" x1="585.71" x2="593.71" y1="127.52" y2="127.52" stroke="#68798b" stroke-width="2"><title>1b348fa6d859968272441e5100b299fafb7f86f6: Classified outside minimum asset band 333777 B</title></line>
+<polygon data-band="layout" data-from="8" data-to="9" points="589.71,298.00 648.27,298.00 648.27,273.72 589.71,273.72" fill="#14866f" fill-opacity=".16"/>
+<polygon data-band="other-recognized" data-from="8" data-to="9" points="589.71,273.72 648.27,273.72 648.27,127.52 589.71,127.52" fill="#1675c7" fill-opacity=".16"/>
+<polygon data-band="assets" data-from="8" data-to="9" points="589.71,127.52 648.27,127.52 648.27,50.32 589.71,50.32" fill="#888888" fill-opacity=".16"/>
+<polygon data-band="unknown" data-from="8" data-to="9" points="589.71,50.32 648.27,50.32 648.27,48.00 589.71,48.00" fill="#999999" fill-opacity=".16"/>
+<path data-series="layout" data-from="8" data-to="9" d="M589.71,273.72L648.27,273.72" stroke="#14866f" stroke-width="2" fill="none"><title>Minimum layout/native-classified intersection: 47531 to 47531 B</title></path>
+<path data-series="classified" data-from="8" data-to="9" d="M589.71,50.32L648.27,50.32" stroke="#1675c7" stroke-width="2" fill="none"><title>All native classified bytes (includes assets/layout): 484923 to 484923 B</title></path>
+<path data-series="nonasset" data-from="8" data-to="9" d="M589.71,127.52L648.27,127.52" stroke="#68798b" stroke-width="2" fill="none"><title>Classified outside minimum asset band: 333777 to 333777 B</title></path>
+<polygon data-band="layout" data-from="9" data-to="10" points="648.27,298.00 716.81,298.00 716.81,273.36 648.27,273.72" fill="#14866f" fill-opacity=".16"/>
+<polygon data-band="other-recognized" data-from="9" data-to="10" points="648.27,273.72 716.81,273.36 716.81,127.52 648.27,127.52" fill="#1675c7" fill-opacity=".16"/>
+<polygon data-band="assets" data-from="9" data-to="10" points="648.27,127.52 716.81,127.52 716.81,50.18 648.27,50.32" fill="#888888" fill-opacity=".16"/>
+<polygon data-band="unknown" data-from="9" data-to="10" points="648.27,50.32 716.81,50.18 716.81,48.00 648.27,48.00" fill="#999999" fill-opacity=".16"/>
+<path data-series="layout" data-from="9" data-to="10" d="M648.27,273.72L716.81,273.36" stroke="#14866f" stroke-width="2" fill="none"><title>Minimum layout/native-classified intersection: 47531 to 48247 B</title></path>
+<path data-series="classified" data-from="9" data-to="10" d="M648.27,50.32L716.81,50.18" stroke="#1675c7" stroke-width="2" fill="none"><title>All native classified bytes (includes assets/layout): 484923 to 485199 B</title></path>
+<path data-series="nonasset" data-from="9" data-to="10" d="M648.27,127.52L716.81,127.52" stroke="#68798b" stroke-width="2" fill="none"><title>Classified outside minimum asset band: 333777 to 333777 B</title></path>
+<polygon data-band="layout" data-from="10" data-to="11" points="716.81,298.00 753.57,298.00 753.57,273.28 716.81,273.36" fill="#14866f" fill-opacity=".16"/>
+<polygon data-band="other-recognized" data-from="10" data-to="11" points="716.81,273.36 753.57,273.28 753.57,127.52 716.81,127.52" fill="#1675c7" fill-opacity=".16"/>
+<polygon data-band="assets" data-from="10" data-to="11" points="716.81,127.52 753.57,127.52 753.57,50.15 716.81,50.18" fill="#888888" fill-opacity=".16"/>
+<polygon data-band="unknown" data-from="10" data-to="11" points="716.81,50.18 753.57,50.15 753.57,48.00 716.81,48.00" fill="#999999" fill-opacity=".16"/>
+<path data-series="layout" data-from="10" data-to="11" d="M716.81,273.36L753.57,273.28" stroke="#14866f" stroke-width="2" fill="none"><title>Minimum layout/native-classified intersection: 48247 to 48405 B</title></path>
+<path data-series="classified" data-from="10" data-to="11" d="M716.81,50.18L753.57,50.15" stroke="#1675c7" stroke-width="2" fill="none"><title>All native classified bytes (includes assets/layout): 485199 to 485261 B</title></path>
+<path data-series="nonasset" data-from="10" data-to="11" d="M716.81,127.52L753.57,127.52" stroke="#68798b" stroke-width="2" fill="none"><title>Classified outside minimum asset band: 333777 to 333777 B</title></path>
+<polygon data-band="layout" data-from="11" data-to="12" points="753.57,298.00 806.71,298.00 806.71,272.80 753.57,273.28" fill="#14866f" fill-opacity=".16"/>
+<polygon data-band="other-recognized" data-from="11" data-to="12" points="753.57,273.28 806.71,272.80 806.71,127.52 753.57,127.52" fill="#1675c7" fill-opacity=".16"/>
+<polygon data-band="assets" data-from="11" data-to="12" points="753.57,127.52 806.71,127.52 806.71,50.12 753.57,50.15" fill="#888888" fill-opacity=".16"/>
+<polygon data-band="unknown" data-from="11" data-to="12" points="753.57,50.15 806.71,50.12 806.71,48.00 753.57,48.00" fill="#999999" fill-opacity=".16"/>
+<path data-series="layout" data-from="11" data-to="12" d="M753.57,273.28L806.71,272.80" stroke="#14866f" stroke-width="2" fill="none"><title>Minimum layout/native-classified intersection: 48405 to 49343 B</title></path>
+<path data-series="classified" data-from="11" data-to="12" d="M753.57,50.15L806.71,50.12" stroke="#1675c7" stroke-width="2" fill="none"><title>All native classified bytes (includes assets/layout): 485261 to 485323 B</title></path>
+<path data-series="nonasset" data-from="11" data-to="12" d="M753.57,127.52L806.71,127.52" stroke="#68798b" stroke-width="2" fill="none"><title>Classified outside minimum asset band: 333777 to 333777 B</title></path>
+<polygon data-band="layout" data-from="12" data-to="13" points="806.71,298.00 858.18,298.00 858.18,272.34 806.71,272.80" fill="#14866f" fill-opacity=".16"/>
+<polygon data-band="other-recognized" data-from="12" data-to="13" points="806.71,272.80 858.18,272.34 858.18,127.52 806.71,127.52" fill="#1675c7" fill-opacity=".16"/>
+<polygon data-band="assets" data-from="12" data-to="13" points="806.71,127.52 858.18,127.52 858.18,49.89 806.71,50.12" fill="#888888" fill-opacity=".16"/>
+<polygon data-band="unknown" data-from="12" data-to="13" points="806.71,50.12 858.18,49.89 858.18,48.00 806.71,48.00" fill="#999999" fill-opacity=".16"/>
+<path data-series="layout" data-from="12" data-to="13" d="M806.71,272.80L858.18,272.34" stroke="#14866f" stroke-width="2" fill="none"><title>Minimum layout/native-classified intersection: 49343 to 50242 B</title></path>
+<path data-series="classified" data-from="12" data-to="13" d="M806.71,50.12L858.18,49.89" stroke="#1675c7" stroke-width="2" fill="none"><title>All native classified bytes (includes assets/layout): 485323 to 485770 B</title></path>
+<path data-series="nonasset" data-from="12" data-to="13" d="M806.71,127.52L858.18,127.52" stroke="#68798b" stroke-width="2" fill="none"><title>Classified outside minimum asset band: 333777 to 333777 B</title></path>
+<polygon data-band="layout" data-from="13" data-to="14" points="858.18,298.00 911.43,298.00 911.43,272.23 858.18,272.34" fill="#14866f" fill-opacity=".16"/>
+<polygon data-band="other-recognized" data-from="13" data-to="14" points="858.18,272.34 911.43,272.23 911.43,127.52 858.18,127.52" fill="#1675c7" fill-opacity=".16"/>
+<polygon data-band="assets" data-from="13" data-to="14" points="858.18,127.52 911.43,127.52 911.43,49.84 858.18,49.89" fill="#888888" fill-opacity=".16"/>
+<polygon data-band="unknown" data-from="13" data-to="14" points="858.18,49.89 911.43,49.84 911.43,48.00 858.18,48.00" fill="#999999" fill-opacity=".16"/>
+<path data-series="layout" data-from="13" data-to="14" d="M858.18,272.34L911.43,272.23" stroke="#14866f" stroke-width="2" fill="none"><title>Minimum layout/native-classified intersection: 50242 to 50448 B</title></path>
+<path data-series="classified" data-from="13" data-to="14" d="M858.18,49.89L911.43,49.84" stroke="#1675c7" stroke-width="2" fill="none"><title>All native classified bytes (includes assets/layout): 485770 to 485872 B</title></path>
+<path data-series="nonasset" data-from="13" data-to="14" d="M858.18,127.52L911.43,127.52" stroke="#68798b" stroke-width="2" fill="none"><title>Classified outside minimum asset band: 333777 to 333777 B</title></path>
+<polygon data-band="layout" data-from="14" data-to="15" points="911.43,298.00 975.47,298.00 975.47,272.03 911.43,272.23" fill="#14866f" fill-opacity=".16"/>
+<polygon data-band="other-recognized" data-from="14" data-to="15" points="911.43,272.23 975.47,272.03 975.47,127.52 911.43,127.52" fill="#1675c7" fill-opacity=".16"/>
+<polygon data-band="assets" data-from="14" data-to="15" points="911.43,127.52 975.47,127.52 975.47,49.84 911.43,49.84" fill="#888888" fill-opacity=".16"/>
+<polygon data-band="unknown" data-from="14" data-to="15" points="911.43,49.84 975.47,49.84 975.47,48.00 911.43,48.00" fill="#999999" fill-opacity=".16"/>
+<path data-series="layout" data-from="14" data-to="15" d="M911.43,272.23L975.47,272.03" stroke="#14866f" stroke-width="2" fill="none"><title>Minimum layout/native-classified intersection: 50448 to 50846 B</title></path>
+<path data-series="classified" data-from="14" data-to="15" d="M911.43,49.84L975.47,49.84" stroke="#1675c7" stroke-width="2" fill="none"><title>All native classified bytes (includes assets/layout): 485872 to 485872 B</title></path>
+<path data-series="nonasset" data-from="14" data-to="15" d="M911.43,127.52L975.47,127.52" stroke="#68798b" stroke-width="2" fill="none"><title>Classified outside minimum asset band: 333777 to 333777 B</title></path>
+<polygon data-band="layout" data-from="15" data-to="16" points="975.47,298.00 1040.00,298.00 1040.00,272.00 975.47,272.03" fill="#14866f" fill-opacity=".16"/>
+<polygon data-band="other-recognized" data-from="15" data-to="16" points="975.47,272.03 1040.00,272.00 1040.00,127.52 975.47,127.52" fill="#1675c7" fill-opacity=".16"/>
+<polygon data-band="assets" data-from="15" data-to="16" points="975.47,127.52 1040.00,127.52 1040.00,49.83 975.47,49.84" fill="#888888" fill-opacity=".16"/>
+<polygon data-band="unknown" data-from="15" data-to="16" points="975.47,49.84 1040.00,49.83 1040.00,48.00 975.47,48.00" fill="#999999" fill-opacity=".16"/>
+<path data-series="layout" data-from="15" data-to="16" d="M975.47,272.03L1040.00,272.00" stroke="#14866f" stroke-width="2" fill="none"><title>Minimum layout/native-classified intersection: 50846 to 50910 B</title></path>
+<path data-series="classified" data-from="15" data-to="16" d="M975.47,49.84L1040.00,49.83" stroke="#1675c7" stroke-width="2" fill="none"><title>All native classified bytes (includes assets/layout): 485872 to 485890 B</title></path>
+<path data-series="nonasset" data-from="15" data-to="16" d="M975.47,127.52L1040.00,127.52" stroke="#68798b" stroke-width="2" fill="none"><title>Classified outside minimum asset band: 333777 to 333777 B</title></path>
+<text x="72.00" y="318" text-anchor="middle">2026-12-05T00:05:10Z</text>
+<text x="349.27" y="318" text-anchor="middle">2026-12-05T05:01:51Z</text>
+<text x="589.71" y="318" text-anchor="middle">2026-12-05T09:19:07Z</text>
+<text x="806.71" y="318" text-anchor="middle">2026-12-05T13:11:19Z</text>
+<text x="1040.00" y="318" text-anchor="middle">2026-12-05T17:20:56Z</text>
+<line x1="14" x2="42" y1="342" y2="342" stroke="#14866f" stroke-width="3"/>
+<text x="50" y="346">Minimum layout/native-classified intersection (B)</text>
+<line x1="14" x2="42" y1="362" y2="362" stroke="#1675c7" stroke-width="3"/>
+<text x="50" y="366">All native classified bytes (includes assets/layout) (B)</text>
+<line x1="14" x2="42" y1="382" y2="382" stroke="#68798b" stroke-width="3"/>
+<text x="50" y="386">Classified outside minimum asset band (B)</text>
+<text x="12" y="427">Minimum bands = max(0, map-subset bytes minus all native unknown); remaining classified composition is unmeasured.</text>
+<rect x="14" y="397" width="28" height="10" fill="#999999" fill-opacity=".3"/><text x="50" y="407">Neutral bands: minimum asset/classified intersection; exact unknown above classified. No double count.</text>
+<text x="12" y="447">Layout spans may include unnamed gaps: field-level semantic coverage and reviewed source bytes are unavailable.</text>
+<text x="12" y="467">X: elapsed UTC export commit time. Identity/missing-evidence breaks are not interpolated.</text>
+<text x="12" y="487">1 export time(s) pending; unplaced points stay in the table. Release proof and runtime proof are separate.</text>
 </svg>

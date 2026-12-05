@@ -1394,3 +1394,16 @@ checks pass. Prior 50 fixture cases are reused on exact unchanged covered
 source/test/backend identities; two known baseline failures are not rerun.
 No emulator, malformed-input case, gameplay patch, new media, viewer work,
 benchmark or unrelated target change was made.
+
+
+## FOFT ship-condition and repair records
+
+[Framework state f65114b89a0eafae2170e3d91307aff368528cf5](https://github.com/rmtew/amiga-reversing2/commit/f65114b89a0eafae2170e3d91307aff368528cf5)
+adds eight bounded bindings (6 records, 15 fields; 30 field bytes in 42 physical
+bytes, with twelve unnamed gaps), retains both installed-pointer owners, and
+clarifies pending damage, selector tokens and repair service at their consumers.
+[Exact verification receipt](https://github.com/rmtew/amiga-reversing2/blob/f65114b89a0eafae2170e3d91307aff368528cf5/docs/validation/foft-ship-condition-repair-contract.json):
+native/vasm identity, all five placements, independent identical-IPF rebuild and
+37 unchanged assets. No runtime or gameplay-change claim. Main unknown bytes:
+3,582 → 3,552;
+supported layout bytes: 54,492 → 54,534.
