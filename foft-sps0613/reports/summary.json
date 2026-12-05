@@ -1,6 +1,6 @@
 {
-  "analysis_commit": "ca93f9cdb126758a468f102da360242483da88c9",
-  "analysis_receipt_url": "https://github.com/rmtew/amiga-reversing2/blob/ca93f9cdb126758a468f102da360242483da88c9/docs/validation/foft-identity-system-name-storage.json",
+  "analysis_commit": "e7e0d4d56224d520a74e4c58d43bcbfd0eb0edf5",
+  "analysis_receipt_url": "https://github.com/rmtew/amiga-reversing2/blob/e7e0d4d56224d520a74e4c58d43bcbfd0eb0edf5/docs/validation/foft-rank-mail-bulletin-lifecycle.json",
   "assets": [
     {
       "classification": "opaque_data",
@@ -542,7 +542,7 @@
         "status": "measured",
         "unavailable_reason": null,
         "unit": "identities",
-        "value": 1291
+        "value": 1277
       },
       "payload.unclassified_bytes": {
         "denominator": 489472,
@@ -557,7 +557,7 @@
         "status": "measured",
         "unavailable_reason": null,
         "unit": "bytes",
-        "value": 3471
+        "value": 3296
       },
       "payload.unclassified_intervals": {
         "denominator": null,
@@ -572,10 +572,10 @@
         "status": "measured",
         "unavailable_reason": null,
         "unit": "intervals",
-        "value": 190
+        "value": 187
       },
       "typed.resolved": {
-        "denominator": 7601,
+        "denominator": 7602,
         "domain": {
           "section_index": 0,
           "selection": "unique native source operand",
@@ -587,10 +587,10 @@
         "status": "measured",
         "unavailable_reason": null,
         "unit": "operands",
-        "value": 7339
+        "value": 7340
       },
       "typed.unresolved": {
-        "denominator": 7601,
+        "denominator": 7602,
         "domain": {
           "section_index": 0,
           "selection": "unique native source operand",
@@ -736,7 +736,7 @@
         "status": "measured",
         "unavailable_reason": null,
         "unit": "identities",
-        "value": 1296
+        "value": 1291
       },
       "payload.unclassified_bytes": {
         "denominator": 489472,
@@ -751,7 +751,7 @@
         "status": "measured",
         "unavailable_reason": null,
         "unit": "bytes",
-        "value": 3552
+        "value": 3471
       },
       "payload.unclassified_intervals": {
         "denominator": null,
@@ -766,10 +766,10 @@
         "status": "measured",
         "unavailable_reason": null,
         "unit": "intervals",
-        "value": 192
+        "value": 190
       },
       "typed.resolved": {
-        "denominator": 7563,
+        "denominator": 7601,
         "domain": {
           "section_index": 0,
           "selection": "unique native source operand",
@@ -781,10 +781,10 @@
         "status": "measured",
         "unavailable_reason": null,
         "unit": "operands",
-        "value": 7303
+        "value": 7339
       },
       "typed.unresolved": {
-        "denominator": 7563,
+        "denominator": 7601,
         "domain": {
           "section_index": 0,
           "selection": "unique native source operand",
@@ -796,7 +796,7 @@
         "status": "measured",
         "unavailable_reason": null,
         "unit": "operands",
-        "value": 260
+        "value": 262
       }
     },
     "identity_check": {
@@ -812,7 +812,7 @@
         "analysis_sha256": "96e80700608d5e5fe35d5d7d7e8afc6082c342af19c8fd483c40c6efa60ee0ec",
         "analyzer": {
           "native_backend_sha256": "4e7cb8c8c45b577552d6d541b3291dfb65c00425632a4eda4df43cab0f25da06",
-          "source_revision": "f65114b89a0eafae2170e3d91307aff368528cf5"
+          "source_revision": "ca93f9cdb126758a468f102da360242483da88c9"
         },
         "backend_sha256": "4e7cb8c8c45b577552d6d541b3291dfb65c00425632a4eda4df43cab0f25da06",
         "inventory_implementation_sha256": "00a2d1490b59c2d2cfe03747c11ee363f38fe1cab17d7479efc91a45c3a4d710",
@@ -821,7 +821,7 @@
         "package_manifest_sha256": "80604f82d7d8f66c4681c8f8b5786580cfcf9a47ebc697b3e3ee583f6f4f7e1d",
         "payload_sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
         "scorecard_implementation_sha256": "a25202d0dad42b313f905ed3aae5bc0a45c3526ad7cdec22c8df7449ef98d856",
-        "source_version": "68a7080214f6635e568c4eb5332ef6a9cfc50e18cf6c0242fed4ea26fd3b55c8",
+        "source_version": "d55dbb4827f988ff72014ecf84458da1d3334af7e5c3b2c35e284ebed42699b6",
         "target": "amiga_raw_foft/boot"
       },
       "map_policy": "native-record-layout-map-v1",
@@ -1153,19 +1153,19 @@
     "main": {
       "identity": {
         "analysis_implementation_sha256": "c2f5cb7bad9f623e170c944a25959b8e0a854bea117fd705910059fd43440472",
-        "analysis_sha256": "f87e6ae6d5a92a37c834d5a0f3b15f24bd9b8fd5ebeb6c49cb16d9fb9a266475",
+        "analysis_sha256": "7aca25223bb8b6b05a1706fba87ba85cbd795e5d11b70ac460961d3eabeb707f",
         "analyzer": {
           "native_backend_sha256": "4e7cb8c8c45b577552d6d541b3291dfb65c00425632a4eda4df43cab0f25da06",
-          "source_revision": "f65114b89a0eafae2170e3d91307aff368528cf5"
+          "source_revision": "ca93f9cdb126758a468f102da360242483da88c9"
         },
         "backend_sha256": "4e7cb8c8c45b577552d6d541b3291dfb65c00425632a4eda4df43cab0f25da06",
         "inventory_implementation_sha256": "00a2d1490b59c2d2cfe03747c11ee363f38fe1cab17d7479efc91a45c3a4d710",
         "map_policy": "native-record-layout-map-v1",
-        "metadata_sha256": "269b9aaf967f451ab492dbc3e812504eefe33b024ef9b1c70b6394bc3c39e224",
-        "package_manifest_sha256": "bf5ff7533f26d7d0c29dec53ba4c9942b16b68e9fc7729460f386f14308d762d",
+        "metadata_sha256": "8a9bff6f3f945aba4dacca7ee5fa50e137b019d2d4513d40784886a3f6038a72",
+        "package_manifest_sha256": "3034eb750297802a55aba2bbab9e185b411d9f6444b0d53a658df70bd26024bb",
         "payload_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
         "scorecard_implementation_sha256": "a25202d0dad42b313f905ed3aae5bc0a45c3526ad7cdec22c8df7449ef98d856",
-        "source_version": "68a7080214f6635e568c4eb5332ef6a9cfc50e18cf6c0242fed4ea26fd3b55c8",
+        "source_version": "d55dbb4827f988ff72014ecf84458da1d3334af7e5c3b2c35e284ebed42699b6",
         "target": "amiga_raw_foft/main"
       },
       "map_policy": "native-record-layout-map-v1",
@@ -1300,7 +1300,7 @@
           "status": "measured",
           "unavailable_reason": null,
           "unit": "identities",
-          "value": 1291
+          "value": 1277
         },
         "payload.unclassified_bytes": {
           "denominator": 489472,
@@ -1315,7 +1315,7 @@
           "status": "measured",
           "unavailable_reason": null,
           "unit": "bytes",
-          "value": 3471
+          "value": 3296
         },
         "payload.unclassified_intervals": {
           "denominator": null,
@@ -1330,10 +1330,10 @@
           "status": "measured",
           "unavailable_reason": null,
           "unit": "intervals",
-          "value": 190
+          "value": 187
         },
         "typed.resolved": {
-          "denominator": 7601,
+          "denominator": 7602,
           "domain": {
             "section_index": 0,
             "selection": "unique native source operand",
@@ -1345,10 +1345,10 @@
           "status": "measured",
           "unavailable_reason": null,
           "unit": "operands",
-          "value": 7339
+          "value": 7340
         },
         "typed.unresolved": {
-          "denominator": 7601,
+          "denominator": 7602,
           "domain": {
             "section_index": 0,
             "selection": "unique native source operand",
@@ -1397,6 +1397,518 @@
             "table"
           ],
           "start": 184146
+        },
+        {
+          "end": 199525,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 199496
+        },
+        {
+          "end": 199559,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 199530
+        },
+        {
+          "end": 199593,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 199564
+        },
+        {
+          "end": 199627,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 199598
+        },
+        {
+          "end": 199661,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 199632
+        },
+        {
+          "end": 199695,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 199666
+        },
+        {
+          "end": 199729,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 199700
+        },
+        {
+          "end": 199763,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 199734
+        },
+        {
+          "end": 199797,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 199768
+        },
+        {
+          "end": 199831,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 199802
+        },
+        {
+          "end": 199865,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 199836
+        },
+        {
+          "end": 199899,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 199870
+        },
+        {
+          "end": 199933,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 199904
+        },
+        {
+          "end": 199967,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 199938
+        },
+        {
+          "end": 200001,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 199972
+        },
+        {
+          "end": 200035,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 200006
+        },
+        {
+          "end": 200069,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 200040
+        },
+        {
+          "end": 200103,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 200074
+        },
+        {
+          "end": 200137,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 200108
+        },
+        {
+          "end": 200171,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 200142
+        },
+        {
+          "end": 200205,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 200176
+        },
+        {
+          "end": 200239,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 200210
+        },
+        {
+          "end": 200273,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 200244
+        },
+        {
+          "end": 200307,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 200278
+        },
+        {
+          "end": 200341,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 200312
+        },
+        {
+          "end": 200375,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 200346
+        },
+        {
+          "end": 200409,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 200380
+        },
+        {
+          "end": 200443,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 200414
+        },
+        {
+          "end": 200477,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 200448
+        },
+        {
+          "end": 200511,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 200482
+        },
+        {
+          "end": 200545,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 200516
+        },
+        {
+          "end": 200579,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 200550
+        },
+        {
+          "end": 200613,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 200584
+        },
+        {
+          "end": 200647,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 200618
+        },
+        {
+          "end": 200681,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 200652
+        },
+        {
+          "end": 200715,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 200686
+        },
+        {
+          "end": 200749,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 200720
+        },
+        {
+          "end": 200783,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 200754
+        },
+        {
+          "end": 200817,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 200788
+        },
+        {
+          "end": 200851,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 200822
+        },
+        {
+          "end": 200885,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 200856
+        },
+        {
+          "end": 200919,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 200890
+        },
+        {
+          "end": 200953,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 200924
+        },
+        {
+          "end": 200987,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 200958
+        },
+        {
+          "end": 201664,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 201642
+        },
+        {
+          "end": 201690,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 201668
+        },
+        {
+          "end": 201716,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 201694
+        },
+        {
+          "end": 201742,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 201720
+        },
+        {
+          "end": 201768,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 201746
+        },
+        {
+          "end": 201794,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 201772
+        },
+        {
+          "end": 201820,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 201798
+        },
+        {
+          "end": 201846,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 201824
+        },
+        {
+          "end": 201872,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 201850
+        },
+        {
+          "end": 201898,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 201876
+        },
+        {
+          "end": 201924,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 201902
+        },
+        {
+          "end": 201950,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 201928
+        },
+        {
+          "end": 201976,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 201954
+        },
+        {
+          "end": 202002,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 201980
+        },
+        {
+          "end": 202028,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 202006
+        },
+        {
+          "end": 202054,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 202032
+        },
+        {
+          "end": 202080,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 202058
+        },
+        {
+          "end": 202106,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 202084
+        },
+        {
+          "end": 202132,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 202110
+        },
+        {
+          "end": 202158,
+          "kinds": [
+            "structured_data",
+            "text"
+          ],
+          "start": 202136
         },
         {
           "end": 222105,
@@ -3347,8 +3859,18 @@
         },
         {
           "category": "recognized",
-          "end": 175656,
+          "end": 175120,
           "start": 169464
+        },
+        {
+          "category": "structure",
+          "end": 175624,
+          "start": 175120
+        },
+        {
+          "category": "recognized",
+          "end": 175656,
+          "start": 175624
         },
         {
           "category": "structure",
@@ -4172,28 +4694,28 @@
         },
         {
           "category": "recognized",
-          "end": 199320,
+          "end": 199254,
           "start": 199094
         },
         {
-          "category": "unclassified",
-          "end": 199492,
-          "start": 199320
+          "category": "structure",
+          "end": 199256,
+          "start": 199254
         },
         {
           "category": "recognized",
-          "end": 200681,
-          "start": 199492
+          "end": 199312,
+          "start": 199256
         },
         {
-          "category": "unclassified",
-          "end": 200682,
-          "start": 200681
+          "category": "structure",
+          "end": 201022,
+          "start": 199312
         },
         {
           "category": "recognized",
           "end": 201316,
-          "start": 200682
+          "start": 201022
         },
         {
           "category": "unclassified",
@@ -4216,14 +4738,9 @@
           "start": 201398
         },
         {
-          "category": "unclassified",
-          "end": 201558,
-          "start": 201556
-        },
-        {
-          "category": "recognized",
+          "category": "structure",
           "end": 202158,
-          "start": 201558
+          "start": 201556
         },
         {
           "category": "unclassified",
@@ -5627,8 +6144,18 @@
         },
         {
           "category": "recognized",
-          "end": 217908,
+          "end": 217778,
           "start": 217762
+        },
+        {
+          "category": "structure",
+          "end": 217780,
+          "start": 217778
+        },
+        {
+          "category": "recognized",
+          "end": 217908,
+          "start": 217780
         },
         {
           "category": "unclassified",
@@ -8463,8 +8990,8 @@
         {
           "bytes": {
             "assets": 0,
-            "recognized": 744,
-            "structure": 280,
+            "recognized": 240,
+            "structure": 784,
             "unclassified": 0
           },
           "end": 176128,
@@ -8693,9 +9220,9 @@
         {
           "bytes": {
             "assets": 0,
-            "recognized": 692,
-            "structure": 160,
-            "unclassified": 172
+            "recognized": 494,
+            "structure": 530,
+            "unclassified": 0
           },
           "end": 199680,
           "start": 198656
@@ -8703,9 +9230,9 @@
         {
           "bytes": {
             "assets": 0,
-            "recognized": 1023,
-            "structure": 0,
-            "unclassified": 1
+            "recognized": 0,
+            "structure": 1024,
+            "unclassified": 0
           },
           "end": 200704,
           "start": 199680
@@ -8713,9 +9240,9 @@
         {
           "bytes": {
             "assets": 0,
-            "recognized": 970,
-            "structure": 0,
-            "unclassified": 54
+            "recognized": 482,
+            "structure": 490,
+            "unclassified": 52
           },
           "end": 201728,
           "start": 200704
@@ -8723,8 +9250,8 @@
         {
           "bytes": {
             "assets": 0,
-            "recognized": 1002,
-            "structure": 0,
+            "recognized": 572,
+            "structure": 430,
             "unclassified": 22
           },
           "end": 202752,
@@ -8873,8 +9400,8 @@
         {
           "bytes": {
             "assets": 0,
-            "recognized": 1008,
-            "structure": 12,
+            "recognized": 1006,
+            "structure": 14,
             "unclassified": 4
           },
           "end": 218112,
@@ -11533,9 +12060,9 @@
       ],
       "totals": {
         "assets": 155695,
-        "recognized": 275124,
-        "structure": 55182,
-        "unclassified": 3471
+        "recognized": 272479,
+        "structure": 58002,
+        "unclassified": 3296
       }
     },
     "music-5": {
@@ -11544,7 +12071,7 @@
         "analysis_sha256": "776cd7421e1b1b7ffb23ead502bd42c906b8d9c5d950b351c2f89b1fee2f8b5b",
         "analyzer": {
           "native_backend_sha256": "4e7cb8c8c45b577552d6d541b3291dfb65c00425632a4eda4df43cab0f25da06",
-          "source_revision": "f65114b89a0eafae2170e3d91307aff368528cf5"
+          "source_revision": "ca93f9cdb126758a468f102da360242483da88c9"
         },
         "backend_sha256": "4e7cb8c8c45b577552d6d541b3291dfb65c00425632a4eda4df43cab0f25da06",
         "inventory_implementation_sha256": "00a2d1490b59c2d2cfe03747c11ee363f38fe1cab17d7479efc91a45c3a4d710",
@@ -11553,7 +12080,7 @@
         "package_manifest_sha256": "f651c91801ab50beb1aa5b5f7bbe7d20afbbca2fec27f9bc0f112bcffe757756",
         "payload_sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
         "scorecard_implementation_sha256": "a25202d0dad42b313f905ed3aae5bc0a45c3526ad7cdec22c8df7449ef98d856",
-        "source_version": "68a7080214f6635e568c4eb5332ef6a9cfc50e18cf6c0242fed4ea26fd3b55c8",
+        "source_version": "d55dbb4827f988ff72014ecf84458da1d3334af7e5c3b2c35e284ebed42699b6",
         "target": "amiga_raw_foft/music-5"
       },
       "map_policy": "native-record-layout-map-v1",
@@ -15319,10 +15846,16 @@
         "supported_record_layout_bytes": 55182,
         "unclassified_bytes": 3471
       },
-      "export_commit": null,
-      "export_commit_time_utc": null,
-      "export_partition": null,
-      "export_source_package_sha256": null,
+      "export_commit": "2706e3aacfec596cfa10cb8946774604e8d0344b",
+      "export_commit_time_utc": "2026-12-05T19:09:49Z",
+      "export_partition": {
+        "assets": 155695,
+        "owner_bytes": 489472,
+        "recognized": 275124,
+        "structure": 55182,
+        "unclassified": 3471
+      },
+      "export_source_package_sha256": "a910d9f937e3a05299a739f1160c6ac7ab90f0d53c5e095ef1e0cb750cb79cbd",
       "identity": {
         "analysis_implementation_sha256": "c2f5cb7bad9f623e170c944a25959b8e0a854bea117fd705910059fd43440472",
         "analysis_sha256": "f87e6ae6d5a92a37c834d5a0f3b15f24bd9b8fd5ebeb6c49cb16d9fb9a266475",
@@ -15353,6 +15886,55 @@
       },
       "publication_date": "2026-12-05",
       "revision": "68a7080214f6635e568c4eb5332ef6a9cfc50e18cf6c0242fed4ea26fd3b55c8"
+    },
+    {
+      "analysis_commit": "e7e0d4d56224d520a74e4c58d43bcbfd0eb0edf5",
+      "comparison": {
+        "comparable": true,
+        "reasons": []
+      },
+      "evidence": {
+        "classified_bytes": 486176,
+        "explicitly_reviewed_source_bytes": null,
+        "intentional_asset_bytes": 155695,
+        "owner_bytes": 489472,
+        "supported_record_layout_bytes": 58002,
+        "unclassified_bytes": 3296
+      },
+      "export_commit": null,
+      "export_commit_time_utc": null,
+      "export_partition": null,
+      "export_source_package_sha256": null,
+      "identity": {
+        "analysis_implementation_sha256": "c2f5cb7bad9f623e170c944a25959b8e0a854bea117fd705910059fd43440472",
+        "analysis_sha256": "7aca25223bb8b6b05a1706fba87ba85cbd795e5d11b70ac460961d3eabeb707f",
+        "analyzer": {
+          "native_backend_sha256": "4e7cb8c8c45b577552d6d541b3291dfb65c00425632a4eda4df43cab0f25da06",
+          "source_revision": "ca93f9cdb126758a468f102da360242483da88c9"
+        },
+        "backend_sha256": "4e7cb8c8c45b577552d6d541b3291dfb65c00425632a4eda4df43cab0f25da06",
+        "inventory_implementation_sha256": "00a2d1490b59c2d2cfe03747c11ee363f38fe1cab17d7479efc91a45c3a4d710",
+        "map_policy": "native-record-layout-map-v1",
+        "metadata_sha256": "8a9bff6f3f945aba4dacca7ee5fa50e137b019d2d4513d40784886a3f6038a72",
+        "package_manifest_sha256": "3034eb750297802a55aba2bbab9e185b411d9f6444b0d53a658df70bd26024bb",
+        "payload_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+        "scorecard_implementation_sha256": "a25202d0dad42b313f905ed3aae5bc0a45c3526ad7cdec22c8df7449ef98d856",
+        "source_version": "d55dbb4827f988ff72014ecf84458da1d3334af7e5c3b2c35e284ebed42699b6",
+        "target": "amiga_raw_foft/main"
+      },
+      "metrics": {
+        "assets.incbin_bytes": 155695,
+        "control.accepted_cfg_blocks": 7525,
+        "control.blocks_without_inbound": 16,
+        "control.disconnected_accepted_blocks": 353,
+        "labels.generic": 1277,
+        "payload.unclassified_bytes": 3296,
+        "payload.unclassified_intervals": 187,
+        "typed.resolved": 7340,
+        "typed.unresolved": 262
+      },
+      "publication_date": "2026-12-05",
+      "revision": "d55dbb4827f988ff72014ecf84458da1d3334af7e5c3b2c35e284ebed42699b6"
     }
   ],
   "history_note": "History links only comparable payload/analyzer/metric identities; breaks are retained explicitly.",
@@ -15432,9 +16014,9 @@
     }
   ],
   "publication_date": "2026-12-05",
-  "revision": "68a7080214f6635e568c4eb5332ef6a9cfc50e18cf6c0242fed4ea26fd3b55c8",
+  "revision": "d55dbb4827f988ff72014ecf84458da1d3334af7e5c3b2c35e284ebed42699b6",
   "schema": "reconstruction-publication-map/v1",
-  "source_package_sha256": "a910d9f937e3a05299a739f1160c6ac7ab90f0d53c5e095ef1e0cb750cb79cbd",
+  "source_package_sha256": "fe186ae0c9ca042e684b65c028a6a263988acd22e2078645f606b458c2f72778",
   "unique_owner_bytes": 523050,
-  "verification_receipt": "4c8f5ef603279f5353b1ca3015cb7e862f5ce784e482b0ef1dbf70b8ad72beed"
+  "verification_receipt": "0e740b8695c336a0634b2b5ebc2af732aba30e39e47adc6f712ac62a7510b3a4"
 }

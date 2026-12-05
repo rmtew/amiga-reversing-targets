@@ -1984,6 +1984,39 @@ SystemNamePieceOffsetRecord_SIZEOF EQU __RS
 SystemNamePieceRepeatRecord_glyphCountMinusOne RS.W 1
 SystemNamePieceRepeatRecord_SIZEOF EQU __RS
 
+; STRUCT RankNoticeTextChunkRecord
+    RSRESET
+RankNoticeTextChunkRecord_textBytes RS.B 28
+RankNoticeTextChunkRecord_SIZEOF EQU __RS
+
+; STRUCT GalNetMessagePointerRecord
+    RSRESET
+GalNetMessagePointerRecord_textRecordAddress RS.L 1
+GalNetMessagePointerRecord_SIZEOF EQU __RS
+
+; STRUCT GalNetMessageTextRecord
+    RSRESET
+GalNetMessageTextRecord_x RS.W 1
+GalNetMessageTextRecord_y RS.W 1
+GalNetMessageTextRecord_textBytes RS.B 28
+GalNetMessageTextRecord_trailingNulByte RS.B 1
+GalNetMessageTextRecord_alignmentByte RS.B 1
+GalNetMessageTextRecord_SIZEOF EQU __RS
+
+; STRUCT GalNetBulletinPairRecord
+    RSRESET
+GalNetBulletinPairRecord_firstTextRecordAddress RS.L 1
+GalNetBulletinPairRecord_secondTextRecordAddress RS.L 1
+GalNetBulletinPairRecord_SIZEOF EQU __RS
+
+; STRUCT GalNetBulletinTextRecord
+    RSRESET
+GalNetBulletinTextRecord_x RS.W 1
+GalNetBulletinTextRecord_y RS.W 1
+GalNetBulletinTextRecord_textBytes RS.B 21
+GalNetBulletinTextRecord_trailingNulByte RS.B 1
+GalNetBulletinTextRecord_SIZEOF EQU __RS
+
 ADKF_CLRALL	EQU	$7FFF
 INTF_CLRALL	EQU	$7FFF
 _ciaa	EQU	$BFE001
@@ -38800,52 +38833,57 @@ UpdatePlayerRank:
 	jsr PlaySoundN.l
 	cmp.w d2,d1
 	blt.b .handle_demotion
-	lea.l abs_0_0002B410(pc),a1
-	bra.w abs_0_0002B3EA
+	lea.l rankPromotionMessageChunks(pc),a1
+	bra.w ReplacePendingRankNotice
 .handle_demotion:
-	lea.l abs_0_0002B50C(pc),a1
-abs_0_0002B3EA:
+	lea.l rankDemotionMessageChunks(pc),a1
+    ; Clear pending count; copy nine 28-BYTE chunks through text pointers at +4, then increment count. Pinned targets leave headers/suffixes untouched; writable-pointer aliases remain open.
+ReplacePendingRankNotice:
 	clr.w pendingMessageCount.l
-	lea.l abs_0_00031290.l,a0
+	lea.l galNetMessageTextPointers.l,a0
 	moveq.l #8,d7
-abs_0_0002B3F8:
-	movea.l (a0)+,a2
+CopyRankNoticeTextRecord:
+	movea.l (a0)+,a2	; operand 1: GalNetMessagePointerRecord_textRecordAddress at (a0)+
 	addq.w #4,a2
 	moveq.l #27,d6
-abs_0_0002B3FE:
+CopyRankNoticePayloadBytes:
 	move.b (a1)+,(a2)+
-	dbf.w d6,abs_0_0002B3FE
-	dbf.w d7,abs_0_0002B3F8
+	dbf.w d6,CopyRankNoticePayloadBytes
+	dbf.w d7,CopyRankNoticeTextRecord
 	addq.w #1,pendingMessageCount.l
 abs_0_0002B40E:
 	rts
-abs_0_0002B410:
-	dc.b $43,$6F,$6E,$67,$72,$61,$74,$75,$6C,$61,$74,$69,$6F,$6E,$73,$2C	; opaque_data
-	dc.b $79,$6F,$75,$72,$20,$62,$72,$61,$76,$65,$72,$79,$20,$20,$20,$68
-	dc.b $61,$73,$20,$62,$65,$65,$6E,$20,$6E,$6F,$74,$69,$63,$65,$64,$20
-	dc.b $62,$79
-	dcb.b $8,$20
-	dc.b $46,$65,$64,$65,$72,$61,$74,$69,$6F,$6E,$20,$48,$65,$61,$64,$71
-	dc.b $75,$61,$72,$74,$65,$72,$73
-	dcb.b $20,$20
-	dc.b $59,$6F,$75,$20,$68,$61,$76,$65,$20,$6A,$75,$73,$74,$20,$62,$65
-	dc.b $65,$6E,$20,$70,$72,$6F,$6D,$6F,$74,$65,$64,$20,$20,$20,$20,$20
-	dc.b $57,$45,$4C,$4C,$20,$44,$4F,$4E,$45,$20,$54,$52,$41,$44,$45,$52
-	dcb.b $5B,$20
-abs_0_0002B50C:
-	dc.b $44,$75,$65,$20,$74,$6F,$20,$79,$6F,$75,$72,$20,$70,$6F,$6F,$72	; opaque_data
-	dc.b $20,$63,$6F,$6E,$64,$75,$63,$74,$20,$6F,$6E,$20,$20,$20,$20,$72
-	dc.b $65,$63,$65,$6E,$74,$20,$6D,$69,$73,$73,$69,$6F,$6E,$73,$20,$2C
-	dc.b $54,$68,$65,$20,$20,$20,$20,$20,$46,$65,$64,$65,$72,$61,$74,$69
-	dc.b $6F,$6E,$20,$68,$61,$73,$20,$6E,$6F,$20,$63,$68,$6F,$69,$63,$65
-	dc.b $20,$62,$75,$74,$20,$20,$74,$6F,$20,$64,$65,$6D,$6F,$74,$65,$20
-	dc.b $79,$6F,$75,$20,$6F,$6E,$65,$20,$72,$61,$6E,$6B
-	dcb.b $3D,$20
-	dc.b $54,$72,$79,$20,$74,$6F,$20,$69,$6D,$70,$72,$6F,$76,$65,$20,$79
-	dc.b $6F,$75,$72,$20,$72,$65,$63,$6F,$72,$64,$20,$20,$57,$68,$69,$6C
-	dc.b $65,$20,$79,$6F,$75,$20,$73,$74,$69,$6C,$6C,$20,$68,$61,$76,$65
-	dc.b $20,$63,$68,$61,$6E,$63,$65
-	dcb.b $1C,$20
+rankPromotionMessageChunks:
+	dc.b $43,$6F,$6E,$67,$72,$61,$74,$75,$6C,$61,$74,$69,$6F,$6E,$73,$2C
+	dc.b $79,$6F,$75,$72,$20,$62,$72,$61,$76,$65,$72,$79
+	dc.b $20,$20,$20,$68,$61,$73,$20,$62,$65,$65,$6E,$20,$6E,$6F,$74,$69	; textBytes
+	dc.b $63,$65,$64,$20,$62,$79,$20,$20,$20,$20,$20,$20
+	dc.b $20,$20,$46,$65,$64,$65,$72,$61,$74,$69,$6F,$6E,$20,$48,$65,$61	; textBytes
+	dc.b $64,$71,$75,$61,$72,$74,$65,$72,$73,$20,$20,$20
+	dcb.b $1C,$20	; textBytes
+	dc.b $20,$59,$6F,$75,$20,$68,$61,$76,$65,$20,$6A,$75,$73,$74,$20,$62	; textBytes
+	dc.b $65,$65,$6E,$20,$70,$72,$6F,$6D,$6F,$74,$65,$64
+	dc.b $20,$20,$20,$20,$20,$57,$45,$4C,$4C,$20,$44,$4F,$4E,$45,$20,$54	; textBytes
+	dc.b $52,$41,$44,$45,$52,$20,$20,$20,$20,$20,$20,$20
+	dcb.b $1C,$20	; textBytes
+	dcb.b $1C,$20	; textBytes
+	dcb.b $1C,$20	; textBytes
+rankDemotionMessageChunks:
+	dc.b $44,$75,$65,$20,$74,$6F,$20,$79,$6F,$75,$72,$20,$70,$6F,$6F,$72
+	dc.b $20,$63,$6F,$6E,$64,$75,$63,$74,$20,$6F,$6E,$20
+	dc.b $20,$20,$20,$72,$65,$63,$65,$6E,$74,$20,$6D,$69,$73,$73,$69,$6F	; textBytes
+	dc.b $6E,$73,$20,$2C,$54,$68,$65,$20,$20,$20,$20,$20
+	dc.b $46,$65,$64,$65,$72,$61,$74,$69,$6F,$6E,$20,$68,$61,$73,$20,$6E	; textBytes
+	dc.b $6F,$20,$63,$68,$6F,$69,$63,$65,$20,$62,$75,$74
+	dc.b $20,$20,$74,$6F,$20,$64,$65,$6D,$6F,$74,$65,$20,$79,$6F,$75,$20	; textBytes
+	dc.b $6F,$6E,$65,$20,$72,$61,$6E,$6B,$20,$20,$20,$20
+	dcb.b $1C,$20	; textBytes
+	dcb.b $1C,$20	; textBytes
+	dc.b $20,$54,$72,$79,$20,$74,$6F,$20,$69,$6D,$70,$72,$6F,$76,$65,$20	; textBytes
+	dc.b $79,$6F,$75,$72,$20,$72,$65,$63,$6F,$72,$64,$20
+	dc.b $20,$57,$68,$69,$6C,$65,$20,$79,$6F,$75,$20,$73,$74,$69,$6C,$6C	; textBytes
+	dc.b $20,$68,$61,$76,$65,$20,$63,$68,$61,$6E,$63,$65
+	dcb.b $1C,$20	; textBytes
     ; Thirty-two unsigned BYTE rank awards, indexed by the bounded model scan. Values are zero-extended before adding to the shared rank-point balance.
 objectRemovalRankAwards:
 	dc.b $05,$01,$02,$02,$05,$03,$14,$03,$05,$03,$02,$02,$00,$01,$02,$05
@@ -45416,24 +45454,27 @@ inventorySystemBombText:
 inventorySystemBombCharacters:
 	dc.b "Bomb   Class",$00
 	dc.b $00	; opaque_data
+    ; Nonzero count sets the scroll gate. Each message consumes up to nine text pointers; a zero first payload WORD ends it early. Final count-zero exit clears the gate, not its prior value.
 netCmdPrintMessages:
 	tst.w pendingMessageCount.l
 	beq.w abs_0_00031246
 	st.b gTextScrollSuppressed.l
-	lea.l abs_0_00031290(pc),a6
-abs_0_000311D8:
+	lea.l galNetMessageTextPointers(pc),a6
+DrawNextGalNetMessage:
 	bsr.w fClsCommand
 	moveq.l #8,d5
-abs_0_000311DE:
+    ; A6 advances before the payload WORD test, including the stopping entry. Keep the flat pointer cursor: an early stop need not preserve nine-entry message boundaries.
+DrawGalNetMessageTextRecord:
 	movea.l (a6)+,a0
 	move.l TextXCoord.l,(a0)
 	tst.w $0004(a0)
-	beq.b abs_0_000311FC
+	beq.b ConsumePendingGalNetMessage
 	movem.l d5/a6,-(a7)
 	bsr.w DisplayText1
 	movem.l (a7)+,d5/a6
-	dbf.w d5,abs_0_000311DE
-abs_0_000311FC:
+	dbf.w d5,DrawGalNetMessageTextRecord
+    ; Decrement the global pending WORD once per message, including an early payload stop. Nonzero waits for a key and resumes at the advanced cursor; no global table-capacity bound is proved.
+ConsumePendingGalNetMessage:
 	subq.w #1,pendingMessageCount.l
 	beq.b abs_0_0003123E
 	addi.w #9,TextYCoord.l
@@ -45441,25 +45482,27 @@ abs_0_000311FC:
 	move.l TextXCoord.l,(a0)
 	bsr.w DisplayText1
 	clr.w flagKeyDownEvent.l
-abs_0_00031220:
+    ; The poll helper can update view/condition state before drawing its grid; it is not only a key wait. Its register save does not freeze shared memory.
+WaitForGalNetMessageAdvance:
 	jsr DrawPlaneWordOccupancyGrid.l
 	move.w #$7FFF,d0
 abs_0_0003122A:
 	dbf.w d0,abs_0_0003122A
 	tst.w flagKeyDownEvent.l
-	beq.b abs_0_00031220
+	beq.b WaitForGalNetMessageAdvance
 	clr.w flagKeyDownEvent.l
-	bra.b abs_0_000311D8
+	bra.b DrawNextGalNetMessage
 abs_0_0003123E:
 	clr.w gTextScrollSuppressed.l
 	rts
+    ; Zero pending count displays this record with the inherited scroll gate. The nonzero path has a final WORD clear rather than saving/restoring the entry value.
 abs_0_00031246:
 	lea.l textNetNoMessages(pc),a0
 	move.l TextXCoord.l,(a0)
 	bsr.w DisplayText1
 	rts
 pendingMessageCount:
-	dc.w $0004
+	dc.w $0004	; value
 textNetNoMessages:
 	dc.w $0000
 	dc.w $0000
@@ -45470,245 +45513,361 @@ textNetNextMessage:
 	dc.w $0000
 	dc.b $68,$69,$74,$20,$6B,$65,$79,$20,$66,$6F,$72,$20,$6E,$65,$78,$74	; opaque_data
 	dc.b $20,$6D,$65,$73,$73,$61,$67,$65,$00,$00
-abs_0_00031290:
-	dc.l $00031344
-	dc.l $00031366
-	dc.b $00,$03,$13,$88,$00,$03,$13,$AA,$00,$03,$13,$CC,$00,$03,$13,$EE
-	dc.b $00,$03,$14,$10,$00,$03,$14,$32,$00,$03,$14,$54,$00,$03,$14,$76
-	dc.b $00,$03,$14,$98,$00,$03,$14,$BA,$00,$03,$14,$DC,$00,$03,$14,$FE
-	dc.b $00,$03,$15,$20,$00,$03,$15,$42,$00,$03,$15,$64,$00,$03,$15,$86
-	dc.b $00,$03,$15,$A8,$00,$03,$15,$CA,$00,$03,$15,$EC,$00,$03,$16,$0E
-	dc.b $00,$03,$16,$30,$00,$03,$16,$52,$00,$03,$16,$74,$00,$03,$16,$96
-	dc.b $00,$03,$16,$B8,$00,$03,$16,$DA,$00,$03,$16,$FC,$00,$03,$17,$1E
-	dc.b $00,$03,$17,$40,$00,$03,$17,$62,$00,$03,$17,$84,$00,$03,$17,$A6
-	dc.b $00,$03,$17,$C8,$00,$03,$17,$EA,$00,$03,$18,$0C,$00,$03,$18,$2E
-	dc.b $00,$03,$18,$50,$00,$03,$18,$72,$00,$03,$18,$94,$00,$03,$18,$B6
-	dc.b $00,$03,$18,$D8,$00,$03,$18,$FA,$00,$03,$19,$1C
-textGalnetWelcome1:
-	dc.w $0000
-	dc.w $0000
-	dc.b "Welcome to the world of the ",$00
-	dc.b $00	; opaque_data
+galNetMessageTextPointers:
+	dc.l galNetMessageTextRecords	; textRecordAddress
+	dc.l textGalnetWelcome2
+	dc.l textGalnetWelcome3
+	dc.l textGalnetWelcome4
+	dc.l textGalnetWelcome5
+	dc.l textGalnetWelcome6
+	dc.l textGalnetWelcome7
+	dc.l textGalnetWelcome8
+	dc.l textGalnetWelcome9
+	dc.l textFatherFriend1
+	dc.l textFatherFriend2
+	dc.l textFatherFriend3
+	dc.l textFatherFriend4
+	dc.l textFatherFriend5
+	dc.l textFatherFriend6
+	dc.l textFatherFriend7
+	dc.l textFatherFriend8
+	dc.l textFatherFriend9
+	dc.l textFatherFriend10
+	dc.l textFatherFriend11
+	dc.l textFatherFriend12
+	dc.l textFatherFriend13
+	dc.l textFatherFriend14
+	dc.l textFatherFriend15
+	dc.l textFatherFriend16
+	dc.l textFatherFriend17
+	dc.l textFatherFriend18
+	dc.l textFatherFriend19
+	dc.l textFatherFriend20
+	dc.l textFatherFriend21
+	dc.l textFatherFriend22
+	dc.l textFatherFriend23
+	dc.l textFatherFriend24
+	dc.l textFatherFriend25
+	dc.l textFatherFriend26
+	dc.l textFatherFriend27
+	dc.l textAlienRaid1
+	dc.l textAlienRaid2
+	dc.l textAlienRaid3
+	dc.l textAlienRaid4
+	dc.l textAlienRaid5
+	dc.l textAlienRaid6
+	dc.l textAlienRaid7
+	dc.l textAlienRaid8
+	dc.l textAlienRaid9
+galNetMessageTextRecords:
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b $57,$65,$6C,$63,$6F,$6D,$65,$20,$74,$6F,$20,$74,$68,$65,$20,$77
+	dc.b $6F,$72,$6C,$64,$20,$6F,$66,$20,$74,$68,$65,$20
+	dc.b $00	; trailingNulByte
+	dc.b $00	; alignmentByte
 textGalnetWelcome2:
-	dc.w $0000
-	dc.w $0000
+	dc.w $0000	; x
+	dc.w $0000	; y
 sGalnetX:
-	dc.b "Galnet The net is your      ",$00
-	dc.b $00	; opaque_data
+	dc.b $47,$61,$6C,$6E,$65,$74,$20,$54,$68,$65,$20,$6E,$65,$74,$20,$69
+	dc.b $73,$20,$79,$6F,$75,$72,$20,$20,$20,$20,$20,$20
+	dc.b $00	; trailingNulByte
+	dc.b $00	; alignmentByte
 textGalnetWelcome3:
-	dc.w $0000
-	dc.w $0000
-	dc.b "gateway to the stars and can",$00
-	dc.b $00	; opaque_data
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b $67,$61,$74,$65,$77,$61,$79,$20,$74,$6F,$20,$74,$68,$65,$20,$73
+	dc.b $74,$61,$72,$73,$20,$61,$6E,$64,$20,$63,$61,$6E
+	dc.b $00	; trailingNulByte
+	dc.b $00	; alignmentByte
 textGalnetWelcome4:
-	dc.w $0000
-	dc.w $0000
-	dc.b "handle all your trading and ",$00
-	dc.b $00	; opaque_data
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b $68,$61,$6E,$64,$6C,$65,$20,$61,$6C,$6C,$20,$79,$6F,$75,$72,$20
+	dc.b $74,$72,$61,$64,$69,$6E,$67,$20,$61,$6E,$64,$20
+	dc.b $00	; trailingNulByte
+	dc.b $00	; alignmentByte
 textGalnetWelcome5:
-	dc.w $0000
-	dc.w $0000
-	dc.b "communication needs while in",$00
-	dc.b $00	; opaque_data
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b $63,$6F,$6D,$6D,$75,$6E,$69,$63,$61,$74,$69,$6F,$6E,$20,$6E,$65
+	dc.b $65,$64,$73,$20,$77,$68,$69,$6C,$65,$20,$69,$6E
+	dc.b $00	; trailingNulByte
+	dc.b $00	; alignmentByte
 textGalnetWelcome6:
-	dc.w $0000
-	dc.w $0000
-	dc.b "this Cosmos If you have any ",$00
-	dc.b $00	; opaque_data
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b $74,$68,$69,$73,$20,$43,$6F,$73,$6D,$6F,$73,$20,$49,$66,$20,$79
+	dc.b $6F,$75,$20,$68,$61,$76,$65,$20,$61,$6E,$79,$20
+	dc.b $00	; trailingNulByte
+	dc.b $00	; alignmentByte
 textGalnetWelcome7:
-	dc.w $0000
-	dc.w $0000
-	dc.b "problems with the net please",$00
-	dc.b $00	; opaque_data
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b $70,$72,$6F,$62,$6C,$65,$6D,$73,$20,$77,$69,$74,$68,$20,$74,$68
+	dc.b $65,$20,$6E,$65,$74,$20,$70,$6C,$65,$61,$73,$65
+	dc.b $00	; trailingNulByte
+	dc.b $00	; alignmentByte
 textGalnetWelcome8:
-	dc.w $0000
-	dc.w $0000
-	dc.b "refer to the manual supplied",$00
-	dc.b $00	; opaque_data
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b $72,$65,$66,$65,$72,$20,$74,$6F,$20,$74,$68,$65,$20,$6D,$61,$6E
+	dc.b $75,$61,$6C,$20,$73,$75,$70,$70,$6C,$69,$65,$64
+	dc.b $00	; trailingNulByte
+	dc.b $00	; alignmentByte
 textGalnetWelcome9:
-	dc.w $0000
-	dc.w $0000
-	dc.b "or press h for help         ",$00
-	dc.b $00	; opaque_data
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b $6F,$72,$20,$70,$72,$65,$73,$73,$20,$68,$20,$66,$6F,$72,$20,$68
+	dc.b $65,$6C,$70
+	dcb.b $9,$20
+	dc.b $00	; trailingNulByte
+	dc.b $00	; alignmentByte
 textFatherFriend1:
-	dc.w $0000
-	dc.w $0000
-	dc.b "You dont know me but I was a",$00
-	dc.b $00	; opaque_data
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b $59,$6F,$75,$20,$64,$6F,$6E,$74,$20,$6B,$6E,$6F,$77,$20,$6D,$65
+	dc.b $20,$62,$75,$74,$20,$49,$20,$77,$61,$73,$20,$61
+	dc.b $00	; trailingNulByte
+	dc.b $00	; alignmentByte
 textFatherFriend2:
-	dc.w $0000
-	dc.w $0000
-	dc.b "friend of your fathers and  ",$00
-	dc.b $00	; opaque_data
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b $66,$72,$69,$65,$6E,$64,$20,$6F,$66,$20,$79,$6F,$75,$72,$20,$66
+	dc.b $61,$74,$68,$65,$72,$73,$20,$61,$6E,$64,$20,$20
+	dc.b $00	; trailingNulByte
+	dc.b $00	; alignmentByte
 textFatherFriend3:
-	dc.w $0000
-	dc.w $0000
-	dc.b "ever since the accident I   ",$00
-	dc.b $00	; opaque_data
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b $65,$76,$65,$72,$20,$73,$69,$6E,$63,$65,$20,$74,$68,$65,$20,$61
+	dc.b $63,$63,$69,$64,$65,$6E,$74,$20,$49,$20,$20,$20
+	dc.b $00	; trailingNulByte
+	dc.b $00	; alignmentByte
 textFatherFriend4:
-	dc.w $0000
-	dc.w $0000
-	dc.b "have kept my eye on you.Now ",$00
-	dc.b $00	; opaque_data
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b $68,$61,$76,$65,$20,$6B,$65,$70,$74,$20,$6D,$79,$20,$65,$79,$65
+	dc.b $20,$6F,$6E,$20,$79,$6F,$75,$2E,$4E,$6F,$77,$20
+	dc.b $00	; trailingNulByte
+	dc.b $00	; alignmentByte
 textFatherFriend5:
-	dc.w $0000
-	dc.w $0000
-	dc.b "I here you have become a    ",$00
-	dc.b $00	; opaque_data
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b $49,$20,$68,$65,$72,$65,$20,$79,$6F,$75,$20,$68,$61,$76,$65,$20
+	dc.b $62,$65,$63,$6F,$6D,$65,$20,$61,$20,$20,$20,$20
+	dc.b $00	; trailingNulByte
+	dc.b $00	; alignmentByte
 textFatherFriend6:
-	dc.w $0000
-	dc.w $0000
-	dc.b "Free Trader.Well your dads  ",$00
-	dc.b $00	; opaque_data
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b $46,$72,$65,$65,$20,$54,$72,$61,$64,$65,$72,$2E,$57,$65,$6C,$6C
+	dc.b $20,$79,$6F,$75,$72,$20,$64,$61,$64,$73,$20,$20
+	dc.b $00	; trailingNulByte
+	dc.b $00	; alignmentByte
 textFatherFriend7:
-	dc.w $0000
-	dc.w $0000
-	dc.b "old ship will serve you well",$00
-	dc.b $00	; opaque_data
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b $6F,$6C,$64,$20,$73,$68,$69,$70,$20,$77,$69,$6C,$6C,$20,$73,$65
+	dc.b $72,$76,$65,$20,$79,$6F,$75,$20,$77,$65,$6C,$6C
+	dc.b $00	; trailingNulByte
+	dc.b $00	; alignmentByte
 textFatherFriend8:
-	dc.w $0000
-	dc.w $0000
-	dc.b "if you look after it and    ",$00
-	dc.b $00	; opaque_data
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b $69,$66,$20,$79,$6F,$75,$20,$6C,$6F,$6F,$6B,$20,$61,$66,$74,$65
+	dc.b $72,$20,$69,$74,$20,$61,$6E,$64,$20,$20,$20,$20
+	dc.b $00	; trailingNulByte
+	dc.b $00	; alignmentByte
 textFatherFriend9:
-	dc.w $0000
-	dc.w $0000
-	dc.b "treat it right,but a ships  ",$00
-	dc.b $00	; opaque_data
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b $74,$72,$65,$61,$74,$20,$69,$74,$20,$72,$69,$67,$68,$74,$2C,$62
+	dc.b $75,$74,$20,$61,$20,$73,$68,$69,$70,$73,$20,$20
+	dc.b $00	; trailingNulByte
+	dc.b $00	; alignmentByte
 textFatherFriend10:
-	dc.w $0000
-	dc.w $0000
-	dc.b "Only as good as the pilot so",$00
-	dc.b $00	; opaque_data
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b $4F,$6E,$6C,$79,$20,$61,$73,$20,$67,$6F,$6F,$64,$20,$61,$73,$20
+	dc.b $74,$68,$65,$20,$70,$69,$6C,$6F,$74,$20,$73,$6F
+	dc.b $00	; trailingNulByte
+	dc.b $00	; alignmentByte
 textFatherFriend11:
-	dc.w $0000
-	dc.w $0000
-	dc.b "keep your shields up and    ",$00
-	dc.b $00	; opaque_data
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b $6B,$65,$65,$70,$20,$79,$6F,$75,$72,$20,$73,$68,$69,$65,$6C,$64
+	dc.b $73,$20,$75,$70,$20,$61,$6E,$64,$20,$20,$20,$20
+	dc.b $00	; trailingNulByte
+	dc.b $00	; alignmentByte
 textFatherFriend12:
-	dc.w $0000
-	dc.w $0000
-	dc.b "your lasers hot boy.As i    ",$00
-	dc.b $00	; opaque_data
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b $79,$6F,$75,$72,$20,$6C,$61,$73,$65,$72,$73,$20,$68,$6F,$74,$20
+	dc.b $62,$6F,$79,$2E,$41,$73,$20,$69,$20,$20,$20,$20
+	dc.b $00	; trailingNulByte
+	dc.b $00	; alignmentByte
 textFatherFriend13:
-	dc.w $0000
-	dc.w $0000
-	dc.b "remember it that old rust   ",$00
-	dc.b $00	; opaque_data
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b $72,$65,$6D,$65,$6D,$62,$65,$72,$20,$69,$74,$20,$74,$68,$61,$74
+	dc.b $20,$6F,$6C,$64,$20,$72,$75,$73,$74,$20,$20,$20
+	dc.b $00	; trailingNulByte
+	dc.b $00	; alignmentByte
 textFatherFriend14:
-	dc.w $0000
-	dc.w $0000
-	dc.b "bucket could do with a bit  ",$00
-	dc.b $00	; opaque_data
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b $62,$75,$63,$6B,$65,$74,$20,$63,$6F,$75,$6C,$64,$20,$64,$6F,$20
+	dc.b $77,$69,$74,$68,$20,$61,$20,$62,$69,$74,$20,$20
+	dc.b $00	; trailingNulByte
+	dc.b $00	; alignmentByte
 textFatherFriend15:
-	dc.w $0000
-	dc.w $0000
-	dc.b "of work and no doubt you    ",$00
-	dc.b $00	; opaque_data
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b $6F,$66,$20,$77,$6F,$72,$6B,$20,$61,$6E,$64,$20,$6E,$6F,$20,$64
+	dc.b $6F,$75,$62,$74,$20,$79,$6F,$75,$20,$20,$20,$20
+	dc.b $00	; trailingNulByte
+	dc.b $00	; alignmentByte
 textFatherFriend16:
-	dc.w $0000
-	dc.w $0000
-	dc.b "blew the last of your creds ",$00
-	dc.b $00	; opaque_data
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b $62,$6C,$65,$77,$20,$74,$68,$65,$20,$6C,$61,$73,$74,$20,$6F,$66
+	dc.b $20,$79,$6F,$75,$72,$20,$63,$72,$65,$64,$73,$20
+	dc.b $00	; trailingNulByte
+	dc.b $00	; alignmentByte
 textFatherFriend17:
-	dc.w $0000
-	dc.w $0000
-	dc.b "in the bar last night so ive",$00
-	dc.b $00	; opaque_data
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b $69,$6E,$20,$74,$68,$65,$20,$62,$61,$72,$20,$6C,$61,$73,$74,$20
+	dc.b $6E,$69,$67,$68,$74,$20,$73,$6F,$20,$69,$76,$65
+	dc.b $00	; trailingNulByte
+	dc.b $00	; alignmentByte
 textFatherFriend18:
-	dc.w $0000
-	dc.w $0000
-	dc.b "dropped a little something  ",$00
-	dc.b $00	; opaque_data
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b $64,$72,$6F,$70,$70,$65,$64,$20,$61,$20,$6C,$69,$74,$74,$6C,$65
+	dc.b $20,$73,$6F,$6D,$65,$74,$68,$69,$6E,$67,$20,$20
+	dc.b $00	; trailingNulByte
+	dc.b $00	; alignmentByte
 textFatherFriend19:
-	dc.w $0000
-	dc.w $0000
-	dc.b "into your bank account to   ",$00
-	dc.b $00	; opaque_data
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b $69,$6E,$74,$6F,$20,$79,$6F,$75,$72,$20,$62,$61,$6E,$6B,$20,$61
+	dc.b $63,$63,$6F,$75,$6E,$74,$20,$74,$6F,$20,$20,$20
+	dc.b $00	; trailingNulByte
+	dc.b $00	; alignmentByte
 textFatherFriend20:
-	dc.w $0000
-	dc.w $0000
-	dc.b "help you along.Make good use",$00
-	dc.b $00	; opaque_data
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b $68,$65,$6C,$70,$20,$79,$6F,$75,$20,$61,$6C,$6F,$6E,$67,$2E,$4D
+	dc.b $61,$6B,$65,$20,$67,$6F,$6F,$64,$20,$75,$73,$65
+	dc.b $00	; trailingNulByte
+	dc.b $00	; alignmentByte
 textFatherFriend21:
-	dc.w $0000
-	dc.w $0000
-	dc.b "of it .                     ",$00
-	dc.b $00	; opaque_data
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b $6F,$66,$20,$69,$74,$20,$2E
+	dcb.b $15,$20
+	dc.b $00	; trailingNulByte
+	dc.b $00	; alignmentByte
 textFatherFriend22:
-	dc.w $0000
-	dc.w $0000
-	dc.b "                            ",$00
-	dc.b $00	; opaque_data
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dcb.b $1C,$20
+	dc.b $00	; trailingNulByte
+	dc.b $00	; alignmentByte
 textFatherFriend23:
-	dc.w $0000
-	dc.w $0000
-	dc.b "        L.B.                ",$00
-	dc.b $00	; opaque_data
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dcb.b $8,$20
+	dc.b $4C,$2E,$42,$2E
+	dcb.b $10,$20
+	dc.b $00	; trailingNulByte
+	dc.b $00	; alignmentByte
 textFatherFriend24:
-	dc.w $0000
-	dc.w $0000
-	dc.b "                            ",$00
-	dc.b $00	; opaque_data
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dcb.b $1C,$20
+	dc.b $00	; trailingNulByte
+	dc.b $00	; alignmentByte
 textFatherFriend25:
-	dc.w $0000
-	dc.w $0000
-	dc.b "                            ",$00
-	dc.b $00	; opaque_data
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dcb.b $1C,$20
+	dc.b $00	; trailingNulByte
+	dc.b $00	; alignmentByte
 textFatherFriend26:
-	dc.w $0000
-	dc.w $0000
-	dc.b "                            ",$00
-	dc.b $00
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dcb.b $1C,$20
+	dc.b $00	; trailingNulByte
+	dc.b $00	; alignmentByte
 textFatherFriend27:
-	dc.w $0000
-	dc.w $0000
-	dc.b "                            ",$00
-	dc.b $00	; opaque_data
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dcb.b $1C,$20
+	dc.b $00	; trailingNulByte
+	dc.b $00	; alignmentByte
 textAlienRaid1:
-	dc.w $0000
-	dc.w $0000
-	dc.b "Emergency all Federation    ",$00
-	dc.b $00	; opaque_data
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b $45,$6D,$65,$72,$67,$65,$6E,$63,$79,$20,$61,$6C,$6C,$20,$46,$65
+	dc.b $64,$65,$72,$61,$74,$69,$6F,$6E,$20,$20,$20,$20
+	dc.b $00	; trailingNulByte
+	dc.b $00	; alignmentByte
 textAlienRaid2:
-	dc.w $0000
-	dc.w $0000
-	dc.b "members to battle stations  ",$00
-	dc.b $00	; opaque_data
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b $6D,$65,$6D,$62,$65,$72,$73,$20,$74,$6F,$20,$62,$61,$74,$74,$6C
+	dc.b $65,$20,$73,$74,$61,$74,$69,$6F,$6E,$73,$20,$20
+	dc.b $00	; trailingNulByte
+	dc.b $00	; alignmentByte
 textAlienRaid3:
-	dc.w $0000
-	dc.w $0000
-	dc.b "alien raid in galaxy 273    ",$00
-	dc.b $00	; opaque_data
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b $61,$6C,$69,$65,$6E,$20,$72,$61,$69,$64,$20,$69,$6E,$20,$67,$61
+	dc.b $6C,$61,$78,$79,$20,$32,$37,$33,$20,$20,$20,$20
+	dc.b $00	; trailingNulByte
+	dc.b $00	; alignmentByte
 textAlienRaid4:
-	dc.w $0000
-	dc.w $0000
-	dc.b "all pilots to system 273.2  ",$00
-	dc.b $00	; opaque_data
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b $61,$6C,$6C,$20,$70,$69,$6C,$6F,$74,$73,$20,$74,$6F,$20,$73,$79
+	dc.b $73,$74,$65,$6D,$20,$32,$37,$33,$2E,$32,$20,$20
+	dc.b $00	; trailingNulByte
+	dc.b $00	; alignmentByte
 textAlienRaid5:
-	dc.w $0000
-	dc.w $0000
-	dc.b "immediatly                  ",$00
-	dc.b $00	; opaque_data
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b $69,$6D,$6D,$65,$64,$69,$61,$74,$6C,$79
+	dcb.b $12,$20
+	dc.b $00	; trailingNulByte
+	dc.b $00	; alignmentByte
 textAlienRaid6:
-	dc.w $0000
-	dc.w $0000
-	dc.b "                            ",$00
-	dc.b $00	; opaque_data
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dcb.b $1C,$20
+	dc.b $00	; trailingNulByte
+	dc.b $00	; alignmentByte
 textAlienRaid7:
-	dc.w $0000
-	dc.w $0000
-	dc.b "                            ",$00
-	dc.b $00	; opaque_data
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dcb.b $1C,$20
+	dc.b $00	; trailingNulByte
+	dc.b $00	; alignmentByte
 textAlienRaid8:
-	dc.w $0000
-	dc.w $0000
-	dc.b "                            ",$00
-	dc.b $00	; opaque_data
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dcb.b $1C,$20
+	dc.b $00	; trailingNulByte
+	dc.b $00	; alignmentByte
 textAlienRaid9:
-	dc.w $0000
-	dc.w $0000
-	dcb.b $1E,$00	; opaque_data
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dcb.b $1C,$00
+	dc.b $00	; trailingNulByte
+	dc.b $00	; alignmentByte
 netCmdTransmit:
 	bsr.w fClsCommand
 	lea.l sNetEnterTransmitTarget(pc),a0
@@ -45785,12 +45944,13 @@ sNetEnterTransmitTarget:
 	dc.w $0000
 	dc.b "Enter user to transmit to",$00
 	dc.b $00,$00,$00,$00,$20,$00
+    ; Copy the global bulletin WORD to D4. Each iteration reads exactly two text pointers and decrements D4; this handler does not decrement the global count. No global count bound is added.
 netCmdReadBulletinBoard:
-	tst.w abs_0_00031B54.l
+	tst.w gGalNetBulletinPairCount.l
 	beq.w abs_0_00031B2E
-	lea.l abs_0_00031B56(pc),a6
-	move.w abs_0_00031B54.l,d4
-abs_0_00031ACA:
+	lea.l galNetBulletinTextPairs(pc),a6
+	move.w gGalNetBulletinPairCount.l,d4
+DrawNextGalNetBulletinPair:
 	bsr.w fClsCommand
 	movea.l (a6)+,a0
 	move.w d4,-(a7)
@@ -45812,15 +45972,15 @@ abs_0_00031ACA:
 	move.l TextXCoord.l,(a0)
 	bsr.w DisplayText1
 	clr.w flagKeyDownEvent.l
-abs_0_00031B0E:
+WaitForGalNetBulletinAdvance:
 	jsr DrawPlaneWordOccupancyGrid.l
 	move.w #$7FFF,d0
 abs_0_00031B18:
 	dbf.w d0,abs_0_00031B18
 	tst.w flagKeyDownEvent.l
-	beq.b abs_0_00031B0E
+	beq.b WaitForGalNetBulletinAdvance
 	clr.w flagKeyDownEvent.l
-	bra.b abs_0_00031ACA
+	bra.b DrawNextGalNetBulletinPair
 abs_0_00031B2C:
 	rts
 abs_0_00031B2E:
@@ -45833,90 +45993,124 @@ sNoNewBulletins:
 	dc.w $0000
 	dc.b $4E,$6F,$20,$6E,$65,$77,$20,$62,$75,$6C,$6C,$65,$74,$69,$6E,$73	; opaque_data
 	dc.b $00,$00
-abs_0_00031B54:
-	dc.b $00,$03
-abs_0_00031B56:
-	dc.l $00031BA6
-	dc.l $00031BC0
-	dc.l $00031BDA
-	dc.l $00031BF4
-	dc.l $00031C0E
-	dc.l $00031C28
-	dc.l $00031C42
-	dc.l $00031C5C
-	dc.l $00031C76
-	dc.l $00031C90
-	dc.l $00031CAA
-	dc.l $00031CC4
-	dc.l $00031CDE
-	dc.l $00031CF8
-	dc.l $00031D12
-	dc.l $00031D2C
-	dc.l $00031D46
-	dc.l $00031D60
-	dc.l $00031D7A
-	dc.l $00031D94
-	dc.w $0000
-	dc.w $0000
-	dc.b "anyone got a four for",$00
+gGalNetBulletinPairCount:
+	dc.w $0003	; value
+galNetBulletinTextPairs:
+	dc.l galNetBulletinTextRecords	; firstTextRecordAddress
+	dc.l sBridgePDB	; secondTextRecordAddress
+	dc.l galNetBulletinTextRecords+$34	; firstTextRecordAddress
+	dc.l galNetBulletinTextRecords+$4E	; secondTextRecordAddress
+	dc.l galNetBulletinTextRecords+$68	; firstTextRecordAddress
+	dc.l galNetBulletinTextRecords+$82	; secondTextRecordAddress
+	dc.l galNetBulletinTextRecords+$9C	; firstTextRecordAddress
+	dc.l galNetBulletinTextRecords+$B6	; secondTextRecordAddress
+	dc.l galNetBulletinTextRecords+$D0	; firstTextRecordAddress
+	dc.l galNetBulletinTextRecords+$EA	; secondTextRecordAddress
+	dc.l galNetBulletinTextRecords+$104	; firstTextRecordAddress
+	dc.l galNetBulletinTextRecords+$11E	; secondTextRecordAddress
+	dc.l galNetBulletinTextRecords+$138	; firstTextRecordAddress
+	dc.l galNetBulletinTextRecords+$152	; secondTextRecordAddress
+	dc.l galNetBulletinTextRecords+$16C	; firstTextRecordAddress
+	dc.l galNetBulletinTextRecords+$186	; secondTextRecordAddress
+	dc.l galNetBulletinTextRecords+$1A0	; firstTextRecordAddress
+	dc.l galNetBulletinTextRecords+$1BA	; secondTextRecordAddress
+	dc.l galNetBulletinTextRecords+$1D4	; firstTextRecordAddress
+	dc.l galNetBulletinTextRecords+$1EE	; secondTextRecordAddress
+galNetBulletinTextRecords:
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b $61,$6E,$79,$6F,$6E,$65,$20,$67,$6F,$74,$20,$61,$20,$66,$6F,$75
+	dc.b $72,$20,$66,$6F,$72
+	dc.b $00	; trailingNulByte
 sBridgePDB:
-	dc.w $0000
-	dc.w $0000
-	dc.b "bridge PDB           ",$00
-	dc.w $0000
-	dc.w $0000
-	dc.b "Beware system 273    ",$00
-	dc.w $0000
-	dc.w $0000
-	dc.b "its got aliens FTB   ",$00
-	dc.w $0000
-	dc.w $0000
-	dc.b "anyone got a spare   ",$00
-	dc.w $0000
-	dc.w $0000
-	dc.b "wangel               ",$00
-	dc.w $0000
-	dc.w $0000
-	dc.b "Anyone heard of Elite",$00
-	dc.w $0000
-	dc.w $0000
-	dc.b "                     ",$00
-	dc.w $0000
-	dc.w $0000
-	dc.b "Anyone heard of Elite",$00
-	dc.w $0000
-	dc.w $0000
-	dc.b "                     ",$00
-	dc.w $0000
-	dc.w $0000
-	dc.b "Anyone heard of Elite",$00
-	dc.w $0000
-	dc.w $0000
-	dc.b "                     ",$00
-	dc.w $0000
-	dc.w $0000
-	dc.b "Anyone heard of Elite",$00
-	dc.w $0000
-	dc.w $0000
-	dc.b "                     ",$00
-	dc.w $0000
-	dc.w $0000
-	dc.b "Anyone heard of Elite",$00
-	dc.w $0000
-	dc.w $0000
-	dc.b "                     ",$00
-	dc.w $0000
-	dc.w $0000
-	dc.b "Anyone heard of Elite",$00
-	dc.w $0000
-	dc.w $0000
-	dc.b "                     ",$00
-	dc.w $0000
-	dc.w $0000
-	dc.b "Anyone heard of Elite",$00
-	dc.w $0000
-	dc.w $0000
-	dc.b "                     ",$00
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b $62,$72,$69,$64,$67,$65,$20,$50,$44,$42
+	dcb.b $B,$20
+	dc.b $00	; trailingNulByte
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b $42,$65,$77,$61,$72,$65,$20,$73,$79,$73,$74,$65,$6D,$20,$32,$37
+	dc.b $33,$20,$20,$20,$20
+	dc.b $00	; trailingNulByte
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b $69,$74,$73,$20,$67,$6F,$74,$20,$61,$6C,$69,$65,$6E,$73,$20,$46
+	dc.b $54,$42,$20,$20,$20
+	dc.b $00	; trailingNulByte
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b $61,$6E,$79,$6F,$6E,$65,$20,$67,$6F,$74,$20,$61,$20,$73,$70,$61
+	dc.b $72,$65,$20,$20,$20
+	dc.b $00	; trailingNulByte
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b $77,$61,$6E,$67,$65,$6C
+	dcb.b $F,$20
+	dc.b $00	; trailingNulByte
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b $41,$6E,$79,$6F,$6E,$65,$20,$68,$65,$61,$72,$64,$20,$6F,$66,$20
+	dc.b $45,$6C,$69,$74,$65
+	dc.b $00	; trailingNulByte
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dcb.b $15,$20
+	dc.b $00	; trailingNulByte
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b $41,$6E,$79,$6F,$6E,$65,$20,$68,$65,$61,$72,$64,$20,$6F,$66,$20
+	dc.b $45,$6C,$69,$74,$65
+	dc.b $00	; trailingNulByte
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dcb.b $15,$20
+	dc.b $00	; trailingNulByte
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b $41,$6E,$79,$6F,$6E,$65,$20,$68,$65,$61,$72,$64,$20,$6F,$66,$20
+	dc.b $45,$6C,$69,$74,$65
+	dc.b $00	; trailingNulByte
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dcb.b $15,$20
+	dc.b $00	; trailingNulByte
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b $41,$6E,$79,$6F,$6E,$65,$20,$68,$65,$61,$72,$64,$20,$6F,$66,$20
+	dc.b $45,$6C,$69,$74,$65
+	dc.b $00	; trailingNulByte
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dcb.b $15,$20
+	dc.b $00	; trailingNulByte
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b $41,$6E,$79,$6F,$6E,$65,$20,$68,$65,$61,$72,$64,$20,$6F,$66,$20
+	dc.b $45,$6C,$69,$74,$65
+	dc.b $00	; trailingNulByte
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dcb.b $15,$20
+	dc.b $00	; trailingNulByte
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b $41,$6E,$79,$6F,$6E,$65,$20,$68,$65,$61,$72,$64,$20,$6F,$66,$20
+	dc.b $45,$6C,$69,$74,$65
+	dc.b $00	; trailingNulByte
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dcb.b $15,$20
+	dc.b $00	; trailingNulByte
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b $41,$6E,$79,$6F,$6E,$65,$20,$68,$65,$61,$72,$64,$20,$6F,$66,$20
+	dc.b $45,$6C,$69,$74,$65
+	dc.b $00	; trailingNulByte
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dcb.b $15,$20
+	dc.b $00	; trailingNulByte
 	dc.b $00,$05,$00,$05,$00,$05
 	dcb.b $E,$00
 netCmdQuitGalNet:
@@ -50089,7 +50283,7 @@ textSCPErrorAtLine:	; ARRAY PositionedTextCoordinates[1]
 	dc.b $00	; opaque_data
     ; ST.B writers and WORD tests/clears share this text-scroll gate. The ships exit clears it rather than restoring a prior value.
 gTextScrollSuppressed:
-	dc.w $0000
+	dc.w $0000	; value
     ; Zero suppression enables nine passes of 111 rows x16 WORDs x4 planes in the opposite-selected bank. Source is one row ahead; this helper does not clear the bottom row.
 ScrollTextRegionUnlessSuppressed:
 	tst.w gTextScrollSuppressed.l

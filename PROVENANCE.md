@@ -1424,3 +1424,20 @@ rebuild and 37 unchanged assets. Main unknown bytes:
 3,552 → 3,471;
 supported layout bytes: 54,534 → 55,182.
 No runtime or gameplay-change claim.
+
+
+## FOFT rank notification, pending messages and bulletins
+
+[Framework state e7e0d4d56224d520a74e4c58d43bcbfd0eb0edf5](https://github.com/rmtew/amiga-reversing2/commit/e7e0d4d56224d520a74e4c58d43bcbfd0eb0edf5)
+connects rank-notice replacement to pending-message consumption, paired bulletin
+viewing and the shared scroll gate. Nine bindings cover 2,820 bytes; text framing
+is 28 payload bytes in 34-byte mail records versus 21 bytes in 26-byte bulletin records.
+The flat message cursor can stop early on a payload WORD; bulletins decrement a
+local count, not their global WORD. Pointers/counts retain explicit live bounds
+and alias limits. Original rank-threshold analysis is preserved.
+[Exact verification receipt](https://github.com/rmtew/amiga-reversing2/blob/e7e0d4d56224d520a74e4c58d43bcbfd0eb0edf5/docs/validation/foft-rank-mail-bulletin-lifecycle.json):
+native/vasm, deterministic regeneration, five placements, independent identical-IPF
+rebuild and 37 unchanged assets. Main unknown bytes:
+3,471 → 3,296;
+supported layout bytes: 55,182 → 58,002.
+No runtime or gameplay-change claim.
