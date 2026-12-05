@@ -1071,3 +1071,52 @@ projection took 0.30 seconds and assembly 0.35 seconds. Static history uses reta
 UTC export commit times, preserves comparison breaks and leaves this export's own
 time pending until the next normal publication. No emulator, web-viewer, gameplay,
 protection or private media/state/capture change is published.
+
+
+## FOFT inventory records and rank display boundaries
+
+[Analysis 648594aaf48e0076118c110b97d43ab1df9c5684](https://github.com/rmtew/amiga-reversing2/commit/648594aaf48e0076118c110b97d43ab1df9c5684)
+connects the existing GalNet Inventory command to the summary, drive/rank reads,
+three eight-row cargo pages and sixteen counted special-goods rows. Thirty
+positioned-text prefix views remain separate from variable strings and padding.
+The paired system rows contain distinct text and WORD-value addresses; native
+rendering now emits 70 symbolic data pointers and retains three literal nulls.
+Thirty-eight bindings cover 440 bytes/102 records/140 fields using one new type
+and three existing types. Seven formerly byte-formatted labels now render as
+separate ASCII/NUL strings (75 bytes). The existing summary list and named rank
+texts are retained rather than redone. All prior types, layouts, scalar grids,
+aliases, numeric overrides, imported facts and journal prefixes are preserved.
+
+The [source contract](https://github.com/rmtew/amiga-reversing2/blob/648594aaf48e0076118c110b97d43ab1df9c5684/docs/analysis/foft-inventory-display-ownership.md)
+distinguishes counted and null-terminated lists, shared mutable headers and fixed
+UI-flag exit writes. It exposes seven physical LONG rank thresholds before the
+separately owned model-index WORD table; the original scanner has no end test
+and can compare adjacent data. There is no invented INT_MAX sentinel, universal
+rank/system/drive index bound, callback admission, played failure or gameplay fix.
+All 32,077 Main instructions and their exact native accepted-code map remain.
+
+Main unclassified bytes change 4,549 to 4,273 and ranges 212 to 205; bounded
+record-layout bytes change 52,080 to 52,520. Generic labels change 1,384 to 1,400:
+24 newly referenced standard-cargo text roots retain generated names, while eight
+old generic roots gain names. Typed code operands remain 7,285 resolved; seven
+new indexed obligations raise unresolved operands to 256. Static data-reference
+visibility, readable source, runtime bounds and byte equality are separate.
+No-recorded-inbound blocks remain 16, without any dead-code conclusion.
+
+Raw Boot writer/encoder fragments lack an ordinary entry; their conditional
+six-byte prefix use does not classify the seven-byte gap. One matching Main LONG
+is bitmap data, not a called pointer. Music5's 378-byte tail lies beyond its known
+repeat-sample extent. Boot remains at 763 unknown bytes and Music5 at 623; both
+sources and all 37 INCBIN assets are unchanged. No speculative root, asset
+extension, emulator replay, private disk/state/capture or viewer change is made.
+
+Final facts `99406e14dee4133577dfdc7cebc7ce3532e0409964a7ed901ceef7c1d0b8a104` passed deterministic regeneration,
+independent native/vasm byte identity, four direct and one embedded placement,
+independent re-decode and original-identical IPF reconstruction. Fifty focused
+cases pass; the two recorded unrelated baseline failures were not rerun. One
+compatible checked apply and one independent final media gate were used, with no
+target retry. Changed projection took 579.4 seconds, assembly 1.6 seconds and the
+independent gate 642.2 seconds. The normal export build and file identities pass.
+Static history is regenerated only from retained publication evidence; existing
+identity breaks remain, and this export's own UTC commit time stays pending
+until the next ordinary publication. No new analysis is run for the report.

@@ -1749,6 +1749,12 @@ SingleGlyphStreamSlot_SIZEOF EQU __RS
 TextLineAddressCell_textAddress RS.L 1
 TextLineAddressCell_SIZEOF EQU __RS
 
+; STRUCT InventorySystemSummaryRecord
+    RSRESET
+InventorySystemSummaryRecord_textAddress RS.L 1
+InventorySystemSummaryRecord_valueWordAddress RS.L 1
+InventorySystemSummaryRecord_SIZEOF EQU __RS
+
 ADKF_CLRALL	EQU	$7FFF
 INTF_CLRALL	EQU	$7FFF
 _ciaa	EQU	$BFE001
@@ -38080,9 +38086,10 @@ MarkObjectForRemovalAndBookkeep:
 .restore_return:
 	movem.l (a7)+,d0-d7/a0-a6
 	rts
+    ; Seven physical LONG thresholds are followed by model-index WORDs. This scan has no end test: points >=3000 compare against adjacent data. It does not enforce a rank-text-table bound.
 UpdatePlayerRank:
 	move.l gRankPointsBalance.l,d0
-	lea.l abs_0_0002B628(pc),a1
+	lea.l rankPointThresholds(pc),a1
 	moveq.l #0,d1
 	move.w gRank.l,d2
 .calc_rank:
@@ -38152,9 +38159,9 @@ abs_0_0002B50C:
 objectRemovalRankAwards:
 	dc.b $05,$01,$02,$02,$05,$03,$14,$03,$05,$03,$02,$02,$00,$01,$02,$05
 	dc.b $02,$0A,$05,$06,$05,$03,$07,$03,$04,$03,$08,$09,$09,$07,$03,$04
-abs_0_0002B628:
-	dc.b $00,$00,$00,$64,$00,$00,$01,$2C,$00,$00,$02,$58,$00,$00,$03,$E8	; opaque_data
-	dc.b $00,$00,$05,$DC,$00,$00,$07,$D0,$00,$00,$0B,$B8
+rankPointThresholds:	; ARRAY LongValueCell[7]
+	dc.l $00000064,$0000012C,$00000258,$000003E8	; opaque_data
+	dc.l $000005DC,$000007D0,$00000BB8
     ; Thirty-two WORD model-index values, a permutation of 0..31. The masked/doubled reader bounds this table; the separate offset-limit fallback changes selection without resizing it.
 encounterModelIndexOrder:
 	dc.w $0005,$0001,$0007,$0002,$0003,$0009,$000A,$000B
@@ -44036,6 +44043,7 @@ abs_0_000307BA:
 	dc.b $72,$79,$00,$00
 	dc.b $00,$00,$00,$00
 	dc.b "Q   Quit ",$00
+    ; Inventory summary, three eight-row cargo pages, then sixteen special rows. Writes shared text coordinates and exits with fixed newline/scroll flags; no incoming UI-state snapshot is restored.
 netCmdShowInventory:
 	bsr.w fClsCommand
 	clr.w gTextAutoNewlineEnabled.l
@@ -44078,7 +44086,8 @@ netCmdShowInventory:
 	bsr.w DrawBase10Number
 	move.w gSecondarySystemType.l,d0
 	bmi.b abs_0_00030934
-	lea.l abs_0_000310F4(pc),a1
+    ; Eight-byte rows pair a text address with a WORD-value address. Secondary and tertiary reuse the selected header at Y=$48/$51; the mutable system type has only a negative test here.
+	lea.l inventorySystemSummaries(pc),a1
 	add.w d0,d0
 	add.w d0,d0
 	add.w d0,d0
@@ -44101,7 +44110,7 @@ abs_0_00030934:
 abs_0_00030946:
 	move.w gTertiarySystemType.l,d0
 	bmi.b abs_0_00030982
-	lea.l abs_0_000310F4(pc),a1
+	lea.l inventorySystemSummaries(pc),a1
 	add.w d0,d0
 	add.w d0,d0
 	add.w d0,d0
@@ -44122,8 +44131,9 @@ abs_0_00030982:
 	move.w #$10,(a0)
 	bsr.w DisplayText1
 abs_0_00030994:
-	lea.l abs_0_00030CC0(pc),a0
+	lea.l inventoryDriveTextPointers(pc),a0
 	lea.l driveInstallationSlots.l,a1
+    ; Scans installation WORDs at four-byte stride and advances the parallel text-pointer cursor. Any nonzero WORD ends the scan; no end-of-six-slots guard appears here.
 abs_0_0003099E:
 	tst.w (a1)
 	bne.b abs_0_000309A8
@@ -44146,12 +44156,13 @@ abs_0_000309C4:
 	tst.w $0072(a0)
 	bne.b abs_0_000309C4
 	bsr.w fClsCommand
-	lea.l abs_0_00030EE0(pc),a6
+	lea.l inventoryCargoPage1TextPointers(pc),a6
 	bsr.w DrawTextLines
 	move.w #$18,TextXCoord.l
 	move.w #$1B,TextYCoord.l
 	moveq.l #7,d7
 	lea.l cargoQuantityStorage.l,a6
+    ; Each standard page draws eight WORD values at nine-pixel Y steps. Page roots are cargo+0,+$10,+$20; the separate WORD at +$30 is not part of these 24 cells.
 DrawInventoryCargoPageOneValues:
 	move.w d7,-(a7)
 	move.w TextXCoord.l,d0
@@ -44171,7 +44182,7 @@ abs_0_00030A30:
 	tst.w $0072(a0)
 	bne.b abs_0_00030A30
 	bsr.w fClsCommand
-	lea.l abs_0_00030F04(pc),a6
+	lea.l inventoryCargoPage2TextPointers(pc),a6
 	bsr.w DrawTextLines
 	move.w #$18,TextXCoord.l
 	move.w #$1B,TextYCoord.l
@@ -44197,7 +44208,7 @@ abs_0_00030AA0:
 	tst.w $0072(a0)
 	bne.b abs_0_00030AA0
 	bsr.w fClsCommand
-	lea.l abs_0_00030F28(pc),a6
+	lea.l inventoryCargoPage3TextPointers(pc),a6
 	bsr.w DrawTextLines
 	move.w #$18,TextXCoord.l
 	move.w #$1B,TextYCoord.l
@@ -44223,13 +44234,14 @@ abs_0_00030B10:
 	tst.w $0072(a0)
 	bne.b abs_0_00030B10
 	bsr.w fClsCommand
-	lea.l abs_0_00030F4C(pc),a6
+	lea.l inventorySpecialGoodsTextPointers(pc),a6
 	lea.l cargoQuantityStorage.l,a5
 	lea.l $0032(a5),a5
 	moveq.l #15,d7
-	clr.w abs_0_00030BE6.l
+	clr.w gInventorySpecialRowsDrawnWord.l
 	move.w #$24,TextYCoord.l
 	move.w #$18,TextXCoord.l
+    ; Sixteen counted rows read cargo+$32 onward; zero quantities are skipped. Nonzero rows overwrite the shared header XY before drawing. The following zero header is not a list sentinel.
 DrawInventorySpecialGoodsRows:
 	tst.w (a5)
 	beq.b abs_0_00030B8C
@@ -44246,13 +44258,13 @@ DrawInventorySpecialGoodsRows:
 	movea.l (a7)+,a5
 	move.w (a5),d2
 	bsr.w DrawBase10Number
-	st.b abs_0_00030BE6.l
+	st.b gInventorySpecialRowsDrawnWord.l
 	move.w (a7)+,d7
 abs_0_00030B8C:
 	addq.w #4,a6
 	addq.w #2,a5
 	dbf.w d7,DrawInventorySpecialGoodsRows
-	tst.w abs_0_00030BE6.l
+	tst.w gInventorySpecialRowsDrawnWord.l
 	beq.b abs_0_00030BC0
 	clr.w flagKeyDownEvent.l
 	move.w #$4,TextXCoord.l
@@ -44261,6 +44273,7 @@ abs_0_00030BB2:
 	jsr DrawPlaneWordOccupancyGrid.l
 	tst.w flagKeyDownEvent.l
 	beq.b abs_0_00030BB2
+    ; Clears the event and scroll WORDs, sets the newline BYTE, then tail-calls MoveCursor with current XY. Restores fixed text flags, not the incoming flag values.
 abs_0_00030BC0:
 	bsr.w fClsCommand
 	clr.w flagKeyDownEvent.l
@@ -44269,7 +44282,7 @@ abs_0_00030BC0:
 	move.w TextXCoord.l,d0
 	move.w TextYCoord.l,d1
 	bra.w MoveCursor
-abs_0_00030BE6:
+gInventorySpecialRowsDrawnWord:
 	dc.w $0000
     ; Ten pointers to x/y-prefixed inventory text records, followed by a zero LONG. Pointers address the record header, not the ASCII text body at +4.
 tableInventoryLines:
@@ -44326,30 +44339,40 @@ sInvEngines:
 	dc.w $0005
 	dc.w $0063
 	dc.b "Engines",$00
-abs_0_00030CC0:
-	dc.b $00,$03,$0C,$D8,$00,$03,$0C,$E6,$00,$03,$0C,$F8,$00,$03,$0D,$0A
-	dc.b $00,$03,$0D,$1C,$00,$03,$0D,$2E
-	dc.w $0010
-	dc.w $0063
+inventoryDriveTextPointers:
+	dc.l inventoryDriveIonText	; textAddress
+	dc.l inventoryDrivePlasmaText
+	dc.l inventoryDriveFusionText
+	dc.l inventoryDrivePhotonText
+	dc.l inventoryDriveAntimattText
+	dc.l inventoryDriveStarText
+inventoryDriveIonText:
+	dc.w $0010	; x
+	dc.w $0063	; y
 	dc.b "Ion Drive",$00
-	dc.w $0010
-	dc.w $0063
+inventoryDrivePlasmaText:
+	dc.w $0010	; x
+	dc.w $0063	; y
 	dc.b "Plasma Drive",$00
 	dc.b $00	; opaque_data
-	dc.w $0010
-	dc.w $0063
+inventoryDriveFusionText:
+	dc.w $0010	; x
+	dc.w $0063	; y
 	dc.b "Fusion Drive",$00
 	dc.b $00	; opaque_data
-	dc.w $0010
-	dc.w $0063
+inventoryDrivePhotonText:
+	dc.w $0010	; x
+	dc.w $0063	; y
 	dc.b "Photon Drive",$00
 	dc.b $00	; opaque_data
-	dc.w $0010
-	dc.w $0063
+inventoryDriveAntimattText:
+	dc.w $0010	; x
+	dc.w $0063	; y
 	dc.b "Antimatt Drv",$00
 	dc.b $00	; opaque_data
-	dc.w $0010
-	dc.w $0063
+inventoryDriveStarText:
+	dc.w $0010	; x
+	dc.w $0063	; y
 	dc.b "Star Drive",$00
 	dc.b $00	; opaque_data
 sInvPressSpace:
@@ -44357,158 +44380,234 @@ sInvPressSpace:
 	dc.w $006C
 	dc.b "Press SPACE for Cargo list",$00
 	dc.b $00	; opaque_data
+abs_0_00030D5E:
 	dc.w $0005
 	dc.w $001B
 	dc.b "Ferrous Metals",$00
 	dc.b $00	; opaque_data
+abs_0_00030D72:
 	dc.w $0005
 	dc.w $0024
 	dc.b "Alloys",$00
 	dc.b $00	; opaque_data
+abs_0_00030D7E:
 	dc.w $0005
 	dc.w $002D
 	dc.b "Non Ferous Metals",$00
+abs_0_00030D94:
 	dc.w $0005
 	dc.w $0036
 	dc.b "Gold",$00
 	dc.b $00	; opaque_data
+abs_0_00030D9E:
 	dc.w $0005
 	dc.w $003F
 	dc.b "Silver",$00
 	dc.b $00	; opaque_data
+abs_0_00030DAA:
 	dc.w $0005
 	dc.w $0048
 	dc.b "Small Arms",$00
 	dc.b $00	; opaque_data
+abs_0_00030DBA:
 	dc.w $0005
 	dc.w $0051
 	dc.b "Heavy Weapons",$00
+abs_0_00030DCC:
 	dc.w $0005
 	dc.w $005A
 	dc.b "Support Weapons",$00
+abs_0_00030DE0:
 	dc.w $0005
 	dc.w $001B
 	dc.b $41,$6D,$6D,$75,$6E,$69,$74,$69,$6F,$6E,$00,$00	; opaque_data
+abs_0_00030DF0:
 	dc.w $0005
 	dc.w $0024
 	dc.b "Food",$00
 	dc.b $00	; opaque_data
+abs_0_00030DFA:
 	dc.w $0005
 	dc.w $002D
 	dc.b "Textiles",$00
 	dc.b $00	; opaque_data
+abs_0_00030E08:
 	dc.w $0005
 	dc.w $0036
 	dc.b "Grain",$00
+abs_0_00030E12:
 	dc.w $0005
 	dc.w $003F
 	dc.b "Tools",$00
+abs_0_00030E1C:
 	dc.w $0005
 	dc.w $0048
 	dc.b "Electrical Goods",$00
 	dc.b $00	; opaque_data
+abs_0_00030E32:
 	dc.w $0005
 	dc.w $0051
 	dc.b "Manufactured Goods",$00
 	dc.b $00	; opaque_data
+abs_0_00030E4A:
 	dc.w $0005
 	dc.w $005A
 	dc.b "Low Tech Goods",$00
 	dc.b $00	; opaque_data
+abs_0_00030E5E:
 	dc.w $0005
 	dc.w $001B
 	dc.b "High Tech Goods",$00
+abs_0_00030E72:
 	dc.w $0005
 	dc.w $0024
 	dc.b "Wines And Spirits",$00
+abs_0_00030E88:
 	dc.w $0005
 	dc.w $002D
 	dc.b "Gems",$00
 	dc.b $00	; opaque_data
+abs_0_00030E92:
 	dc.w $0005
 	dc.w $0036
 	dc.b "Jewelry",$00
+abs_0_00030E9E:
 	dc.w $0005
 	dc.w $003F
 	dc.b "Furs",$00
 	dc.b $00	; opaque_data
+abs_0_00030EA8:
 	dc.w $0005
 	dc.w $0048
 	dc.b "Drugs",$00
+abs_0_00030EB2:
 	dc.w $0005
 	dc.w $0051
 	dc.b "Surgical Equipment",$00
 	dc.b $00	; opaque_data
+abs_0_00030ECA:
 	dc.w $0005
 	dc.w $005A
 	dc.b "Transplant Organs",$00
-abs_0_00030EE0:
-	dc.b $00,$03,$0D,$5E,$00,$03,$0D,$72,$00,$03,$0D,$7E,$00,$03,$0D,$94
-	dc.b $00,$03,$0D,$9E,$00,$03,$0D,$AA,$00,$03,$0D,$BA,$00,$03,$0D,$CC
+inventoryCargoPage1TextPointers:
+	dc.l abs_0_00030D5E	; textAddress
+	dc.l abs_0_00030D72
+	dc.l abs_0_00030D7E
+	dc.l abs_0_00030D94
+	dc.l abs_0_00030D9E
+	dc.l abs_0_00030DAA
+	dc.l abs_0_00030DBA
+	dc.l abs_0_00030DCC
 	dc.l $00000000
-abs_0_00030F04:
-	dc.b $00,$03,$0D,$E0,$00,$03,$0D,$F0,$00,$03,$0D,$FA,$00,$03,$0E,$08
-	dc.b $00,$03,$0E,$12,$00,$03,$0E,$1C,$00,$03,$0E,$32,$00,$03,$0E,$4A
+inventoryCargoPage2TextPointers:
+	dc.l abs_0_00030DE0	; textAddress
+	dc.l abs_0_00030DF0
+	dc.l abs_0_00030DFA
+	dc.l abs_0_00030E08
+	dc.l abs_0_00030E12
+	dc.l abs_0_00030E1C
+	dc.l abs_0_00030E32
+	dc.l abs_0_00030E4A
 	dc.l $00000000
-abs_0_00030F28:
-	dc.b $00,$03,$0E,$5E,$00,$03,$0E,$72,$00,$03,$0E,$88,$00,$03,$0E,$92
-	dc.b $00,$03,$0E,$9E,$00,$03,$0E,$A8,$00,$03,$0E,$B2,$00,$03,$0E,$CA
+inventoryCargoPage3TextPointers:
+	dc.l abs_0_00030E5E	; textAddress
+	dc.l abs_0_00030E72
+	dc.l abs_0_00030E88
+	dc.l abs_0_00030E92
+	dc.l abs_0_00030E9E
+	dc.l abs_0_00030EA8
+	dc.l abs_0_00030EB2
+	dc.l abs_0_00030ECA
 	dc.l $00000000
-abs_0_00030F4C:
-	dc.b $00,$03,$0F,$8C,$00,$03,$0F,$98,$00,$03,$0F,$A6,$00,$03,$0F,$B4
-	dc.b $00,$03,$0F,$C4,$00,$03,$0F,$D2,$00,$03,$0F,$E2,$00,$03,$0F,$F6
-	dc.b $00,$03,$10,$02,$00,$03,$10,$0E,$00,$03,$10,$1C,$00,$03,$10,$26
-	dc.b $00,$03,$10,$34,$00,$03,$10,$44,$00,$03,$10,$50,$00,$03,$10,$5C
-	dc.w $0000
-	dc.w $0000
-	dc.b $54,$6F,$77,$65,$6C,$73,$00,$00	; opaque_data
-	dc.w $0000
-	dc.w $0000
+inventorySpecialGoodsTextPointers:
+	dc.l inventorySpecialTowelsText	; textAddress
+	dc.l inventorySpecialLingerieText
+	dc.l inventorySpecialHypermintText
+	dc.l inventorySpecialJanxSpiritText
+	dc.l inventorySpecialMegaGinText
+	dc.l inventorySpecialFallianGasText
+	dc.l inventorySpecialSuntigerTeethText
+	dc.l inventorySpecialJacketsText
+	dc.l inventorySpecialWatchesText
+	dc.l inventorySpecialPlaybeingText
+	dc.l inventorySpecialBooksText
+	dc.l inventorySpecialBlastersText
+	dc.l inventorySpecialSensOMatsText
+	dc.l inventorySpecialRobotsText
+	dc.l inventorySpecialManualsText
+	dc.l inventorySpecialMissilesText
+inventorySpecialTowelsText:
+	dc.w $0000	; x
+	dc.w $0000	; y
+inventorySpecialTowelsCharacters:
+	dc.b "Towels",$00
+	dc.b $00	; opaque_data
+inventorySpecialLingerieText:
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "Lingerie",$00
 	dc.b $00	; opaque_data
-	dc.w $0000
-	dc.w $0000
+inventorySpecialHypermintText:
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "Hypermint",$00
-	dc.w $0000
-	dc.w $0000
+inventorySpecialJanxSpiritText:
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "Janx Spirit",$00
-	dc.w $0000
-	dc.w $0000
+inventorySpecialMegaGinText:
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "Mega Gin",$00
 	dc.b $00	; opaque_data
-	dc.w $0000
-	dc.w $0000
+inventorySpecialFallianGasText:
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "Fallian Gas",$00
-	dc.w $0000
-	dc.w $0000
+inventorySpecialSuntigerTeethText:
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "Suntiger Teeth",$00
 	dc.b $00	; opaque_data
-	dc.w $0000
-	dc.w $0000
+inventorySpecialJacketsText:
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "Jackets",$00
-	dc.w $0000
-	dc.w $0000
+inventorySpecialWatchesText:
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "Watches",$00
-	dc.w $0000
-	dc.w $0000
+inventorySpecialPlaybeingText:
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "Playbeing",$00
-	dc.w $0000
-	dc.w $0000
+inventorySpecialBooksText:
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "Books",$00
-	dc.w $0000
-	dc.w $0000
-	dc.b $42,$6C,$61,$73,$74,$65,$72,$73,$00,$00	; opaque_data
-	dc.w $0000
-	dc.w $0000
+inventorySpecialBlastersText:
+	dc.w $0000	; x
+	dc.w $0000	; y
+inventorySpecialBlastersCharacters:
+	dc.b "Blasters",$00
+	dc.b $00	; opaque_data
+inventorySpecialSensOMatsText:
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "Sens-O-Mats",$00
-	dc.w $0000
-	dc.w $0000
-	dc.b $52,$6F,$62,$6F,$74,$73,$00,$00	; opaque_data
-	dc.w $0000
-	dc.w $0000
+inventorySpecialRobotsText:
+	dc.w $0000	; x
+	dc.w $0000	; y
+inventorySpecialRobotsCharacters:
+	dc.b "Robots",$00
+	dc.b $00	; opaque_data
+inventorySpecialManualsText:
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "Manuals",$00
-	dc.w $0000
-	dc.w $0000
+inventorySpecialMissilesText:
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "Missiles",$00
 	dc.b $00	; opaque_data
 abs_0_0003106A:
@@ -44517,9 +44616,14 @@ abs_0_0003106A:
 	dc.b "None",$00
 	dc.b $00	; opaque_data
 tableRankStrings:
-	dc.l $00031094
-	dc.b $00,$03,$10,$9E,$00,$03,$10,$AC,$00,$03,$10,$B8,$00,$03,$10,$C2
-	dc.b $00,$03,$10,$CC,$00,$03,$10,$DA,$00,$03,$10,$E8
+	dc.l sRankCadet	; textAddress
+	dc.l sRankInitiate
+	dc.l sRankRookie
+	dc.l sRankPilot
+	dc.l sRankChief
+	dc.l sRankCommander
+	dc.l sRankWingCmdr
+	dc.l sRankAdmiral
 sRankCadet:
 	dc.w $0000
 	dc.w $0000
@@ -44552,39 +44656,67 @@ sRankAdmiral:
 	dc.w $0000
 	dc.w $0000
 	dc.b "Admiral",$00
-abs_0_000310F4:
-	dc.b $00,$03,$11,$34,$00,$04,$E2,$C8,$00,$03,$11,$46,$00,$04,$E2,$CE
-	dc.b $00,$03,$11,$58,$00,$04,$E2,$D4,$00,$03,$11,$6A,$00,$04,$E2,$DA
-	dc.b $00,$03,$11,$7C,$00,$04,$E2,$E0,$00,$03,$11,$8E,$00,$04,$E2,$E6
-	dc.b $00,$03,$11,$A0,$00,$04,$E2,$EC,$00,$03,$11,$B2,$00,$04,$E2,$F2
-	dc.w $0000
-	dc.w $0000
+inventorySystemSummaries:
+	dc.l inventorySystemMissileText	; textAddress
+	dc.l gMissileModel	; valueWordAddress
+	dc.l inventorySystemLasersText	; textAddress
+	dc.l gLaserGrade	; valueWordAddress
+	dc.l inventorySystemPlasmaText	; textAddress
+	dc.l gPlasmaProjectorGrade	; valueWordAddress
+	dc.l inventorySystemGaussText	; textAddress
+	dc.l gGaussGunGrade	; valueWordAddress
+	dc.l inventorySystemSandText	; textAddress
+	dc.l gSandRefillGateWord	; valueWordAddress
+	dc.l inventorySystemFusionText	; textAddress
+	dc.l gFusionGunGrade	; valueWordAddress
+	dc.l inventorySystemDroneText	; textAddress
+	dc.l installedSystemRecords_installationWord_6	; valueWordAddress
+	dc.l inventorySystemBombText	; textAddress
+	dc.l installedSystemRecords_installationWord_7	; valueWordAddress
+inventorySystemMissileText:
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "Missile Type",$00
 	dc.b $00	; opaque_data
-	dc.w $0000
-	dc.w $0000
-	dc.b $4C,$61,$73,$65,$72,$73,$20,$43,$6C,$61,$73,$73,$00,$00	; opaque_data
-	dc.w $0000
-	dc.w $0000
+inventorySystemLasersText:
+	dc.w $0000	; x
+	dc.w $0000	; y
+inventorySystemLasersCharacters:
+	dc.b "Lasers Class",$00
+	dc.b $00	; opaque_data
+inventorySystemPlasmaText:
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "Plasma Class",$00
 	dc.b $00	; opaque_data
-	dc.w $0000
-	dc.w $0000
-	dc.b $47,$61,$75,$73,$73,$20,$20,$43,$6C,$61,$73,$73,$00,$00	; opaque_data
-	dc.w $0000
-	dc.w $0000
+inventorySystemGaussText:
+	dc.w $0000	; x
+	dc.w $0000	; y
+inventorySystemGaussCharacters:
+	dc.b "Gauss  Class",$00
+	dc.b $00	; opaque_data
+inventorySystemSandText:
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "Sand   Class",$00
 	dc.b $00	; opaque_data
-	dc.w $0000
-	dc.w $0000
-	dc.b $46,$75,$73,$69,$6F,$6E,$20,$43,$6C,$61,$73,$73,$00,$00	; opaque_data
-	dc.w $0000
-	dc.w $0000
+inventorySystemFusionText:
+	dc.w $0000	; x
+	dc.w $0000	; y
+inventorySystemFusionCharacters:
+	dc.b "Fusion Class",$00
+	dc.b $00	; opaque_data
+inventorySystemDroneText:
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "Drone  Class",$00
 	dc.b $00	; opaque_data
-	dc.w $0000
-	dc.w $0000
-	dc.b $42,$6F,$6D,$62,$20,$20,$20,$43,$6C,$61,$73,$73,$00,$00	; opaque_data
+inventorySystemBombText:
+	dc.w $0000	; x
+	dc.w $0000	; y
+inventorySystemBombCharacters:
+	dc.b "Bomb   Class",$00
+	dc.b $00	; opaque_data
 netCmdPrintMessages:
 	tst.w pendingMessageCount.l
 	beq.w abs_0_00031246

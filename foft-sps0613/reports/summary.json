@@ -1,6 +1,6 @@
 {
-  "analysis_commit": "d79eefdb45ec768a5f32e83802a2ce025086eff3",
-  "analysis_receipt_url": "https://github.com/rmtew/amiga-reversing2/blob/d79eefdb45ec768a5f32e83802a2ce025086eff3/docs/validation/foft-boot-resource-presentation.json",
+  "analysis_commit": "648594aaf48e0076118c110b97d43ab1df9c5684",
+  "analysis_receipt_url": "https://github.com/rmtew/amiga-reversing2/blob/648594aaf48e0076118c110b97d43ab1df9c5684/docs/validation/foft-inventory-display-ownership.json",
   "assets": [
     {
       "classification": "opaque_data",
@@ -542,7 +542,7 @@
         "status": "measured",
         "unavailable_reason": null,
         "unit": "identities",
-        "value": 1384
+        "value": 1400
       },
       "payload.unclassified_bytes": {
         "denominator": 489472,
@@ -557,7 +557,7 @@
         "status": "measured",
         "unavailable_reason": null,
         "unit": "bytes",
-        "value": 4549
+        "value": 4273
       },
       "payload.unclassified_intervals": {
         "denominator": null,
@@ -572,10 +572,10 @@
         "status": "measured",
         "unavailable_reason": null,
         "unit": "intervals",
-        "value": 212
+        "value": 205
       },
       "typed.resolved": {
-        "denominator": 7534,
+        "denominator": 7541,
         "domain": {
           "section_index": 0,
           "selection": "unique native source operand",
@@ -590,7 +590,7 @@
         "value": 7285
       },
       "typed.unresolved": {
-        "denominator": 7534,
+        "denominator": 7541,
         "domain": {
           "section_index": 0,
           "selection": "unique native source operand",
@@ -602,7 +602,7 @@
         "status": "measured",
         "unavailable_reason": null,
         "unit": "operands",
-        "value": 249
+        "value": 256
       }
     },
     "before": {
@@ -812,7 +812,7 @@
         "analysis_sha256": "96e80700608d5e5fe35d5d7d7e8afc6082c342af19c8fd483c40c6efa60ee0ec",
         "analyzer": {
           "native_backend_sha256": "4e7cb8c8c45b577552d6d541b3291dfb65c00425632a4eda4df43cab0f25da06",
-          "source_revision": "1b348fa6d859968272441e5100b299fafb7f86f6"
+          "source_revision": "d79eefdb45ec768a5f32e83802a2ce025086eff3"
         },
         "backend_sha256": "4e7cb8c8c45b577552d6d541b3291dfb65c00425632a4eda4df43cab0f25da06",
         "inventory_implementation_sha256": "00a2d1490b59c2d2cfe03747c11ee363f38fe1cab17d7479efc91a45c3a4d710",
@@ -821,7 +821,7 @@
         "package_manifest_sha256": "80604f82d7d8f66c4681c8f8b5786580cfcf9a47ebc697b3e3ee583f6f4f7e1d",
         "payload_sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
         "scorecard_implementation_sha256": "a25202d0dad42b313f905ed3aae5bc0a45c3526ad7cdec22c8df7449ef98d856",
-        "source_version": "f1bdec29e65a151fabc68759722d71f09b62d5f9362f412c01eda1b775cf74f4",
+        "source_version": "99406e14dee4133577dfdc7cebc7ce3532e0409964a7ed901ceef7c1d0b8a104",
         "target": "amiga_raw_foft/boot"
       },
       "map_policy": "native-record-layout-map-v1",
@@ -1153,19 +1153,19 @@
     "main": {
       "identity": {
         "analysis_implementation_sha256": "c2f5cb7bad9f623e170c944a25959b8e0a854bea117fd705910059fd43440472",
-        "analysis_sha256": "c866302d421e6c2f6a53990695542564d60fc6c8dc7913ffececce3bfd9c6ee6",
+        "analysis_sha256": "d24e042db11f0bf98e59761a4e87f86bc2f18b92c6e6a7db28b28137b741c76e",
         "analyzer": {
           "native_backend_sha256": "4e7cb8c8c45b577552d6d541b3291dfb65c00425632a4eda4df43cab0f25da06",
-          "source_revision": "1b348fa6d859968272441e5100b299fafb7f86f6"
+          "source_revision": "d79eefdb45ec768a5f32e83802a2ce025086eff3"
         },
         "backend_sha256": "4e7cb8c8c45b577552d6d541b3291dfb65c00425632a4eda4df43cab0f25da06",
         "inventory_implementation_sha256": "00a2d1490b59c2d2cfe03747c11ee363f38fe1cab17d7479efc91a45c3a4d710",
         "map_policy": "native-record-layout-map-v1",
-        "metadata_sha256": "bde43903b8ad7d8662f229ced34b92eb1ee92262b8a496f7517ca831e29d0a78",
-        "package_manifest_sha256": "4c40d2bdf85ed2b64f87910707577455c733418c130daa29f72868c972b1b2bb",
+        "metadata_sha256": "d2117882de2526b793c6b280b613cbe2fe020927b70a65fa34a50b5b1c32b956",
+        "package_manifest_sha256": "2c8aaa3215ba7c136260f48d53a32259921b5d38982ee78bb27189732845b89d",
         "payload_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
         "scorecard_implementation_sha256": "a25202d0dad42b313f905ed3aae5bc0a45c3526ad7cdec22c8df7449ef98d856",
-        "source_version": "f1bdec29e65a151fabc68759722d71f09b62d5f9362f412c01eda1b775cf74f4",
+        "source_version": "99406e14dee4133577dfdc7cebc7ce3532e0409964a7ed901ceef7c1d0b8a104",
         "target": "amiga_raw_foft/main"
       },
       "map_policy": "native-record-layout-map-v1",
@@ -1300,7 +1300,7 @@
           "status": "measured",
           "unavailable_reason": null,
           "unit": "identities",
-          "value": 1384
+          "value": 1400
         },
         "payload.unclassified_bytes": {
           "denominator": 489472,
@@ -1315,7 +1315,7 @@
           "status": "measured",
           "unavailable_reason": null,
           "unit": "bytes",
-          "value": 4549
+          "value": 4273
         },
         "payload.unclassified_intervals": {
           "denominator": null,
@@ -1330,10 +1330,10 @@
           "status": "measured",
           "unavailable_reason": null,
           "unit": "intervals",
-          "value": 212
+          "value": 205
         },
         "typed.resolved": {
-          "denominator": 7534,
+          "denominator": 7541,
           "domain": {
             "section_index": 0,
             "selection": "unique native source operand",
@@ -1348,7 +1348,7 @@
           "value": 7285
         },
         "typed.unresolved": {
-          "denominator": 7534,
+          "denominator": 7541,
           "domain": {
             "section_index": 0,
             "selection": "unique native source operand",
@@ -1360,7 +1360,7 @@
           "status": "measured",
           "unavailable_reason": null,
           "unit": "operands",
-          "value": 249
+          "value": 256
         }
       },
       "no_inbound_starts": [
@@ -3244,8 +3244,18 @@
         },
         {
           "category": "recognized",
-          "end": 175876,
+          "end": 175656,
           "start": 169464
+        },
+        {
+          "category": "structure",
+          "end": 175684,
+          "start": 175656
+        },
+        {
+          "category": "recognized",
+          "end": 175876,
+          "start": 175684
         },
         {
           "category": "structure",
@@ -3743,59 +3753,229 @@
           "start": 196696
         },
         {
-          "category": "unclassified",
-          "end": 197848,
+          "category": "structure",
+          "end": 197852,
           "start": 197824
         },
         {
           "category": "recognized",
-          "end": 198368,
-          "start": 197848
+          "end": 197862,
+          "start": 197852
         },
         {
-          "category": "unclassified",
-          "end": 198400,
+          "category": "structure",
+          "end": 197866,
+          "start": 197862
+        },
+        {
+          "category": "recognized",
+          "end": 197880,
+          "start": 197866
+        },
+        {
+          "category": "structure",
+          "end": 197884,
+          "start": 197880
+        },
+        {
+          "category": "recognized",
+          "end": 197898,
+          "start": 197884
+        },
+        {
+          "category": "structure",
+          "end": 197902,
+          "start": 197898
+        },
+        {
+          "category": "recognized",
+          "end": 197916,
+          "start": 197902
+        },
+        {
+          "category": "structure",
+          "end": 197920,
+          "start": 197916
+        },
+        {
+          "category": "recognized",
+          "end": 197934,
+          "start": 197920
+        },
+        {
+          "category": "structure",
+          "end": 197938,
+          "start": 197934
+        },
+        {
+          "category": "recognized",
+          "end": 198368,
+          "start": 197938
+        },
+        {
+          "category": "structure",
+          "end": 198544,
           "start": 198368
         },
         {
           "category": "recognized",
-          "end": 198404,
-          "start": 198400
+          "end": 198552,
+          "start": 198544
         },
         {
-          "category": "unclassified",
-          "end": 198436,
-          "start": 198404
-        },
-        {
-          "category": "recognized",
-          "end": 198440,
-          "start": 198436
-        },
-        {
-          "category": "unclassified",
-          "end": 198472,
-          "start": 198440
+          "category": "structure",
+          "end": 198556,
+          "start": 198552
         },
         {
           "category": "recognized",
-          "end": 198476,
-          "start": 198472
+          "end": 198566,
+          "start": 198556
         },
         {
-          "category": "unclassified",
-          "end": 198540,
-          "start": 198476
+          "category": "structure",
+          "end": 198570,
+          "start": 198566
         },
         {
           "category": "recognized",
-          "end": 198776,
-          "start": 198540
+          "end": 198580,
+          "start": 198570
         },
         {
-          "category": "unclassified",
+          "category": "structure",
+          "end": 198584,
+          "start": 198580
+        },
+        {
+          "category": "recognized",
+          "end": 198596,
+          "start": 198584
+        },
+        {
+          "category": "structure",
+          "end": 198600,
+          "start": 198596
+        },
+        {
+          "category": "recognized",
+          "end": 198610,
+          "start": 198600
+        },
+        {
+          "category": "structure",
+          "end": 198614,
+          "start": 198610
+        },
+        {
+          "category": "recognized",
+          "end": 198626,
+          "start": 198614
+        },
+        {
+          "category": "structure",
+          "end": 198630,
+          "start": 198626
+        },
+        {
+          "category": "recognized",
+          "end": 198646,
+          "start": 198630
+        },
+        {
+          "category": "structure",
+          "end": 198650,
+          "start": 198646
+        },
+        {
+          "category": "recognized",
+          "end": 198658,
+          "start": 198650
+        },
+        {
+          "category": "structure",
+          "end": 198662,
+          "start": 198658
+        },
+        {
+          "category": "recognized",
+          "end": 198670,
+          "start": 198662
+        },
+        {
+          "category": "structure",
+          "end": 198674,
+          "start": 198670
+        },
+        {
+          "category": "recognized",
+          "end": 198684,
+          "start": 198674
+        },
+        {
+          "category": "structure",
+          "end": 198688,
+          "start": 198684
+        },
+        {
+          "category": "recognized",
+          "end": 198694,
+          "start": 198688
+        },
+        {
+          "category": "structure",
+          "end": 198698,
+          "start": 198694
+        },
+        {
+          "category": "recognized",
+          "end": 198708,
+          "start": 198698
+        },
+        {
+          "category": "structure",
+          "end": 198712,
+          "start": 198708
+        },
+        {
+          "category": "recognized",
+          "end": 198724,
+          "start": 198712
+        },
+        {
+          "category": "structure",
+          "end": 198728,
+          "start": 198724
+        },
+        {
+          "category": "recognized",
+          "end": 198736,
+          "start": 198728
+        },
+        {
+          "category": "structure",
+          "end": 198740,
+          "start": 198736
+        },
+        {
+          "category": "recognized",
+          "end": 198748,
+          "start": 198740
+        },
+        {
+          "category": "structure",
+          "end": 198752,
+          "start": 198748
+        },
+        {
+          "category": "recognized",
+          "end": 198772,
+          "start": 198752
+        },
+        {
+          "category": "structure",
           "end": 198804,
-          "start": 198776
+          "start": 198772
         },
         {
           "category": "recognized",
@@ -3803,14 +3983,84 @@
           "start": 198804
         },
         {
-          "category": "unclassified",
-          "end": 198964,
+          "category": "structure",
+          "end": 198968,
           "start": 198900
         },
         {
           "category": "recognized",
+          "end": 198982,
+          "start": 198968
+        },
+        {
+          "category": "structure",
+          "end": 198986,
+          "start": 198982
+        },
+        {
+          "category": "recognized",
+          "end": 199000,
+          "start": 198986
+        },
+        {
+          "category": "structure",
+          "end": 199004,
+          "start": 199000
+        },
+        {
+          "category": "recognized",
+          "end": 199018,
+          "start": 199004
+        },
+        {
+          "category": "structure",
+          "end": 199022,
+          "start": 199018
+        },
+        {
+          "category": "recognized",
+          "end": 199036,
+          "start": 199022
+        },
+        {
+          "category": "structure",
+          "end": 199040,
+          "start": 199036
+        },
+        {
+          "category": "recognized",
+          "end": 199054,
+          "start": 199040
+        },
+        {
+          "category": "structure",
+          "end": 199058,
+          "start": 199054
+        },
+        {
+          "category": "recognized",
+          "end": 199072,
+          "start": 199058
+        },
+        {
+          "category": "structure",
+          "end": 199076,
+          "start": 199072
+        },
+        {
+          "category": "recognized",
+          "end": 199090,
+          "start": 199076
+        },
+        {
+          "category": "structure",
+          "end": 199094,
+          "start": 199090
+        },
+        {
+          "category": "recognized",
           "end": 199320,
-          "start": 198964
+          "start": 199094
         },
         {
           "category": "unclassified",
@@ -7800,8 +8050,8 @@
         {
           "bytes": {
             "assets": 0,
-            "recognized": 772,
-            "structure": 252,
+            "recognized": 744,
+            "structure": 280,
             "unclassified": 0
           },
           "end": 176128,
@@ -8020,9 +8270,9 @@
         {
           "bytes": {
             "assets": 0,
-            "recognized": 840,
-            "structure": 0,
-            "unclassified": 184
+            "recognized": 772,
+            "structure": 252,
+            "unclassified": 0
           },
           "end": 198656,
           "start": 197632
@@ -8030,9 +8280,9 @@
         {
           "bytes": {
             "assets": 0,
-            "recognized": 760,
-            "structure": 0,
-            "unclassified": 264
+            "recognized": 692,
+            "structure": 160,
+            "unclassified": 172
           },
           "end": 199680,
           "start": 198656
@@ -10870,9 +11120,9 @@
       ],
       "totals": {
         "assets": 155695,
-        "recognized": 277148,
-        "structure": 52080,
-        "unclassified": 4549
+        "recognized": 276984,
+        "structure": 52520,
+        "unclassified": 4273
       }
     },
     "music-5": {
@@ -10881,7 +11131,7 @@
         "analysis_sha256": "776cd7421e1b1b7ffb23ead502bd42c906b8d9c5d950b351c2f89b1fee2f8b5b",
         "analyzer": {
           "native_backend_sha256": "4e7cb8c8c45b577552d6d541b3291dfb65c00425632a4eda4df43cab0f25da06",
-          "source_revision": "1b348fa6d859968272441e5100b299fafb7f86f6"
+          "source_revision": "d79eefdb45ec768a5f32e83802a2ce025086eff3"
         },
         "backend_sha256": "4e7cb8c8c45b577552d6d541b3291dfb65c00425632a4eda4df43cab0f25da06",
         "inventory_implementation_sha256": "00a2d1490b59c2d2cfe03747c11ee363f38fe1cab17d7479efc91a45c3a4d710",
@@ -10890,7 +11140,7 @@
         "package_manifest_sha256": "f651c91801ab50beb1aa5b5f7bbe7d20afbbca2fec27f9bc0f112bcffe757756",
         "payload_sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
         "scorecard_implementation_sha256": "a25202d0dad42b313f905ed3aae5bc0a45c3526ad7cdec22c8df7449ef98d856",
-        "source_version": "f1bdec29e65a151fabc68759722d71f09b62d5f9362f412c01eda1b775cf74f4",
+        "source_version": "99406e14dee4133577dfdc7cebc7ce3532e0409964a7ed901ceef7c1d0b8a104",
         "target": "amiga_raw_foft/music-5"
       },
       "map_policy": "native-record-layout-map-v1",
@@ -14098,9 +14348,9 @@
         "supported_record_layout_bytes": 52080,
         "unclassified_bytes": 4549
       },
-      "export_commit": null,
-      "export_commit_time_utc": null,
-      "export_source_package_sha256": null,
+      "export_commit": "0223284283056bacdafcd8f8a3de0d45a86371d3",
+      "export_commit_time_utc": "2026-12-05T10:21:47Z",
+      "export_source_package_sha256": "2309141959528f7a2450d5870992a2c39182778eb94d01798748672dd25e96c0",
       "identity": {
         "analysis_implementation_sha256": "c2f5cb7bad9f623e170c944a25959b8e0a854bea117fd705910059fd43440472",
         "analysis_sha256": "c866302d421e6c2f6a53990695542564d60fc6c8dc7913ffececce3bfd9c6ee6",
@@ -14131,6 +14381,54 @@
       },
       "publication_date": "2026-12-05",
       "revision": "f1bdec29e65a151fabc68759722d71f09b62d5f9362f412c01eda1b775cf74f4"
+    },
+    {
+      "analysis_commit": "648594aaf48e0076118c110b97d43ab1df9c5684",
+      "comparison": {
+        "comparable": true,
+        "reasons": []
+      },
+      "evidence": {
+        "classified_bytes": 485199,
+        "explicitly_reviewed_source_bytes": null,
+        "intentional_asset_bytes": 155695,
+        "owner_bytes": 489472,
+        "supported_record_layout_bytes": 52520,
+        "unclassified_bytes": 4273
+      },
+      "export_commit": null,
+      "export_commit_time_utc": null,
+      "export_source_package_sha256": null,
+      "identity": {
+        "analysis_implementation_sha256": "c2f5cb7bad9f623e170c944a25959b8e0a854bea117fd705910059fd43440472",
+        "analysis_sha256": "d24e042db11f0bf98e59761a4e87f86bc2f18b92c6e6a7db28b28137b741c76e",
+        "analyzer": {
+          "native_backend_sha256": "4e7cb8c8c45b577552d6d541b3291dfb65c00425632a4eda4df43cab0f25da06",
+          "source_revision": "d79eefdb45ec768a5f32e83802a2ce025086eff3"
+        },
+        "backend_sha256": "4e7cb8c8c45b577552d6d541b3291dfb65c00425632a4eda4df43cab0f25da06",
+        "inventory_implementation_sha256": "00a2d1490b59c2d2cfe03747c11ee363f38fe1cab17d7479efc91a45c3a4d710",
+        "map_policy": "native-record-layout-map-v1",
+        "metadata_sha256": "d2117882de2526b793c6b280b613cbe2fe020927b70a65fa34a50b5b1c32b956",
+        "package_manifest_sha256": "2c8aaa3215ba7c136260f48d53a32259921b5d38982ee78bb27189732845b89d",
+        "payload_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+        "scorecard_implementation_sha256": "a25202d0dad42b313f905ed3aae5bc0a45c3526ad7cdec22c8df7449ef98d856",
+        "source_version": "99406e14dee4133577dfdc7cebc7ce3532e0409964a7ed901ceef7c1d0b8a104",
+        "target": "amiga_raw_foft/main"
+      },
+      "metrics": {
+        "assets.incbin_bytes": 155695,
+        "control.accepted_cfg_blocks": 7525,
+        "control.blocks_without_inbound": 16,
+        "control.disconnected_accepted_blocks": 353,
+        "labels.generic": 1400,
+        "payload.unclassified_bytes": 4273,
+        "payload.unclassified_intervals": 205,
+        "typed.resolved": 7285,
+        "typed.unresolved": 256
+      },
+      "publication_date": "2026-12-05",
+      "revision": "99406e14dee4133577dfdc7cebc7ce3532e0409964a7ed901ceef7c1d0b8a104"
     }
   ],
   "history_note": "History links only comparable payload/analyzer/metric identities; breaks are retained explicitly.",
@@ -14210,9 +14508,9 @@
     }
   ],
   "publication_date": "2026-12-05",
-  "revision": "f1bdec29e65a151fabc68759722d71f09b62d5f9362f412c01eda1b775cf74f4",
+  "revision": "99406e14dee4133577dfdc7cebc7ce3532e0409964a7ed901ceef7c1d0b8a104",
   "schema": "reconstruction-publication-map/v1",
-  "source_package_sha256": "2309141959528f7a2450d5870992a2c39182778eb94d01798748672dd25e96c0",
+  "source_package_sha256": "6fabdcd0664427ead4f759ec1b8e4be39ea13d6da31545ad8a7fdfbec4258774",
   "unique_owner_bytes": 523050,
-  "verification_receipt": "2fdd4931aa379730c28319243d0f48f375971220c4ef198507dd600bf32d648b"
+  "verification_receipt": "1ada75fd811e5b516909f15d228ec10229a916392686c17b9f92be72f8fc81db"
 }

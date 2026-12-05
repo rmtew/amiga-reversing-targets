@@ -1,169 +1,189 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="720" height="566" role="img" aria-label="Publication history by source evidence level">
 <style>text{fill:#20232a;font:11px sans-serif}@media(prefers-color-scheme:dark){text{fill:#e3e7ed}}</style>
 <text x="8" y="15">Main native unclassified bytes (B)</text>
-<text x="8" y="29">Value range: 4549..14074 B; identity breaks are not connected</text>
+<text x="8" y="29">Value range: 4273..14074 B; identity breaks are not connected</text>
 <circle cx="40.00" cy="38.00" r="5" fill="#d65d0e"><title>7ee5fd8fc10d95756a271d97aa98100db6f9739b / 2026-12-05T00:05:10Z</title></circle>
 <text x="10.00" y="80">14074 B</text>
 <text x="10.00" y="98">7ee5fd8f</text>
 <text x="10.00" y="112">2026-12-05T00:05:10Z</text>
-<circle cx="108.07" cy="38.58" r="5" fill="#d65d0e"><title>584181d7a47b44ab0f7267a2e7b521e095efed55 / 2026-12-05T01:04:05Z</title></circle>
-<text x="78.07" y="80">13890 B</text>
-<text x="78.07" y="98">584181d7</text>
-<text x="78.07" y="112">2026-12-05T01:04:05Z</text>
-<circle cx="244.90" cy="38.58" r="5" fill="#d65d0e"><title>2937da49dbb03ec27e1824fd3584bfa7eaef6400 / 2026-12-05T03:02:31Z</title></circle>
-<text x="214.90" y="80">13890 B</text>
-<text x="214.90" y="98">2937da49</text>
-<text x="214.90" y="112">2026-12-05T03:02:31Z</text>
-<path d="M244.90,38.58L316.22,38.83" stroke="#d65d0e" fill="none"/>
-<circle cx="316.22" cy="38.83" r="5" fill="#d65d0e"><title>059986467fe6f326dd4ec347abcc1d053408f75b / 2026-12-05T04:04:15Z</title></circle>
-<text x="286.22" y="80">13810 B</text>
-<text x="286.22" y="98">05998646</text>
-<text x="286.22" y="112">2026-12-05T04:04:15Z</text>
-<circle cx="382.77" cy="41.65" r="5" fill="#d65d0e"><title>1525487172dda10bde7ecad9abcc6b1854084677 / 2026-12-05T05:01:51Z</title></circle>
-<text x="352.77" y="80">12914 B</text>
-<text x="352.77" y="98">15254871</text>
-<text x="352.77" y="112">2026-12-05T05:01:51Z</text>
-<path d="M382.77,41.65L441.23,43.32" stroke="#d65d0e" fill="none"/>
-<circle cx="441.23" cy="43.32" r="5" fill="#d65d0e"><title>609a16ac87a175d826a35a353c7cba1e8e6c50b2 / 2026-12-05T05:52:27Z</title></circle>
-<text x="411.23" y="80">12384 B</text>
-<text x="411.23" y="98">609a16ac</text>
-<text x="411.23" y="112">2026-12-05T05:52:27Z</text>
-<path d="M441.23,43.32L490.66,49.24" stroke="#d65d0e" fill="none"/>
-<circle cx="490.66" cy="49.24" r="5" fill="#d65d0e"><title>2cd6032f6caad2945a70e2bf30a4453e38ac420f / 2026-12-05T06:35:14Z</title></circle>
-<text x="460.66" y="80">10504 B</text>
-<text x="460.66" y="98">2cd6032f</text>
-<text x="460.66" y="112">2026-12-05T06:35:14Z</text>
-<circle cx="601.53" cy="66.92" r="5" fill="#d65d0e"><title>6e35d27426edf24ee88235196b6ba3c9f61a2292 / 2026-12-05T08:11:12Z</title></circle>
-<text x="571.53" y="80">4891 B</text>
-<text x="571.53" y="98">6e35d274</text>
-<text x="571.53" y="112">2026-12-05T08:11:12Z</text>
-<circle cx="680.00" cy="68.00" r="5" fill="#d65d0e"><title>1b348fa6d859968272441e5100b299fafb7f86f6 / 2026-12-05T09:19:07Z</title></circle>
+<circle cx="101.15" cy="38.56" r="5" fill="#d65d0e"><title>584181d7a47b44ab0f7267a2e7b521e095efed55 / 2026-12-05T01:04:05Z</title></circle>
+<text x="71.15" y="80">13890 B</text>
+<text x="71.15" y="98">584181d7</text>
+<text x="71.15" y="112">2026-12-05T01:04:05Z</text>
+<circle cx="224.08" cy="38.56" r="5" fill="#d65d0e"><title>2937da49dbb03ec27e1824fd3584bfa7eaef6400 / 2026-12-05T03:02:31Z</title></circle>
+<text x="194.08" y="80">13890 B</text>
+<text x="194.08" y="98">2937da49</text>
+<text x="194.08" y="112">2026-12-05T03:02:31Z</text>
+<path d="M224.08,38.56L288.15,38.81" stroke="#d65d0e" fill="none"/>
+<circle cx="288.15" cy="38.81" r="5" fill="#d65d0e"><title>059986467fe6f326dd4ec347abcc1d053408f75b / 2026-12-05T04:04:15Z</title></circle>
+<text x="258.15" y="80">13810 B</text>
+<text x="258.15" y="98">05998646</text>
+<text x="258.15" y="112">2026-12-05T04:04:15Z</text>
+<circle cx="347.93" cy="41.55" r="5" fill="#d65d0e"><title>1525487172dda10bde7ecad9abcc6b1854084677 / 2026-12-05T05:01:51Z</title></circle>
+<text x="317.93" y="80">12914 B</text>
+<text x="317.93" y="98">15254871</text>
+<text x="317.93" y="112">2026-12-05T05:01:51Z</text>
+<path d="M347.93,41.55L400.45,43.17" stroke="#d65d0e" fill="none"/>
+<circle cx="400.45" cy="43.17" r="5" fill="#d65d0e"><title>609a16ac87a175d826a35a353c7cba1e8e6c50b2 / 2026-12-05T05:52:27Z</title></circle>
+<text x="370.45" y="80">12384 B</text>
+<text x="370.45" y="98">609a16ac</text>
+<text x="370.45" y="112">2026-12-05T05:52:27Z</text>
+<path d="M400.45,43.17L444.86,48.93" stroke="#d65d0e" fill="none"/>
+<circle cx="444.86" cy="48.93" r="5" fill="#d65d0e"><title>2cd6032f6caad2945a70e2bf30a4453e38ac420f / 2026-12-05T06:35:14Z</title></circle>
+<text x="414.86" y="80">10504 B</text>
+<text x="414.86" y="98">2cd6032f</text>
+<text x="414.86" y="112">2026-12-05T06:35:14Z</text>
+<circle cx="544.46" cy="66.11" r="5" fill="#d65d0e"><title>6e35d27426edf24ee88235196b6ba3c9f61a2292 / 2026-12-05T08:11:12Z</title></circle>
+<text x="514.46" y="80">4891 B</text>
+<text x="514.46" y="98">6e35d274</text>
+<text x="514.46" y="112">2026-12-05T08:11:12Z</text>
+<circle cx="614.96" cy="67.16" r="5" fill="#d65d0e"><title>1b348fa6d859968272441e5100b299fafb7f86f6 / 2026-12-05T09:19:07Z</title></circle>
 <text x="580.00" y="80">4549 B</text>
 <text x="580.00" y="98">1b348fa6</text>
 <text x="580.00" y="112">2026-12-05T09:19:07Z</text>
+<path d="M614.96,67.16L680.00,67.16" stroke="#d65d0e" fill="none"/>
+<circle cx="680.00" cy="67.16" r="5" fill="#d65d0e"><title>d79eefdb45ec768a5f32e83802a2ce025086eff3 / 2026-12-05T10:21:47Z</title></circle>
+<text x="580.00" y="80">4549 B</text>
+<text x="580.00" y="98">d79eefdb</text>
+<text x="580.00" y="112">2026-12-05T10:21:47Z</text>
 <text x="8" y="143">Main classified bytes: owner minus native unknown (B)</text>
-<text x="8" y="157">Value range: 475398..484923 B; identity breaks are not connected</text>
+<text x="8" y="157">Value range: 475398..485199 B; identity breaks are not connected</text>
 <circle cx="40.00" cy="196.00" r="5" fill="#1675c7"><title>7ee5fd8fc10d95756a271d97aa98100db6f9739b / 2026-12-05T00:05:10Z</title></circle>
 <text x="10.00" y="208">475398 B</text>
 <text x="10.00" y="226">7ee5fd8f</text>
 <text x="10.00" y="240">2026-12-05T00:05:10Z</text>
-<circle cx="108.07" cy="195.42" r="5" fill="#1675c7"><title>584181d7a47b44ab0f7267a2e7b521e095efed55 / 2026-12-05T01:04:05Z</title></circle>
-<text x="78.07" y="208">475582 B</text>
-<text x="78.07" y="226">584181d7</text>
-<text x="78.07" y="240">2026-12-05T01:04:05Z</text>
-<circle cx="244.90" cy="195.42" r="5" fill="#1675c7"><title>2937da49dbb03ec27e1824fd3584bfa7eaef6400 / 2026-12-05T03:02:31Z</title></circle>
-<text x="214.90" y="208">475582 B</text>
-<text x="214.90" y="226">2937da49</text>
-<text x="214.90" y="240">2026-12-05T03:02:31Z</text>
-<path d="M244.90,195.42L316.22,195.17" stroke="#1675c7" fill="none"/>
-<circle cx="316.22" cy="195.17" r="5" fill="#1675c7"><title>059986467fe6f326dd4ec347abcc1d053408f75b / 2026-12-05T04:04:15Z</title></circle>
-<text x="286.22" y="208">475662 B</text>
-<text x="286.22" y="226">05998646</text>
-<text x="286.22" y="240">2026-12-05T04:04:15Z</text>
-<circle cx="382.77" cy="192.35" r="5" fill="#1675c7"><title>1525487172dda10bde7ecad9abcc6b1854084677 / 2026-12-05T05:01:51Z</title></circle>
-<text x="352.77" y="208">476558 B</text>
-<text x="352.77" y="226">15254871</text>
-<text x="352.77" y="240">2026-12-05T05:01:51Z</text>
-<path d="M382.77,192.35L441.23,190.68" stroke="#1675c7" fill="none"/>
-<circle cx="441.23" cy="190.68" r="5" fill="#1675c7"><title>609a16ac87a175d826a35a353c7cba1e8e6c50b2 / 2026-12-05T05:52:27Z</title></circle>
-<text x="411.23" y="208">477088 B</text>
-<text x="411.23" y="226">609a16ac</text>
-<text x="411.23" y="240">2026-12-05T05:52:27Z</text>
-<path d="M441.23,190.68L490.66,184.76" stroke="#1675c7" fill="none"/>
-<circle cx="490.66" cy="184.76" r="5" fill="#1675c7"><title>2cd6032f6caad2945a70e2bf30a4453e38ac420f / 2026-12-05T06:35:14Z</title></circle>
-<text x="460.66" y="208">478968 B</text>
-<text x="460.66" y="226">2cd6032f</text>
-<text x="460.66" y="240">2026-12-05T06:35:14Z</text>
-<circle cx="601.53" cy="167.08" r="5" fill="#1675c7"><title>6e35d27426edf24ee88235196b6ba3c9f61a2292 / 2026-12-05T08:11:12Z</title></circle>
-<text x="571.53" y="208">484581 B</text>
-<text x="571.53" y="226">6e35d274</text>
-<text x="571.53" y="240">2026-12-05T08:11:12Z</text>
-<circle cx="680.00" cy="166.00" r="5" fill="#1675c7"><title>1b348fa6d859968272441e5100b299fafb7f86f6 / 2026-12-05T09:19:07Z</title></circle>
+<circle cx="101.15" cy="195.44" r="5" fill="#1675c7"><title>584181d7a47b44ab0f7267a2e7b521e095efed55 / 2026-12-05T01:04:05Z</title></circle>
+<text x="71.15" y="208">475582 B</text>
+<text x="71.15" y="226">584181d7</text>
+<text x="71.15" y="240">2026-12-05T01:04:05Z</text>
+<circle cx="224.08" cy="195.44" r="5" fill="#1675c7"><title>2937da49dbb03ec27e1824fd3584bfa7eaef6400 / 2026-12-05T03:02:31Z</title></circle>
+<text x="194.08" y="208">475582 B</text>
+<text x="194.08" y="226">2937da49</text>
+<text x="194.08" y="240">2026-12-05T03:02:31Z</text>
+<path d="M224.08,195.44L288.15,195.19" stroke="#1675c7" fill="none"/>
+<circle cx="288.15" cy="195.19" r="5" fill="#1675c7"><title>059986467fe6f326dd4ec347abcc1d053408f75b / 2026-12-05T04:04:15Z</title></circle>
+<text x="258.15" y="208">475662 B</text>
+<text x="258.15" y="226">05998646</text>
+<text x="258.15" y="240">2026-12-05T04:04:15Z</text>
+<circle cx="347.93" cy="192.45" r="5" fill="#1675c7"><title>1525487172dda10bde7ecad9abcc6b1854084677 / 2026-12-05T05:01:51Z</title></circle>
+<text x="317.93" y="208">476558 B</text>
+<text x="317.93" y="226">15254871</text>
+<text x="317.93" y="240">2026-12-05T05:01:51Z</text>
+<path d="M347.93,192.45L400.45,190.83" stroke="#1675c7" fill="none"/>
+<circle cx="400.45" cy="190.83" r="5" fill="#1675c7"><title>609a16ac87a175d826a35a353c7cba1e8e6c50b2 / 2026-12-05T05:52:27Z</title></circle>
+<text x="370.45" y="208">477088 B</text>
+<text x="370.45" y="226">609a16ac</text>
+<text x="370.45" y="240">2026-12-05T05:52:27Z</text>
+<path d="M400.45,190.83L444.86,185.07" stroke="#1675c7" fill="none"/>
+<circle cx="444.86" cy="185.07" r="5" fill="#1675c7"><title>2cd6032f6caad2945a70e2bf30a4453e38ac420f / 2026-12-05T06:35:14Z</title></circle>
+<text x="414.86" y="208">478968 B</text>
+<text x="414.86" y="226">2cd6032f</text>
+<text x="414.86" y="240">2026-12-05T06:35:14Z</text>
+<circle cx="544.46" cy="167.89" r="5" fill="#1675c7"><title>6e35d27426edf24ee88235196b6ba3c9f61a2292 / 2026-12-05T08:11:12Z</title></circle>
+<text x="514.46" y="208">484581 B</text>
+<text x="514.46" y="226">6e35d274</text>
+<text x="514.46" y="240">2026-12-05T08:11:12Z</text>
+<circle cx="614.96" cy="166.84" r="5" fill="#1675c7"><title>1b348fa6d859968272441e5100b299fafb7f86f6 / 2026-12-05T09:19:07Z</title></circle>
 <text x="580.00" y="208">484923 B</text>
 <text x="580.00" y="226">1b348fa6</text>
 <text x="580.00" y="240">2026-12-05T09:19:07Z</text>
+<path d="M614.96,166.84L680.00,166.84" stroke="#1675c7" fill="none"/>
+<circle cx="680.00" cy="166.84" r="5" fill="#1675c7"><title>d79eefdb45ec768a5f32e83802a2ce025086eff3 / 2026-12-05T10:21:47Z</title></circle>
+<text x="580.00" y="208">484923 B</text>
+<text x="580.00" y="226">d79eefdb</text>
+<text x="580.00" y="240">2026-12-05T10:21:47Z</text>
 <text x="8" y="271">Main supported record-layout bytes (B)</text>
-<text x="8" y="285">Value range: 43862..52080 B; identity breaks are not connected</text>
+<text x="8" y="285">Value range: 43862..52520 B; identity breaks are not connected</text>
 <circle cx="40.00" cy="324.00" r="5" fill="#14866f"><title>7ee5fd8fc10d95756a271d97aa98100db6f9739b / 2026-12-05T00:05:10Z</title></circle>
 <text x="10.00" y="336">43862 B</text>
 <text x="10.00" y="354">7ee5fd8f</text>
 <text x="10.00" y="368">2026-12-05T00:05:10Z</text>
-<circle cx="108.07" cy="323.30" r="5" fill="#14866f"><title>584181d7a47b44ab0f7267a2e7b521e095efed55 / 2026-12-05T01:04:05Z</title></circle>
-<text x="78.07" y="336">44054 B</text>
-<text x="78.07" y="354">584181d7</text>
-<text x="78.07" y="368">2026-12-05T01:04:05Z</text>
-<circle cx="244.90" cy="322.95" r="5" fill="#14866f"><title>2937da49dbb03ec27e1824fd3584bfa7eaef6400 / 2026-12-05T03:02:31Z</title></circle>
-<text x="214.90" y="336">44150 B</text>
-<text x="214.90" y="354">2937da49</text>
-<text x="214.90" y="368">2026-12-05T03:02:31Z</text>
-<path d="M244.90,322.95L316.22,322.42" stroke="#14866f" fill="none"/>
-<circle cx="316.22" cy="322.42" r="5" fill="#14866f"><title>059986467fe6f326dd4ec347abcc1d053408f75b / 2026-12-05T04:04:15Z</title></circle>
-<text x="286.22" y="336">44294 B</text>
-<text x="286.22" y="354">05998646</text>
-<text x="286.22" y="368">2026-12-05T04:04:15Z</text>
-<circle cx="382.77" cy="319.15" r="5" fill="#14866f"><title>1525487172dda10bde7ecad9abcc6b1854084677 / 2026-12-05T05:01:51Z</title></circle>
-<text x="352.77" y="336">45190 B</text>
-<text x="352.77" y="354">15254871</text>
-<text x="352.77" y="368">2026-12-05T05:01:51Z</text>
-<path d="M382.77,319.15L441.23,317.22" stroke="#14866f" fill="none"/>
-<circle cx="441.23" cy="317.22" r="5" fill="#14866f"><title>609a16ac87a175d826a35a353c7cba1e8e6c50b2 / 2026-12-05T05:52:27Z</title></circle>
-<text x="411.23" y="336">45720 B</text>
-<text x="411.23" y="354">609a16ac</text>
-<text x="411.23" y="368">2026-12-05T05:52:27Z</text>
-<path d="M441.23,317.22L490.66,315.14" stroke="#14866f" fill="none"/>
-<circle cx="490.66" cy="315.14" r="5" fill="#14866f"><title>2cd6032f6caad2945a70e2bf30a4453e38ac420f / 2026-12-05T06:35:14Z</title></circle>
-<text x="460.66" y="336">46288 B</text>
-<text x="460.66" y="354">2cd6032f</text>
-<text x="460.66" y="368">2026-12-05T06:35:14Z</text>
-<circle cx="601.53" cy="294.64" r="5" fill="#14866f"><title>6e35d27426edf24ee88235196b6ba3c9f61a2292 / 2026-12-05T08:11:12Z</title></circle>
-<text x="571.53" y="336">51904 B</text>
-<text x="571.53" y="354">6e35d274</text>
-<text x="571.53" y="368">2026-12-05T08:11:12Z</text>
-<circle cx="680.00" cy="294.00" r="5" fill="#14866f"><title>1b348fa6d859968272441e5100b299fafb7f86f6 / 2026-12-05T09:19:07Z</title></circle>
+<circle cx="101.15" cy="323.33" r="5" fill="#14866f"><title>584181d7a47b44ab0f7267a2e7b521e095efed55 / 2026-12-05T01:04:05Z</title></circle>
+<text x="71.15" y="336">44054 B</text>
+<text x="71.15" y="354">584181d7</text>
+<text x="71.15" y="368">2026-12-05T01:04:05Z</text>
+<circle cx="224.08" cy="323.00" r="5" fill="#14866f"><title>2937da49dbb03ec27e1824fd3584bfa7eaef6400 / 2026-12-05T03:02:31Z</title></circle>
+<text x="194.08" y="336">44150 B</text>
+<text x="194.08" y="354">2937da49</text>
+<text x="194.08" y="368">2026-12-05T03:02:31Z</text>
+<path d="M224.08,323.00L288.15,322.50" stroke="#14866f" fill="none"/>
+<circle cx="288.15" cy="322.50" r="5" fill="#14866f"><title>059986467fe6f326dd4ec347abcc1d053408f75b / 2026-12-05T04:04:15Z</title></circle>
+<text x="258.15" y="336">44294 B</text>
+<text x="258.15" y="354">05998646</text>
+<text x="258.15" y="368">2026-12-05T04:04:15Z</text>
+<circle cx="347.93" cy="319.40" r="5" fill="#14866f"><title>1525487172dda10bde7ecad9abcc6b1854084677 / 2026-12-05T05:01:51Z</title></circle>
+<text x="317.93" y="336">45190 B</text>
+<text x="317.93" y="354">15254871</text>
+<text x="317.93" y="368">2026-12-05T05:01:51Z</text>
+<path d="M347.93,319.40L400.45,317.56" stroke="#14866f" fill="none"/>
+<circle cx="400.45" cy="317.56" r="5" fill="#14866f"><title>609a16ac87a175d826a35a353c7cba1e8e6c50b2 / 2026-12-05T05:52:27Z</title></circle>
+<text x="370.45" y="336">45720 B</text>
+<text x="370.45" y="354">609a16ac</text>
+<text x="370.45" y="368">2026-12-05T05:52:27Z</text>
+<path d="M400.45,317.56L444.86,315.59" stroke="#14866f" fill="none"/>
+<circle cx="444.86" cy="315.59" r="5" fill="#14866f"><title>2cd6032f6caad2945a70e2bf30a4453e38ac420f / 2026-12-05T06:35:14Z</title></circle>
+<text x="414.86" y="336">46288 B</text>
+<text x="414.86" y="354">2cd6032f</text>
+<text x="414.86" y="368">2026-12-05T06:35:14Z</text>
+<circle cx="544.46" cy="296.13" r="5" fill="#14866f"><title>6e35d27426edf24ee88235196b6ba3c9f61a2292 / 2026-12-05T08:11:12Z</title></circle>
+<text x="514.46" y="336">51904 B</text>
+<text x="514.46" y="354">6e35d274</text>
+<text x="514.46" y="368">2026-12-05T08:11:12Z</text>
+<circle cx="614.96" cy="295.52" r="5" fill="#14866f"><title>1b348fa6d859968272441e5100b299fafb7f86f6 / 2026-12-05T09:19:07Z</title></circle>
 <text x="580.00" y="336">52080 B</text>
 <text x="580.00" y="354">1b348fa6</text>
 <text x="580.00" y="368">2026-12-05T09:19:07Z</text>
+<path d="M614.96,295.52L680.00,295.52" stroke="#14866f" fill="none"/>
+<circle cx="680.00" cy="295.52" r="5" fill="#14866f"><title>d79eefdb45ec768a5f32e83802a2ce025086eff3 / 2026-12-05T10:21:47Z</title></circle>
+<text x="580.00" y="336">52080 B</text>
+<text x="580.00" y="354">d79eefdb</text>
+<text x="580.00" y="368">2026-12-05T10:21:47Z</text>
 <text x="8" y="399">Main intentional asset bytes (B); separate from code understanding</text>
 <text x="8" y="413">Value range: 155695..155695 B; identity breaks are not connected</text>
 <circle cx="40.00" cy="439.00" r="5" fill="#878787"><title>7ee5fd8fc10d95756a271d97aa98100db6f9739b / 2026-12-05T00:05:10Z</title></circle>
 <text x="10.00" y="464">155695 B</text>
 <text x="10.00" y="482">7ee5fd8f</text>
 <text x="10.00" y="496">2026-12-05T00:05:10Z</text>
-<circle cx="108.07" cy="439.00" r="5" fill="#878787"><title>584181d7a47b44ab0f7267a2e7b521e095efed55 / 2026-12-05T01:04:05Z</title></circle>
-<text x="78.07" y="464">155695 B</text>
-<text x="78.07" y="482">584181d7</text>
-<text x="78.07" y="496">2026-12-05T01:04:05Z</text>
-<circle cx="244.90" cy="439.00" r="5" fill="#878787"><title>2937da49dbb03ec27e1824fd3584bfa7eaef6400 / 2026-12-05T03:02:31Z</title></circle>
-<text x="214.90" y="464">155695 B</text>
-<text x="214.90" y="482">2937da49</text>
-<text x="214.90" y="496">2026-12-05T03:02:31Z</text>
-<path d="M244.90,439.00L316.22,439.00" stroke="#878787" fill="none"/>
-<circle cx="316.22" cy="439.00" r="5" fill="#878787"><title>059986467fe6f326dd4ec347abcc1d053408f75b / 2026-12-05T04:04:15Z</title></circle>
-<text x="286.22" y="464">155695 B</text>
-<text x="286.22" y="482">05998646</text>
-<text x="286.22" y="496">2026-12-05T04:04:15Z</text>
-<circle cx="382.77" cy="439.00" r="5" fill="#878787"><title>1525487172dda10bde7ecad9abcc6b1854084677 / 2026-12-05T05:01:51Z</title></circle>
-<text x="352.77" y="464">155695 B</text>
-<text x="352.77" y="482">15254871</text>
-<text x="352.77" y="496">2026-12-05T05:01:51Z</text>
-<path d="M382.77,439.00L441.23,439.00" stroke="#878787" fill="none"/>
-<circle cx="441.23" cy="439.00" r="5" fill="#878787"><title>609a16ac87a175d826a35a353c7cba1e8e6c50b2 / 2026-12-05T05:52:27Z</title></circle>
-<text x="411.23" y="464">155695 B</text>
-<text x="411.23" y="482">609a16ac</text>
-<text x="411.23" y="496">2026-12-05T05:52:27Z</text>
-<path d="M441.23,439.00L490.66,439.00" stroke="#878787" fill="none"/>
-<circle cx="490.66" cy="439.00" r="5" fill="#878787"><title>2cd6032f6caad2945a70e2bf30a4453e38ac420f / 2026-12-05T06:35:14Z</title></circle>
-<text x="460.66" y="464">155695 B</text>
-<text x="460.66" y="482">2cd6032f</text>
-<text x="460.66" y="496">2026-12-05T06:35:14Z</text>
-<circle cx="601.53" cy="439.00" r="5" fill="#878787"><title>6e35d27426edf24ee88235196b6ba3c9f61a2292 / 2026-12-05T08:11:12Z</title></circle>
-<text x="571.53" y="464">155695 B</text>
-<text x="571.53" y="482">6e35d274</text>
-<text x="571.53" y="496">2026-12-05T08:11:12Z</text>
-<circle cx="680.00" cy="439.00" r="5" fill="#878787"><title>1b348fa6d859968272441e5100b299fafb7f86f6 / 2026-12-05T09:19:07Z</title></circle>
+<circle cx="101.15" cy="439.00" r="5" fill="#878787"><title>584181d7a47b44ab0f7267a2e7b521e095efed55 / 2026-12-05T01:04:05Z</title></circle>
+<text x="71.15" y="464">155695 B</text>
+<text x="71.15" y="482">584181d7</text>
+<text x="71.15" y="496">2026-12-05T01:04:05Z</text>
+<circle cx="224.08" cy="439.00" r="5" fill="#878787"><title>2937da49dbb03ec27e1824fd3584bfa7eaef6400 / 2026-12-05T03:02:31Z</title></circle>
+<text x="194.08" y="464">155695 B</text>
+<text x="194.08" y="482">2937da49</text>
+<text x="194.08" y="496">2026-12-05T03:02:31Z</text>
+<path d="M224.08,439.00L288.15,439.00" stroke="#878787" fill="none"/>
+<circle cx="288.15" cy="439.00" r="5" fill="#878787"><title>059986467fe6f326dd4ec347abcc1d053408f75b / 2026-12-05T04:04:15Z</title></circle>
+<text x="258.15" y="464">155695 B</text>
+<text x="258.15" y="482">05998646</text>
+<text x="258.15" y="496">2026-12-05T04:04:15Z</text>
+<circle cx="347.93" cy="439.00" r="5" fill="#878787"><title>1525487172dda10bde7ecad9abcc6b1854084677 / 2026-12-05T05:01:51Z</title></circle>
+<text x="317.93" y="464">155695 B</text>
+<text x="317.93" y="482">15254871</text>
+<text x="317.93" y="496">2026-12-05T05:01:51Z</text>
+<path d="M347.93,439.00L400.45,439.00" stroke="#878787" fill="none"/>
+<circle cx="400.45" cy="439.00" r="5" fill="#878787"><title>609a16ac87a175d826a35a353c7cba1e8e6c50b2 / 2026-12-05T05:52:27Z</title></circle>
+<text x="370.45" y="464">155695 B</text>
+<text x="370.45" y="482">609a16ac</text>
+<text x="370.45" y="496">2026-12-05T05:52:27Z</text>
+<path d="M400.45,439.00L444.86,439.00" stroke="#878787" fill="none"/>
+<circle cx="444.86" cy="439.00" r="5" fill="#878787"><title>2cd6032f6caad2945a70e2bf30a4453e38ac420f / 2026-12-05T06:35:14Z</title></circle>
+<text x="414.86" y="464">155695 B</text>
+<text x="414.86" y="482">2cd6032f</text>
+<text x="414.86" y="496">2026-12-05T06:35:14Z</text>
+<circle cx="544.46" cy="439.00" r="5" fill="#878787"><title>6e35d27426edf24ee88235196b6ba3c9f61a2292 / 2026-12-05T08:11:12Z</title></circle>
+<text x="514.46" y="464">155695 B</text>
+<text x="514.46" y="482">6e35d274</text>
+<text x="514.46" y="496">2026-12-05T08:11:12Z</text>
+<circle cx="614.96" cy="439.00" r="5" fill="#878787"><title>1b348fa6d859968272441e5100b299fafb7f86f6 / 2026-12-05T09:19:07Z</title></circle>
 <text x="580.00" y="464">155695 B</text>
 <text x="580.00" y="482">1b348fa6</text>
 <text x="580.00" y="496">2026-12-05T09:19:07Z</text>
+<path d="M614.96,439.00L680.00,439.00" stroke="#878787" fill="none"/>
+<circle cx="680.00" cy="439.00" r="5" fill="#878787"><title>d79eefdb45ec768a5f32e83802a2ce025086eff3 / 2026-12-05T10:21:47Z</title></circle>
+<text x="580.00" y="464">155695 B</text>
+<text x="580.00" y="482">d79eefdb</text>
+<text x="580.00" y="496">2026-12-05T10:21:47Z</text>
 <text x="8" y="526">X: elapsed UTC export commit time. Each series has its own labeled byte scale.</text>
 <text x="8" y="542">Explicitly reviewed source bytes: unavailable; names are not a byte-understanding measure.</text>
 <text x="8" y="558">1 export time(s) pending; unplaced points stay in the table. Series overlap; assets count once.</text>
