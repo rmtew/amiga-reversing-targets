@@ -1212,3 +1212,49 @@ There was no target retry, extra native report build, viewer work, emulator run
 or publication of private media/states/captures. Existing history identity
 breaks remain; this export's UTC commit time is pending until the next ordinary
 publication.
+
+
+## FOFT SCP storage and editor/file lifecycle
+
+[Analysis 6fe2b5aaf8c6ef77aa7527004a8c04d87b95ba5a](https://github.com/rmtew/amiga-reversing2/commit/6fe2b5aaf8c6ef77aa7527004a8c04d87b95ba5a)
+joins literal-based canonical variable cells and 32-byte string slot addressing
+to parse-time writes, editor commit, runtime WORD access, screen/printer
+consumers and original NEW/SAVE/LOAD. Four bindings cover 452 physical bytes:
+250 field bytes and 202 deliberately unnamed record gaps. GalNet clears/copies
+24 hex-workspace bytes but encodes twelve; canonical SCP cells start two bytes
+beyond the 24-byte view. No allocation or universal alias lifetime is inferred.
+
+The [source contract](https://github.com/rmtew/amiga-reversing2/blob/6fe2b5aaf8c6ef77aa7527004a8c04d87b95ba5a/docs/analysis/foft-scp-storage-lifecycle.md)
+keeps canonical 26-cell storage separate from the signed helper's unaligned
+accepted addresses, and ten physical string slots separate from unbounded
+selector provenance. SAVE includes the text/label/string/count prefix but
+excludes earlier variable cells; LOAD uses directory length, and NEW clears
+labels/count/cursor rather than all workspaces. Prior handler and mixed-operand
+contracts remain. No new root, callback admission, gameplay fix or runtime
+observation is claimed.
+
+Main unknown bytes change 4,149 to
+3,702; ranges change
+196 to 195.
+Supported record-layout footprint changes 53,492
+to 53,944; the 202 unnamed gap bytes
+are included in that footprint, not established field semantics. Generic
+labels, typed obligations and no-recorded-inbound counts remain separate in
+the comparable report. All 32,077 instructions and their exact accepted-code
+map, Boot/music sources, all 37 assets, imports and prior layouts remain.
+
+Final facts `942c7e95204f65c22bab217c84c842f935ec6f96e9119f9c7a8541609531c1d6` passed deterministic regeneration,
+independent native/vasm identity, four direct and one embedded placement,
+independent re-decode and original-identical IPF reconstruction. Current cheap
+catalog/codec, extent/save-prefix and literal-collision checks pass. The prior
+50-case fixture result is reused after exact covered source/test and backend
+identity checks; those fixtures and the two recorded baseline failures were
+not rerun. The normal export build and file identities pass. Collection took
+442.8s including 135.0s
+in ten warm inspections; one apply 686.0s
+(projection 581.0s; assembly
+1.8s), and one independent media gate
+700.6s. Cheap corrections preceded submission;
+no target retry, extra native report build, viewer work, emulator run or private
+media/state/capture publication occurred. Existing history identity breaks remain;
+this export's UTC commit time is filled on the next ordinary publication.

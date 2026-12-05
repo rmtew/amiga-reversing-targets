@@ -4,7 +4,7 @@ Ranges are half-open decoded-member source offsets. Embedded views are not added
 
 ## boot
 
-Revision `ea2a43cd8491a5d820a7f21a63c3b686eeeb3c33ead21d5a7110416a61c896c7`; payload SHA-256 `b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1`.
+Revision `942c7e95204f65c22bab217c84c842f935ec6f96e9119f9c7a8541609531c1d6`; payload SHA-256 `b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1`.
 
 | Start | End | Bytes | Evidence |
 |---:|---:|---:|---|
@@ -27,7 +27,7 @@ No recorded synchronous inbound (not dead): .
 
 ## main
 
-Revision `ea2a43cd8491a5d820a7f21a63c3b686eeeb3c33ead21d5a7110416a61c896c7`; payload SHA-256 `85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b`.
+Revision `942c7e95204f65c22bab217c84c842f935ec6f96e9119f9c7a8541609531c1d6`; payload SHA-256 `85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b`.
 
 | Start | End | Bytes | Evidence |
 |---:|---:|---:|---|
@@ -860,14 +860,13 @@ Revision `ea2a43cd8491a5d820a7f21a63c3b686eeeb3c33ead21d5a7110416a61c896c7`; pay
 | `$3767C` | `$37680` | 4 | Supported typed record layout |
 | `$37680` | `$376CF` | 79 | Recognized; semantic completeness unmeasured |
 | `$376CF` | `$376D2` | 3 | Unclassified by accepted ownership |
-| `$376D2` | `$376D3` | 1 | Recognized; semantic completeness unmeasured |
-| `$376D3` | `$37754` | 129 | Unclassified by accepted ownership |
+| `$376D2` | `$376EA` | 24 | Supported typed record layout |
+| `$376EA` | `$376EC` | 2 | Unclassified by accepted ownership |
+| `$376EC` | `$37754` | 104 | Supported typed record layout |
 | `$37754` | `$37756` | 2 | Recognized; semantic completeness unmeasured |
 | `$37756` | `$383DA` | 3204 | Supported typed record layout |
 | `$383DA` | `$38566` | 396 | Recognized; semantic completeness unmeasured |
-| `$38566` | `$386A6` | 320 | Unclassified by accepted ownership |
-| `$386A6` | `$386AA` | 4 | Recognized; semantic completeness unmeasured |
-| `$386AA` | `$3A5EA` | 8000 | Supported typed record layout |
+| `$38566` | `$3A5EA` | 8324 | Supported typed record layout |
 | `$3A5EA` | `$3A99A` | 944 | Recognized; semantic completeness unmeasured |
 | `$3A99A` | `$3AA1A` | 128 | Supported typed record layout |
 | `$3AA1A` | `$3AA41` | 39 | Recognized; semantic completeness unmeasured |
@@ -1030,7 +1029,7 @@ No recorded synchronous inbound (not dead): `$10080`, `$102E4`, `$18C18`, `$207F
 
 ## music-5
 
-Revision `ea2a43cd8491a5d820a7f21a63c3b686eeeb3c33ead21d5a7110416a61c896c7`; payload SHA-256 `3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190`.
+Revision `942c7e95204f65c22bab217c84c842f935ec6f96e9119f9c7a8541609531c1d6`; payload SHA-256 `3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190`.
 
 | Start | End | Bytes | Evidence |
 |---:|---:|---:|---|
@@ -1675,11 +1674,7 @@ Source `$37000..$37400`: unclassified=2, recognized=1018, structure=4, assets=0.
 
 ### main tile 00037400
 
-Source `$37400..$37800`: unclassified=138, recognized=712, structure=174, assets=0.
-
-### main tile 00038400
-
-Source `$38400..$38800`: unclassified=320, recognized=362, structure=342, assets=0.
+Source `$37400..$37800`: unclassified=11, recognized=711, structure=302, assets=0.
 
 ### main tile 0003A800
 

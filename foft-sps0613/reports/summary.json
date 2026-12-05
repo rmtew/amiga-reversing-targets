@@ -1,6 +1,6 @@
 {
-  "analysis_commit": "4356b1e17557afbebb097e1d52d07ec6be126a82",
-  "analysis_receipt_url": "https://github.com/rmtew/amiga-reversing2/blob/4356b1e17557afbebb097e1d52d07ec6be126a82/docs/validation/foft-drive-install-service.json",
+  "analysis_commit": "6fe2b5aaf8c6ef77aa7527004a8c04d87b95ba5a",
+  "analysis_receipt_url": "https://github.com/rmtew/amiga-reversing2/blob/6fe2b5aaf8c6ef77aa7527004a8c04d87b95ba5a/docs/validation/foft-scp-storage-lifecycle.json",
   "assets": [
     {
       "classification": "opaque_data",
@@ -557,7 +557,7 @@
         "status": "measured",
         "unavailable_reason": null,
         "unit": "bytes",
-        "value": 4149
+        "value": 3702
       },
       "payload.unclassified_intervals": {
         "denominator": null,
@@ -572,10 +572,10 @@
         "status": "measured",
         "unavailable_reason": null,
         "unit": "intervals",
-        "value": 196
+        "value": 195
       },
       "typed.resolved": {
-        "denominator": 7548,
+        "denominator": 7561,
         "domain": {
           "section_index": 0,
           "selection": "unique native source operand",
@@ -587,10 +587,10 @@
         "status": "measured",
         "unavailable_reason": null,
         "unit": "operands",
-        "value": 7288
+        "value": 7301
       },
       "typed.unresolved": {
-        "denominator": 7548,
+        "denominator": 7561,
         "domain": {
           "section_index": 0,
           "selection": "unique native source operand",
@@ -736,7 +736,7 @@
         "status": "measured",
         "unavailable_reason": null,
         "unit": "identities",
-        "value": 1390
+        "value": 1340
       },
       "payload.unclassified_bytes": {
         "denominator": 489472,
@@ -751,7 +751,7 @@
         "status": "measured",
         "unavailable_reason": null,
         "unit": "bytes",
-        "value": 4211
+        "value": 4149
       },
       "payload.unclassified_intervals": {
         "denominator": null,
@@ -766,10 +766,10 @@
         "status": "measured",
         "unavailable_reason": null,
         "unit": "intervals",
-        "value": 202
+        "value": 196
       },
       "typed.resolved": {
-        "denominator": 7545,
+        "denominator": 7548,
         "domain": {
           "section_index": 0,
           "selection": "unique native source operand",
@@ -784,7 +784,7 @@
         "value": 7288
       },
       "typed.unresolved": {
-        "denominator": 7545,
+        "denominator": 7548,
         "domain": {
           "section_index": 0,
           "selection": "unique native source operand",
@@ -796,7 +796,7 @@
         "status": "measured",
         "unavailable_reason": null,
         "unit": "operands",
-        "value": 257
+        "value": 260
       }
     },
     "identity_check": {
@@ -812,7 +812,7 @@
         "analysis_sha256": "96e80700608d5e5fe35d5d7d7e8afc6082c342af19c8fd483c40c6efa60ee0ec",
         "analyzer": {
           "native_backend_sha256": "4e7cb8c8c45b577552d6d541b3291dfb65c00425632a4eda4df43cab0f25da06",
-          "source_revision": "e70183812a6c39cfc0e067973c73749f14a65b67"
+          "source_revision": "4356b1e17557afbebb097e1d52d07ec6be126a82"
         },
         "backend_sha256": "4e7cb8c8c45b577552d6d541b3291dfb65c00425632a4eda4df43cab0f25da06",
         "inventory_implementation_sha256": "00a2d1490b59c2d2cfe03747c11ee363f38fe1cab17d7479efc91a45c3a4d710",
@@ -821,7 +821,7 @@
         "package_manifest_sha256": "80604f82d7d8f66c4681c8f8b5786580cfcf9a47ebc697b3e3ee583f6f4f7e1d",
         "payload_sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
         "scorecard_implementation_sha256": "a25202d0dad42b313f905ed3aae5bc0a45c3526ad7cdec22c8df7449ef98d856",
-        "source_version": "ea2a43cd8491a5d820a7f21a63c3b686eeeb3c33ead21d5a7110416a61c896c7",
+        "source_version": "942c7e95204f65c22bab217c84c842f935ec6f96e9119f9c7a8541609531c1d6",
         "target": "amiga_raw_foft/boot"
       },
       "map_policy": "native-record-layout-map-v1",
@@ -1153,19 +1153,19 @@
     "main": {
       "identity": {
         "analysis_implementation_sha256": "c2f5cb7bad9f623e170c944a25959b8e0a854bea117fd705910059fd43440472",
-        "analysis_sha256": "b727b93a04a2922209637824573dfde1c7baf2b65bb9486f26d5b2c116584e60",
+        "analysis_sha256": "0d3b24b7c32931ab3477b9245f1098ef842c77cffe745e379f639e9511a0441b",
         "analyzer": {
           "native_backend_sha256": "4e7cb8c8c45b577552d6d541b3291dfb65c00425632a4eda4df43cab0f25da06",
-          "source_revision": "e70183812a6c39cfc0e067973c73749f14a65b67"
+          "source_revision": "4356b1e17557afbebb097e1d52d07ec6be126a82"
         },
         "backend_sha256": "4e7cb8c8c45b577552d6d541b3291dfb65c00425632a4eda4df43cab0f25da06",
         "inventory_implementation_sha256": "00a2d1490b59c2d2cfe03747c11ee363f38fe1cab17d7479efc91a45c3a4d710",
         "map_policy": "native-record-layout-map-v1",
-        "metadata_sha256": "7f8d30d8f4e1e2804354bbbf5c09d6d0248d332c126024310e652587beff784f",
-        "package_manifest_sha256": "a287279119d96bcd59f607a23ec546bd60a067c6e64317554276e5bfc8600c86",
+        "metadata_sha256": "3554e0424f61dd6f8bb2ba654784ae1bdb7725299f2c8bd018a8a97f4d331945",
+        "package_manifest_sha256": "79129f4887911fa5da38cbc6ce42246645f621d4349819411848163ea8917b7e",
         "payload_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
         "scorecard_implementation_sha256": "a25202d0dad42b313f905ed3aae5bc0a45c3526ad7cdec22c8df7449ef98d856",
-        "source_version": "ea2a43cd8491a5d820a7f21a63c3b686eeeb3c33ead21d5a7110416a61c896c7",
+        "source_version": "942c7e95204f65c22bab217c84c842f935ec6f96e9119f9c7a8541609531c1d6",
         "target": "amiga_raw_foft/main"
       },
       "map_policy": "native-record-layout-map-v1",
@@ -1315,7 +1315,7 @@
           "status": "measured",
           "unavailable_reason": null,
           "unit": "bytes",
-          "value": 4149
+          "value": 3702
         },
         "payload.unclassified_intervals": {
           "denominator": null,
@@ -1330,10 +1330,10 @@
           "status": "measured",
           "unavailable_reason": null,
           "unit": "intervals",
-          "value": 196
+          "value": 195
         },
         "typed.resolved": {
-          "denominator": 7548,
+          "denominator": 7561,
           "domain": {
             "section_index": 0,
             "selection": "unique native source operand",
@@ -1345,10 +1345,10 @@
           "status": "measured",
           "unavailable_reason": null,
           "unit": "operands",
-          "value": 7288
+          "value": 7301
         },
         "typed.unresolved": {
-          "denominator": 7548,
+          "denominator": 7561,
           "domain": {
             "section_index": 0,
             "selection": "unique native source operand",
@@ -5698,14 +5698,19 @@
           "start": 227023
         },
         {
-          "category": "recognized",
-          "end": 227027,
+          "category": "structure",
+          "end": 227050,
           "start": 227026
         },
         {
           "category": "unclassified",
+          "end": 227052,
+          "start": 227050
+        },
+        {
+          "category": "structure",
           "end": 227156,
-          "start": 227027
+          "start": 227052
         },
         {
           "category": "recognized",
@@ -5723,19 +5728,9 @@
           "start": 230362
         },
         {
-          "category": "unclassified",
-          "end": 231078,
-          "start": 230758
-        },
-        {
-          "category": "recognized",
-          "end": 231082,
-          "start": 231078
-        },
-        {
           "category": "structure",
           "end": 239082,
-          "start": 231082
+          "start": 230758
         },
         {
           "category": "recognized",
@@ -8745,9 +8740,9 @@
         {
           "bytes": {
             "assets": 0,
-            "recognized": 712,
-            "structure": 174,
-            "unclassified": 138
+            "recognized": 711,
+            "structure": 302,
+            "unclassified": 11
           },
           "end": 227328,
           "start": 226304
@@ -8785,9 +8780,9 @@
         {
           "bytes": {
             "assets": 0,
-            "recognized": 362,
-            "structure": 342,
-            "unclassified": 320
+            "recognized": 358,
+            "structure": 666,
+            "unclassified": 0
           },
           "end": 231424,
           "start": 230400
@@ -11315,9 +11310,9 @@
       ],
       "totals": {
         "assets": 155695,
-        "recognized": 276136,
-        "structure": 53492,
-        "unclassified": 4149
+        "recognized": 276131,
+        "structure": 53944,
+        "unclassified": 3702
       }
     },
     "music-5": {
@@ -11326,7 +11321,7 @@
         "analysis_sha256": "776cd7421e1b1b7ffb23ead502bd42c906b8d9c5d950b351c2f89b1fee2f8b5b",
         "analyzer": {
           "native_backend_sha256": "4e7cb8c8c45b577552d6d541b3291dfb65c00425632a4eda4df43cab0f25da06",
-          "source_revision": "e70183812a6c39cfc0e067973c73749f14a65b67"
+          "source_revision": "4356b1e17557afbebb097e1d52d07ec6be126a82"
         },
         "backend_sha256": "4e7cb8c8c45b577552d6d541b3291dfb65c00425632a4eda4df43cab0f25da06",
         "inventory_implementation_sha256": "00a2d1490b59c2d2cfe03747c11ee363f38fe1cab17d7479efc91a45c3a4d710",
@@ -11335,7 +11330,7 @@
         "package_manifest_sha256": "f651c91801ab50beb1aa5b5f7bbe7d20afbbca2fec27f9bc0f112bcffe757756",
         "payload_sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
         "scorecard_implementation_sha256": "a25202d0dad42b313f905ed3aae5bc0a45c3526ad7cdec22c8df7449ef98d856",
-        "source_version": "ea2a43cd8491a5d820a7f21a63c3b686eeeb3c33ead21d5a7110416a61c896c7",
+        "source_version": "942c7e95204f65c22bab217c84c842f935ec6f96e9119f9c7a8541609531c1d6",
         "target": "amiga_raw_foft/music-5"
       },
       "map_policy": "native-record-layout-map-v1",
@@ -14674,7 +14669,7 @@
       "revision": "da6cd768e267fafbfcdcd598c33663baa51ac2f13e631978995e8c9a9380701c"
     },
     {
-      "analysis_commit": "4356b1e17557afbebb097e1d52d07ec6be126a82",
+      "analysis_commit": "e70183812a6c39cfc0e067973c73749f14a65b67",
       "comparison": {
         "comparable": true,
         "reasons": []
@@ -14687,9 +14682,9 @@
         "supported_record_layout_bytes": 53492,
         "unclassified_bytes": 4149
       },
-      "export_commit": null,
-      "export_commit_time_utc": null,
-      "export_source_package_sha256": null,
+      "export_commit": "391ac40dc969f9d83c87b46ecdfd4ab17b26ef84",
+      "export_commit_time_utc": "2026-12-05T13:11:19Z",
+      "export_source_package_sha256": "de17b05e98537ca4c4b9bc41f28846ed7b706a75838b9e90cd221f462bb0f69b",
       "identity": {
         "analysis_implementation_sha256": "c2f5cb7bad9f623e170c944a25959b8e0a854bea117fd705910059fd43440472",
         "analysis_sha256": "b727b93a04a2922209637824573dfde1c7baf2b65bb9486f26d5b2c116584e60",
@@ -14720,6 +14715,54 @@
       },
       "publication_date": "2026-12-05",
       "revision": "ea2a43cd8491a5d820a7f21a63c3b686eeeb3c33ead21d5a7110416a61c896c7"
+    },
+    {
+      "analysis_commit": "6fe2b5aaf8c6ef77aa7527004a8c04d87b95ba5a",
+      "comparison": {
+        "comparable": true,
+        "reasons": []
+      },
+      "evidence": {
+        "classified_bytes": 485770,
+        "explicitly_reviewed_source_bytes": null,
+        "intentional_asset_bytes": 155695,
+        "owner_bytes": 489472,
+        "supported_record_layout_bytes": 53944,
+        "unclassified_bytes": 3702
+      },
+      "export_commit": null,
+      "export_commit_time_utc": null,
+      "export_source_package_sha256": null,
+      "identity": {
+        "analysis_implementation_sha256": "c2f5cb7bad9f623e170c944a25959b8e0a854bea117fd705910059fd43440472",
+        "analysis_sha256": "0d3b24b7c32931ab3477b9245f1098ef842c77cffe745e379f639e9511a0441b",
+        "analyzer": {
+          "native_backend_sha256": "4e7cb8c8c45b577552d6d541b3291dfb65c00425632a4eda4df43cab0f25da06",
+          "source_revision": "4356b1e17557afbebb097e1d52d07ec6be126a82"
+        },
+        "backend_sha256": "4e7cb8c8c45b577552d6d541b3291dfb65c00425632a4eda4df43cab0f25da06",
+        "inventory_implementation_sha256": "00a2d1490b59c2d2cfe03747c11ee363f38fe1cab17d7479efc91a45c3a4d710",
+        "map_policy": "native-record-layout-map-v1",
+        "metadata_sha256": "3554e0424f61dd6f8bb2ba654784ae1bdb7725299f2c8bd018a8a97f4d331945",
+        "package_manifest_sha256": "79129f4887911fa5da38cbc6ce42246645f621d4349819411848163ea8917b7e",
+        "payload_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+        "scorecard_implementation_sha256": "a25202d0dad42b313f905ed3aae5bc0a45c3526ad7cdec22c8df7449ef98d856",
+        "source_version": "942c7e95204f65c22bab217c84c842f935ec6f96e9119f9c7a8541609531c1d6",
+        "target": "amiga_raw_foft/main"
+      },
+      "metrics": {
+        "assets.incbin_bytes": 155695,
+        "control.accepted_cfg_blocks": 7525,
+        "control.blocks_without_inbound": 16,
+        "control.disconnected_accepted_blocks": 353,
+        "labels.generic": 1340,
+        "payload.unclassified_bytes": 3702,
+        "payload.unclassified_intervals": 195,
+        "typed.resolved": 7301,
+        "typed.unresolved": 260
+      },
+      "publication_date": "2026-12-05",
+      "revision": "942c7e95204f65c22bab217c84c842f935ec6f96e9119f9c7a8541609531c1d6"
     }
   ],
   "history_note": "History links only comparable payload/analyzer/metric identities; breaks are retained explicitly.",
@@ -14799,9 +14842,9 @@
     }
   ],
   "publication_date": "2026-12-05",
-  "revision": "ea2a43cd8491a5d820a7f21a63c3b686eeeb3c33ead21d5a7110416a61c896c7",
+  "revision": "942c7e95204f65c22bab217c84c842f935ec6f96e9119f9c7a8541609531c1d6",
   "schema": "reconstruction-publication-map/v1",
-  "source_package_sha256": "de17b05e98537ca4c4b9bc41f28846ed7b706a75838b9e90cd221f462bb0f69b",
+  "source_package_sha256": "b1eafaf41dcacfee01310fbc3107b8699b1262b6e30c1472948d95c802202801",
   "unique_owner_bytes": 523050,
-  "verification_receipt": "893b34e38184f5d114c6f79f6f42b77f7753a6a6f2670c7c277b3ae3b9ff29ef"
+  "verification_receipt": "62d7854fe780d0221fe3994b4297c2742d13004c48e9a154c80b13293730f680"
 }

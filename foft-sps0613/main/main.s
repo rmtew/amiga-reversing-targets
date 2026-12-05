@@ -1808,6 +1808,30 @@ RepairPanelSelectionRecord_recallRequestedWord RS.W 1
 RepairPanelSelectionRecord_assignRowOrdinal RS.W 1
 RepairPanelSelectionRecord_SIZEOF EQU __RS
 
+; STRUCT GalNetIdentityHexWorkRecord
+    RSRESET
+GalNetIdentityHexWorkRecord_encodedDigits RS.B 12
+GalNetIdentityHexWorkRecord_identityCopyTail RS.B 12
+GalNetIdentityHexWorkRecord_SIZEOF EQU __RS
+
+; STRUCT SCPVariableCell
+    RSRESET
+    RS.B 2
+SCPVariableCell_valueWord RS.W 1
+SCPVariableCell_SIZEOF EQU __RS
+
+; STRUCT SCPStringSlot
+    RSRESET
+SCPStringSlot_parseCopyWindow RS.B 17
+    RS.B 15
+SCPStringSlot_SIZEOF EQU __RS
+
+; STRUCT SCPProgramEditorStateRecord
+    RSRESET
+SCPProgramEditorStateRecord_lineCount RS.W 1
+SCPProgramEditorStateRecord_editorLine RS.W 1
+SCPProgramEditorStateRecord_SIZEOF EQU __RS
+
 ADKF_CLRALL	EQU	$7FFF
 INTF_CLRALL	EQU	$7FFF
 _ciaa	EQU	$BFE001
@@ -44036,29 +44060,29 @@ GalNetDrawNewUserHelpLine:
 	bra.b GalNetDrawNewUserHelpLine
 GalNetReadNewUserName:
 	lea.l hexChars.l,a0
-	clr.l (a0)+
-	clr.l (a0)+
-	clr.l (a0)+
-	clr.l (a0)+
-	clr.l (a0)+
-	clr.l (a0)
+	clr.l (a0)+	; operand 1: GalNetIdentityHexWorkRecord_encodedDigits at (a0)+
+	clr.l (a0)+	; operand 1: GalNetIdentityHexWorkRecord_encodedDigits at (a0)+
+	clr.l (a0)+	; operand 1: GalNetIdentityHexWorkRecord_encodedDigits at (a0)+
+	clr.l (a0)+	; operand 1: GalNetIdentityHexWorkRecord_identityCopyTail at (a0)+
+	clr.l (a0)+	; operand 1: GalNetIdentityHexWorkRecord_identityCopyTail at (a0)+
+	clr.l (a0)	; operand 1: GalNetIdentityHexWorkRecord_identityCopyTail at (a0)
 	bsr.w ReadEDIInputLine
 	lea.l bufferEDIInput(pc),a1
 	jsr EncodeSixBytesLowNibbleFirstHex.l
 	lea.l hexChars.l,a0
 	lea.l abs_0_0004E6A6.l,a1
-	move.l (a0)+,d0
+	move.l (a0)+,d0	; operand 1: GalNetIdentityHexWorkRecord_encodedDigits at (a0)+
 	cmp.l (a1)+,d0
 	bne.w GalNetConfirmNewGame
 GalNetStoreNewUserIdentity:
 	lea.l hexChars.l,a0
 	lea.l abs_0_0004E6A6.l,a1
-	move.l (a0),(a1)+
-	move.l $0004(a0),(a1)+
-	move.l $0008(a0),(a1)+
-	move.l $000C(a0),(a1)+
-	move.l $0010(a0),(a1)+
-	move.l $0014(a0),(a1)
+	move.l (a0),(a1)+	; operand 1: GalNetIdentityHexWorkRecord_encodedDigits at (a0)
+	move.l GalNetIdentityHexWorkRecord_encodedDigits+4(a0),(a1)+
+	move.l GalNetIdentityHexWorkRecord_encodedDigits+8(a0),(a1)+
+	move.l GalNetIdentityHexWorkRecord_identityCopyTail(a0),(a1)+
+	move.l GalNetIdentityHexWorkRecord_identityCopyTail+4(a0),(a1)+
+	move.l GalNetIdentityHexWorkRecord_identityCopyTail+8(a0),(a1)
 	lea.l bufferEDIInput(pc),a1
 	lea.l abs_0_0004E6C8.l,a0
 	move.l (a1)+,(a0)+
@@ -48684,6 +48708,7 @@ textEDIViewShipsLibrary:
 	dc.w $0004
 	dc.w $0063
 	dcb.b $A,$00	; opaque_data
+    ; LOAD writes at the text-slot base using file length, excluding earlier variable cells. String/count state is loaded only if covered by that length; no record validation or workspace reset.
 fLoadCommand:
 	movem.l d0-d7/a0-a6,-(a7)
 	lea.l scpTextLineSlots(pc),a5
@@ -49524,7 +49549,7 @@ SCPEditorReplaceInstruction:
 	move.l gSCPParsedOperand1(pc),$8(a0,d0.w)
 	move.l gSCPParsedOperand2(pc),$C(a0,d0.w)
 	rts
-    ; NEW clears 100 LONGs: the reserved LONG plus 99 initial label cells, then resets count/cursor. It does not erase text slots, program records or establish global storage lifetime.
+    ; NEW clears the reserved LONG and 99 label cells, then count/cursor. Variable/string cells, text slots and program records remain intact; wider alias lifetime is unproved.
 fNewCommand:
 	lea.l scpLabelTableReserved(pc),a0
 	move.w #$63,d0
@@ -49534,7 +49559,7 @@ fNewCommand:
 	move.w #$0,gSCPProgramLineCount.l
 	move.w #$0,gSCPEditorLine.l
 	rts
-    ; SAVE serializes 3924 bytes from the text-slot base, plus 16*zero-extended program count. The prefix ends at program records; count, source capacity and disk allocation remain unvalidated.
+    ; SAVE: 3200 text +400 label +320 string +4 count/cursor bytes, then 16*count, from text-slot base. Earlier variable cells are excluded. Loaded mixed operands remain unvalidated.
 fSaveCommand:
 	movem.l d0-d7/a0-a6,-(a7)
 	lea.l scpTextLineSlots(pc),a5
@@ -50583,7 +50608,7 @@ SCPBeep:
 	movem.l (a7)+,d0-d7/a0-a6
 .return:
 	rts
-    ; SETSTR tests a wrapped LONG difference from $38D66 against 320 using signed BLE. There is no lower/alignment test or string write here; only the greater branch raises error/stop.
+    ; RUN checks signed (operand - string base) <=320 only. SETSTR already copied up to16 bytes then NUL at parse time. No lower, alignment or write-capacity proof.
 SCPCheckStringUpperOffset:
 	tst.w gSCPConditionalSkip.l
 	bne.b .return
@@ -51715,7 +51740,7 @@ PrintSCPStringOperand:
 	lea.l bufferSCPStringDisplay(pc),a0
 	bsr.w PrintSCPString
 	jmp ReturnFromSCPPrinterOperand.l
-    ; Compare incoming D0 as a signed LONG against inclusive $37EEC..$37F50. The accepted path returns without changing D0; neither alignment nor cell ownership is checked here.
+    ; Signed inclusive cell-start interval, without alignment validation. Handlers access WORD at accepted address +2; leading WORDs remain unbound. Not every parsed/loaded operand is canonical.
 CheckSCPVariableAddressRange:
 	cmp.l #$37EEC,d0
 	blt.w SCPVariableAccessErrorUnwind
@@ -51742,6 +51767,7 @@ textSCPVariableAccessError:	; ARRAY PositionedTextCoordinates[1]
 	dc.b "Not Variable Access",$00
 gSCPErrorRaised:
 	dc.w $0000
+    ; Six source bytes yield twelve low-nibble-first hex digits. The caller clears/copies 24 bytes. Both views end before the canonical SCP variable cells.
 EncodeSixBytesLowNibbleFirstHex:
 	lea.l sHexChars(pc),a0
 	lea.l hexChars(pc),a2
@@ -51762,7 +51788,87 @@ abs_0_00037ECE:
 	dc.b $00,$00,$00,$00
 hexChars:
 	dc.b $00	; opaque_data
-	dcb.b $81,$00
+	dcb.b $B,$00
+	dcb.b $C,$00	; identityCopyTail
+	dc.w $0000
+scpCanonicalVariableCells:
+	dc.w $0000	; typed data block gap
+	dc.w $0000	; valueWord
+scpCanonicalVariableCells_gap_4_1:
+	dc.w $0000	; typed data block gap
+	dc.w $0000	; valueWord
+scpCanonicalVariableCells_gap_8_2:
+	dc.w $0000	; typed data block gap
+	dc.w $0000	; valueWord
+scpCanonicalVariableCells_gap_C_3:
+	dc.w $0000	; typed data block gap
+	dc.w $0000	; valueWord
+scpCanonicalVariableCells_gap_10_4:
+	dc.w $0000	; typed data block gap
+	dc.w $0000	; valueWord
+scpCanonicalVariableCells_gap_14_5:
+	dc.w $0000	; typed data block gap
+	dc.w $0000	; valueWord
+scpCanonicalVariableCells_gap_18_6:
+	dc.w $0000	; typed data block gap
+	dc.w $0000	; valueWord
+scpCanonicalVariableCells_gap_1C_7:
+	dc.w $0000	; typed data block gap
+	dc.w $0000	; valueWord
+scpCanonicalVariableCells_gap_20_8:
+	dc.w $0000	; typed data block gap
+	dc.w $0000	; valueWord
+scpCanonicalVariableCells_gap_24_9:
+	dc.w $0000	; typed data block gap
+	dc.w $0000	; valueWord
+scpCanonicalVariableCells_gap_28_10:
+	dc.w $0000	; typed data block gap
+	dc.w $0000	; valueWord
+scpCanonicalVariableCells_gap_2C_11:
+	dc.w $0000	; typed data block gap
+	dc.w $0000	; valueWord
+scpCanonicalVariableCells_gap_30_12:
+	dc.w $0000	; typed data block gap
+	dc.w $0000	; valueWord
+scpCanonicalVariableCells_gap_34_13:
+	dc.w $0000	; typed data block gap
+	dc.w $0000	; valueWord
+scpCanonicalVariableCells_gap_38_14:
+	dc.w $0000	; typed data block gap
+	dc.w $0000	; valueWord
+scpCanonicalVariableCells_gap_3C_15:
+	dc.w $0000	; typed data block gap
+	dc.w $0000	; valueWord
+scpCanonicalVariableCells_gap_40_16:
+	dc.w $0000	; typed data block gap
+	dc.w $0000	; valueWord
+scpCanonicalVariableCells_gap_44_17:
+	dc.w $0000	; typed data block gap
+	dc.w $0000	; valueWord
+scpCanonicalVariableCells_gap_48_18:
+	dc.w $0000	; typed data block gap
+	dc.w $0000	; valueWord
+scpCanonicalVariableCells_gap_4C_19:
+	dc.w $0000	; typed data block gap
+	dc.w $0000	; valueWord
+scpCanonicalVariableCells_gap_50_20:
+	dc.w $0000	; typed data block gap
+	dc.w $0000	; valueWord
+scpCanonicalVariableCells_gap_54_21:
+	dc.w $0000	; typed data block gap
+	dc.w $0000	; valueWord
+scpCanonicalVariableCells_gap_58_22:
+	dc.w $0000	; typed data block gap
+	dc.w $0000	; valueWord
+scpCanonicalVariableCells_gap_5C_23:
+	dc.w $0000	; typed data block gap
+	dc.w $0000	; valueWord
+scpCanonicalVariableCells_gap_60_24:
+	dc.w $0000	; typed data block gap
+	dc.w $0000	; valueWord
+scpCanonicalVariableCells_gap_64_25:
+	dc.w $0000	; typed data block gap
+	dc.w $0000	; valueWord
 flagDecimalNegative:
 	dc.w $0000
     ; 100 physical 32-byte slots. Insertion copies 31 input bytes and appends NUL; slot number comes from fresh input, not line count. Loaded files need not preserve that terminator.
@@ -52071,11 +52177,40 @@ scpLabelRecordPointers:
 	dc.l $00000000	; pointer_table
 	dc.l $00000000	; pointer_table
 scpStringSlots:
-	dcb.b $140,$00
+	dcb.b $11,$00	; parseCopyWindow
+scpStringSlots_gap_11_0:
+	dcb.b $F,$00	; typed data block gap
+	dcb.b $11,$00	; parseCopyWindow
+scpStringSlots_gap_31_1:
+	dcb.b $F,$00	; typed data block gap
+	dcb.b $11,$00	; parseCopyWindow
+scpStringSlots_gap_51_2:
+	dcb.b $F,$00	; typed data block gap
+	dcb.b $11,$00	; parseCopyWindow
+scpStringSlots_gap_71_3:
+	dcb.b $F,$00	; typed data block gap
+	dcb.b $11,$00	; parseCopyWindow
+scpStringSlots_gap_91_4:
+	dcb.b $F,$00	; typed data block gap
+	dcb.b $11,$00	; parseCopyWindow
+scpStringSlots_gap_B1_5:
+	dcb.b $F,$00	; typed data block gap
+	dcb.b $11,$00	; parseCopyWindow
+scpStringSlots_gap_D1_6:
+	dcb.b $F,$00	; typed data block gap
+	dcb.b $11,$00	; parseCopyWindow
+scpStringSlots_gap_F1_7:
+	dcb.b $F,$00	; typed data block gap
+	dcb.b $11,$00	; parseCopyWindow
+scpStringSlots_gap_111_8:
+	dcb.b $F,$00	; typed data block gap
+	dcb.b $11,$00	; parseCopyWindow
+scpStringSlots_gap_131_9:
+	dcb.b $F,$00	; typed data block gap
 gSCPProgramLineCount:
-	dc.w $0000
+	dc.w $0000	; lineCount
 gSCPEditorLine:
-	dc.w $0001
+	dc.w $0001	; editorLine
 scpProgramRecords:	; ARRAY SCPStoredProgramRecord[500]
 	dcb.l $7D0,$00000000
 gDriveRefreshOnlyWord:
