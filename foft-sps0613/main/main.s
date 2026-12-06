@@ -2136,7 +2136,7 @@ abs_0_00000800:
 EntrypointIrq:
 	movea.l #initialSupervisorStackTop,a7
 	jsr BumpSounds80.l
-	clr.w flagUpdateAudioChannels.l
+	clr.w gSoundEffectIrqServiceEnabled.l
 	move.w #$2,gEscapePodState.l
     ; Initialize the LONG draw-bank byte offset to zero. The name describes address use; aliases, loaded callbacks and interrupted lifetimes do not establish a global two-value domain.
 	move.l #$0,gDrawBankByteOffset.l
@@ -2221,7 +2221,7 @@ abs_0_00000974:
 	lea.l $07A8(a0),a0
 	bsr.w DrawSelectedKeyboardMarker
 	moveq.l #0,d0
-	jsr abs_0_00010CD6.l
+	jsr StartCurrentMusicBankSubsong.l
 	bra.w MainFlightFrameLoop
 abs_0_000009AC:
 	tst.w KeyboardHeldStateWord_activeLowWord+3*KeyboardHeldStateWord_SIZEOF(a0)
@@ -2233,7 +2233,7 @@ abs_0_000009AC:
 	lea.l $0938(a0),a0
 	bsr.w DrawSelectedKeyboardMarker
 	moveq.l #0,d0
-	jsr abs_0_00010CD6.l
+	jsr StartCurrentMusicBankSubsong.l
 	bra.w MainFlightFrameLoop
 abs_0_000009DC:
 	tst.w KeyboardHeldStateWord_activeLowWord+4*KeyboardHeldStateWord_SIZEOF(a0)
@@ -2246,7 +2246,7 @@ abs_0_000009DC:
 	bsr.w DrawSelectedKeyboardMarker
 abs_0_00000A00:
 	moveq.l #0,d0
-	jsr abs_0_00010CD6.l
+	jsr StartCurrentMusicBankSubsong.l
 	bra.w MainFlightFrameLoop
 textEnglishKeyboard:
 	dc.w $000A
@@ -2634,13 +2634,13 @@ abs_0_00001036:
 	bne.b HandleGameSaveKey
 	bchg.b #1,gEncounterControlWord.l
 	move.w #$19,abs_0_0000B3DE.l
-    ; Normal save-key path. After confirmation, initializes track 1 and writes 6000 bytes from gameStateSaveBuffer. It checks the shared disk error flag; no save execution is implied.
+    ; Confirmed save waits for keyboard idle, clears the SFX gate and stops/quiesces audio before track I/O. Cancel bypasses the SR push; result/error paths pop it. Audio is not restarted here.
 HandleGameSaveKey:
 	tst.w KeyboardHeldStateWord_activeLowWord+31*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.w HandleGameLoadKey
 	eori.l #32768,gDrawBankByteOffset.l
 	jsr ClearViewRectangleFourPlanes.l
-	clr.w diskReadFailedFlag.l
+	clr.w gDiskIoErrorWord.l
 	lea.l sLoadSaveInsertBlankDisc(pc),a0
 	jsr DisplayText1.l
 	lea.l sLoadSaveNotGameDisc(pc),a0
@@ -2650,69 +2650,70 @@ HandleGameSaveKey:
 	lea.l sLoadSaveOtherCancel(pc),a0
 	jsr DisplayText1.l
 	clr.w flagKeyDownEvent.l
-abs_0_000010A0:
+WaitGameSaveConfirmation:
 	tst.w flagKeyDownEvent.l
-	beq.b abs_0_000010A0
+	beq.b WaitGameSaveConfirmation
 	lea.l bufferKeyboardState.l,a0
 	tst.w KeyboardHeldStateWord_activeLowWord+57*KeyboardHeldStateWord_SIZEOF(a0)
-	bne.w abs_0_0000114E
+	bne.w RestoreGameDataPanelAndBank
 	move sr,-(a7)
-abs_0_000010B8:
+WaitGameSaveKeyboardIdle:
 	tst.w gKeyboardSerialHandlerActive.l
-	bne.b abs_0_000010B8
+	bne.b WaitGameSaveKeyboardIdle
     ; DMACON[CLR DMAEN]
 	move.w #DMAF_SPRITE,_custom+dmacon.l
 	st.b musicTickSuppressed.l
-	clr.w flagUpdateAudioChannels.l
-	jsr abs_0_00010CC6.l
-	jsr abs_0_0004F396.l
+	clr.w gSoundEffectIrqServiceEnabled.l
+	jsr StopCurrentMusicBank.l
+	jsr DisableAudioDmaAndResetEffectPhases.l
 	jsr ResetDiskMaybe.l
 	jsr WaitDisk0Ready.l
 	moveq.l #1,d0
 	jsr MoveDiskToTrack.l
 	moveq.l #1,d0
-	jsr abs_0_00046C42.l
-	tst.w diskReadFailedFlag.l
-	bne.w abs_0_00001182
+	jsr FormatDiskTrackFromD0.l
+	tst.w gDiskIoErrorWord.l
+	bne.w ReportGameDataDiskError
 	moveq.l #1,d0
 	jsr MoveDiskToTrack.l
 	lea.l gameStateSaveBuffer.l,a0
 	moveq.l #1,d0
 	jsr Write6000ByteTrackFromA0.l
-	tst.w diskReadFailedFlag.l
-	bne.w abs_0_00001182
+	tst.w gDiskIoErrorWord.l
+	bne.w ReportGameDataDiskError
 	jsr PulseSelectDisk0.l
 	move (a7)+,sr
 	move.w #DMAF_SETCLR|DMAF_SPRITE,_custom+dmacon.l
 	lea.l sGameSaved(pc),a0
 	jsr DisplayText1.l
-abs_0_00001140:
+ClearGameDataResultEvent:
 	clr.w flagKeyDownEvent.l
-abs_0_00001146:
+WaitGameDataResultEvent:
 	tst.w flagKeyDownEvent.l
-	beq.b abs_0_00001146
-abs_0_0000114E:
+	beq.b WaitGameDataResultEvent
+RestoreGameDataPanelAndBank:
 	btst.b #4,gSceneControlWord.l
-	beq.w abs_0_00001174
+	beq.w ToggleBankAfterGameDataDialog
 	lea.l dataGraphics_14544(pc),a1
 	lea.l BasePlaneBuffer.l,a0
 	adda.l gDrawBankByteOffset.l,a0
 	lea.l $025C(a0),a0
 	jsr CopyPanelImageToBothBanks.l
-abs_0_00001174:
+ToggleBankAfterGameDataDialog:
 	eori.l #32768,gDrawBankByteOffset.l
 	bra.w MainFlightFrameLoop
-abs_0_00001182:
+    ; Shared post-SR-push error path restores SR and sprite DMA, waits for a key, then conditionally copies the panel. Unlike normal finish, it has no explicit inverse selector XOR.
+ReportGameDataDiskError:
 	jsr PulseSelectDisk0.l
 	move (a7)+,sr
 	move.w #DMAF_SETCLR|DMAF_SPRITE,_custom+dmacon.l
 	lea.l sDiscError1(pc),a0
 	jsr DisplayText1.l
-	clr.w diskReadFailedFlag.l
+	clr.w gDiskIoErrorWord.l
 	clr.w flagKeyDownEvent.l
-abs_0_000011A8:
+WaitGameDataDiskErrorKey:
 	tst.w flagKeyDownEvent.l
-	beq.b abs_0_000011A8
+	beq.b WaitGameDataDiskErrorKey
 	clr.w flagKeyDownEvent.l
 	btst.b #4,gSceneControlWord.l
 	beq.w MainFlightFrameLoop
@@ -2760,10 +2761,10 @@ sDiscError1:
 	dc.w $0051
 	dc.b "Disc ERROR",$00
 	dc.b $00	; opaque_data
-    ; Normal load-key path, not a save routine. Resource 1 copies 5120 bytes from track 1 to gameStateSaveBuffer, then successful control flow rebuilds dependent state.
+    ; Load stops/quiesces without clearing the SFX gate. Unlike save success/error, local success restores SR without a sprite-DMA set, then rebuilds catalogue/system state.
 HandleGameLoadKey:
 	tst.w KeyboardHeldStateWord_activeLowWord+38*KeyboardHeldStateWord_SIZEOF(a0)
-	bne.w abs_0_00001358
+	bne.w PollMusicLoadMenuKey
 	eori.l #32768,gDrawBankByteOffset.l
 	jsr ClearViewRectangleFourPlanes.l
 	lea.l sLoadSaveInsertDataDisk(pc),a0
@@ -2773,24 +2774,24 @@ HandleGameLoadKey:
 	lea.l sLoadSaveOtherCancel(pc),a0
 	jsr DisplayText1.l
 	clr.w flagKeyDownEvent.l
-abs_0_000012DA:
+WaitGameLoadConfirmation:
 	tst.w flagKeyDownEvent.l
-	beq.b abs_0_000012DA
+	beq.b WaitGameLoadConfirmation
 	lea.l bufferKeyboardState.l,a0
 	tst.w KeyboardHeldStateWord_activeLowWord+57*KeyboardHeldStateWord_SIZEOF(a0)
-	bne.w abs_0_0000114E
+	bne.w RestoreGameDataPanelAndBank
 	move sr,-(a7)
     ; DMACON
 	move.w #DMAF_SPRITE,_custom+dmacon.l
 	st.b musicTickSuppressed.l
-	jsr abs_0_00010CC6.l
-	jsr abs_0_0004F396.l
+	jsr StopCurrentMusicBank.l
+	jsr DisableAudioDmaAndResetEffectPhases.l
 	jsr ResetDiskMaybe.l
 	jsr WaitDisk0Ready.l
 	moveq.l #1,d0
 	jsr LoadDiskResourceByIndex.l
-	tst.w diskReadFailedFlag.l
-	bne.w abs_0_00001182
+	tst.w gDiskIoErrorWord.l
+	bne.w ReportGameDataDiskError
 	jsr PulseSelectDisk0.l
 	move (a7)+,sr
 	lea.l sGameLoaded(pc),a0
@@ -2801,10 +2802,10 @@ abs_0_000012DA:
 	move.w (a7)+,gDestinationSystemIndex.l
     ; Rebuild using loaded current restored as destination. No market-generator call occurs here; mode bit 4 gates arrival's encounter/detail refresh. Alias preservation remains separate.
 	jsr InitializeDestinationSystemState.l
-	bra.w abs_0_00001140
-abs_0_00001358:
+	bra.w ClearGameDataResultEvent
+PollMusicLoadMenuKey:
 	tst.w KeyboardHeldStateWord_activeLowWord+98*KeyboardHeldStateWord_SIZEOF(a0)
-	bne.b abs_0_0000138E
+	bne.b PollResumeMusicKey
 	jsr ShowMusicLoadMenu.l
 	btst.b #4,gSceneControlWord.l
 	beq.w MainFlightFrameLoop
@@ -2814,22 +2815,22 @@ abs_0_00001358:
 	lea.l $025C(a0),a0
 	jsr CopyPanelImageToBothBanks.l
 	bra.w MainFlightFrameLoop
-abs_0_0000138E:
+PollResumeMusicKey:
 	tst.w KeyboardHeldStateWord_activeLowWord+50*KeyboardHeldStateWord_SIZEOF(a0)
-	bne.b abs_0_000013B8
-	clr.w flagUpdateAudioChannels.l
-	jsr abs_0_0004F396.l
+	bne.b PollStopMusicAndEnableEffectsKey
+	clr.w gSoundEffectIrqServiceEnabled.l
+	jsr DisableAudioDmaAndResetEffectPhases.l
 	clr.w musicTickSuppressed.l
 	move.w gSelectedMusicSubsong.l,d0
-	jsr abs_0_00010CD6.l
+	jsr StartCurrentMusicBankSubsong.l
 	jmp MainFlightFrameLoop.l
-abs_0_000013B8:
+PollStopMusicAndEnableEffectsKey:
 	tst.w KeyboardHeldStateWord_activeLowWord+37*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b abs_0_000013DC
 	st.b musicTickSuppressed.l
-	jsr abs_0_00010CC6.l
-	jsr abs_0_0004F396.l
-	st.b flagUpdateAudioChannels.l
+	jsr StopCurrentMusicBank.l
+	jsr DisableAudioDmaAndResetEffectPhases.l
+	st.b gSoundEffectIrqServiceEnabled.l
 	jmp MainFlightFrameLoop.l
 abs_0_000013DC:
 	tst.w KeyboardHeldStateWord_activeLowWord+14*KeyboardHeldStateWord_SIZEOF(a0)
@@ -6690,7 +6691,8 @@ WaitIrqAndPresentDrawBuffer:
 	move.w _custom+copjmp1.l,d0
 	rts
 	dc.w $0000
-abs_0_0000B4A8:
+    ; Resource 0 copies 512 bytes here; the menu compares the first LONG with Mand. Retain the imported 530-byte WORD grid and its unproved 18-byte tail. This marker is not media authentication.
+musicDiskIdentityProbeWords:
 	dcb.w $109,$0000
 abs_0_0000B6BA:
 	dc.w $0002,$0005,$0005,$0005,$0002,$0002,$0002,$0002
@@ -10893,7 +10895,7 @@ smallRoundProfiles:
 flagKeyDownEvent:
 	dc.w $0000	; value
 musicTickSuppressed:
-	dc.w $0000
+	dc.w $0000	; value
 irqServiceTickWords:
 	dc.w $0000	; ticksWithinThousand
 gIrqThousandTickCarry:
@@ -11057,7 +11059,7 @@ SetupIrqsCopperlist:
 	move.w #(4<<PLNCNTSHFT)|COLORON,_custom+bplcon0.l	; display 4 bitplanes lores color
 	move.w #INTF_CLRALL,_custom+intreq.l
 	move #$2000,sr
-	clr.w flagUpdateAudioChannels.l
+	clr.w gSoundEffectIrqServiceEnabled.l
 	move.w #$0,_custom+bplcon1.l	; display scroll pf1=0 pf2=0
 	move.w #$0,_custom+bpl1mod.l	; bitplane modulo 0 bytes
 	move.w #$0,_custom+bpl2mod.l	; bitplane modulo 0 bytes
@@ -11140,14 +11142,15 @@ AdvanceIrqClockTick:
 	bne.b SelectVBlankAudioService
 	clr.w gIrqClockMinutes.l
 	addq.w #1,gIrqClockHours.l
+    ; Zero music gate calls the replaceable bank tick and skips SFX. Otherwise the nonzero SFX gate services fixed AUD0/AUD2 states. Foreground ST.B writes only the first gate BYTE.
 SelectVBlankAudioService:
 	tst.w musicTickSuppressed.l
-	bne.b abs_0_00010924
+	bne.b SelectSoundEffectIrqService
     ; Tick the currently installed bank at 58004. IRQ-local fixed write exclusions do not summarize this replaceable code or prove count, callback-cell, backup or stack preservation through it.
 	jsr MusicEntryTick.l
 	bra.w UpdateVBlankInputAndHartleyAngles
-abs_0_00010924:
-	tst.w flagUpdateAudioChannels.l
+SelectSoundEffectIrqService:
+	tst.w gSoundEffectIrqServiceEnabled.l
 	beq.b UpdateVBlankInputAndHartleyAngles
 	jsr UpdateSoundEffectChannels.l
     ; Poll input before the orientation-enable test. A nonzero gate admits Hartley angle updates; the IRQ does not synchronize the input sample with display caches.
@@ -11553,14 +11556,15 @@ CaptureJoy1InputBits:
 .store_bits:
 	move.b d2,gJoy1InputBits.l
 	rts
-flagUpdateAudioChannels:
-	dc.w $0000
-abs_0_00010CC6:
+gSoundEffectIrqServiceEnabled:
+	dc.w $0000	; value
+StopCurrentMusicBank:
 	jsr MusicEntryStop.l
 	rts
     ; DEAD CODE
 	dc.b $4E,$B9,$00,$05,$80,$0E,$4E,$75
-abs_0_00010CD6:
+    ; D0 selects a subsong through the current bank entry at 58000. This wrapper establishes neither loaded-bank identity nor register, memory or IRQ preservation across that call.
+StartCurrentMusicBankSubsong:
 	jsr MusicEntryStart.l
 	rts
 abs_0_00010CDE:
@@ -45323,7 +45327,7 @@ fEraseCommand:
 	clr.b $0(a6,d0.w)
 	clr.b $1(a6,d0.w)
 	jsr EraseUserDiskFile.l
-	tst.w diskReadFailedFlag.l
+	tst.w gDiskIoErrorWord.l
 	beq.b abs_0_0003016C
 	movem.l d0-d7/a0-a6,-(a7)
 	moveq.l #6,d0
@@ -50284,7 +50288,7 @@ fLoadCommand:
 	clr.b $1(a6,d0.w)
 	lea.l app_0005(a6),a6
 	jsr LoadUserDiskFile.l
-	tst.w diskReadFailedFlag.l
+	tst.w gDiskIoErrorWord.l
 	beq.b abs_0_00034ED2
 	movem.l d0-d7/a0-a6,-(a7)
 	moveq.l #6,d0
@@ -51139,7 +51143,7 @@ fSaveCommand:
 	clr.b $1(a6,d0.w)
 	lea.l app_0005(a6),a6
 	jsr SaveUserDiskFile.l
-	tst.w diskReadFailedFlag.l
+	tst.w gDiskIoErrorWord.l
 	beq.b .done
 	lea.l textEDISaveDiskError(pc),a0
 	move.l TextXCoord.l,(a0)
@@ -56080,7 +56084,7 @@ textFileNotFound:
 	dc.w $0000
 	dc.b "File Not Found",$00
 	dc.b $00	; opaque_data
-    ; Format 160 tracks, clear 2408 logical directory bytes, then set DIRA and reserve track 0. The disk writer still emits 6000 bytes; this is not a padding fix or live format test.
+    ; This caller stops/quiesces audio, then sets SR=2700. It does not set the music gate before those calls. Restoring SR and sprite DMA later is not an audio-bank restart.
 FormatUserDisk:
 	lea.l textFormattingTrack(pc),a0
 	jsr DisplayText1.l
@@ -56088,8 +56092,8 @@ FormatUserDisk:
 WaitUserDiskFormatKeyboardIdle:
 	tst.w gKeyboardSerialHandlerActive.l
 	bne.b WaitUserDiskFormatKeyboardIdle
-	jsr abs_0_00010CC6.l
-	jsr abs_0_0004F396.l
+	jsr StopCurrentMusicBank.l
+	jsr DisableAudioDmaAndResetEffectPhases.l
 	move #$2700,sr
 	lea.l _custom.l,a6
 	jsr ResetDiskMaybe(pc)
@@ -56104,8 +56108,8 @@ FormatNextUserDiskTrack:
 	jsr DrawSignedWordDecimal.l
 	movem.l (a7)+,d0-d7/a0-a6
 	move.w gUserDiskTrackCursor(pc),d0
-	bsr.w abs_0_00046C42
-	or.w diskReadFailedFlag.l,d1
+	bsr.w FormatDiskTrackFromD0
+	or.w gDiskIoErrorWord.l,d1
 	bne.w ReportUserDiskFormatFailure
 	bsr.w StepDiskNextTrack
 	addq.w #1,gUserDiskTrackCursor.l
@@ -56140,11 +56144,11 @@ ReportUserDiskFormatFailure:
 	move.w #DMAF_SETCLR|DMAF_SPRITE,dmacon(a6)
 	bra.b FinishUserDiskFormat
 UserDiskFileOperationFailed:
-	st.b diskReadFailedFlag.l
+	st.b gDiskIoErrorWord.l
 	move.w #$8020,$0096(a6)
 	rts
 UserDiskAllocationFailed:
-	st.b diskReadFailedFlag.l
+	st.b gDiskIoErrorWord.l
 	move.w #$8020,$0096(a6)
 	rts
     ; D1 is a logical remaining count. Every physical write consumes 6000 source bytes, including the final short logical chunk; caller capacity and following bytes remain separate.
@@ -56182,14 +56186,14 @@ ReadUserDiskDirectory:
 	movem.l d0-d7/a0-a6,-(a7)
 	move sr,-(a7)
 	move #$2700,sr
-	clr.w diskReadFailedFlag.l
+	clr.w gDiskIoErrorWord.l
 	jsr ResetDiskMaybe.l
 	jsr WaitDisk0Ready.l
 	moveq.l #3,d0
 	jsr LoadDiskResourceByIndex.l
 	cmpi.l #1145655873,userDiskHeader_signature.l
 	beq.b .done
-	st.b diskReadFailedFlag.l
+	st.b gDiskIoErrorWord.l
 .done:
 	jsr PulseSelectDisk0.l
 	lea.l _custom.l,a6
@@ -56876,9 +56880,9 @@ FindUserDiskFile:
 	dbf.w d7,.next_entry
 	rts
 EraseUserDiskFile:
-	clr.w diskReadFailedFlag.l
+	clr.w gDiskIoErrorWord.l
 	bsr.w ReadUserDiskDirectory
-	tst.w diskReadFailedFlag.l
+	tst.w gDiskIoErrorWord.l
 	bne.w DisplayFileNotFoundText
 	bsr.b FindUserDiskFile
 	tst.w d1
@@ -56925,9 +56929,9 @@ EraseUserDiskFile:
 	rts
     ; SAVE creates a new directory entry; an existing name takes the refusal path. Length comes from D6, source from A5, name from A6. Each physical write is 6000 bytes.
 SaveUserDiskFile:
-	clr.w diskReadFailedFlag.l
+	clr.w gDiskIoErrorWord.l
 	bsr.w ReadUserDiskDirectory
-	tst.w diskReadFailedFlag.l
+	tst.w gDiskIoErrorWord.l
 	beq.w .check_existing
 	rts
 .check_existing:
@@ -57024,11 +57028,11 @@ SaveUserDiskFile:
 	move.w #INTF_CLRALL,intreq(a6)
 	move.w #DMAF_SETCLR|DMAF_SPRITE,dmacon(a6)
 	move (a7)+,sr
-	st.b diskReadFailedFlag.l
+	st.b gDiskIoErrorWord.l
 	rts
     ; LOAD uses the directory length and follows track-chain bytes, copying at most 6000 bytes per read. No EDI destination-capacity or program-record validation occurs here.
 LoadUserDiskFile:
-	clr.w diskReadFailedFlag.l
+	clr.w gDiskIoErrorWord.l
 	bsr.w ReadUserDiskDirectory
     ; Directory-read failure is not checked before the filename lookup here. A stale directory can therefore still be examined; no successful read is implied.
 	bsr.w FindUserDiskFile
@@ -57070,7 +57074,7 @@ LoadUserDiskFile:
 	move.l (a7)+,d6
 	move.l (a7)+,d0
 	movea.l (a7)+,a5
-	tst.w diskReadFailedFlag.l
+	tst.w gDiskIoErrorWord.l
 	bne.w UserDiskFileOperationFailed
 	adda.l #$1770,a5
 	subi.l #6000,d6
@@ -57096,8 +57100,8 @@ DisplayFileNotFoundText:
 	move.l TextXCoord.l,(a0)
 	jsr DisplayText1.l
 	rts
-diskReadFailedFlag:
-	dc.w $0000
+gDiskIoErrorWord:
+	dc.w $0000	; value
 gUserDiskTrackCursor:
 	dc.w $0000
 diskResourceCatalog:
@@ -57174,7 +57178,7 @@ abs_0_00044F50:
 	INCBIN "assets/abs_0_00044F50.bin"
 ; opaque_data
 ResetDiskMaybe:
-	clr.w diskReadFailedFlag.l
+	clr.w gDiskIoErrorWord.l
 	lea.l _custom.l,a6
 	lea.l _ciaa.l,a5
 	lea.l _ciab.l,a4
@@ -57208,91 +57212,94 @@ ResetDiskMaybe:
 	jsr StepDiskTrack0(pc)
 	jsr PulseSelectDisk0(pc)
 	rts
-abs_0_000466C4:
-	dc.l $00000000
+    ; Direct read path clears this LONG, then sets only BYTE indices 0..2 after byte decoding and <=2 filtering. FFFFFF00 completes the track. Keep LONG packing; no global alias lifetime.
+gDecodedTrackSectorSeenMask:
+	dc.l $00000000	; value
+    ; Decode track/sector bytes, scan three captured records at stride 4040, XOR-check each 4000-byte encoded payload, then decode 2000 bytes per unseen sector. Retry WORDs have distinct roles.
 ReadDecodedDiskTrack:
 	lea.l _custom.l,a6
     ; DMACON[CLR DMAEN]
 	move.w #DMAF_SPRITE,dmacon(a6)
-	move.l #$0,abs_0_000466C4.l
-	move.w #$5,abs_0_00046DC0.l
-	move.w #$A,abs_0_00046DC6.l
-abs_0_000466EE:
+	move.l #$0,gDecodedTrackSectorSeenMask.l
+	move.w #$5,gDiskResyncRetryBudget.l
+	move.w #$A,gDiskSectorReadRetryCountdown.l
+WaitDiskReadCiaFlagEvent:
 	jsr WaitForCIABFlag(pc)
-abs_0_000466F2:
-	jsr ReadFromDisk17BC(pc)
+RetryDiskTrackCapture:
+	jsr ReadMfmBuffer6076Words(pc)
 	move.w abs_0_00042000.l,d0
-	jsr MFMDecodeD0(pc)
+	jsr DecodeMfmWordToByte(pc)
 	cmp.w gCurrentDiskTrack(pc),d0
-	beq.b abs_0_00046716
-	subq.w #1,abs_0_00046DC0.l
-	bmi.w abs_0_000467D6
+	beq.b StartDecodedSectorScan
+	subq.w #1,gDiskResyncRetryBudget.l
+	bmi.w ReturnDecodedTrackFailure
 	jsr ResyncDiskCurrentTrack(pc)
-	bra.b abs_0_000466F2
-abs_0_00046716:
-	move.w #$2,abs_0_00046DC8.l
+	bra.b RetryDiskTrackCapture
+StartDecodedSectorScan:
+	move.w #$2,gDiskSectorScanCountdown.l
 	lea.l MFMBuffer.l,a5
-abs_0_00046724:
+CheckCapturedSector:
 	move.w $0006(a5),d0
-	jsr MFMDecodeD0(pc)
+	jsr DecodeMfmWordToByte(pc)
 	cmp.w #$2,d0
-	bgt.w abs_0_00046790
-	lea.l abs_0_000466C4(pc),a4
+	bgt.w AdvanceCapturedSector
+	lea.l gDecodedTrackSectorSeenMask(pc),a4
 	tst.b $0(a4,d0.w)
-	bne.b abs_0_00046790
+	bne.b AdvanceCapturedSector
 	move.w d0,d7
 	lea.l diskDecodedTrackBuffer.l,a0
 	mulu.w #$7D0,d0
 	adda.l d0,a0
 	movea.l a0,a2
 	move.w $0FA8(a5),d0
-	jsr MFMDecodeD0(pc)
+	jsr DecodeMfmWordToByte(pc)
 	move.w d0,d4
 	lsl.w #8,d4
 	move.w $0FAA(a5),d0
-	jsr MFMDecodeD0(pc)
+	jsr DecodeMfmWordToByte(pc)
 	or.w d0,d4
 	lea.l $0008(a5),a0
 	move.w #$3E7,d0
-	jsr ChecksumBufferInA0ToD1(pc)
+	jsr XorWordPairsToD1(pc)
 	cmp.w d1,d4
-	beq.b abs_0_00046776
-	bra.b abs_0_00046790
-abs_0_00046776:
+	beq.b DecodeAcceptedSectorPayload
+	bra.b AdvanceCapturedSector
+DecodeAcceptedSectorPayload:
 	move.w d7,d0
 	move.w #$7CF,d0
 	movea.l a2,a0
 	lea.l $0008(a5),a1
 	jsr MFMDecodeA1ToA0(pc)
-	lea.l abs_0_000466C4(pc),a4
+	lea.l gDecodedTrackSectorSeenMask(pc),a4
 	move.b #$FF,$0(a4,d7.w)
-abs_0_00046790:
+AdvanceCapturedSector:
 	lea.l $0FC8(a5),a5
-	subq.w #1,abs_0_00046DC8.l
-	bpl.b abs_0_00046724
-	move.l abs_0_000466C4(pc),d0
+	subq.w #1,gDiskSectorScanCountdown.l
+	bpl.b CheckCapturedSector
+	move.l gDecodedTrackSectorSeenMask(pc),d0
 	cmp.l #$FFFFFF00,d0
-	beq.b abs_0_000467E4
-	subq.w #1,abs_0_00046DC6.l
-	cmpi.w #5,abs_0_00046DC6.l
-	bgt.w abs_0_000466F2
-	bpl.w abs_0_000466EE
-	subq.w #1,abs_0_00046DC0.l
-	bmi.b abs_0_000467D6
+	beq.b ReturnDecodedTrackSuccess
+	subq.w #1,gDiskSectorReadRetryCountdown.l
+	cmpi.w #5,gDiskSectorReadRetryCountdown.l
+	bgt.w RetryDiskTrackCapture
+	bpl.w WaitDiskReadCiaFlagEvent
+	subq.w #1,gDiskResyncRetryBudget.l
+	bmi.b ReturnDecodedTrackFailure
 	jsr ResyncDiskCurrentTrack(pc)
-	move.w #$A,abs_0_00046DC6.l
-	bra.w abs_0_000466F2
-abs_0_000467D6:
-	move.l abs_0_000466C4(pc),d1
+	move.w #$A,gDiskSectorReadRetryCountdown.l
+	bra.w RetryDiskTrackCapture
+ReturnDecodedTrackFailure:
+	move.l gDecodedTrackSectorSeenMask(pc),d1
 	moveq.l #-1,d0
-	st.b diskReadFailedFlag.l
+	st.b gDiskIoErrorWord.l
 	rts
-abs_0_000467E4:
-	move.l abs_0_000466C4(pc),d1
+ReturnDecodedTrackSuccess:
+	move.l gDecodedTrackSectorSeenMask(pc),d1
 	moveq.l #0,d0
 	rts
     ; Set SOFT interrupt flag.
-ReadFromDisk17BC:
+    ; A6 must address custom registers. Clear DSKBLK, arm the 6076-WORD read twice and poll the same request. Track/sector/checksum validation belongs to the decoded-track caller.
+ReadMfmBuffer6076Words:
 	move.w #$2,$009C(a6)
     ; DSKPTH
 	move.l #MFMBuffer,$0020(a6)
@@ -57308,7 +57315,7 @@ ReadFromDisk17BC:
 	move.w #$97BC,$0024(a6)
     ; Lock the read in.
 	move.w #$97BC,$0024(a6)
-	jsr WaitForSoftwareInterrupt(pc)
+	jsr WaitAndClearDiskBlockRequest(pc)
 	rts
     ; DEAD CODE
 	dc.b $4E,$BA,$03,$6C,$4D,$F9,$00,$DF,$F0,$00,$3D,$7C,$00,$02,$00,$9C
@@ -57316,7 +57323,7 @@ ReadFromDisk17BC:
 	dc.b $7F,$00,$00,$9E,$3D,$7C,$9D,$00,$00,$9E,$3D,$7C,$40,$00,$00,$24
 	dc.b $3D,$7C,$9B,$58,$00,$24,$3D,$7C,$9B,$58,$00,$24,$4E,$BA,$01,$A0
 	dc.b $4E,$75
-    ; Copies three consecutive groups of 500 LONGs from A0 into 2000-byte sector payloads: 6000 bytes total. Count is DBF-inclusive. Restores the original A0 before return.
+    ; Stage 2000-byte payloads at pre-MFM offsets 18/2038/4058, stride 2020; decoded reads instead use a contiguous 6000-byte view. Restore saved A0 after write; no caller capacity is proved.
 Write6000ByteTrackFromA0:
 	lea.l _custom.l,a6
 	move.l a0,-(a7)
@@ -57324,26 +57331,27 @@ Write6000ByteTrackFromA0:
 	movea.l (a7),a0
 	lea.l abs_0_00040452.l,a1
 	move.w #$1F3,d0
-	jsr CopyA0ToA1(pc)
+	jsr CopyLongwordsWithDbfCount(pc)
 	lea.l abs_0_00040C36.l,a1
 	move.w #$1F3,d0
-	jsr CopyA0ToA1(pc)
+	jsr CopyLongwordsWithDbfCount(pc)
 	lea.l abs_0_0004141A.l,a1
 	move.w #$1F3,d0
-	jsr CopyA0ToA1(pc)
+	jsr CopyLongwordsWithDbfCount(pc)
 	jsr MFMEncodeWriteBuffer(pc)
 	jsr ChecksumWriteBuffer(pc)
-	jsr DiskWrite_17BC(pc)
+	jsr WriteMfmBuffer6076Words(pc)
 	movea.l (a7)+,a0
 	rts
-CopyA0ToA1:
+CopyLongwordsWithDbfCount:
 	move.l (a0)+,(a1)+
-	dbf.w d0,CopyA0ToA1
+	dbf.w d0,CopyLongwordsWithDbfCount
 	rts
+    ; Three encoded-payload XORs feed checksums. The third checksum and next clock-bit adjustment write into the opaque tail asset. Its preserved initial bytes are not readonly RAM.
 ChecksumWriteBuffer:
 	lea.l abs_0_00042020.l,a0
 	move.w #$3E7,d0
-	jsr ChecksumBufferInA0ToD1(pc)
+	jsr XorWordPairsToD1(pc)
 	move.w d1,d0
 	lea.l abs_0_00042FC0.l,a4
 	jsr CalcD0wToD1l(pc)
@@ -57351,7 +57359,7 @@ ChecksumWriteBuffer:
 	jsr SetDiskDataBit(pc)
 	lea.l abs_0_00042FE8.l,a0
 	move.w #$3E7,d0
-	jsr ChecksumBufferInA0ToD1(pc)
+	jsr XorWordPairsToD1(pc)
 	move.w d1,d0
 	lea.l abs_0_00043F88.l,a4
 	jsr CalcD0wToD1l(pc)
@@ -57359,7 +57367,7 @@ ChecksumWriteBuffer:
 	jsr SetDiskDataBit(pc)
 	lea.l abs_0_00043FB0.l,a0
 	move.w #$3E7,d0
-	jsr ChecksumBufferInA0ToD1(pc)
+	jsr XorWordPairsToD1(pc)
 	move.w d1,d0
 	lea.l abs_0_00044F50.l,a4
 	jsr CalcD0wToD1l(pc)
@@ -57372,14 +57380,14 @@ SetDiskDataBit:
 	bclr.b #7,$0004(a4)
 .skip2:
 	rts
-DiskWrite_17BC:
+WriteMfmBuffer6076Words:
 	lea.l _custom.l,a6
     ; DMACON[CLR DMAEN]
 	move.w #DMAF_SPRITE,dmacon(a6)
 	lea.l _ciaa.l,a5
     ; DSKPROT (0 = protected)
 	btst.b #3,(a5)
-	beq.b .exit_write_protected
+	beq.b DiskWrite_17BC\.exit_write_protected
 	move sr,-(a7)
 	ori #1792,sr
 	jsr WaitForCIABFlag(pc)
@@ -57395,23 +57403,23 @@ DiskWrite_17BC:
     ; Disk DMA on to write  0x17BC
 	move.w #$D7BC,dsklen(a6)	; disk DMA write 12152 bytes
 	move.w #$D7BC,dsklen(a6)	; disk DMA write 12152 bytes
-	jsr WaitForSoftwareInterrupt(pc)
+	jsr WaitAndClearDiskBlockRequest(pc)
     ; Disk DMA off.
 	move.w #$4000,dsklen(a6)
 	move (a7)+,sr
 	moveq.l #-1,d0
 	rts
-.exit_write_protected:
-	st.b diskReadFailedFlag.l
+DiskWrite_17BC\.exit_write_protected:
+	st.b gDiskIoErrorWord.l
 	moveq.l #0,d0
 	rts
-DiskWrite_1B58:
+WriteMfmBuffer7000Words:
 	lea.l _custom.l,a6
 	move.w #DMAF_SPRITE,dmacon(a6)
 	lea.l _ciaa.l,a5
     ; DSKPROT (0 = protected)
 	btst.b #3,(a5)
-	beq.b .exit_write_protected
+	beq.b DiskWrite_1B58\.exit_write_protected
 	move sr,-(a7)
 	ori #1792,sr
 	jsr WaitForCIABFlag(pc)
@@ -57431,24 +57439,27 @@ DiskWrite_1B58:
 	move.w #$DB58,dsklen(a6)	; disk DMA write 14000 bytes
     ; Disk DMA on to write 0x1B58 (confirm)
 	move.w #$DB58,dsklen(a6)	; disk DMA write 14000 bytes
-	jsr WaitForSoftwareInterrupt(pc)
+	jsr WaitAndClearDiskBlockRequest(pc)
     ; Disk DMA off.
 	move.w #$4000,dsklen(a6)
 	move (a7)+,sr
 	moveq.l #-1,d0
 	rts
-.exit_write_protected:
-	st.b diskReadFailedFlag.l
+DiskWrite_1B58\.exit_write_protected:
+	st.b gDiskIoErrorWord.l
 	moveq.l #0,d0
 	rts
-WaitForSoftwareInterrupt:
+    ; Poll and clear DSKBLK request bit 1, with no timeout. This is a hardware request handshake, not a SOFT-handler call or proof that decoded payload/checksums are valid.
+WaitAndClearDiskBlockRequest:
 	lea.l _custom.l,a6
-.loop:
+WaitForSoftwareInterrupt\.loop:
 	move.w intreqr(a6),d0	; interrupt request state
     ; Read SOFT interrupt flag
+    ; Mask bit 1: DSKBLK request, not SOFT.
 	andi.w #2,d0
-	beq.b .loop
+	beq.b WaitForSoftwareInterrupt\.loop
     ; Set SOFT interrupt flag again if found.
+    ; Write DSKBLK without SETCLR to acknowledge/clear the request.
 	move.w #INTF_DSKBLK,intreq(a6)
 	rts
 MoveDiskToTrack:
@@ -57498,7 +57509,7 @@ MoveDiskToTrack:
 	dbf.w d1,.next_track
 .step_done:
 	lea.l gCurrentDiskTrack(pc),a4
-	move.w d2,(a4)
+	move.w d2,(a4)	; operand 2: WordValueCell_value at (a4)
 .step_exit:
 	rts
 StepDiskNextTrack:
@@ -57510,7 +57521,7 @@ StepDiskNextTrack:
 	cmpi.w #160,d0
 	beq.b .exit
 	lea.l gCurrentDiskTrack(pc),a0
-	move.w d0,(a0)
+	move.w d0,(a0)	; operand 2: WordValueCell_value at (a0)
     ; DSKSIDE (0 = upper head)
 	bclr.b #CIAB_DSKSIDE,ciaprb(a4)
 	lsr.w #1,d0
@@ -57555,7 +57566,7 @@ StepDiskTrack0:
 	bra.b .step_track
 .track_zero:
 	lea.l gCurrentDiskTrack(pc),a4
-	clr.w (a4)
+	clr.w (a4)	; operand 1: WordValueCell_value at (a4)
     ; BUG! A4 clobbered. DSKSIDE (0 = upper head)
 	bclr.b #2,$0100(a4)
 	rts
@@ -57618,12 +57629,12 @@ MFMDecodeA1ToA0:
 	move.b d3,(a0)+
 	dbf.w d0,MFMDecodeA1ToA0
 	rts
-MFMDecodeD0:
+DecodeMfmWordToByte:
 	moveq.l #7,d2
-.decode_byte:
+MFMDecodeD0\.decode_byte:
 	lsl.w #1,d0
 	lsl.l #1,d0
-	dbf.w d2,.decode_byte
+	dbf.w d2,MFMDecodeD0\.decode_byte
 	swap.w d0
 	andi.w #255,d0
 	rts
@@ -57685,35 +57696,37 @@ CalcD0wToD1l:
 	move.w d3,d4
 	move.l d4,d1
 	rts
-abs_0_00046C42:
+    ; Seek D0.W, write alternating prepass then three zero-payload sectors. Final write D0.W!=0 clears D1.W; restore saved track into D0.W. Failures set the shared error BYTE.
+FormatDiskTrackFromD0:
 	move.w d0,-(a7)
 	lea.l _custom.l,a6
     ; DMACON[CLR DMAEN]
 	move.w #DMAF_SPRITE,dmacon(a6)
 	jsr MoveDiskToTrack(pc)
-	jsr SetDiskBuffer_F9F_AAAAAAAA(pc)
-	jsr DiskWrite_1B58(pc)
+	jsr FillMfmBufferWithAlternatingBits(pc)
+	jsr WriteMfmBuffer7000Words(pc)
 	move.w (a7),d0
 	jsr ClearPreMFMWriteBuffer(pc)
 	jsr MFMEncodeWriteBuffer(pc)
 	jsr ChecksumWriteBuffer(pc)
-	jsr DiskWrite_17BC(pc)
+	jsr WriteMfmBuffer6076Words(pc)
 	tst.w d0
-	beq.w abs_0_00046C7A
+	beq.w FormatDiskTrackWriteFailed
 	clr.w d1
 	move.w (a7)+,d0
 	rts
-abs_0_00046C7A:
-	st.b diskReadFailedFlag.l
+FormatDiskTrackWriteFailed:
+	st.b gDiskIoErrorWord.l
 	move.w (a7)+,d0
 	rts
-SetDiskBuffer_F9F_AAAAAAAA:
+    ; Fill 4000 LONGs (16000 bytes) with AAAAAAAA. Read-capture and encoded-write views differ; physical DMA spans are 12152/14000 bytes. Retain opaque tail assets, not a single global record.
+FillMfmBufferWithAlternatingBits:
 	lea.l MFMBuffer.l,a0
 	move.l #$AAAAAAAA,d0
 	move.w #$F9F,d1
-abs_0_00046C94:
+FillMfmAlternatingLongwords:
 	move.l d0,(a0)+
-	dbf.w d1,abs_0_00046C94
+	dbf.w d1,FillMfmAlternatingLongwords
 	rts
 ClearPreMFMWriteBuffer:
 	lea.l PreMFMWriteBuffer.l,a0
@@ -57746,24 +57759,24 @@ MFMEncodeWriteBuffer:
 	move.w #$4489,$1FAC(a1)
 	rts
 ResyncDiskCurrentTrack:
-	move.w gCurrentDiskTrack(pc),abs_0_00046DC2.l
+	move.w gCurrentDiskTrack(pc),gDiskResyncSavedTrack.l
 	jsr StepDiskTrack0(pc)
 	jsr PulseSelectDisk0(pc)
 	jsr WaitDisk0Ready(pc)
-	move.w abs_0_00046DC2(pc),d0
+	move.w gDiskResyncSavedTrack(pc),d0
 	jsr MoveDiskToTrack(pc)
 	rts
-ChecksumBufferInA0ToD1:
+XorWordPairsToD1:
 	move.w d2,-(a7)
 	moveq.l #0,d1
     ; Pointless?
 	move.w d1,d2
-.loop:
+ChecksumBufferInA0ToD1\.loop:
 	move.w (a0)+,d2
 	eor.w d2,d1
 	move.w (a0)+,d2
 	eor.w d2,d1
-	dbf.w d0,.loop
+	dbf.w d0,ChecksumBufferInA0ToD1\.loop
 	move.w (a7)+,d2
 	rts
 LoadDiskResourceByIndex:
@@ -57807,18 +57820,18 @@ LoadDiskResourceByIndex:
 	rts
 .disk_error:
 	jsr PulseSelectDisk0(pc)
-	st.b diskReadFailedFlag.l
+	st.b gDiskIoErrorWord.l
 	rts
-abs_0_00046DC0:
-	dc.w $0000
-abs_0_00046DC2:
-	dc.w $0000
+gDiskResyncRetryBudget:
+	dc.w $0000	; value
+gDiskResyncSavedTrack:
+	dc.w $0000	; value
 gCurrentDiskTrack:
-	dc.w $0000
-abs_0_00046DC6:
-	dc.w $0000
-abs_0_00046DC8:
-	dc.w $0000
+	dc.w $0000	; value
+gDiskSectorReadRetryCountdown:
+	dc.w $0000	; value
+gDiskSectorScanCountdown:
+	dc.w $0000	; value
 diskReadWork:
 	dc.b $00	; opaque_data
 	dc.b $00	; opaque_data
@@ -57828,14 +57841,15 @@ diskReadWork:
 	dc.l $00000000	; track_offset
 	dc.l $00000000	; remaining_bytes
 gMusicMenuSelection:
-	dc.w $0000
+	dc.w $0000	; value
+    ; Entry suppresses music and clears SFX. Prompt cancel clears both text flags; selection cancel clears neither. Success clears music and auto-newline, but leaves scroll suppression.
 ShowMusicLoadMenu:
 	eori.l #32768,gDrawBankByteOffset.l
 	st.b musicTickSuppressed.l
 	st.b abs_0_00010CDE.l
 	st.b gTextAutoNewlineEnabled.l
 	st.b gTextScrollSuppressed.l
-	clr.w flagUpdateAudioChannels.l
+	clr.w gSoundEffectIrqServiceEnabled.l
 	jsr MusicEntryStop.l
     ; The music prompt clears after its entry selector toggle. Cancel returns without an explicit inverse toggle; successful selection later uses its own presentation loop.
 	jsr ClearViewRectangleFourPlanes.l
@@ -57856,7 +57870,7 @@ ShowMusicLoadMenu:
 	moveq.l #0,d0
 	jsr LoadDiskResourceByIndex.l
 	jsr PulseSelectDisk0.l
-	move.l abs_0_0000B4A8.l,d0
+	move.l musicDiskIdentityProbeWords.l,d0
 	cmp.l #$4D616E64,d0
 	beq.w MusicMenuSelectTrack
 	lea.l textNotAMusicDisk.l,a0
@@ -57941,6 +57955,7 @@ MusicMenuSelectTrack:
 	tst.w KeyboardHeldStateWord_activeLowWord+57*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.w MusicMenuSelectTrack
 	rts
+    ; With ordinary selection 0..18, draw min(19-selection,10) mutable-coordinate title records. DBF is inclusive. This is not a global cursor bound or a reader for adjacent table tails.
 DrawMusicMenuNames:
 	move.w #$4,TextXCoord.l
 	move.w #$1B,TextYCoord.l
@@ -57958,7 +57973,7 @@ DrawMusicMenuNames:
 	dbf.w d7,.draw_name
 	rts
 gSelectedMusicSubsong:
-	dc.w $0000
+	dc.w $0000	; value
 musicLoadChoices:
 	dc.w $0000	; subsong_index
 	dc.w $0006	; resource_index
@@ -64200,7 +64215,7 @@ gHartleyLandingExitSelected:
     ; WORD-tested automatic-takeoff request derived from the prior landing-selected state on entry. It also gates one IRQ angle increment and is cleared before ordinary iteration resumes.
 gHartleyAutomaticTakeoffPending:
 	dc.w $0000
-    ; Game save starts here: 6000 bytes written to track 1. Resource 1 restores only the first 5120 bytes. This leading WORD is outside the reset template copy; its meaning remains unknown.
+    ; Write span 6000 and load span 5120 both include SFX state/code as well as live game data. This is not a private allocation; low IRQ gates lie outside. Reset destination starts at +2.
 gameStateSaveBuffer:
 	dc.w $0000
     ; Reset destination starts two bytes after gameStateSaveBuffer. Its 4178-byte template copy covers account/cargo fields. Save/load spans are larger and have different ends.
@@ -66004,7 +66019,8 @@ UpdateAudioChannel:
 	move.w $0006(a0),$0008(a2)
 	move.w #$2,$0006(a1)
 	rte
-abs_0_0004F396:
+    ; Clear audio DMA mask 15, set four periods to 15 and volumes to zero, then clear the two fixed SFX phase WORDs. Re-enable the listed non-audio DMA bits; this is not an audible-drain proof.
+DisableAudioDmaAndResetEffectPhases:
 	lea.l _custom.l,a6
 	moveq.l #15,d0
     ; DMACON
@@ -66030,7 +66046,7 @@ abs_0_0004F396:
 	move.w d0,Audio1_counter2(a0)
 	move.w d0,Audio1_counter2+Audio1_SIZEOF(a0)
 	move.w #DMAF_SETCLR|DMAF_BLITHOG|DMAF_MASTER|DMAF_RASTER|DMAF_COPPER|DMAF_BLITTER|DMAF_SPRITE,dmacon(a6)
-exit_4f3d6:
+ReturnFromAudioEffectService:
 	rts
     ; Select the fixed AUD0/AUD2 software states. Their common updater writes phase/countdown WORDs and custom registers; it does not dereference the loaded +12 LONG.
 UpdateSoundEffectChannels:
@@ -66041,13 +66057,13 @@ UpdateSoundEffectChannels:
     ; A3 is one fixed channel state here. The +12 LONG is loaded into A2 but unused by the recognized phase helper. The custom offset is a signed WORD, not an arbitrary RAM pointer.
 UpdateSoundEffectChannel:
 	tst.w Audio1_counter2(a3)
-	beq.b exit_4f3d6
+	beq.b ReturnFromAudioEffectService
 	movea.l Audio1_ptr(a3),a2
 	move.w Audio1_offset_dff000(a3),d0
 	lea.l $0(a6,d0.w),a1
 	bsr.w AdvanceSoundEffectChannelPhase
 	tst.w Audio1_counter2(a3)
-	bne.b exit_4f3d6
+	bne.b ReturnFromAudioEffectService
 	clr.w $000A(a1)
 	move.w (a3),dmacon(a6)	; operand 1: Audio1_dmacon_value at (a3)
 	rts
@@ -66057,7 +66073,7 @@ AdvanceSoundEffectChannelPhase:
 	bpl.b abs_0_0004F430
 	move.w (a3),d0	; operand 1: Audio1_dmacon_value at (a3)
 	and.w dmaconr(a6),d0
-	bne.b exit_4f3d6
+	bne.b ReturnFromAudioEffectService
 	subq.w #1,Audio1_counter1(a3)
 	bne.b abs_0_0004F42A
 	clr.w Audio1_counter2(a3)
@@ -66198,7 +66214,7 @@ tableSound6_3:
 	dc.w $0190	; period
     ; A zero audio-update WORD returns immediately. Nonzero enters existing channel setup; a BEEP request alone is not evidence of installed samples or observed playback.
 PlaySoundN:
-	tst.w flagUpdateAudioChannels.l
+	tst.w gSoundEffectIrqServiceEnabled.l
 	bne.b UpdateAudioChannels1
 	rts
 UpdateAudioChannels1:

@@ -1580,3 +1580,25 @@ deterministic native/vasm, five placements, independently identical IPF and
 supported layout bytes: 59,793 → 60,121.
 The same analyzer and metric definitions support this paired comparison.
 No runtime or gameplay-change claim.
+
+
+## FOFT disk service and foreground audio lifecycle
+
+[Framework state 9415f8fbbad4bef2e487ea17123194abe29c7202](https://github.com/rmtew/amiga-reversing2/commit/9415f8fbbad4bef2e487ea17123194abe29c7202)
+connects save/load confirmation and return paths, music selection and VBlank
+service gates to shared audio quiescence, disk DMA, sector capture/retry,
+checksum validation and payload reconstruction. Eleven bounded state cells
+cover 24 bytes with existing WORD/LONG schemas; 44 names and 21 brief comments
+clarify actual callers, widths and phase contracts. The hardware request poll
+is DSKBLK, not SOFT. Read-capture, pre-MFM staging and encoded-write views
+remain distinct. Mixed save/load images include SFX state/code; opaque MFM
+tail assets retain their initial bytes despite recognized runtime writers.
+No loaded-bank identity, global IRQ/alias preservation, audible drain or
+runtime disk-success claim follows from static reconstruction.
+[Exact verification receipt](https://github.com/rmtew/amiga-reversing2/blob/9415f8fbbad4bef2e487ea17123194abe29c7202/docs/validation/foft-disk-audio-service-lifecycle.json):
+deterministic native/vasm, five placements, independently identical IPF and
+37 unchanged assets. Main unknown bytes:
+3,294 → 3,294;
+supported layout bytes: 60,121 → 60,145.
+The same analyzer and metric definitions support this paired comparison.
+No gameplay change.

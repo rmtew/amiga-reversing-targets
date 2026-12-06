@@ -1,6 +1,6 @@
 # F.O.F.T. SPS 0613 reconstruction map
 
-Analysis: [d9c11403](https://github.com/rmtew/amiga-reversing2/commit/d9c114035f3dcdc747a1239ebc93cc6d0edd7c26). Facts revision `afa6f0f937f626e157aa8ce8d4d72bf50617b8dd1554c13a35c25e396364040b`.
+Analysis: [9415f8fb](https://github.com/rmtew/amiga-reversing2/commit/9415f8fbbad4bef2e487ea17123194abe29c7202). Facts revision `fb6b11a25443207f064918ac3b3496e6138ad0fce7fcce4ae44ce8fde837d7b8`.
 
 This is a static evidence map, not a completion percentage. Byte-identical reconstruction, supported layouts, and runtime witnesses are different claims.
 
@@ -34,7 +34,7 @@ Legend: gray = unclassified; blue = recognized with semantic completeness unmeas
 | Member | Unclassified | Recognized | Record layout | Assets |
 |---|---:|---:|---:|---:|
 | boot | 763 | 1520 | 1717 | 0 |
-| main | 3294 | 270362 | 60121 | 155695 |
+| main | 3294 | 270338 | 60145 | 155695 |
 | music-5 | 623 | 2961 | 2628 | 23366 |
 
 [Accessible complete ranges and no-inbound lists](reports/ranges.md). Recognized code is never promoted to supported structure merely by renaming a label. Unresolved control flow is recorded separately; no-inbound does not mean dead.
@@ -67,14 +67,14 @@ The previous report matches the pinned pre-edit revision; comparable counts are 
 
 ## Verification
 
-Independent native/vasm, five disk placements and exact IPF reconstruction: receipt `6998642af199b6ff5ce2d282fb701ffb836ded935635d9557fd59c511c1d6622`. No emulator run is implied. See [provenance](../PROVENANCE.md) and the [analysis receipt](https://github.com/rmtew/amiga-reversing2/blob/d9c114035f3dcdc747a1239ebc93cc6d0edd7c26/docs/validation/foft-escape-selection-caption.json).
+Independent native/vasm, five disk placements and exact IPF reconstruction: receipt `b1534801289a6080d01576bc6dee0823a1d2bfda8acd4b82527e4fc644cf0840`. No emulator run is implied. See [provenance](../PROVENANCE.md) and the [analysis receipt](https://github.com/rmtew/amiga-reversing2/blob/9415f8fbbad4bef2e487ea17123194abe29c7202/docs/validation/foft-disk-audio-service-lifecycle.json).
 
 ## Native publication counts
 
 | Member | Unclassified ranges | Unclassified bytes | Blocks with no recorded inbound | Generic labels |
 |---|---:|---:|---:|---:|
 | boot | 3 | 763 | 0 | 32 |
-| main | 187 | 3294 | 16 | 1224 |
+| main | 187 | 3294 | 16 | 1191 |
 | music-5 | 12 | 623 | 4 | 56 |
 
 Primitive-only versus semantically complete data is not an exported native measure. The maps' record-layout subset is narrower and does not turn the other data into proven primitive-only semantics.
@@ -109,7 +109,8 @@ The history chart uses one fixed Main-owner scale and cumulative boundary lines 
 | [5f10f700](https://github.com/rmtew/amiga-reversing2/commit/5f10f700d364f07a51574e33d007e8c41a3b0d6e) / 2026-12-06; export [f96f4c85](https://github.com/rmtew/amiga-reversing-targets/commit/f96f4c856d008c3ce26c6748c5fd2c5c3de12a32) 2026-12-06T00:31:33Z | 3294 | 486178 | 59665 | 155695 | comparable |
 | [3830e073](https://github.com/rmtew/amiga-reversing2/commit/3830e07395cbdf5761244cacd04f58e112b89535) / 2026-12-06; export [06a979e6](https://github.com/rmtew/amiga-reversing-targets/commit/06a979e65387a34f9f97b31b07ed74c5b89c78c4) 2026-12-06T01:38:45Z | 3294 | 486178 | 59679 | 155695 | comparable |
 | [9066370e](https://github.com/rmtew/amiga-reversing2/commit/9066370e567a5c51920cc3f8462134ff8edfd566) / 2026-12-06; export [aaf1db84](https://github.com/rmtew/amiga-reversing-targets/commit/aaf1db84de3ac2ad4f4bf106cc1515c7562c4554) 2026-12-06T02:37:59Z | 3294 | 486178 | 59793 | 155695 | comparable |
-| [d9c11403](https://github.com/rmtew/amiga-reversing2/commit/d9c114035f3dcdc747a1239ebc93cc6d0edd7c26) / 2026-12-06; export time pending | 3294 | 486178 | 60121 | 155695 | comparable |
+| [d9c11403](https://github.com/rmtew/amiga-reversing2/commit/d9c114035f3dcdc747a1239ebc93cc6d0edd7c26) / 2026-12-06; export [d2723649](https://github.com/rmtew/amiga-reversing-targets/commit/d27236490724742d2f62bf11fabe16ae62348da2) 2026-12-06T03:21:13Z | 3294 | 486178 | 60121 | 155695 | comparable |
+| [9415f8fb](https://github.com/rmtew/amiga-reversing2/commit/9415f8fbbad4bef2e487ea17123194abe29c7202) / 2026-12-06; export time pending | 3294 | 486178 | 60145 | 155695 | comparable |
 
 ## Optional one-page viewer
 
