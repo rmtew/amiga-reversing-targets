@@ -4,7 +4,7 @@ Ranges are half-open decoded-member source offsets. Embedded views are not added
 
 ## boot
 
-Revision `a66e0a20c1a985837a7e25045e387510c970508b5118c737b8e78e21846061af`; payload SHA-256 `b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1`.
+Revision `afa6f0f937f626e157aa8ce8d4d72bf50617b8dd1554c13a35c25e396364040b`; payload SHA-256 `b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1`.
 
 | Start | End | Bytes | Evidence |
 |---:|---:|---:|---|
@@ -27,7 +27,7 @@ No recorded synchronous inbound (not dead): .
 
 ## main
 
-Revision `a66e0a20c1a985837a7e25045e387510c970508b5118c737b8e78e21846061af`; payload SHA-256 `85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b`.
+Revision `afa6f0f937f626e157aa8ce8d4d72bf50617b8dd1554c13a35c25e396364040b`; payload SHA-256 `85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b`.
 
 | Start | End | Bytes | Evidence |
 |---:|---:|---:|---|
@@ -49,8 +49,12 @@ Revision `a66e0a20c1a985837a7e25045e387510c970508b5118c737b8e78e21846061af`; pay
 | `$F72` | `$F76` | 4 | Supported typed record layout |
 | `$F76` | `$F8A` | 20 | Recognized; semantic completeness unmeasured |
 | `$F8A` | `$F8E` | 4 | Supported typed record layout |
-| `$F8E` | `$13B8` | 1066 | Recognized; semantic completeness unmeasured |
-| `$13B8` | `$13D8` | 32 | Supported typed record layout |
+| `$F8E` | `$103E` | 176 | Recognized; semantic completeness unmeasured |
+| `$103E` | `$10B0` | 114 | Supported typed record layout |
+| `$10B0` | `$10C4` | 20 | Recognized; semantic completeness unmeasured |
+| `$10C4` | `$1128` | 100 | Supported typed record layout |
+| `$1128` | `$1346` | 542 | Recognized; semantic completeness unmeasured |
+| `$1346` | `$13D8` | 146 | Supported typed record layout |
 | `$13D8` | `$13DE` | 6 | Recognized; semantic completeness unmeasured |
 | `$13DE` | `$13E0` | 2 | Supported typed record layout |
 | `$13E0` | `$151A` | 314 | Recognized; semantic completeness unmeasured |
@@ -1112,7 +1116,7 @@ No recorded synchronous inbound (not dead): `$10080`, `$102E4`, `$18C18`, `$207F
 
 ## music-5
 
-Revision `a66e0a20c1a985837a7e25045e387510c970508b5118c737b8e78e21846061af`; payload SHA-256 `3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190`.
+Revision `afa6f0f937f626e157aa8ce8d4d72bf50617b8dd1554c13a35c25e396364040b`; payload SHA-256 `3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190`.
 
 | Start | End | Bytes | Evidence |
 |---:|---:|---:|---|

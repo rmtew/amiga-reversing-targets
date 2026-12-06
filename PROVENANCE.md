@@ -1559,3 +1559,24 @@ deterministic native/vasm, five placements, independently identical IPF and
 supported layout bytes: 59,679 → 59,793.
 The same analyzer and metric definitions support this paired comparison.
 No runtime or gameplay-change claim.
+
+
+## FOFT escape selection and counted caption lifecycle
+
+[Framework state d9c114035f3dcdc747a1239ebc93cc6d0edd7c26](https://github.com/rmtew/amiga-reversing2/commit/d9c114035f3dcdc747a1239ebc93cc6d0edd7c26)
+connects held-key selection and its countdown to counted glyph captions, separate
+status notices, damage/install/reset writers and panel indicator consumers.
+Fifteen bounded bindings cover 328 bytes, reusing existing glyph-offset, address
+cell and WORD schemas. The twelve-glyph selection captions and four-pointer
+state-minus-one table remain distinct from the existing five-pointer notice
+contract and four-pointer repair table. No global live-state bound follows from
+those physical extents. Initial/reset state 2, damage state 3 and post-loss state
+4 remain separately ordered stores; no atomic snapshot or live visibility is
+claimed. Existing font assets and all unrelated code/data remain unchanged.
+[Exact verification receipt](https://github.com/rmtew/amiga-reversing2/blob/d9c114035f3dcdc747a1239ebc93cc6d0edd7c26/docs/validation/foft-escape-selection-caption.json):
+deterministic native/vasm, five placements, independently identical IPF and
+37 unchanged assets. Main unknown bytes:
+3,294 → 3,294;
+supported layout bytes: 59,793 → 60,121.
+The same analyzer and metric definitions support this paired comparison.
+No runtime or gameplay-change claim.

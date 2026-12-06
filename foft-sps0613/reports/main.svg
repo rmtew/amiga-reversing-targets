@@ -19,9 +19,9 @@
 <rect x="125" y="34.00000" width="18" height="17.05078" fill="#547fbd"/>
 <rect x="125" y="51.05078" width="18" height="0.94922" fill="#14866f"/>
 <rect class="border" x="125" y="34" width="18" height="18" fill="none"/></g>
-<g><title>00001000..00001400: unclassified=0, recognized=990, structure=34, assets=0</title>
-<rect x="145" y="34.00000" width="18" height="17.40234" fill="#547fbd"/>
-<rect x="145" y="51.40234" width="18" height="0.59766" fill="#14866f"/>
+<g><title>00001000..00001400: unclassified=0, recognized=662, structure=362, assets=0</title>
+<rect x="145" y="34.00000" width="18" height="11.63672" fill="#547fbd"/>
+<rect x="145" y="45.63672" width="18" height="6.36328" fill="#14866f"/>
 <rect class="border" x="145" y="34" width="18" height="18" fill="none"/></g>
 <g><title>00001400..00001800: unclassified=0, recognized=430, structure=594, assets=0</title>
 <rect x="165" y="34.00000" width="18" height="7.55859" fill="#547fbd"/>

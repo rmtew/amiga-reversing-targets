@@ -2874,36 +2874,37 @@ abs_0_00001462:
 	bra.w MainFlightFrameLoop
 abs_0_00001474:
 	tst.w KeyboardHeldStateWord_activeLowWord+36*KeyboardHeldStateWord_SIZEOF(a0)
-	bne.w abs_0_000014CC
+	bne.w PollEscapeDisarmKey
     ; Recovery-recorded bypasses the distress gate in this existing regeneration input path. Other count/status flags still gate the call; this is not a new pickup operation.
 	tst.w gLostShipRecoveryRecorded.l
 	bne.w abs_0_00001490
 	tst.w gLostShipDistressPresent.l
-	bne.w abs_0_000014CC
+	bne.w PollEscapeDisarmKey
 abs_0_00001490:
 	tst.w encounterIndicatorWords.l
-	beq.b abs_0_000014CC
+	beq.b PollEscapeDisarmKey
 	tst.w abs_0_0000B41C.l
 	beq.b abs_0_000014AA
 	btst.b #3,gEncounterControlWord.l
-	bne.b abs_0_000014CC
+	bne.b PollEscapeDisarmKey
 abs_0_000014AA:
 	bset.b #4,gFlightModeFlagsWord.l
 	jsr UpdateFlightTranslationAndTurnInputs.l
 	jsr InitializeSystemEncounterObjects.l
 	bclr.b #4,gFlightModeFlagsWord.l
 	lea.l bufferKeyboardState.l,a0
-abs_0_000014CC:
+    ; Held cell 3 requests state 2, then cell 2 can override with state 1. Each reloads caption countdown 20 before testing state 4; rejected state changes can still refresh the caption.
+PollEscapeDisarmKey:
 	tst.w KeyboardHeldStateWord_activeLowWord+3*KeyboardHeldStateWord_SIZEOF(a0)
-	bne.b abs_0_000014EC
-	move.w #$14,abs_0_00001B46.l
+	bne.b PollEscapeArmKey
+	move.w #$14,gEscapeSelectionCaptionCountdown.l
 	cmpi.w #4,gEscapePodState.l
 	beq.b PollSystemStatusPanelKey
 	move.w #$2,gEscapePodState.l
-abs_0_000014EC:
+PollEscapeArmKey:
 	tst.w KeyboardHeldStateWord_activeLowWord+2*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b PollSystemStatusPanelKey
-	move.w #$14,abs_0_00001B46.l
+	move.w #$14,gEscapeSelectionCaptionCountdown.l
 	cmpi.w #4,gEscapePodState.l
 	beq.b PollSystemStatusPanelKey
 	move.w #$1,gEscapePodState.l
@@ -3089,9 +3090,10 @@ textGoToStation2:
 	dc.w $000A	; x
 	dc.w $0024	; y
 	dc.b "IMMIGRATION CONTROL",$00
+    ; Panel-outward return sets notice countdown 90. State*4 selects five ten-glyph streams; state 2 shows arm instructions, others except 3/4 show disarm. Counted WORDs, not NUL text.
 CheckEscapeStateNotice:
 	tst.w gEscapeStateNoticeCountdown.l
-	beq.w abs_0_00001928
+	beq.w CheckDockingComputerNotice
 	subq.w #1,gEscapeStateNoticeCountdown.l
 	moveq.l #74,d4
 	moveq.l #10,d5
@@ -3109,44 +3111,92 @@ CheckEscapeStateNotice:
 	movea.l $0(a5,d0.w),a5
 	jsr DrawFiveRowGlyphRun.l
 	cmpi.w #4,gEscapePodState.l
-	beq.w abs_0_00001928
+	beq.w CheckDockingComputerNotice
 	cmpi.w #3,gEscapePodState.l
-	beq.w abs_0_00001928
+	beq.w CheckDockingComputerNotice
 	cmpi.w #2,gEscapePodState.l
-	bne.b abs_0_00001816
+	bne.b DrawEscapeDisarmInstruction
 	moveq.l #82,d4
 	moveq.l #10,d5
 	moveq.l #14,d6
 	lea.l hudEscapeState2GlyphOffsets(pc),a5
 	jsr DrawFiveRowGlyphRun.l
-	bra.w abs_0_0000182A
-abs_0_00001816:
+	bra.w DrawEscapeLaunchInstruction
+DrawEscapeDisarmInstruction:
 	moveq.l #82,d4
 	moveq.l #10,d5
 	moveq.l #17,d6
 	lea.l hudEscapeOtherStateGlyphOffsets(pc),a5
 	jsr DrawFiveRowGlyphRun.l
-	bra.w abs_0_0000182A
-abs_0_0000182A:
+	bra.w DrawEscapeLaunchInstruction
+DrawEscapeLaunchInstruction:
 	moveq.l #90,d4
 	moveq.l #10,d5
 	moveq.l #16,d6
 	lea.l hudEscapeFooterGlyphOffsets(pc),a5
 	jsr DrawFiveRowGlyphRun.l
-	bra.w abs_0_00001928
+	bra.w CheckDockingComputerNotice
 hudEscapeHeaderGlyphOffsets:
-	dc.w $0046,$008C,$003C,$0032,$007D,$0046,$00B4,$007D
-	dc.w $0078,$0041
+	dc.w $0046	; glyphWordOffset
+	dc.w $008C	; glyphWordOffset
+	dc.w $003C	; glyphWordOffset
+	dc.w $0032	; glyphWordOffset
+	dc.w $007D	; glyphWordOffset
+	dc.w $0046	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $007D	; glyphWordOffset
+	dc.w $0078	; glyphWordOffset
+	dc.w $0041	; glyphWordOffset
 hudEscapeState2GlyphOffsets:
-	dc.w $007D,$0087,$0046,$008C,$008C,$00B4,$0005,$00B4
-	dc.w $0091,$0078,$00B4,$0032,$0087,$006E
+	dc.w $007D	; glyphWordOffset
+	dc.w $0087	; glyphWordOffset
+	dc.w $0046	; glyphWordOffset
+	dc.w $008C	; glyphWordOffset
+	dc.w $008C	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $0005	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $0091	; glyphWordOffset
+	dc.w $0078	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $0032	; glyphWordOffset
+	dc.w $0087	; glyphWordOffset
+	dc.w $006E	; glyphWordOffset
 hudEscapeFooterGlyphOffsets:
-	dc.w $0078,$0087,$00B4,$0046,$008C,$003C,$00B4,$0091
-	dc.w $0078,$00B4,$0069,$0032,$0096,$0073,$003C,$0055
+	dc.w $0078	; glyphWordOffset
+	dc.w $0087	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $0046	; glyphWordOffset
+	dc.w $008C	; glyphWordOffset
+	dc.w $003C	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $0091	; glyphWordOffset
+	dc.w $0078	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $0069	; glyphWordOffset
+	dc.w $0032	; glyphWordOffset
+	dc.w $0096	; glyphWordOffset
+	dc.w $0073	; glyphWordOffset
+	dc.w $003C	; glyphWordOffset
+	dc.w $0055	; glyphWordOffset
 hudEscapeOtherStateGlyphOffsets:
-	dc.w $007D,$0087,$0046,$008C,$008C,$00B4,$000A,$00B4
-	dc.w $0091,$0078,$00B4,$0041,$005A,$008C,$0032,$0087
-	dc.w $006E
+	dc.w $007D	; glyphWordOffset
+	dc.w $0087	; glyphWordOffset
+	dc.w $0046	; glyphWordOffset
+	dc.w $008C	; glyphWordOffset
+	dc.w $008C	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $000A	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $0091	; glyphWordOffset
+	dc.w $0078	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $0041	; glyphWordOffset
+	dc.w $005A	; glyphWordOffset
+	dc.w $008C	; glyphWordOffset
+	dc.w $0032	; glyphWordOffset
+	dc.w $0087	; glyphWordOffset
+	dc.w $006E	; glyphWordOffset
 hudEscapeStateGlyphPointers:
 	dc.l hudEscapeChoice0GlyphOffsets
 	dc.l hudEscapeChoice1GlyphOffsets
@@ -3154,21 +3204,61 @@ hudEscapeStateGlyphPointers:
 	dc.l hudEscapeChoice3GlyphOffsets
 	dc.l hudEscapeChoice4GlyphOffsets
 hudEscapeChoice0GlyphOffsets:
-	dc.w $0073,$0078,$0091,$00B4,$004B,$005A,$0091,$0091
-	dc.w $0046,$0041
+	dc.w $0073	; glyphWordOffset
+	dc.w $0078	; glyphWordOffset
+	dc.w $0091	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $004B	; glyphWordOffset
+	dc.w $005A	; glyphWordOffset
+	dc.w $0091	; glyphWordOffset
+	dc.w $0091	; glyphWordOffset
+	dc.w $0046	; glyphWordOffset
+	dc.w $0041	; glyphWordOffset
 hudEscapeChoice1GlyphOffsets:
-	dc.w $00B4,$00B4,$00B4,$00B4,$00B4,$0032,$0087,$006E
-	dc.w $0046,$0041
+	dc.w $00B4	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $0032	; glyphWordOffset
+	dc.w $0087	; glyphWordOffset
+	dc.w $006E	; glyphWordOffset
+	dc.w $0046	; glyphWordOffset
+	dc.w $0041	; glyphWordOffset
 hudEscapeChoice2GlyphOffsets:
-	dc.w $00B4,$00B4,$0041,$005A,$008C,$0032,$0087,$006E
-	dc.w $0046,$0041
+	dc.w $00B4	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $0041	; glyphWordOffset
+	dc.w $005A	; glyphWordOffset
+	dc.w $008C	; glyphWordOffset
+	dc.w $0032	; glyphWordOffset
+	dc.w $0087	; glyphWordOffset
+	dc.w $006E	; glyphWordOffset
+	dc.w $0046	; glyphWordOffset
+	dc.w $0041	; glyphWordOffset
 hudEscapeChoice3GlyphOffsets:
-	dc.w $00B4,$00B4,$00B4,$0041,$0032,$006E,$0032,$0050
-	dc.w $0046,$0041
+	dc.w $00B4	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $0041	; glyphWordOffset
+	dc.w $0032	; glyphWordOffset
+	dc.w $006E	; glyphWordOffset
+	dc.w $0032	; glyphWordOffset
+	dc.w $0050	; glyphWordOffset
+	dc.w $0046	; glyphWordOffset
+	dc.w $0041	; glyphWordOffset
 hudEscapeChoice4GlyphOffsets:
-	dc.w $0073,$0078,$0091,$00B4,$004B,$005A,$0091,$0091
-	dc.w $0046,$0041
-abs_0_00001928:
+	dc.w $0073	; glyphWordOffset
+	dc.w $0078	; glyphWordOffset
+	dc.w $0091	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $004B	; glyphWordOffset
+	dc.w $005A	; glyphWordOffset
+	dc.w $0091	; glyphWordOffset
+	dc.w $0091	; glyphWordOffset
+	dc.w $0046	; glyphWordOffset
+	dc.w $0041	; glyphWordOffset
+CheckDockingComputerNotice:
 	btst.b #2,gSceneControlWord.l
 	beq.w abs_0_0000196E
 	lea.l hudDockingComputerOnGlyphOffsets(pc),a5
@@ -3183,7 +3273,7 @@ hudDockingComputerOnGlyphOffsets:
 	dc.w $00B4,$0078,$0073
 abs_0_0000196E:
 	tst.w abs_0_0000B3DE.l
-	beq.b abs_0_000019BA
+	beq.b DrawAndTickEscapeSelectionCaption
 	moveq.l #10,d5
 	moveq.l #80,d4
 	moveq.l #6,d6
@@ -3195,16 +3285,17 @@ abs_0_0000196E:
 abs_0_00001990:
 	jsr DrawFiveRowGlyphRun.l
 	subq.w #1,abs_0_0000B3DE.l
-	bra.w abs_0_000019BA
+	bra.w DrawAndTickEscapeSelectionCaption
 hudTimedFlag1ClearGlyphOffsets:
 	dc.w $0032,$0091,$00A0,$00B4,$0078,$0073
 hudTimedFlag1SetGlyphOffsets:
 	dc.w $0032,$0091,$00A0,$00B4,$0078,$004B,$004B
-abs_0_000019BA:
-	tst.w abs_0_00001B46.l
-	beq.b abs_0_000019E6
-	subq.w #1,abs_0_00001B46.l
-	lea.l tableSelectionPointers_1B48(pc),a5
+    ; Nonzero countdown decrements and draws, including its last call. Four pointers use (live state-1)*4 and twelve glyph WORDs. Physical bounds do not prove a global live-state range.
+DrawAndTickEscapeSelectionCaption:
+	tst.w gEscapeSelectionCaptionCountdown.l
+	beq.b CheckIncomingMissileNotice
+	subq.w #1,gEscapeSelectionCaptionCountdown.l
+	lea.l escapeSelectionCaptionPointers(pc),a5
 	move.w gEscapePodState.l,d0
 	subq.w #1,d0
 	asl.w #2,d0
@@ -3213,7 +3304,7 @@ abs_0_000019BA:
 	moveq.l #34,d5
 	moveq.l #117,d4
 	jsr DrawFiveRowGlyphRun.l
-abs_0_000019E6:
+CheckIncomingMissileNotice:
 	tst.w counterIncomingMissile.l
 	beq.b DrawReferenceBodyCueAndTimedMessage
 	st.b gTextScrollSuppressed.l
@@ -3299,25 +3390,66 @@ abs_0_00001B42:
 	dc.w $0000
 abs_0_00001B44:
 	dc.w $0000
-abs_0_00001B46:
-	dc.w $0000
-tableSelectionPointers_1B48:
-	dc.l abs_0_00001B70
-	dc.l abs_0_00001B88
-	dc.l abs_0_00001BA0
-	dc.l abs_0_00001B58
-abs_0_00001B58:
-	dc.w $00B4,$0073,$0078,$0091,$00B4,$004B,$005A,$0091
-	dc.w $0091,$0046,$0041,$00B4
-abs_0_00001B70:
-	dc.w $00B4,$007D,$0078,$0041,$00B4,$0032,$0087,$006E
-	dc.w $0046,$0041,$00B4,$00B4
-abs_0_00001B88:
-	dc.w $007D,$0078,$0041,$00B4,$0041,$005A,$008C,$0032
-	dc.w $0087,$006E,$0046,$0041
-abs_0_00001BA0:
-	dc.w $007D,$0078,$0041,$00B4,$0041,$0032,$006E,$0032
-	dc.w $0050,$0046,$0041,$00B4
+    ; Initial zero; two key polls reload this countdown, the caption path decrements it. Separate from the 90-call notice and outside the live reset-template span; no IRQ-wide lifetime.
+gEscapeSelectionCaptionCountdown:
+	dc.w $0000	; value
+escapeSelectionCaptionPointers:
+	dc.l escapeCaptionArmedGlyphOffsets	; glyphOffsetsAddress
+	dc.l escapeCaptionDisarmedGlyphOffsets
+	dc.l escapeCaptionDamagedGlyphOffsets
+	dc.l escapeCaptionNotFittedGlyphOffsets
+escapeCaptionNotFittedGlyphOffsets:
+	dc.w $00B4	; glyphWordOffset
+	dc.w $0073	; glyphWordOffset
+	dc.w $0078	; glyphWordOffset
+	dc.w $0091	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $004B	; glyphWordOffset
+	dc.w $005A	; glyphWordOffset
+	dc.w $0091	; glyphWordOffset
+	dc.w $0091	; glyphWordOffset
+	dc.w $0046	; glyphWordOffset
+	dc.w $0041	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+escapeCaptionArmedGlyphOffsets:
+	dc.w $00B4	; glyphWordOffset
+	dc.w $007D	; glyphWordOffset
+	dc.w $0078	; glyphWordOffset
+	dc.w $0041	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $0032	; glyphWordOffset
+	dc.w $0087	; glyphWordOffset
+	dc.w $006E	; glyphWordOffset
+	dc.w $0046	; glyphWordOffset
+	dc.w $0041	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+escapeCaptionDisarmedGlyphOffsets:
+	dc.w $007D	; glyphWordOffset
+	dc.w $0078	; glyphWordOffset
+	dc.w $0041	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $0041	; glyphWordOffset
+	dc.w $005A	; glyphWordOffset
+	dc.w $008C	; glyphWordOffset
+	dc.w $0032	; glyphWordOffset
+	dc.w $0087	; glyphWordOffset
+	dc.w $006E	; glyphWordOffset
+	dc.w $0046	; glyphWordOffset
+	dc.w $0041	; glyphWordOffset
+escapeCaptionDamagedGlyphOffsets:
+	dc.w $007D	; glyphWordOffset
+	dc.w $0078	; glyphWordOffset
+	dc.w $0041	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $0041	; glyphWordOffset
+	dc.w $0032	; glyphWordOffset
+	dc.w $006E	; glyphWordOffset
+	dc.w $0032	; glyphWordOffset
+	dc.w $0050	; glyphWordOffset
+	dc.w $0046	; glyphWordOffset
+	dc.w $0041	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
 speedNonnegativeGlyphOffsets:
 	dc.w $008C	; prefixGlyphOffset0
 	dc.w $007D	; prefixGlyphOffset1
@@ -7373,9 +7505,9 @@ CacheModeAndUpdateEscapeIndicator:
 	cmpi.w #4,gEscapePodState.l
 	beq.b AdvanceEscapeIndicatorGlyphPair
 	cmp.w #$1,d0
-	beq.b abs_0_0000C7A2
+	beq.b SetEscapeArmedIndicatorGlyph
 	cmp.w #$2,d0
-	beq.b abs_0_0000C7AC
+	beq.b SetEscapeDisarmedIndicatorGlyph
 	move.w #$9B,gMaskedGlyphIndex.l
 	bra.b DrawEscapeIndicatorBothBanks
 AdvanceEscapeIndicatorGlyphPair:
@@ -7384,10 +7516,10 @@ AdvanceEscapeIndicatorGlyphPair:
 	move.w d0,encounterIndicatorWords_sharedGlyphIndex.l
 	move.w d0,gMaskedGlyphIndex.l
 	bra.b DrawEscapeIndicatorBothBanks
-abs_0_0000C7A2:
+SetEscapeArmedIndicatorGlyph:
 	move.w #$95,gMaskedGlyphIndex.l
 	bra.b DrawEscapeIndicatorBothBanks
-abs_0_0000C7AC:
+SetEscapeDisarmedIndicatorGlyph:
 	move.w #$97,gMaskedGlyphIndex.l
 DrawEscapeIndicatorBothBanks:
 	jsr DrawMaskedGlyph16x16.l
@@ -22517,9 +22649,10 @@ systemStatusSlotSelector2:
 systemStatusSlotSelector3:
 	dc.l systemStatusSlotGlyphs3	; streamPairAddress
 	dc.w $0003	; secondarySystemType
+    ; Four physical pointer cells, indexed by live state*4 in the repair panel. Other UI paths have five cells or subtract one; do not merge these tables or infer a bound for this reader.
 repairPanelEscapeStatusPointers:
 	dc.l repairPanelEscapeStatusGlyphOffsets	; glyphOffsetsAddress
-	dc.l repairPanelEscapeStatusGlyphOffsets+$14
+	dc.l repairPanelEscapeStatusGlyphOffsets+$14	; glyphOffsetsAddress
 	dc.l repairPanelEscapeStatusGlyphOffsets+$28
 	dc.l repairPanelEscapeStatusGlyphOffsets+$3C
 repairPanelEscapeStatusGlyphOffsets:
