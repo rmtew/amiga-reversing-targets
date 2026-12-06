@@ -1780,3 +1780,23 @@ deterministic native/vasm, five placements, independently identical IPF and
 3,052 → 3,030;
 supported layout bytes: 61,217 → 61,493.
 The paired comparison uses the same analyzer and metric definitions.
+
+
+## FOFT body placement and reference cache
+
+[Framework state 90063284493a7548a1bf8994dd4737eb61c0e30a](https://github.com/rmtew/amiga-reversing2/commit/90063284493a7548a1bf8994dd4737eb61c0e30a)
+connects the placement producer, its 552-byte forward copy, transform/reference
+selection and cue consumers. The first 16 placement rows have a distinct 32-byte
+input layout: XYZ, six producer-unassigned bytes, four packed plane LONGs and a
+scale LONG. Existing display rows retain their derived +6/+8/+10 view fields.
+The copied 40-byte tail and later imported storage gain no new row ownership.
+Reference XYZ/origin triples and four control WORDs have bounded views; the
+reverse-index view covers only the first WORD of its original four-byte slot.
+Global counts, callback/IRQ aliases, receiver validity and cache freshness remain
+conditional. No new code root, runtime outcome or gameplay change is claimed.
+[Exact verification receipt](https://github.com/rmtew/amiga-reversing2/blob/90063284493a7548a1bf8994dd4737eb61c0e30a/docs/validation/foft-body-placement-reference-cache.json):
+deterministic native/vasm, five placements, independently identical IPF and
+37 unchanged assets. Main unknown bytes:
+3,030 → 3,028;
+supported layout bytes: 61,493 → 62,025.
+The paired comparison uses the same analyzer and metric definitions.

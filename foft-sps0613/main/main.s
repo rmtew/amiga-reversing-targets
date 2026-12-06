@@ -2173,6 +2173,19 @@ GalaxyMapWarningCountdownRecord_fuelWarningCountdown RS.W 1
 GalaxyMapWarningCountdownRecord_driveWarningCountdown RS.W 1
 GalaxyMapWarningCountdownRecord_SIZEOF EQU __RS
 
+; STRUCT SystemBodyPlacementRecord
+    RSRESET
+SystemBodyPlacementRecord_position0 RS.W 1
+SystemBodyPlacementRecord_position1 RS.W 1
+SystemBodyPlacementRecord_position2 RS.W 1
+    RS.B 6
+SystemBodyPlacementRecord_spanAPlanes01 RS.L 1
+SystemBodyPlacementRecord_spanAPlanes23 RS.L 1
+SystemBodyPlacementRecord_spanBPlanes01 RS.L 1
+SystemBodyPlacementRecord_spanBPlanes23 RS.L 1
+SystemBodyPlacementRecord_scaleInput RS.L 1
+SystemBodyPlacementRecord_SIZEOF EQU __RS
+
 ADKF_CLRALL	EQU	$7FFF
 INTF_CLRALL	EQU	$7FFF
 _ciaa	EQU	$BFE001
@@ -3405,10 +3418,10 @@ DrawReferenceBodyCueAndTimedMessage:
 	lea.l speedNegativeGlyphOffsets(pc),a6
 .draw_status_marker:
 	jsr FormatThreeDigitsAndOrEightGlyphs.l
-	move.w gReferenceBodyView2.l,d0
+	move.w gReferenceBodyView0_z.l,d0
 	bmi.w .draw_timed_message
 	move.w d0,gProjectionInputZ.l
-	move.w gReferenceBodyView1.l,gProjectionInputY.l
+	move.w gReferenceBodyView0_y.l,gProjectionInputY.l
 	move.w gReferenceBodyView0.l,gProjectionInputX.l
 	clr.w d0
 	jsr ProjectViewCoordinateRecords.l
@@ -3976,6 +3989,7 @@ InitializeDestinationSystemState:
 	cmp.w gCurrentSystemBodyCount.l,d0
 	ble.b .set_reference_body
 	move.w gCurrentSystemBodyCount.l,d0
+    ; Reference selection compares selector-1 with descending D7 as placement advances forward. It writes separate object-origin WORDs; the appended reference row is initialized afterward.
 .set_reference_body:
 	move.w d0,gSystemReferenceBodySelector.l
 	move.w gCurrentSystemBodyCount.l,d7
@@ -6535,7 +6549,7 @@ abs_0_00006F14:
 	move.w #$64,gLaserCharge.l
 	move.w gReferenceObjectOrigin0.l,gBodyViewOrigin0.l
 	move.w gReferenceObjectOrigin2.l,gBodyViewOrigin2.l
-	move.w gReferenceObjectOrigin1.l,gBodyViewOrigin1.l
+	move.w gReferenceObjectOrigin1.l,gBodyViewOrigin0_y.l
 	move.w #$100,flightLocalPositionWords_position2.l
 	clr.w flightLocalPositionWords_position1.l
 	move.w #$190,flightLocalPositionWords.l
@@ -7022,13 +7036,13 @@ abs_0_0000BFAA:
 	bmi.b abs_0_0000BFC8
 	cmp.w #$2000,d0
 	ble.b abs_0_0000BFDC
-	addq.w #1,gBodyViewOrigin1.l
+	addq.w #1,gBodyViewOrigin0_y.l
 	subi.w #16384,flightLocalPositionWords_position1.l
 	bra.b abs_0_0000BFDC
 abs_0_0000BFC8:
 	cmp.w #$E000,d0
 	bge.b abs_0_0000BFDC
-	subq.w #1,gBodyViewOrigin1.l
+	subq.w #1,gBodyViewOrigin0_y.l
 	addi.w #16384,flightLocalPositionWords_position1.l
 abs_0_0000BFDC:
 	move.w flightLocalPositionWords.l,d0
@@ -7054,7 +7068,7 @@ TranslateBodyOriginFromBasisRow:
 	move.w flightMotionBasisRowWords_component1(pc),d0
 	muls.w d1,d0
 	swap.w d0
-	add.w d0,gBodyViewOrigin1.l
+	add.w d0,gBodyViewOrigin0_y.l
 	move.w flightMotionBasisRowWords_component2(pc),d0
 	muls.w d1,d0
 	swap.w d0
@@ -7251,7 +7265,7 @@ UpdateViewStateAndDrawOverlays:
 	add.w (a0),d0
 	move.w d0,-(a7)
 	move.w $0008(a0),d0
-	sub.w gBodyViewOrigin1.l,d0
+	sub.w gBodyViewOrigin0_y.l,d0
 	asl.w d1,d0
 	sub.w flightLocalPositionWords_position1.l,d0
 	add.w $0002(a0),d0
@@ -7711,7 +7725,7 @@ ContactInstrumentStoreRelative0:
 	swap.w d0
 	move.w d0,(a5)
 	move.w $0008(a6),d0
-	sub.w gBodyViewOrigin1.l,d0
+	sub.w gBodyViewOrigin0_y.l,d0
 	ext.l d0
 	asl.l d5,d0
 	bvs.w ContactInstrumentRejectState
@@ -9694,6 +9708,7 @@ gModelOrientation1:
     ; Copies 138 LONGs (552 bytes), transforms with stride 32, then selects/draws bodies. The swap copies nine LONGs; this does not prove a closed 32-byte record schema.
 TransformSortAndDrawSystemBodies:
 	lea.l systemBodyDisplayWork(pc),a0
+    ; Copy 138 LONGs, including 40 bytes after the typed placement prefix. Transform writes +6/+8/+10 in the work view; those fields are gaps in placement, not shared producer outputs.
 	lea.l systemBodyPlacementStorage(pc),a1
 	move.w #$89,d0
 .copy_placement:
@@ -9704,6 +9719,7 @@ TransformSortAndDrawSystemBodies:
 	asl.w #5,d0
 	move.w gCurrentSystemBodyCount.l,d6
 	sub.w gSystemReferenceBodySelector.l,d6
+    ; Store count-minus-selector as WORD, then compare descending D7 during transform. XYZ is updated only on equality; no match retains prior cache. The four-byte image slot is not read as LONG.
 	move.w d6,gReferenceBodyReverseIndex.l
 	move.w d7,d6
 	move.w d0,-(a7)
@@ -9712,7 +9728,7 @@ TransformSortAndDrawSystemBodies:
 	move.w $0(a0,d0.w),d1
 	sub.w gBodyViewOrigin0.l,d1
 	move.w $2(a0,d0.w),d2
-	sub.w gBodyViewOrigin1.l,d2
+	sub.w gBodyViewOrigin0_y.l,d2
 	move.w $4(a0,d0.w),d3
 	sub.w gBodyViewOrigin2.l,d3
     ; Body transform takes each signed product high WORD before WORD addition. Keep this distinct from the model coefficient LONG-sum path and the packed-view SWAP/ROL overflow tests.
@@ -9755,21 +9771,21 @@ TransformSortAndDrawSystemBodies:
 	cmp.w gReferenceBodyReverseIndex.l,d7
 	bne.w .next_transformed_body
 	move.w $6(a0,d0.w),gReferenceBodyView0.l
-	move.w $8(a0,d0.w),gReferenceBodyView1.l
-	move.w $A(a0,d0.w),gReferenceBodyView2.l
+	move.w $8(a0,d0.w),gReferenceBodyView0_y.l
+	move.w $A(a0,d0.w),gReferenceBodyView0_z.l
 	move.w gReferenceBodyView0.l,d1
 	bpl.w .check_reference_component0
 	neg.w d1
 .check_reference_component0:
 	cmp.w #$50,d1
 	bge.w .check_reference_envelope
-	move.w gReferenceBodyView1.l,d1
+	move.w gReferenceBodyView0_y.l,d1
 	bpl.w .check_reference_component1
 	neg.w d1
 .check_reference_component1:
 	cmp.w #$50,d1
 	bge.w .check_reference_envelope
-	move.w gReferenceBodyView2.l,d1
+	move.w gReferenceBodyView0_z.l,d1
 	bpl.w .check_reference_component2
 	neg.w d1
 .check_reference_component2:
@@ -9777,10 +9793,10 @@ TransformSortAndDrawSystemBodies:
 	bge.w .check_reference_envelope
 	move.w d0,-(a7)
 	move.w d7,-(a7)
-	move.w gReferenceBodyView2.l,d0
+	move.w gReferenceBodyView0_z.l,d0
 	muls.w d0,d0
 	bvs.w .restore_reference_loop
-	move.w gReferenceBodyView1.l,d1
+	move.w gReferenceBodyView0_y.l,d1
 	muls.w d1,d1
 	bvs.w .restore_reference_loop
 	add.w d1,d1
@@ -9808,13 +9824,13 @@ TransformSortAndDrawSystemBodies:
 .check_envelope_component0:
 	cmp.w #$C8,d1
 	bgt.w .next_transformed_body
-	move.w gReferenceBodyView1.l,d1
+	move.w gReferenceBodyView0_y.l,d1
 	bpl.b .check_envelope_component1
 	neg.w d1
 .check_envelope_component1:
 	cmp.w #$C8,d1
 	bgt.w .next_transformed_body
-	move.w gReferenceBodyView2.l,d1
+	move.w gReferenceBodyView0_z.l,d1
 	bpl.b .check_envelope_component2
 	neg.w d1
 .check_envelope_component2:
@@ -9903,17 +9919,18 @@ TransformSortAndDrawSystemBodies:
 	bpl.w .select_depth_extreme
 .done:
 	rts
+    ; Arrival stores masked nonzero body count (1..15 on that local path); rendering visits count+1 rows. Loaded/shared selector and IRQ alias preservation do not gain a global count bound.
 gCurrentSystemBodyCount:
-	dc.w $0002
+	dc.w $0002	; value
     ; InitializeDestinationSystemState writes one for the appended reference row. Overview adds this WORD to body count; later alias/IRQ preservation is a separate premise.
 gSystemBodyReferenceRowCount:
-	dc.w $0001
+	dc.w $0001	; value
 gBodyViewOrigin0:
-	dc.w $0000
-gBodyViewOrigin1:
-	dc.w $0000
+	dc.w $0000	; x
+gBodyViewOrigin0_y:
+	dc.w $0000	; y
 gBodyViewOrigin2:
-	dc.w $0000
+	dc.w $0000	; z
 systemBodyDisplayWork:
 	dc.w $0000	; position0
 	dc.w $0000	; position1
@@ -10092,9 +10109,169 @@ systemBodyDisplayWork:
 	dc.l $00000000	; spanBPlanes23
 	dc.l $00000000	; scaleInput
 	dcb.l $18,$00000000
-    ; Placement producer advances 32 bytes; the display consumer copies exactly 552 bytes. This bounded copy span is not a declaration of complete record count or capacity.
+    ; First 16 rows: stride 32, XYZ, six producer-unassigned bytes, four packed plane LONGs and scale LONG. Copy reads 552 bytes; the copied 40-byte tail and later storage gain no row fields.
 systemBodyPlacementStorage:
-	dcb.w $126,$0000
+	dc.w $0000	; position0
+	dc.w $0000	; position1
+	dc.w $0000	; position2
+systemBodyPlacementStorage_gap_6_0:
+	dc.b $00,$00,$00,$00,$00,$00	; typed data block gap
+	dc.l $00000000	; spanAPlanes01
+	dc.l $00000000	; spanAPlanes23
+	dc.l $00000000	; spanBPlanes01
+	dc.l $00000000	; spanBPlanes23
+	dc.l $00000000	; scaleInput
+	dc.w $0000	; position0
+	dc.w $0000	; position1
+	dc.w $0000	; position2
+systemBodyPlacementStorage_gap_26_1:
+	dc.b $00,$00,$00,$00,$00,$00	; typed data block gap
+	dc.l $00000000	; spanAPlanes01
+	dc.l $00000000	; spanAPlanes23
+	dc.l $00000000	; spanBPlanes01
+	dc.l $00000000	; spanBPlanes23
+	dc.l $00000000	; scaleInput
+	dc.w $0000	; position0
+	dc.w $0000	; position1
+	dc.w $0000	; position2
+systemBodyPlacementStorage_gap_46_2:
+	dc.b $00,$00,$00,$00,$00,$00	; typed data block gap
+	dc.l $00000000	; spanAPlanes01
+	dc.l $00000000	; spanAPlanes23
+	dc.l $00000000	; spanBPlanes01
+	dc.l $00000000	; spanBPlanes23
+	dc.l $00000000	; scaleInput
+	dc.w $0000	; position0
+	dc.w $0000	; position1
+	dc.w $0000	; position2
+systemBodyPlacementStorage_gap_66_3:
+	dc.b $00,$00,$00,$00,$00,$00	; typed data block gap
+	dc.l $00000000	; spanAPlanes01
+	dc.l $00000000	; spanAPlanes23
+	dc.l $00000000	; spanBPlanes01
+	dc.l $00000000	; spanBPlanes23
+	dc.l $00000000	; scaleInput
+	dc.w $0000	; position0
+	dc.w $0000	; position1
+	dc.w $0000	; position2
+systemBodyPlacementStorage_gap_86_4:
+	dc.b $00,$00,$00,$00,$00,$00	; typed data block gap
+	dc.l $00000000	; spanAPlanes01
+	dc.l $00000000	; spanAPlanes23
+	dc.l $00000000	; spanBPlanes01
+	dc.l $00000000	; spanBPlanes23
+	dc.l $00000000	; scaleInput
+	dc.w $0000	; position0
+	dc.w $0000	; position1
+	dc.w $0000	; position2
+systemBodyPlacementStorage_gap_A6_5:
+	dc.b $00,$00,$00,$00,$00,$00	; typed data block gap
+	dc.l $00000000	; spanAPlanes01
+	dc.l $00000000	; spanAPlanes23
+	dc.l $00000000	; spanBPlanes01
+	dc.l $00000000	; spanBPlanes23
+	dc.l $00000000	; scaleInput
+	dc.w $0000	; position0
+	dc.w $0000	; position1
+	dc.w $0000	; position2
+systemBodyPlacementStorage_gap_C6_6:
+	dc.b $00,$00,$00,$00,$00,$00	; typed data block gap
+	dc.l $00000000	; spanAPlanes01
+	dc.l $00000000	; spanAPlanes23
+	dc.l $00000000	; spanBPlanes01
+	dc.l $00000000	; spanBPlanes23
+	dc.l $00000000	; scaleInput
+	dc.w $0000	; position0
+	dc.w $0000	; position1
+	dc.w $0000	; position2
+systemBodyPlacementStorage_gap_E6_7:
+	dc.b $00,$00,$00,$00,$00,$00	; typed data block gap
+	dc.l $00000000	; spanAPlanes01
+	dc.l $00000000	; spanAPlanes23
+	dc.l $00000000	; spanBPlanes01
+	dc.l $00000000	; spanBPlanes23
+	dc.l $00000000	; scaleInput
+	dc.w $0000	; position0
+	dc.w $0000	; position1
+	dc.w $0000	; position2
+systemBodyPlacementStorage_gap_106_8:
+	dc.b $00,$00,$00,$00,$00,$00	; typed data block gap
+	dc.l $00000000	; spanAPlanes01
+	dc.l $00000000	; spanAPlanes23
+	dc.l $00000000	; spanBPlanes01
+	dc.l $00000000	; spanBPlanes23
+	dc.l $00000000	; scaleInput
+	dc.w $0000	; position0
+	dc.w $0000	; position1
+	dc.w $0000	; position2
+systemBodyPlacementStorage_gap_126_9:
+	dc.b $00,$00,$00,$00,$00,$00	; typed data block gap
+	dc.l $00000000	; spanAPlanes01
+	dc.l $00000000	; spanAPlanes23
+	dc.l $00000000	; spanBPlanes01
+	dc.l $00000000	; spanBPlanes23
+	dc.l $00000000	; scaleInput
+	dc.w $0000	; position0
+	dc.w $0000	; position1
+	dc.w $0000	; position2
+systemBodyPlacementStorage_gap_146_10:
+	dc.b $00,$00,$00,$00,$00,$00	; typed data block gap
+	dc.l $00000000	; spanAPlanes01
+	dc.l $00000000	; spanAPlanes23
+	dc.l $00000000	; spanBPlanes01
+	dc.l $00000000	; spanBPlanes23
+	dc.l $00000000	; scaleInput
+	dc.w $0000	; position0
+	dc.w $0000	; position1
+	dc.w $0000	; position2
+systemBodyPlacementStorage_gap_166_11:
+	dc.b $00,$00,$00,$00,$00,$00	; typed data block gap
+	dc.l $00000000	; spanAPlanes01
+	dc.l $00000000	; spanAPlanes23
+	dc.l $00000000	; spanBPlanes01
+	dc.l $00000000	; spanBPlanes23
+	dc.l $00000000	; scaleInput
+	dc.w $0000	; position0
+	dc.w $0000	; position1
+	dc.w $0000	; position2
+systemBodyPlacementStorage_gap_186_12:
+	dc.b $00,$00,$00,$00,$00,$00	; typed data block gap
+	dc.l $00000000	; spanAPlanes01
+	dc.l $00000000	; spanAPlanes23
+	dc.l $00000000	; spanBPlanes01
+	dc.l $00000000	; spanBPlanes23
+	dc.l $00000000	; scaleInput
+	dc.w $0000	; position0
+	dc.w $0000	; position1
+	dc.w $0000	; position2
+systemBodyPlacementStorage_gap_1A6_13:
+	dc.b $00,$00,$00,$00,$00,$00	; typed data block gap
+	dc.l $00000000	; spanAPlanes01
+	dc.l $00000000	; spanAPlanes23
+	dc.l $00000000	; spanBPlanes01
+	dc.l $00000000	; spanBPlanes23
+	dc.l $00000000	; scaleInput
+	dc.w $0000	; position0
+	dc.w $0000	; position1
+	dc.w $0000	; position2
+systemBodyPlacementStorage_gap_1C6_14:
+	dc.b $00,$00,$00,$00,$00,$00	; typed data block gap
+	dc.l $00000000	; spanAPlanes01
+	dc.l $00000000	; spanAPlanes23
+	dc.l $00000000	; spanBPlanes01
+	dc.l $00000000	; spanBPlanes23
+	dc.l $00000000	; scaleInput
+	dc.w $0000	; position0
+	dc.w $0000	; position1
+	dc.w $0000	; position2
+systemBodyPlacementStorage_gap_1E6_15:
+	dc.b $00,$00,$00,$00,$00,$00	; typed data block gap
+	dc.l $00000000	; spanAPlanes01
+	dc.l $00000000	; spanAPlanes23
+	dc.l $00000000	; spanBPlanes01
+	dc.l $00000000	; spanBPlanes23
+	dc.l $00000000	; scaleInput
+	dcb.w $26,$0000
 RotateClampAndBuildBodyViewBasis:
 	lea.l sineQ15CycleWords.l,a0
 	lea.l cosineQ15CycleWords.l,a1
@@ -38521,7 +38698,7 @@ abs_0_00029F60:
 	jsr RandomWordMaybe.l
 	andi.w #7,d0
 	subq.w #4,d0
-	add.w gBodyViewOrigin1.l,d0
+	add.w gBodyViewOrigin0_y.l,d0
 	move.w d0,$0008(a0)
 	jsr RandomWordMaybe.l
 	andi.w #8191,d0
@@ -38564,7 +38741,7 @@ abs_0_0002A052:
     ; Recreation uses the fresh state cursor and leaves the saved offset unchanged. It identifies this recreated state only if the saved signed displacement equals that cursor offset.
 RecreateType6EncounterRecord:
 	move.w gBodyViewOrigin0.l,$0006(a0)
-	move.w gBodyViewOrigin1.l,$0008(a0)
+	move.w gBodyViewOrigin0_y.l,$0008(a0)
 	move.w gBodyViewOrigin2.l,$000A(a0)
 	move.w flightLocalPositionWords.l,$0000(a0)
 	move.w flightLocalPositionWords_position2.l,$0004(a0)
@@ -38671,7 +38848,7 @@ PopulateLostShipSearchEncounter:
 	jsr RandomWordMaybe.l
 	andi.w #3,d0
 	subi.w #16,d0
-	add.w gBodyViewOrigin1.l,d0
+	add.w gBodyViewOrigin0_y.l,d0
 	move.w d0,$0008(a0)
 	jsr RandomWordMaybe.l
 	andi.w #3,d0
@@ -38754,7 +38931,7 @@ PopulateConvoyEncounterRecords:
     ; Advance state/action records by 20 bytes and orientation records by 10. Reuse the same 12-byte action template for every convoy entry; A1 does not advance.
 .initialize_records:
 	move.w gBodyViewOrigin2.l,$000A(a0)
-	move.w gBodyViewOrigin1.l,$0008(a0)
+	move.w gBodyViewOrigin0_y.l,$0008(a0)
 	move.w gBodyViewOrigin0.l,$0006(a0)
 	clr.w $000C(a0)
 	move.w #$9,$000E(a0)
@@ -38824,7 +39001,7 @@ PopulateMeteoriteMissionRecords:
 	jsr RandomWordMaybe.l
 	andi.w #31,d0
 	subi.w #16,d0
-	add.w gBodyViewOrigin1.l,d0
+	add.w gBodyViewOrigin0_y.l,d0
 	move.w d0,d4
 	jsr RandomWordMaybe.l
 	andi.w #31,d0
@@ -38941,7 +39118,7 @@ BuildPackedObjectViewRecords\.prepare_view:
 	bvs.w RejectPackedObjectViewRecord
 	move.w d0,$0000(a1)
 	move.w $0008(a0),d0
-	sub.w gBodyViewOrigin1.l,d0
+	sub.w gBodyViewOrigin0_y.l,d0
 	asl.w d1,d0
 	bvs.w RejectPackedObjectViewRecord
 	sub.w flightLocalPositionWords_position1.l,d0
@@ -39080,7 +39257,7 @@ AppendTriggeredObjectPair:
 	clr.w $0004(a0)
 	move.w gBodyViewOrigin0.l,$0006(a0)
 	move.w gBodyViewOrigin2.l,$000A(a0)
-	move.w gBodyViewOrigin1.l,$0008(a0)
+	move.w gBodyViewOrigin0_y.l,$0008(a0)
 	btst.b #2,gEncounterControlWord.l
 	bne.b .position_first_record
 	addi.w #15,$000A(a0)
@@ -39258,7 +39435,7 @@ ObjectMotionUpdateCategory8:
 	move.w sharedSpawnOrientationWords.l,$0004(a1)
 	move.w sharedSpawnOrientationWords_orientation1.l,$0002(a1)
 	move.w gBodyViewOrigin0.l,$0006(a0)
-	move.w gBodyViewOrigin1.l,$0008(a0)
+	move.w gBodyViewOrigin0_y.l,$0008(a0)
 	move.w gBodyViewOrigin2.l,$000A(a0)
 	move.w flightLocalPositionWords.l,$0000(a0)
 	move.w flightLocalPositionWords_position1.l,$0002(a0)
@@ -39304,7 +39481,7 @@ ObjectMotionSteerToReference:
 	ext.l d2
 	add.l d2,d1
 	bvs.w ObjectMotionSetMaxDeltaSentinel
-	move.w gBodyViewOrigin1.l,d0
+	move.w gBodyViewOrigin0_y.l,d0
 	ext.l d0
 	move.w $0008(a0),d2
 	ext.l d2
@@ -40489,7 +40666,7 @@ TitleDispatchPresentationStage:
 	clr.w gTitleExpandRoundGate.l
 	move.w #$8364,gBodyViewOrigin2.l
 	clr.w gBodyViewOrigin0.l
-	clr.w gBodyViewOrigin1.l
+	clr.w gBodyViewOrigin0_y.l
 	clr.w flightLocalPositionWords_position2.l
 	clr.w flightLocalPositionWords.l
 	clr.w flightLocalPositionWords_position1.l
@@ -40527,7 +40704,7 @@ TitleExpandingRoundFrame:
 	addi.w #50,ObjectStateRecord_local0.w(a1)
 	addi.w #50,ObjectStateRecord_local1(a1)
 	move.w gBodyViewOrigin0.l,ObjectStateRecord_origin0(a1)
-	move.w gBodyViewOrigin1.l,ObjectStateRecord_origin1(a1)
+	move.w gBodyViewOrigin0_y.l,ObjectStateRecord_origin1(a1)
 	move.w gBodyViewOrigin2.l,ObjectStateRecord_origin2(a1)
 	clr.w ObjectStateRecord_marker(a1)
 	move.w #$6,ObjectStateRecord_category(a1)
@@ -40540,7 +40717,7 @@ TitleExpandingRoundFrame:
 	addi.w #100,ObjectStateRecord_local0.w(a1)
 	addi.w #20,ObjectStateRecord_local1(a1)
 	move.w gBodyViewOrigin0.l,ObjectStateRecord_origin0(a1)
-	move.w gBodyViewOrigin1.l,ObjectStateRecord_origin1(a1)
+	move.w gBodyViewOrigin0_y.l,ObjectStateRecord_origin1(a1)
 	move.w gBodyViewOrigin2.l,ObjectStateRecord_origin2(a1)
 	clr.w ObjectStateRecord_marker(a1)
 	move.w #$6,ObjectStateRecord_category(a1)
@@ -40553,7 +40730,7 @@ TitleExpandingRoundFrame:
 	addi.w #200,ObjectStateRecord_local0.w(a1)
 	addi.w #70,ObjectStateRecord_local1(a1)
 	move.w gBodyViewOrigin0.l,ObjectStateRecord_origin0(a1)
-	move.w gBodyViewOrigin1.l,ObjectStateRecord_origin1(a1)
+	move.w gBodyViewOrigin0_y.l,ObjectStateRecord_origin1(a1)
 	move.w gBodyViewOrigin2.l,ObjectStateRecord_origin2(a1)
 	clr.w ObjectStateRecord_marker(a1)
 	move.w #$6,ObjectStateRecord_category(a1)
@@ -40566,7 +40743,7 @@ TitleExpandingRoundFrame:
 	addi.w #300,ObjectStateRecord_local0.w(a1)
 	addi.w #20,ObjectStateRecord_local1(a1)
 	move.w gBodyViewOrigin0.l,ObjectStateRecord_origin0(a1)
-	move.w gBodyViewOrigin1.l,ObjectStateRecord_origin1(a1)
+	move.w gBodyViewOrigin0_y.l,ObjectStateRecord_origin1(a1)
 	move.w gBodyViewOrigin2.l,ObjectStateRecord_origin2(a1)
 	clr.w ObjectStateRecord_marker(a1)
 	move.w #$6,ObjectStateRecord_category(a1)
@@ -40577,7 +40754,7 @@ TitleExpandingRoundFrame:
 	move.w flightLocalPositionWords_position2.l,ObjectStateRecord_local2(a1)
 	addi.w #500,ObjectStateRecord_local2(a1)
 	move.w gBodyViewOrigin0.l,ObjectStateRecord_origin0(a1)
-	move.w gBodyViewOrigin1.l,ObjectStateRecord_origin1(a1)
+	move.w gBodyViewOrigin0_y.l,ObjectStateRecord_origin1(a1)
 	move.w gBodyViewOrigin2.l,ObjectStateRecord_origin2(a1)
 	clr.w ObjectStateRecord_marker(a1)
 	move.w #$6,ObjectStateRecord_category(a1)
@@ -42414,7 +42591,7 @@ abs_0_0002D9EA:
 	move.w flightLocalPositionWords_position1.l,(a6)+
 	move.w flightLocalPositionWords_position2.l,(a6)+
 	move.w gBodyViewOrigin0.l,(a6)+
-	move.w gBodyViewOrigin1.l,(a6)+
+	move.w gBodyViewOrigin0_y.l,(a6)+
 	move.w gBodyViewOrigin2.l,(a6)+
 	clr.w (a6)+
 	move.w #$4,(a6)+
@@ -42639,7 +42816,7 @@ abs_0_0002DCEA:
 	move.w flightLocalPositionWords_position1.l,(a6)+
 	move.w flightLocalPositionWords_position2.l,(a6)+
 	move.w gBodyViewOrigin0.l,(a6)+
-	move.w gBodyViewOrigin1.l,(a6)+
+	move.w gBodyViewOrigin0_y.l,(a6)+
 	move.w gBodyViewOrigin2.l,(a6)+
 	clr.w (a6)+
 	move.w #$A,(a6)+
@@ -42688,7 +42865,7 @@ abs_0_0002DDA0:
 	move.w flightLocalPositionWords_position1.l,(a6)+
 	move.w flightLocalPositionWords_position2.l,(a6)+
 	move.w gBodyViewOrigin0.l,(a6)+
-	move.w gBodyViewOrigin1.l,(a6)+
+	move.w gBodyViewOrigin0_y.l,(a6)+
 	move.w gBodyViewOrigin2.l,(a6)+
 	clr.w (a6)+
 	move.w #$5,(a6)+
@@ -42731,7 +42908,7 @@ TryDeploySystemType6:
     ; Save the same signed WORD displacement just added to the state root. Within the conditional source slots 0..63, all remaining pre-sound initializer writes exclude this saved WORD.
 	move.w d1,type6DeploymentState_stateByteOffset.l
 	move.w gBodyViewOrigin0.l,$0006(a6)
-	move.w gBodyViewOrigin1.l,$0008(a6)
+	move.w gBodyViewOrigin0_y.l,$0008(a6)
 	move.w gBodyViewOrigin2.l,$000A(a6)
 	move.w flightLocalPositionWords.l,(a6)
 	move.w flightLocalPositionWords_position2.l,$0004(a6)
@@ -43708,7 +43885,7 @@ UpdateNearbyObjectActions:
 	cmp.l #$1F40,d0
 	bgt.w .advance_object
 	move.w $0008(a0),d0
-	sub.w gBodyViewOrigin1.l,d0
+	sub.w gBodyViewOrigin0_y.l,d0
 	ext.l d0
 	asl.l #8,d0
 	asl.l #6,d0
@@ -58640,7 +58817,7 @@ HartleyControlViewIteration:
 	clr.w gHartleyExitRequested.l
 	move.w gReferenceObjectOrigin0.l,gBodyViewOrigin0.l
 	move.w gReferenceObjectOrigin2.l,gBodyViewOrigin2.l
-	move.w gReferenceObjectOrigin1.l,gBodyViewOrigin1.l
+	move.w gReferenceObjectOrigin1.l,gBodyViewOrigin0_y.l
 	move.w #$1F4,flightLocalPositionWords.l
 	move.w #$5DC,flightLocalPositionWords_position2.l
 	move.w #$1F4,flightLocalPositionWords_position1.l
@@ -64798,7 +64975,7 @@ arrivalNameBodySnapshotPrefix:
 	dc.w $0000	; referenceRowCountWord
 	dcb.b $E,$00
 gSystemReferenceBodySelector:
-	dc.w $0000
+	dc.w $0000	; value
 gDriveTranslationLimit:
 	dc.w $0000
 gRankPointsBalance:
@@ -66294,14 +66471,17 @@ systemRepairCountdowns:
     ; Course-lock stores the selected range here; hyperspace completion subtracts this WORD from fuel. No fuel debit is moved or changed by reconstruction.
 gLockedCourseFuelCost:
 	dc.w $0000	; value
+    ; Transform refreshes XYZ only on a matching descending reference index, before depth sorting. Cue projection consumes this cache when Z is nonnegative; no per-frame freshness is assumed.
 gReferenceBodyView0:
-	dc.w $0000
-gReferenceBodyView1:
-	dc.w $0000
-gReferenceBodyView2:
-	dc.w $0000
+	dc.w $0000	; x
+gReferenceBodyView0_y:
+	dc.w $0000	; y
+gReferenceBodyView0_z:
+	dc.w $0000	; z
+    ; Only the first WORD of the original 0000/FFFF pair is read/written here. It stores body-count minus selector; the following FFFF WORD stays outside this view, not a proved terminator.
 gReferenceBodyReverseIndex:
-	dc.b $00,$00,$FF,$FF
+	dc.w $0000	; value
+	dc.b $FF,$FF
     ; Map galactic-jump lock flag: the guarded map path sets it; completion clears it, advances the galaxy seed and applies the additional 100-fuel charge.
 gGalacticJumpLocked:
 	dc.w $0000	; value
