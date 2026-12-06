@@ -1870,3 +1870,26 @@ regenerates the frozen package, checks native/vasm, all five placements and the
 identical rebuilt IPF. All 37 assets remain unchanged. Music-5 retains its
 separate 71-byte prefixes, internal gaps and 72-byte spacing; no padded array,
 alias or source entry is invented.
+
+
+## FOFT bank-five command and voice-effect flow
+
+[Framework state a68d4551e560a0718aea3c0d7b903dca6a27086a](https://github.com/rmtew/amiga-reversing2/commit/a68d4551e560a0718aea3c0d7b903dca6a27086a)
+connects order/repeat/remap dispatch, note setup, C0-C7 effects, voice phases and
+hardware-facing output. Fifty-five accepted branch points now describe their
+specific playback roles. Source contracts explain mixed BYTE/WORD reset stores,
+the LONG-ratio/WORD-step overlay, full voice restart during volume modulation,
+and the unproved writable-callback receiver assumption.
+
+A checked four-by-eight BYTE record owns only the 32-byte instrument map;
+its entries are LONG-table byte offsets. The four existing 71-byte prefixes
+retain their 72-byte root spacing. The map begins immediately after the last
+prefix, and its following byte stays separate. No prefix padding, unchecked
+index bound, new code entry or callback target is invented.
+[Independent exact verification](https://github.com/rmtew/amiga-reversing2/blob/a68d4551e560a0718aea3c0d7b903dca6a27086a/docs/validation/foft-music5-playback-effects.json)
+checks deterministic regeneration, native/vasm, all five placements and the
+identical IPF. All 37 assets, Main and Boot remain unchanged. Music-5's unknown
+bytes remain 623; its comparable supported-layout extent grows by 32 bytes and
+generic-label count falls from 56 to 1. Two indexed map uses remain unresolved,
+in addition to the three cross-prefix reads. Layout coverage is not full semantic or
+runtime validation; audible playback, live bank/IRQ and alias lifetimes stay open.

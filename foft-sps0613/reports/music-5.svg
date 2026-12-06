@@ -24,10 +24,10 @@
 <rect x="125" y="40.41602" width="18" height="11.58398" fill="#14866f"/>
 <path d="M125,34h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
 <rect class="border" x="125" y="34" width="18" height="18" fill="none"/></g>
-<g><title>00001000..00001400: unclassified=1, recognized=1002, structure=21, assets=0</title>
+<g><title>00001000..00001400: unclassified=1, recognized=970, structure=53, assets=0</title>
 <rect x="145" y="34.00000" width="18" height="0.01758" fill="#969ca8"/>
-<rect x="145" y="34.01758" width="18" height="17.61328" fill="#547fbd"/>
-<rect x="145" y="51.63086" width="18" height="0.36914" fill="#14866f"/>
+<rect x="145" y="34.01758" width="18" height="17.05078" fill="#547fbd"/>
+<rect x="145" y="51.06836" width="18" height="0.93164" fill="#14866f"/>
 <path d="M145,34h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
 <rect class="border" x="145" y="34" width="18" height="18" fill="none"/></g>
 <g><title>00001400..00001800: unclassified=160, recognized=354, structure=196, assets=314</title>

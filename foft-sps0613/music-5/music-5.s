@@ -107,6 +107,18 @@ Bank5PatternTrackPrefix_command_nibble RS.B 1
 Bank5PatternTrackPrefix_encoded_note_command RS.B 1
 Bank5PatternTrackPrefix_SIZEOF EQU __RS
 
+; STRUCT Bank5InstrumentMapRow
+    RSRESET
+Bank5InstrumentMapRow_slot0_table_byte_offset RS.B 1
+Bank5InstrumentMapRow_slot1_table_byte_offset RS.B 1
+Bank5InstrumentMapRow_slot2_table_byte_offset RS.B 1
+Bank5InstrumentMapRow_slot3_table_byte_offset RS.B 1
+Bank5InstrumentMapRow_slot4_table_byte_offset RS.B 1
+Bank5InstrumentMapRow_slot5_table_byte_offset RS.B 1
+Bank5InstrumentMapRow_slot6_table_byte_offset RS.B 1
+Bank5InstrumentMapRow_slot7_table_byte_offset RS.B 1
+Bank5InstrumentMapRow_SIZEOF EQU __RS
+
 _ciaa	EQU	$BFE001
 _custom	EQU	$DFF000
 m68k_vector_level_4_interrupt_autovector	EQU	$70
@@ -233,6 +245,7 @@ bank5Voice3:
 	dc.w $0000	; alternating_period_step
 	dc.l $00000000	; update_callback
 	dc.l $00000000	; instrument_pointer
+    ; Programs sample location/length and volume, but stores base period for later output. Publishes callback and phase 2; the SR-save/RTE return contract is 68000-specific.
     ; KNOWN: type A1=Target code-entry register seed:Bank5Voice; type A0=Target code-entry register seed:AudioInstrument
 Bank5StartVoice:
 	lea.l _custom.l,a6
@@ -264,12 +277,12 @@ Bank5StartVoice:
 	add.w d1,d0
 	move.w d0,Bank5Voice_base_period(a1)
 	move.w AudioInstrument_initial_ramp_ticks(a0),Bank5Voice_initial_period_steps_left(a1)
-	bmi.b abs_0_00058328
+	bmi.b Bank5InitializeVoiceOutput
 	move.w AudioInstrument_alternating_ticks(a0),d1
 	lsr.w #1,d1
-	bcc.b abs_0_00058308
+	bcc.b Bank5StoreRoundedAlternatingTicks
 	addq.w #1,d1
-abs_0_00058308:
+Bank5StoreRoundedAlternatingTicks:
 	move.w d1,Bank5Voice_alternating_period_steps_left(a1)
 	move.w AudioInstrument_initial_period_scale(a0),d1
 	muls.w d0,d1
@@ -281,13 +294,13 @@ abs_0_00058308:
 	swap.w d1
 	rol.l #1,d1
 	move.w d1,Bank5Voice_alternating_period_step(a1)
-abs_0_00058328:
+Bank5InitializeVoiceOutput:
 	clr.w Bank5Voice_period_modulation_offset(a1)
 	lea.l Bank5UpdateLoopedVoice(pc),a3
 	tst.w AudioInstrument_volume_delta(a0)
-	bne.b abs_0_0005833A
+	bne.b Bank5PublishVoiceStartState
 	lea.l Bank5UpdateOneShotVoice(pc),a3
-abs_0_0005833A:
+Bank5PublishVoiceStartState:
 	move.w d2,Bank5Voice_volume(a1)
 	move.w d2,$0008(a2)
 	move.w d3,Bank5Voice_volume_step_interval(a1)
@@ -314,7 +327,7 @@ Bank5MuteAudio:
 	move.w d0,Bank5Voice_playback_phase+Bank5Voice_SIZEOF(a0)
 	move.w d0,Bank5Voice_playback_phase+2*Bank5Voice_SIZEOF(a0)
 	move.w d0,Bank5Voice_playback_phase+3*Bank5Voice_SIZEOF(a0)
-abs_0_0005839C:
+Bank5Return:
 	rts
 Bank5UpdateVoices:
 	lea.l _custom.l,a6
@@ -329,31 +342,32 @@ Bank5UpdateVoices:
     ; KNOWN: type A3=Target code-entry register seed:Bank5Voice
 Bank5UpdateVoice:
 	tst.w Bank5Voice_playback_phase(a3)
-	bne.b abs_0_000583C8
+	bne.b Bank5UpdateActiveVoice
 	rts
-abs_0_000583C8:
+Bank5UpdateActiveVoice:
 	movea.l Bank5Voice_instrument_pointer(a3),a2
 	tst.w Bank5Voice_hold_ticks(a3)
-	ble.b abs_0_000583D6
+	ble.b Bank5AdvanceVoiceEffects
 	subq.w #1,Bank5Voice_hold_ticks(a3)
-abs_0_000583D6:
+Bank5AdvanceVoiceEffects:
 	bsr.w Bank5UpdatePeriodModulation
 	bsr.w Bank5UpdateVolumeSteps
 	movea.l Bank5Voice_update_callback(a3),a0
 	move.w Bank5Voice_custom_offset(a3),d0
 	lea.l $0(a6,d0.w),a1
+    ; The callback LONG is writable. Post-call stores assume it retained the voice and custom-register receivers; this site does not prove target closure or IRQ preservation.
 	jsr (a0)
 	move.w $000C(a3),d0
-	bgt.b abs_0_00058400
+	bgt.b Bank5VoicePositiveVolume
 	clr.w $000A(a1)
 	move.w (a3),$0096(a6)
 	clr.w $0006(a3)
 	rts
-abs_0_00058400:
+Bank5VoicePositiveVolume:
 	cmp.w #$40,d0
-	ble.b abs_0_00058408
+	ble.b Bank5WriteVoiceVolumeAndPeriod
 	moveq.l #64,d0
-abs_0_00058408:
+Bank5WriteVoiceVolumeAndPeriod:
 	move.w d0,$0008(a1)
 	move.w $0008(a3),d0
 	add.w $001C(a3),d0
@@ -363,18 +377,18 @@ abs_0_00058408:
     ; KNOWN: type A3=Target code-entry register seed:Bank5Voice; type A2=Target code-entry register seed:AudioInstrument
 Bank5UpdateLoopedVoice:
 	tst.w Bank5Voice_playback_phase(a3)
-	bpl.b abs_0_00058438
+	bpl.b Bank5LoopedVoiceStartup
 	cmpi.w #1,Bank5Voice_hold_ticks(a3)
-	bgt.w abs_0_0005839C
+	bgt.w Bank5Return
 	lea.l Bank5ApplyInstrumentVolumeDelta(pc),a0
 	move.l a0,Bank5Voice_update_callback(a3)
 	rts
-abs_0_00058438:
+Bank5LoopedVoiceStartup:
 	move.w (a3),d0	; operand 1: Bank5Voice_dma_mask at (a3)
 	ori.w #32768,d0
 	move.w d0,$0096(a6)
 	subq.w #1,Bank5Voice_playback_phase(a3)
-	bne.w abs_0_0005839C
+	bne.w Bank5Return
 	not.w Bank5Voice_playback_phase(a3)
 	lea.l bank5InstrumentOffsets(pc),a0
 	adda.l AudioInstrument_repeat_offset(a2),a0
@@ -390,24 +404,25 @@ Bank5ApplyInstrumentVolumeDelta:
     ; KNOWN: type A3=Target code-entry register seed:Bank5Voice
 Bank5UpdateOneShotVoice:
 	tst.w Bank5Voice_playback_phase(a3)
-	bpl.b abs_0_00058494
+    ; From StartVoice phase 2, startup enables DMA while counting down, then complements zero and arms audio IRQ. Later DMACONR polling is not a proof of audible drain.
+	bpl.b Bank5OneShotVoiceStartup
 	cmpi.w #1,Bank5Voice_hold_ticks(a3)
-	bne.b abs_0_00058484
+	bne.b Bank5OneShotVoiceCheckDmaDisable
 	move.w #$8000,Bank5Voice_playback_phase(a3)
-abs_0_00058484:
+Bank5OneShotVoiceCheckDmaDisable:
 	move.w (a3),d0	; operand 1: Bank5Voice_dma_mask at (a3)
 	and.w $0002(a6),d0
-	bne.w abs_0_0005839C
+	bne.w Bank5Return
 	clr.w Bank5Voice_volume(a3)
 	rts
-abs_0_00058494:
+Bank5OneShotVoiceStartup:
 	subq.w #1,Bank5Voice_playback_phase(a3)
-	beq.b abs_0_000584A6
+	beq.b Bank5OneShotVoiceEnableIrq
 	move.w (a3),d0	; operand 1: Bank5Voice_dma_mask at (a3)
 	ori.w #32768,d0
 	move.w d0,$0096(a6)
 	rts
-abs_0_000584A6:
+Bank5OneShotVoiceEnableIrq:
 	not.w Bank5Voice_playback_phase(a3)
 	move.w Bank5Voice_irq_mask(a3),d0
 	move.w d0,$009C(a6)
@@ -417,36 +432,36 @@ abs_0_000584A6:
     ; KNOWN: type A3=Target code-entry register seed:Bank5Voice
 Bank5UpdatePeriodModulation:
 	move.w Bank5Voice_initial_period_steps_left(a3),d0
-	beq.b abs_0_000584D8
+	beq.b Bank5ApplyAlternatingPeriodStep
 	cmp.w #$FFFF,d0
-	beq.w abs_0_000584F4
+	beq.w Bank5PeriodModulationReturn
 	move.w Bank5Voice_initial_period_step(a3),d0
 	add.w d0,Bank5Voice_period_modulation_offset(a3)
 	subq.w #1,Bank5Voice_initial_period_steps_left(a3)
-	bne.b abs_0_000584F4
-abs_0_000584D8:
+	bne.b Bank5PeriodModulationReturn
+Bank5ApplyAlternatingPeriodStep:
 	move.w Bank5Voice_alternating_period_step(a3),d0
 	add.w d0,Bank5Voice_period_modulation_offset(a3)
 	subq.w #1,Bank5Voice_alternating_period_steps_left(a3)
-	bne.b abs_0_000584F4
+	bne.b Bank5PeriodModulationReturn
 	move.w AudioInstrument_alternating_ticks(a2),d0
-	beq.b abs_0_000584F4
+	beq.b Bank5PeriodModulationReturn
 	move.w d0,Bank5Voice_alternating_period_steps_left(a3)
 	neg.w Bank5Voice_alternating_period_step(a3)
-abs_0_000584F4:
+Bank5PeriodModulationReturn:
 	rts
     ; KNOWN: type A3=Target code-entry register seed:Bank5Voice
 Bank5UpdateVolumeSteps:
 	move.w Bank5Voice_volume_step_interval(a3),d0
-	beq.b abs_0_0005850E
+	beq.b Bank5VolumeStepsReturn
 	subq.w #1,Bank5Voice_volume_step_countdown(a3)
-	bne.b abs_0_0005850E
+	bne.b Bank5VolumeStepsReturn
 	move.w d0,Bank5Voice_volume_step_countdown(a3)
 	move.w Bank5Voice_volume_step_delta(a3),d0
 	add.w d0,Bank5Voice_volume(a3)
-abs_0_0005850E:
+Bank5VolumeStepsReturn:
 	rts
-abs_0_00058510:
+Bank5DisablePendingEnabledAudioIrqChannels:
 	move.w d0,-(a7)
 	move.w _custom+intreqr.l,d0	; interrupt request state
 	andi.w #1920,d0
@@ -1681,15 +1696,47 @@ bank5PatternTrack3_gap_19:
 bank5PatternTrack3_gap_3F:
 	dc.b $00,$00,$00,$00,$00,$00,$00	; typed data block gap
 	dc.b $00	; encoded_note_command
+    ; Four groups of eight BYTE offsets feed the LONG instrument-offset table. Order remaps store an unchecked BYTE; this source layout does not bound the current index or loaded offset.
 bank5InstrumentMap:
-	dcb.b $20,$00
+	dc.b $00	; slot0_table_byte_offset
+	dc.b $00	; slot1_table_byte_offset
+	dc.b $00	; slot2_table_byte_offset
+	dc.b $00	; slot3_table_byte_offset
+	dc.b $00	; slot4_table_byte_offset
+	dc.b $00	; slot5_table_byte_offset
+	dc.b $00	; slot6_table_byte_offset
+	dc.b $00	; slot7_table_byte_offset
+	dc.b $00	; slot0_table_byte_offset
+	dc.b $00	; slot1_table_byte_offset
+	dc.b $00	; slot2_table_byte_offset
+	dc.b $00	; slot3_table_byte_offset
+	dc.b $00	; slot4_table_byte_offset
+	dc.b $00	; slot5_table_byte_offset
+	dc.b $00	; slot6_table_byte_offset
+	dc.b $00	; slot7_table_byte_offset
+	dc.b $00	; slot0_table_byte_offset
+	dc.b $00	; slot1_table_byte_offset
+	dc.b $00	; slot2_table_byte_offset
+	dc.b $00	; slot3_table_byte_offset
+	dc.b $00	; slot4_table_byte_offset
+	dc.b $00	; slot5_table_byte_offset
+	dc.b $00	; slot6_table_byte_offset
+	dc.b $00	; slot7_table_byte_offset
+	dc.b $00	; slot0_table_byte_offset
+	dc.b $00	; slot1_table_byte_offset
+	dc.b $00	; slot2_table_byte_offset
+	dc.b $00	; slot3_table_byte_offset
+	dc.b $00	; slot4_table_byte_offset
+	dc.b $00	; slot5_table_byte_offset
+	dc.b $00	; slot6_table_byte_offset
+	dc.b $00	; slot7_table_byte_offset
 	dc.b $00
     ; Masks subsong to a byte and reads four WORD offsets per descriptor at bank5InitialSongOffsets. Menu uses indices 0 and 1; no general bound or song-count closure.
 Bank5StartSong:
 	move.w d0,-(a7)
 	bsr.w Bank5MuteAudio
 	move.w #ADKF_USE3PN|ADKF_USE2P3|ADKF_USE1P2|ADKF_USE0P1|ADKF_USE3VN|ADKF_USE2V3|ADKF_USE1V2|ADKF_USE0V1,adkcon(a6)
-	lea.l abs_0_00058510(pc),a0
+	lea.l Bank5DisablePendingEnabledAudioIrqChannels(pc),a0
 	move.l a0,m68k_vector_level_4_interrupt_autovector.w
 	bset.b #CIAB_LED,_ciaa+ciapra.l
 	move.w #INTF_AUD3|INTF_AUD2|INTF_AUD1|INTF_AUD0,intreq(a6)
@@ -1745,6 +1792,7 @@ Bank5StartSong:
 	move.b d0,Bank5PatternTrackPrefix_slide_from_previous_note(a2)
 	move.b d0,Bank5PatternTrackPrefix_slide_from_previous_note(a3)
 	move.b d0,Bank5PatternTrackPrefix_slide_from_previous_note(a4)
+    ; Song reset clears only the high BYTE of each volume-step interval WORD; the low BYTE is retained. The C7 command uses a full WORD clear.
 	move.b d0,Bank5PatternTrackPrefix_volume_step_interval(a1)
 	move.b d0,Bank5PatternTrackPrefix_volume_step_interval(a2)
 	move.b d0,Bank5PatternTrackPrefix_volume_step_interval(a3)
@@ -1774,14 +1822,14 @@ Bank5StartSong:
 	lea.l bank5InstrumentMap(pc),a0
 	moveq.l #3,d0
 	moveq.l #4,d1
-abs_0_00059174:
+Bank5InitializeInstrumentMapRows:
 	moveq.l #0,d2
-abs_0_00059176:
+Bank5InitializeInstrumentMapRow:
 	move.b d2,(a0)+
 	add.b d1,d2
 	cmp.b #$20,d2
-	bne.b abs_0_00059176
-	dbf.w d0,abs_0_00059174
+	bne.b Bank5InitializeInstrumentMapRow
+	dbf.w d0,Bank5InitializeInstrumentMapRows
 	moveq.l #-1,d0
 	move.b d0,Bank5PatternTrackPrefix_active(a1)
 	move.b d0,Bank5PatternTrackPrefix_active(a2)
@@ -1798,16 +1846,16 @@ Bank5UpdateSong:
 	bsr.w Bank5UpdateVoices
 	lea.l bank5PlaybackActive(pc),a0
 	tst.b (a0)
-	beq.w abs_0_0005839C
+	beq.w Bank5Return
 	lea.l bank5PatternTrack0(pc),a1
 	move.b Bank5PatternTrackPrefix_active(a1),d0
 	or.b $005E(a1),d0
 	or.b $00A6(a1),d0
 	or.b $00EE(a1),d0
 	move.b d0,(a0)
-	bne.b abs_0_000591D6
+	bne.b Bank5UpdatePatternTracks
 	rts
-abs_0_000591D6:
+Bank5UpdatePatternTracks:
 	lea.l bank5Voices(pc),a1
 	lea.l bank5PatternTrack0(pc),a4
 	bsr.w Bank5UpdatePatternTrack
@@ -1819,55 +1867,56 @@ abs_0_000591D6:
 	bsr.w Bank5UpdatePatternTrack
 	lea.l bank5Voice3(pc),a1
 	lea.l bank5PatternTrack3(pc),a4
+    ; Four separate 71-byte prefixes have roots 72 bytes apart. They are not packed 72-byte records; effects run before the next order or note is decoded.
     ; KNOWN: type A1=Target code-entry register seed:Bank5Voice; type A4=Target code-entry register seed:Bank5PatternTrackPrefix
 Bank5UpdatePatternTrack:
 	tst.b Bank5PatternTrackPrefix_active(a4)
-	beq.w abs_0_0005839C
+	beq.w Bank5Return
 	bsr.w Bank5UpdatePeriodSlide
 	bsr.w Bank5UpdateVolumeModulation
 	tst.b Bank5PatternTrackPrefix_pattern_finished(a4)
-	beq.w abs_0_000592A6
-abs_0_0005921A:
+	beq.w Bank5ResumePatternCursor
+Bank5RepeatOrAdvanceOrder:
 	subq.b #1,$0012(a4)
-	beq.b abs_0_0005922E
+	beq.b Bank5ReadNextOrderCommand
 	move.l $0006(a4),$000A(a4)
 	clr.b $0014(a4)
-	bra.w abs_0_000592A6
-abs_0_0005922E:
+	bra.w Bank5ResumePatternCursor
+Bank5ReadNextOrderCommand:
 	move.b #$1,$0012(a4)
 	movea.l $0002(a4),a3
-abs_0_00059238:
+Bank5ReadOrderCommand:
 	moveq.l #0,d0
 	move.b (a3)+,d0
 	cmp.b #$C8,d0
-	bcs.b abs_0_00059288
+	bcs.b Bank5SelectOrderPattern
 	cmp.b #$FE,d0
-	bne.b abs_0_0005924E
+	bne.b Bank5CheckOrderEnd
 	move.b (a3)+,$0013(a4)
-	bra.b abs_0_00059238
-abs_0_0005924E:
+	bra.b Bank5ReadOrderCommand
+Bank5CheckOrderEnd:
 	cmp.b #$FF,d0
-	bne.b abs_0_00059268
+	bne.b Bank5CheckOrderRepeatOrRemap
 	move.w $0006(a1),d0
-	beq.b abs_0_00059262
+	beq.b Bank5FinishPatternTrack
 	cmp.w #$8000,d0
-	bne.w abs_0_0005839C
-abs_0_00059262:
+	bne.w Bank5Return
+Bank5FinishPatternTrack:
 	clr.b $0016(a4)
 	rts
-abs_0_00059268:
+Bank5CheckOrderRepeatOrRemap:
 	cmp.b #$F0,d0
-	bge.b abs_0_00059278
+	bge.b Bank5RemapOrderInstrument
 	subi.b #200,d0
 	move.b d0,$0012(a4)
-	bra.b abs_0_00059238
-abs_0_00059278:
+	bra.b Bank5ReadOrderCommand
+Bank5RemapOrderInstrument:
 	subi.b #240,d0
 	add.w (a4),d0
 	lea.l bank5InstrumentMap(pc),a0
 	move.b (a3)+,$0(a0,d0.w)
-	bra.b abs_0_00059238
-abs_0_00059288:
+	bra.b Bank5ReadOrderCommand
+Bank5SelectOrderPattern:
 	clr.b $0014(a4)
 	move.l a3,$0002(a4)
 	lea.l bank5PatternOffsets(pc),a3
@@ -1876,29 +1925,29 @@ abs_0_00059288:
 	lea.l bank5Pattern0(pc),a3
 	adda.w d0,a3
 	move.l a3,$0006(a4)
-	bra.b abs_0_000592AA
-abs_0_000592A6:
+	bra.b Bank5AdvanceNoteTicks
+Bank5ResumePatternCursor:
 	movea.l $000A(a4),a3
-abs_0_000592AA:
+Bank5AdvanceNoteTicks:
 	subq.b #1,$0015(a4)
-	beq.b abs_0_000592BE
+	beq.b Bank5ReadPatternCommands
 	tst.b (a3)
-	bpl.b abs_0_000592B8
+	bpl.b Bank5SavePatternCursor
 	bsr.w Bank5DecodePatternCommand
-abs_0_000592B8:
+Bank5SavePatternCursor:
 	move.l a3,$000A(a4)
 	rts
-abs_0_000592BE:
+Bank5ReadPatternCommands:
 	tst.b (a3)
-	bpl.b abs_0_000592D0
+	bpl.b Bank5ReadPatternNote
 	bsr.w Bank5DecodePatternCommand
 	tst.b $0014(a4)
-	beq.b abs_0_000592BE
-	bra.w abs_0_0005921A
-abs_0_000592D0:
+	beq.b Bank5ReadPatternCommands
+	bra.w Bank5RepeatOrAdvanceOrder
+Bank5ReadPatternNote:
 	move.b (a3)+,d0
 	cmp.b #$7F,d0
-	beq.w abs_0_000593B8
+	beq.w Bank5ReadPatternRest
 	clr.w $000A(a1)
 	add.b $0013(a4),d0
 	move.b d0,$0017(a4)
@@ -1907,7 +1956,7 @@ abs_0_000592D0:
     ; KNOWN: type A4=Target code-entry register seed:Bank5PatternTrackPrefix
 	move.b d1,Bank5PatternTrackPrefix_encoded_note_command(a4)
 	move.b Bank5PatternTrackPrefix_period_slide_enabled(a4),Bank5PatternTrackPrefix_note_slide_flags(a4)
-	beq.b abs_0_0005931C
+	beq.b Bank5InitializeNoteVolumeModulation
 	move.b Bank5PatternTrackPrefix_period_slide_delay(a4),Bank5PatternTrackPrefix_note_slide_delay(a4)
 	move.b Bank5PatternTrackPrefix_period_slide_steps(a4),Bank5PatternTrackPrefix_note_slide_steps_left(a4)
 	move.b Bank5PatternTrackPrefix_slide_note_delta(a4),d1
@@ -1917,35 +1966,35 @@ abs_0_000592D0:
 	add.w d1,d1
 	lea.l bank5PitchScaleTable(pc),a0
 	move.l $0(a0,d1.w),Bank5PatternTrackPrefix_slide_ratio_or_step(a4)
-abs_0_0005931C:
+Bank5InitializeNoteVolumeModulation:
 	move.b Bank5PatternTrackPrefix_volume_mod_enabled(a4),Bank5PatternTrackPrefix_note_volume_mod_enabled(a4)
-	beq.b abs_0_00059340
+	beq.b Bank5ReadNoteDuration
 	move.b Bank5PatternTrackPrefix_volume_mod_interval(a4),d2
 	move.b d2,Bank5PatternTrackPrefix_note_volume_mod_interval(a4)
 	move.b d2,Bank5PatternTrackPrefix_note_volume_mod_countdown(a4)
 	move.b Bank5PatternTrackPrefix_volume_mod_steps(a4),Bank5PatternTrackPrefix_note_volume_mod_steps_left(a4)
 	move.w Bank5PatternTrackPrefix_volume_mod_delta(a4),Bank5PatternTrackPrefix_note_volume_mod_step(a4)
 	clr.w Bank5PatternTrackPrefix_note_volume_mod_offset(a4)
-abs_0_00059340:
+Bank5ReadNoteDuration:
 	moveq.l #0,d1
 	move.b (a3)+,d1
-	bne.b abs_0_0005934E
+	bne.b Bank5StoreNoteDuration
 	move.b (a3)+,Bank5PatternTrackPrefix_note_ticks(a4)
 	moveq.l #-1,d1
-	bra.b abs_0_00059352
-abs_0_0005934E:
+	bra.b Bank5CheckPreviousNoteSlide
+Bank5StoreNoteDuration:
 	move.b d1,Bank5PatternTrackPrefix_note_ticks(a4)
-abs_0_00059352:
+Bank5CheckPreviousNoteSlide:
 	tst.b Bank5PatternTrackPrefix_slide_from_previous_note(a4)
-	beq.b abs_0_0005938A
+	beq.b Bank5StartPatternNote
 	st.b Bank5PatternTrackPrefix_note_slide_flags(a4)
 	clr.b Bank5PatternTrackPrefix_note_slide_delay(a4)
 	move.b Bank5PatternTrackPrefix_period_slide_steps(a4),Bank5PatternTrackPrefix_note_slide_steps_left(a4)
 	move.b d0,d2
 	tst.b Bank5PatternTrackPrefix_first_note(a4)
-	bne.b abs_0_00059372
+	bne.b Bank5SetCurrentSlideReference
 	move.b Bank5PatternTrackPrefix_reference_note(a4),d0
-abs_0_00059372:
+Bank5SetCurrentSlideReference:
 	move.b d0,Bank5PatternTrackPrefix_current_note(a4)
 	sub.b d0,d2
 	ext.w d2
@@ -1954,7 +2003,7 @@ abs_0_00059372:
 	add.w d2,d2
 	lea.l bank5PitchScaleTable(pc),a0
 	move.l $0(a0,d2.w),Bank5PatternTrackPrefix_slide_ratio_or_step(a4)
-abs_0_0005938A:
+Bank5StartPatternNote:
 	move.b Bank5PatternTrackPrefix_current_note(a4),Bank5PatternTrackPrefix_reference_note(a4)
 	move.l a3,Bank5PatternTrackPrefix_pattern_cursor(a4)
 	movea.l Bank5PatternTrackPrefix_instrument_pointer(a4),a0
@@ -1967,15 +2016,16 @@ abs_0_0005938A:
 	move.w Bank5PatternTrackPrefix_volume_step_delta(a4),d4
 	clr.b Bank5PatternTrackPrefix_first_note(a4)
 	bra.w Bank5StartVoice
-abs_0_000593B8:
+Bank5ReadPatternRest:
 	move.b (a3)+,$0015(a4)
 	move.l a3,$000A(a4)
 	rts
+    ; Negative pattern bytes select an instrument, a low-nibble note command, or C0-C7 effects; FF ends the pattern. Other effect bytes reach ILLEGAL; the following raw body stays unclassified.
     ; KNOWN: type A4=Target code-entry register seed:Bank5PatternTrackPrefix
 Bank5DecodePatternCommand:
 	move.b (a3)+,d0
 	cmp.b #$88,d0
-	bgt.b abs_0_000593E6
+	bgt.b Bank5CheckPatternEndCommand
 	andi.w #7,d0
 	add.w (a4),d0	; operand 1: Bank5PatternTrackPrefix_instrument_map_offset at (a4)
 	lea.l bank5InstrumentMap(pc),a0
@@ -1984,33 +2034,33 @@ Bank5DecodePatternCommand:
 	adda.l $0(a0,d0.w),a0
 	move.l a0,Bank5PatternTrackPrefix_instrument_pointer(a4)
 	rts
-abs_0_000593E6:
+Bank5CheckPatternEndCommand:
 	cmp.b #$FF,d0
-	bne.b abs_0_000593F2
+	bne.b Bank5CheckPatternEffectCommand
 	move.b d0,Bank5PatternTrackPrefix_pattern_finished(a4)
 	rts
-abs_0_000593F2:
+Bank5CheckPatternEffectCommand:
 	cmp.b #$C0,d0
-	bge.b abs_0_00059402
+	bge.b Bank5PatternEnablePeriodSlide
 	andi.b #15,d0
 	move.b d0,Bank5PatternTrackPrefix_command_nibble(a4)
 	rts
-abs_0_00059402:
-	bne.b abs_0_0005941A
+Bank5PatternEnablePeriodSlide:
+	bne.b Bank5PatternCheckDisablePeriodSlide
 	st.b Bank5PatternTrackPrefix_period_slide_enabled(a4)
 	clr.b Bank5PatternTrackPrefix_slide_from_previous_note(a4)
 	move.b (a3)+,Bank5PatternTrackPrefix_period_slide_delay(a4)
 	move.b (a3)+,Bank5PatternTrackPrefix_period_slide_steps(a4)
 	move.b (a3)+,Bank5PatternTrackPrefix_slide_note_delta(a4)
 	rts
-abs_0_0005941A:
+Bank5PatternCheckDisablePeriodSlide:
 	cmp.b #$C1,d0
-	bne.b abs_0_00059426
+	bne.b Bank5PatternCheckVolumeModulation
 	clr.b Bank5PatternTrackPrefix_period_slide_enabled(a4)
 	rts
-abs_0_00059426:
+Bank5PatternCheckVolumeModulation:
 	cmp.b #$C2,d0
-	bne.b abs_0_00059442
+	bne.b Bank5PatternCheckDisableVolumeModulation
 	st.b Bank5PatternTrackPrefix_volume_mod_enabled(a4)
 	move.b (a3)+,Bank5PatternTrackPrefix_volume_mod_interval(a4)
 	move.b (a3)+,Bank5PatternTrackPrefix_volume_mod_steps(a4)
@@ -2018,26 +2068,27 @@ abs_0_00059426:
 	ext.w d0
 	move.w d0,Bank5PatternTrackPrefix_volume_mod_delta(a4)
 	rts
-abs_0_00059442:
+Bank5PatternCheckDisableVolumeModulation:
 	cmp.b #$C3,d0
-	bne.b abs_0_0005944E
+	bne.b Bank5PatternCheckPreviousNoteSlide
 	clr.b Bank5PatternTrackPrefix_volume_mod_enabled(a4)
 	rts
-abs_0_0005944E:
+Bank5PatternCheckPreviousNoteSlide:
 	cmp.b #$C4,d0
-	bne.b abs_0_00059462
+	bne.b Bank5PatternCheckDisablePreviousNoteSlide
 	st.b Bank5PatternTrackPrefix_slide_from_previous_note(a4)
 	clr.b Bank5PatternTrackPrefix_period_slide_enabled(a4)
 	move.b (a3)+,Bank5PatternTrackPrefix_period_slide_steps(a4)
 	rts
-abs_0_00059462:
+Bank5PatternCheckDisablePreviousNoteSlide:
 	cmp.b #$C5,d0
-	bne.b abs_0_0005946E
+	bne.b Bank5PatternCheckVoiceVolumeSteps
 	clr.b Bank5PatternTrackPrefix_slide_from_previous_note(a4)
 	rts
-abs_0_0005946E:
+    ; C6 writes the high BYTE of the volume-scale WORD, then stores interval and signed delta WORDs. C7 clears the interval WORD and resets scale to $FFFF.
+Bank5PatternCheckVoiceVolumeSteps:
 	cmp.b #$C6,d0
-	bne.b abs_0_0005948A
+	bne.b Bank5PatternCheckDisableVoiceVolumeSteps
 	move.b (a3)+,Bank5PatternTrackPrefix_volume_scale(a4)
 	moveq.l #0,d0
 	move.b (a3)+,d0
@@ -2046,13 +2097,13 @@ abs_0_0005946E:
 	ext.w d0
 	move.w d0,Bank5PatternTrackPrefix_volume_step_delta(a4)
 	rts
-abs_0_0005948A:
+Bank5PatternCheckDisableVoiceVolumeSteps:
 	cmp.b #$C7,d0
-	bne.b abs_0_0005949C
+	bne.b Bank5RejectUnknownPatternCommand
 	clr.w Bank5PatternTrackPrefix_volume_step_interval(a4)
 	move.w #$FFFF,Bank5PatternTrackPrefix_volume_scale(a4)
 	rts
-abs_0_0005949C:
+Bank5RejectUnknownPatternCommand:
 	illegal
 	dc.b $66,$00,$EE,$FC,$10,$2C,$00,$46,$6A,$00,$EE,$F4,$02,$00,$00,$3F
 	dc.b $66,$08,$08,$AC,$00,$07,$00,$46,$4E,$75,$7E,$07,$08,$2C,$00,$06
@@ -2064,11 +2115,12 @@ abs_0_0005949C:
 	dc.b $00,$01,$00,$45,$4E,$75,$08,$AC,$00,$06,$00,$46,$10,$13,$E6,$08
 	dc.b $C0,$07,$19,$40,$00,$44,$10,$1B,$C0,$07,$52,$00,$19,$40,$00,$45
 	dc.b $29,$4B,$00,$40,$10,$2C,$00,$17,$48,$80,$D0,$40,$4E,$75
+    ; Negative slide flags replace the LONG pitch ratio with a WORD step at the same address, retaining its low WORD. The unsigned step byte has no local nonzero guard.
     ; KNOWN: type A4=Target code-entry register seed:Bank5PatternTrackPrefix; type A1=Target code-entry register seed:Bank5Voice
 Bank5UpdatePeriodSlide:
 	tst.b Bank5PatternTrackPrefix_note_slide_flags(a4)
-	beq.b abs_0_0005957A
-	bpl.b abs_0_00059570
+	beq.b Bank5PeriodSlideReturn
+	bpl.b Bank5CheckNoteSlideDelay
 	move.w Bank5Voice_base_period(a1),d0
 	move.w d0,d1
 	move.l Bank5PatternTrackPrefix_slide_ratio_or_step(a4),d2
@@ -2084,27 +2136,28 @@ Bank5UpdatePeriodSlide:
 	divs.w d1,d0
 	move.w d0,Bank5PatternTrackPrefix_slide_ratio_or_step(a4)
 	bclr.b #7,Bank5PatternTrackPrefix_note_slide_flags(a4)
-abs_0_00059570:
+Bank5CheckNoteSlideDelay:
 	tst.b Bank5PatternTrackPrefix_note_slide_delay(a4)
-	beq.b abs_0_0005957C
+	beq.b Bank5ApplyNotePeriodStep
 	subq.b #1,Bank5PatternTrackPrefix_note_slide_delay(a4)
-abs_0_0005957A:
+Bank5PeriodSlideReturn:
 	rts
-abs_0_0005957C:
+Bank5ApplyNotePeriodStep:
 	tst.b Bank5PatternTrackPrefix_note_slide_steps_left(a4)
-	beq.b abs_0_0005957A
+	beq.b Bank5PeriodSlideReturn
 	subq.b #1,Bank5PatternTrackPrefix_note_slide_steps_left(a4)
 	move.w Bank5PatternTrackPrefix_slide_ratio_or_step(a4),d0
 	add.w d0,Bank5Voice_period_slide_offset(a1)
 	rts
+    ; Volume modulation can restart a note through Bank5StartVoice, reprogramming sample registers and phase. A negative accumulated volume only clears the remaining-step BYTE.
     ; KNOWN: type A4=Target code-entry register seed:Bank5PatternTrackPrefix; type A1=Target code-entry register seed:Bank5Voice
 Bank5UpdateVolumeModulation:
 	tst.b Bank5PatternTrackPrefix_note_volume_mod_enabled(a4)
-	beq.b abs_0_000595DE
+	beq.b Bank5VolumeModulationReturn
 	tst.b Bank5PatternTrackPrefix_note_volume_mod_steps_left(a4)
-	beq.b abs_0_000595DE
+	beq.b Bank5VolumeModulationReturn
 	subq.b #1,Bank5PatternTrackPrefix_note_volume_mod_countdown(a4)
-	bne.b abs_0_000595DE
+	bne.b Bank5VolumeModulationReturn
 	subq.b #1,Bank5PatternTrackPrefix_note_volume_mod_steps_left(a4)
 	move.b Bank5PatternTrackPrefix_current_note(a4),d0
 	moveq.l #0,d1
@@ -2115,14 +2168,14 @@ Bank5UpdateVolumeModulation:
 	add.w Bank5PatternTrackPrefix_note_volume_mod_step(a4),d2
 	move.w d2,Bank5PatternTrackPrefix_note_volume_mod_offset(a4)
 	add.w $000C(a0),d2
-	bmi.w abs_0_000595DA
+	bmi.w Bank5StopNoteVolumeModulation
 	cmp.w #$40,d2
 	ble.w Bank5StartVoice
 	moveq.l #64,d2
 	bpl.w Bank5StartVoice
-abs_0_000595DA:
+Bank5StopNoteVolumeModulation:
 	clr.b Bank5PatternTrackPrefix_note_volume_mod_steps_left(a4)
-abs_0_000595DE:
+Bank5VolumeModulationReturn:
 	rts
 bank5InstrumentOffsets:
 	dc.l bank5Instruments-bank5InstrumentOffsets

@@ -4,7 +4,7 @@ Ranges are half-open decoded-member source offsets. Embedded views are not added
 
 ## boot
 
-Revision `abd0537259e06d72994fb9ae11cfe27a7d5eea9988913455eba3136d6195e7ff`; payload SHA-256 `b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1`.
+Revision `c94190f57b2b671d8bdb007386d20ce9c362326d299a06dbbae0b2f04ed8b134`; payload SHA-256 `b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1`.
 
 | Start | End | Bytes | Evidence |
 |---:|---:|---:|---|
@@ -27,7 +27,7 @@ No recorded synchronous inbound (not dead): .
 
 ## main
 
-Revision `abd0537259e06d72994fb9ae11cfe27a7d5eea9988913455eba3136d6195e7ff`; payload SHA-256 `85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b`.
+Revision `c94190f57b2b671d8bdb007386d20ce9c362326d299a06dbbae0b2f04ed8b134`; payload SHA-256 `85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b`.
 
 | Start | End | Bytes | Evidence |
 |---:|---:|---:|---|
@@ -1362,7 +1362,7 @@ No recorded synchronous inbound (not dead): `$10080`, `$102E4`, `$18C18`, `$207F
 
 ## music-5
 
-Revision `abd0537259e06d72994fb9ae11cfe27a7d5eea9988913455eba3136d6195e7ff`; payload SHA-256 `3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190`.
+Revision `c94190f57b2b671d8bdb007386d20ce9c362326d299a06dbbae0b2f04ed8b134`; payload SHA-256 `3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190`.
 
 | Start | End | Bytes | Evidence |
 |---:|---:|---:|---|
@@ -1800,8 +1800,7 @@ Revision `abd0537259e06d72994fb9ae11cfe27a7d5eea9988913455eba3136d6195e7ff`; pay
 | `$F85` | `$F86` | 1 | Unclassified by accepted ownership |
 | `$F86` | `$FCD` | 71 | Supported typed record layout |
 | `$FCD` | `$FCE` | 1 | Unclassified by accepted ownership |
-| `$FCE` | `$1015` | 71 | Supported typed record layout |
-| `$1015` | `$1035` | 32 | Recognized; semantic completeness unmeasured |
+| `$FCE` | `$1035` | 103 | Supported typed record layout |
 | `$1035` | `$1036` | 1 | Unclassified by accepted ownership |
 | `$1036` | `$149E` | 1128 | Recognized; semantic completeness unmeasured |
 | `$149E` | `$153C` | 158 | Unclassified by accepted ownership |
@@ -2075,7 +2074,7 @@ Source `$C00..$1000`: unclassified=74, recognized=291, structure=659, assets=0.
 
 ### music-5 tile 00001000
 
-Source `$1000..$1400`: unclassified=1, recognized=1002, structure=21, assets=0.
+Source `$1000..$1400`: unclassified=1, recognized=970, structure=53, assets=0.
 
 ### music-5 tile 00001400
 
