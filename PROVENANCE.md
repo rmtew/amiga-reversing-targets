@@ -1759,3 +1759,24 @@ deterministic native/vasm, five placements, independently identical IPF and
 3,060 → 3,052;
 supported layout bytes: 61,175 → 61,217.
 The paired comparison uses the same analyzer and metric definitions.
+
+
+## FOFT course and hyperspace transition
+
+[Framework state b489cc0238e7ab6e0c983260c35f530fdc44a902](https://github.com/rmtew/amiga-reversing2/commit/b489cc0238e7ab6e0c983260c35f530fdc44a902)
+connects request admission and destination commitment to course/fuel state,
+entry/hold/exit effects, warning text and return to ordinary flight. Three
+spaced WORD slots retain six unnamed gap bytes. Sweep sizes, warning counters,
+request/drain/lock/cost words and eight counted five-row glyph lists have explicit
+bounded layouts. Ordinary course lock stores destination and cost; galactic lock
+sets flags and displayed range without replacing those values. Completion retains
+the original ordered fuel debits. The source explains the 33-visit sweeps and
+masked X25..294/Y17..126 fill while preserving existing particle records.
+No code root, selector bound, IRQ lifetime, active Copper timing, gameplay change
+or new natural runtime result is inferred. Font and all other assets stay separate.
+[Exact verification receipt](https://github.com/rmtew/amiga-reversing2/blob/b489cc0238e7ab6e0c983260c35f530fdc44a902/docs/validation/foft-hyperspace-course-transition.json):
+deterministic native/vasm, five placements, independently identical IPF and
+37 unchanged assets. Main unknown bytes:
+3,052 → 3,030;
+supported layout bytes: 61,217 → 61,493.
+The paired comparison uses the same analyzer and metric definitions.

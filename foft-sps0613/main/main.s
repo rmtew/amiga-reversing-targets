@@ -2151,6 +2151,28 @@ MissileFlightStateRecord_stateByteOffset RS.W 1
 MissileFlightStateRecord_lifetimeCountdown RS.W 1
 MissileFlightStateRecord_SIZEOF EQU __RS
 
+; STRUCT CourseNavigationSlotsRecord
+    RSRESET
+CourseNavigationSlotsRecord_lockedWord RS.W 1
+    RS.B 2
+CourseNavigationSlotsRecord_destinationSystemIndex RS.W 1
+    RS.B 2
+CourseNavigationSlotsRecord_currentSystemIndex RS.W 1
+    RS.B 2
+CourseNavigationSlotsRecord_SIZEOF EQU __RS
+
+; STRUCT HyperspaceSweepSizeRecord
+    RSRESET
+HyperspaceSweepSizeRecord_firstSweepSize RS.W 1
+HyperspaceSweepSizeRecord_secondSweepSize RS.W 1
+HyperspaceSweepSizeRecord_SIZEOF EQU __RS
+
+; STRUCT GalaxyMapWarningCountdownRecord
+    RSRESET
+GalaxyMapWarningCountdownRecord_fuelWarningCountdown RS.W 1
+GalaxyMapWarningCountdownRecord_driveWarningCountdown RS.W 1
+GalaxyMapWarningCountdownRecord_SIZEOF EQU __RS
+
 ADKF_CLRALL	EQU	$7FFF
 INTF_CLRALL	EQU	$7FFF
 _ciaa	EQU	$BFE001
@@ -2225,7 +2247,7 @@ abs_0_000008B8:
 	bset.b #1,gSceneControlWord.l
 	bset.b #4,gSceneControlWord.l
 	bset.b #5,gSceneControlWord.l
-	clr.w gCourseLocked.l
+	clr.w courseNavigationSlots.l
 	jsr ResetGameStateFromTemplate.l
 	bsr.w RebuildSystemCoordinateCatalogue
 	bsr.w InitializeDestinationSystemState
@@ -2442,7 +2464,7 @@ ResetApproachMotionState:
 	jsr InitializeSystemEncounterObjects.l
 	clr.w gShipLossTransitionWord.l
 	clr.w abs_0_0000B41C.l
-	clr.w gCourseLocked.l
+	clr.w courseNavigationSlots.l
 	clr.w missileFlightState.l
 	bra.w MainFlightFrameLoop
 abs_0_00000CB2:
@@ -2452,7 +2474,7 @@ abs_0_00000CB2:
 	bra.w MainFlightFrameLoop
 abs_0_00000CC4:
 	btst.b #6,gSceneControlWord.l
-	beq.w abs_0_00000CEE
+	beq.w CheckFlightHyperspaceRequest
 	bsr.w RunPanelOutwardShift
 	clr.w abs_0_0000B41C.l
 	clr.w gShipLossTransitionWord.l
@@ -2460,14 +2482,15 @@ abs_0_00000CC4:
 	bra.w MainFlightFrameLoop
 gEscapeStateNoticeCountdown:
 	dc.w $0000	; value
-abs_0_00000CEE:
+    ; Ordinary flight admits request plus course lock, then sets flight-mode high-BYTE bit 5 before countdown. The refresh path clears requests, including failed admission.
+CheckFlightHyperspaceRequest:
 	tst.w gHartleyOrientationInputEnabled.l
 	bne.w CheckSystemStatusPanelRequest
 	btst.b #4,gSceneControlWord.l
 	bne.w CheckNavigationSystemRefresh
 	tst.w gHyperspaceRequested.l
 	beq.b CheckNavigationSystemRefresh
-	tst.w gCourseLocked.l
+	tst.w courseNavigationSlots.l
 	beq.b CheckNavigationSystemRefresh
 	bset.b #5,gFlightModeFlagsWord.l
 	jmp BeginHyperspaceCountdown.l
@@ -2475,9 +2498,9 @@ abs_0_00000CEE:
 CheckNavigationSystemRefresh:
 	clr.w gHyperspaceRequested.l
 	btst.b #1,gSceneControlWord.l
-	beq.b abs_0_00000D36
+	beq.b CheckDestinationSystemRefresh
 	bsr.w RebuildSystemCoordinateCatalogue
-abs_0_00000D36:
+CheckDestinationSystemRefresh:
 	btst.b #0,gSceneControlWord.l
 	beq.b abs_0_00000D4C
 	bclr.b #5,gFlightModeFlagsWord.l
@@ -2537,15 +2560,15 @@ abs_0_00000E12:
 	bra.b DrawBodiesAndCheckStationApproach
 TickHyperspaceEntryCountdown:
 	tst.w gHyperspaceEntryCountdown.l
-	beq.b abs_0_00000E2A
+	beq.b CheckEntryCountdownParticleLayer
 	subq.w #1,gHyperspaceEntryCountdown.l
 	beq.w BeginHyperspaceEntryEffect
-abs_0_00000E2A:
+CheckEntryCountdownParticleLayer:
 	tst.w gHyperspaceEntryCountdown.l
-	beq.b abs_0_00000E38
+	beq.b DrawOrdinaryFlightPointLayer
 	bsr.w UpdateAndDrawHyperspaceParticles
 	bra.b DrawBodiesAndCheckStationApproach
-abs_0_00000E38:
+DrawOrdinaryFlightPointLayer:
 	jsr DrawFixedProjectedPoints.l
     ; After body draw: flight-flags high-BYTE bit 7 set, bit 5 clear and both notice gates zero arm immigration 30 and BYTE-set its latch. This schedules text, not a station transition.
 DrawBodiesAndCheckStationApproach:
@@ -2646,6 +2669,7 @@ ClearMissileSelectionWithoutFlightNotices:
 	clr.w missileFlightState.l
 abs_0_00000FDA:
 	move.w gViewObjectCount.l,d7
+    ; Translation/input runs first. Nonzero effect decrements hold; only a zero result enters exit. Effect zero returns to key polling. Counts are qualifying visits, not time.
 CheckHyperspaceExitCountdown:
 	jsr UpdateFlightTranslationAndTurnInputs.l
 	tst.w gHyperspaceEffectActive.l
@@ -2838,9 +2862,9 @@ WaitGameLoadConfirmation:
 	lea.l sGameLoaded(pc),a0
 	jsr DisplayText1.l
     ; After successful load, save current system, rebuild coordinates, restore that WORD as destination and rebuild the system. This is not a direct refresh of out-of-range mission fields.
-	move.w gCurrentSystemIndex.l,-(a7)
+	move.w courseNavigationSlots_currentSystemIndex.l,-(a7)
 	jsr RebuildSystemCoordinateCatalogue.l
-	move.w (a7)+,gDestinationSystemIndex.l
+	move.w (a7)+,courseNavigationSlots_destinationSystemIndex.l
     ; Rebuild using loaded current restored as destination. No market-generator call occurs here; mode bit 4 gates arrival's encounter/detail refresh. Alias preservation remains separate.
 	jsr InitializeDestinationSystemState.l
 	bra.w ClearGameDataResultEvent
@@ -2867,13 +2891,13 @@ PollResumeMusicKey:
 	jmp MainFlightFrameLoop.l
 PollStopMusicAndEnableEffectsKey:
 	tst.w KeyboardHeldStateWord_activeLowWord+37*KeyboardHeldStateWord_SIZEOF(a0)
-	bne.b abs_0_000013DC
+	bne.b PollOutwardPanelShiftKey
 	st.b musicTickSuppressed.l
 	jsr StopCurrentMusicBank.l
 	jsr DisableAudioDmaAndResetEffectPhases.l
 	st.b gSoundEffectIrqServiceEnabled.l
 	jmp MainFlightFrameLoop.l
-abs_0_000013DC:
+PollOutwardPanelShiftKey:
 	tst.w KeyboardHeldStateWord_activeLowWord+14*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b abs_0_000013F4
 	btst.b #4,gSceneControlWord.l
@@ -2888,7 +2912,7 @@ abs_0_000013FE:
 	clr.w abs_0_0000B3D6.l
 abs_0_0000140A:
 	tst.w KeyboardHeldStateWord_activeLowWord+25*KeyboardHeldStateWord_SIZEOF(a0)
-	bne.b abs_0_00001430
+	bne.b PollHyperspaceRequestKey
 	move.w abs_0_00006894(pc),d0
 	eori.w #$FFFF,d0
 	move.w d0,abs_0_00006894.l
@@ -2897,19 +2921,20 @@ abs_0_0000140A:
 	move.w #$FFFF,gTimeStoppedBackgroundState.l
 abs_0_0000142A:
 	st.b abs_0_0000B3D6.l
-abs_0_00001430:
+    ; Held key 35 sets FFFF when request/countdown are zero and scene high-BYTE bit 4 is clear. Active countdown/effect bypasses ordinary menu-key polling.
+PollHyperspaceRequestKey:
 	tst.w abs_0_00006894.l
 	bne.w CheckPausedFlightBackgroundRestore
 	tst.w KeyboardHeldStateWord_activeLowWord+35*KeyboardHeldStateWord_SIZEOF(a0)
-	bne.b abs_0_00001462
+	bne.b PollGalaxyMapRequestKey
 	tst.w gHyperspaceRequested.l
-	bne.b abs_0_00001462
+	bne.b PollGalaxyMapRequestKey
 	tst.w gHyperspaceEntryCountdown.l
-	bne.b abs_0_00001462
+	bne.b PollGalaxyMapRequestKey
 	btst.b #4,gSceneControlWord.l
-	bne.b abs_0_00001462
+	bne.b PollGalaxyMapRequestKey
 	move.w #$FFFF,gHyperspaceRequested.l
-abs_0_00001462:
+PollGalaxyMapRequestKey:
 	tst.w KeyboardHeldStateWord_activeLowWord+64*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b abs_0_00001474
 	move.w #$FFFF,gGalaxyMapRequested.l
@@ -3532,7 +3557,7 @@ RebuildSystemCoordinateCatalogue:
 	bgt.b .store_last_index
 	addi.w #128,d0
 .store_last_index:
-	move.w d0,gDestinationSystemIndex.l
+	move.w d0,courseNavigationSlots_destinationSystemIndex.l
 	move.w d0,gSystemCoordinateLastIndex.l
 	move.w d0,d7
 	lea.l systemCoordinateTriplets.l,a0
@@ -3907,17 +3932,17 @@ InitializeDestinationSystemState:
 	jsr InitializeSystemEncounterObjects.l
 .load_destination:
 	bclr.b #0,gSceneControlWord.l
-	move.w gDestinationSystemIndex.l,d0
+	move.w courseNavigationSlots_destinationSystemIndex.l,d0
 	lea.l systemCoordinateTriplets.l,a0
 	add.w d0,d0
-	add.w gDestinationSystemIndex.l,d0
+	add.w courseNavigationSlots_destinationSystemIndex.l,d0
 	move.b $0(a0,d0.w),gCurrentSystemCoord0.l
 	move.b $1(a0,d0.w),gCurrentSystemCoord1.l
 	move.b $2(a0,d0.w),gCurrentSystemCoord2.l
-	move.w gDestinationSystemIndex.l,d0
-	move.w d0,gCurrentSystemIndex.l
+	move.w courseNavigationSlots_destinationSystemIndex.l,d0
+	move.w d0,courseNavigationSlots_currentSystemIndex.l
 	swap.w d0
-	move.w gDestinationSystemIndex.l,d0
+	move.w courseNavigationSlots_destinationSystemIndex.l,d0
 	move.l gGalaxySeed.l,d1
 	eor.l d1,d0
 	jsr SeedProceduralSequenceAndNext.l
@@ -5046,7 +5071,7 @@ abs_0_00002374:
 	dc.w $0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000
 	dc.w $0000,$0000,$0000
 gHyperspaceRequested:
-	dc.w $0000
+	dc.w $0000	; value
     ; Arm entry count 70; clear refusal, notice latch and both message countdowns. This explicit reset is separate from template/save/load copies. No measured timing rate is established.
 BeginHyperspaceCountdown:
 	move.w #$46,gHyperspaceEntryCountdown.l
@@ -5057,8 +5082,9 @@ BeginHyperspaceCountdown:
 	clr.w gPlanetfallNoticeCountdown.l
 	clr.w gImmigrationNoticeCountdown.l
 	jmp MainFlightFrameLoop.l
+    ; Two sweeps add 4 before drawing sizes 14..142: 33 visits each on the local path. Each waits on the IRQ handshake; no frame-rate or global scratch lifetime is proved.
 BeginHyperspaceEntryEffect:
-	clr.w gCourseLocked.l
+	clr.w courseNavigationSlots.l
 	eori.l #32768,gDrawBankByteOffset.l
 	moveq.l #1,d0
 	jsr PlaySoundN.l
@@ -5113,7 +5139,7 @@ BeginHyperspaceEntryEffect:
 	moveq.l #0,d0
 	jsr PlaySoundN.l
 	jmp MainFlightFrameLoop.l
-    ; Exit effect completion deducts the locked course cost and clears the lock. The separately flagged galactic jump then advances the galaxy seed and deducts another 100 fuel.
+    ; Exit/clear each draw sizes 14..142. First-sweep scratch becomes 101 but the clear loop does not read it. Fuel is charged after bank/Copper/particle restoration, without a balance recheck.
 BeginHyperspaceExitEffect:
 	moveq.l #1,d0
 	jsr PlaySoundN.l
@@ -5190,7 +5216,7 @@ BeginHyperspaceExitEffect:
 	move.w playerVarFuel.l,d0
 	sub.w gLockedCourseFuelCost.l,d0
 	move.w d0,playerVarFuel.l
-	clr.w gCourseLocked.l
+	clr.w courseNavigationSlots.l
 	tst.w gGalacticJumpLocked.l
 	bne.w CompleteGalacticJump
 	jmp MainFlightFrameLoop.l
@@ -5202,9 +5228,10 @@ CompleteGalacticJump:
 	subi.w #100,playerVarFuel.l
 	jmp MainFlightFrameLoop.l
 gHyperspaceFirstSweepSize:
-	dc.w $0000
+	dc.w $0000	; firstSweepSize
 gHyperspaceSecondSweepSize:
-	dc.w $0000
+	dc.w $0000	; secondSweepSize
+    ; Fill X25..294 across rows 17..126 in four planes of the selected bank: masked edge WORDs, 16 full interior WORDs and pitch 40. Edge bits outside the rectangle are preserved.
 DrawHyperspaceTransitionFill:
 	lea.l BasePlaneBuffer.l,a0
 	adda.l gDrawBankByteOffset.l,a0
@@ -5216,7 +5243,7 @@ DrawHyperspaceTransitionFill:
 	move.w #$6666,d3
 	move.w #$1111,d4
 	move.w #$FFFF,d5
-abs_0_00005F5C:
+FillHyperspacePatternRow:
 	and.w d0,(a0)
 	and.w d0,$2000(a0)
 	and.w d0,$4000(a0)
@@ -5235,12 +5262,12 @@ abs_0_00005F5C:
 	or.w d6,$6000(a0)
 	addq.w #2,a0
 	moveq.l #15,d6
-abs_0_00005F8C:
+FillHyperspacePatternInteriorWords:
 	move.w d3,$2000(a0)
 	move.w d4,$4000(a0)
 	move.w d5,$6000(a0)
 	move.w d2,(a0)+
-	dbf.w d6,abs_0_00005F8C
+	dbf.w d6,FillHyperspacePatternInteriorWords
 	andi.w #255,(a0)
 	andi.w #255,$2000(a0)
 	andi.w #255,$4000(a0)
@@ -5258,11 +5285,11 @@ abs_0_00005F8C:
 	andi.w #65024,d6
 	or.w d6,$6000(a0)
 	addq.w #6,a0
-	dbf.w d7,abs_0_00005F5C
+	dbf.w d7,FillHyperspacePatternRow
 	bsr.w UpdateAndDrawHyperspaceParticles
 	rts
 gHyperspaceHoldCountdown:
-	dc.w $0000
+	dc.w $0000	; value
     ; 100 records, stride 18: x, row timer, x timer, x reload, row reload, x step, row-byte step, LONG relative row offset. +14 is not an absolute pointer.
 UpdateAndDrawHyperspaceParticles:
 	lea.l hyperspaceParticleRecords(pc),a0
@@ -5314,6 +5341,7 @@ UpdateAndDrawHyperspaceParticles:
 .outside:
 	tst.w gHyperspaceParticleDrainMode.l
 	bne.b .advance
+    ; The LEA value $A00 is used as relative row-byte offset 2560 (row 64), then combined with the draw bank. Its coincident code label is not a callback or jump.
 	lea.l abs_0_00000A00.l,a1
 	move.w #$A0,d1
 	bra.b .draw
@@ -6204,7 +6232,7 @@ DrainAndResetHyperspaceParticles:
 	clr.w gHyperspaceParticleDrainMode.l
 	rts
 gHyperspaceParticleDrainMode:
-	dc.w $0000
+	dc.w $0000	; value
 abs_0_00006894:
 	dc.w $0000
     ; Clear both view banks. If mode bit 4 is set, tail-enter the image copier; otherwise run the original inward shift then tail-enter that same copier. Its RTS returns to the original caller.
@@ -7201,7 +7229,7 @@ hudIndicatorComparisonWords_encounterSnapshotWord:
 hudIndicatorComparisonWords_escapeComparisonWord:
 	dc.w $FFFF	; escapeComparisonWord
 gLastCourseIndicatorLockState:
-	dc.w $FFFF
+	dc.w $FFFF	; value
     ; Preserve registers around shared state and overlay work. Orientation mode skips the first state/refill section; changed indicators may draw both banks with paired selector toggles.
 UpdateViewStateAndDrawOverlays:
 	movem.l d0-d7/a0-a6,-(a7)
@@ -7605,13 +7633,13 @@ encounterIndicatorGlyphIndices:
 	dc.w $00AB,$00B5,$00A7,$00AF
     ; Redraw is keyed only by the cached course-lock WORD. Glyph $41 is unlocked; locked selects $B9 or, during countdown/effect, $B3. Draws both buffers and restores the buffer offset.
 UpdateCourseLockIndicator:
-	move.w gCourseLocked.l,d0
+	move.w courseNavigationSlots.l,d0
 	cmp.w gLastCourseIndicatorLockState.l,d0
 	beq.w .cache_lock_state
 	move.w #$2B,gMaskedGlyphIndex_x.l
 	move.w #$81,gMaskedGlyphIndex_y.l
 	move.w #$41,gMaskedGlyphIndex.l
-	tst.w gCourseLocked.l
+	tst.w courseNavigationSlots.l
 	beq.w .draw_both_buffers
 	move.w #$B9,gMaskedGlyphIndex.l
 	move.w gHyperspaceEntryCountdown.l,d0
@@ -7624,7 +7652,7 @@ UpdateCourseLockIndicator:
 	jsr DrawMaskedGlyph16x16.l
 	eori.l #32768,gDrawBankByteOffset.l
 .cache_lock_state:
-	move.w gCourseLocked.l,gLastCourseIndicatorLockState.l
+	move.w courseNavigationSlots.l,gLastCourseIndicatorLockState.l
 	lea.l BasePlaneBuffer.l,a1
 	adda.l gDrawBankByteOffset.l,a1
 	lea.l $1540(a1),a1
@@ -12410,7 +12438,7 @@ HandleFederationHeadquarters\.check_mission_system:
 	jsr DisplayText1.l
     ; Only a matching current system reaches the checker. The galaxy map and encounter setup also consume this check-system field; the displayed second system is separate.
 	move.w gMissionCheckSystemIndex.l,d0
-	cmp.w gCurrentSystemIndex.l,d0
+	cmp.w courseNavigationSlots_currentSystemIndex.l,d0
 	bne.b HandleFederationHeadquarters\.show_active_elsewhere
 	move.w gMissionTypeAndRankReward.l,d0
 	add.w d0,d0
@@ -12928,7 +12956,7 @@ AssignConvoyRendezvousMission:
 	subq.w #8,d0
 	bra.b .reduce_secondary
 .reject_current_secondary:
-	cmp.w gCurrentSystemIndex.l,d0
+	cmp.w courseNavigationSlots_currentSystemIndex.l,d0
 	beq.b .choose_secondary
 	move.w d0,-(a7)
 	moveq.l #12,d0
@@ -13126,7 +13154,7 @@ fMissionEvacuateCivilians:
 	subq.w #8,d0
 	bra.b .reduce_secondary
 .reject_current_secondary:
-	cmp.w gCurrentSystemIndex.l,d0
+	cmp.w courseNavigationSlots_currentSystemIndex.l,d0
 	beq.b .choose_secondary
 	move.w d0,-(a7)
 	moveq.l #12,d0
@@ -13367,7 +13395,7 @@ ChooseAndDisplayMissionCheckSystem:
 	subq.w #8,d0
 	bra.b .reduce_candidate
 .reject_current:
-	cmp.w gCurrentSystemIndex.l,d0
+	cmp.w courseNavigationSlots_currentSystemIndex.l,d0
 	beq.b ChooseAndDisplayMissionCheckSystem
 	move.w d0,-(a7)
 	moveq.l #12,d0
@@ -14884,7 +14912,7 @@ ResetGameStateFromTemplate:
 	bset.b #1,gSceneControlWord.l
 	bset.b #4,gSceneControlWord.l
 	bset.b #5,gSceneControlWord.l
-	clr.w gCourseLocked.l
+	clr.w courseNavigationSlots.l
 	jsr RebuildSystemCoordinateCatalogue.l
 	jsr InitializeDestinationSystemState.l
     ; Reset calls encounter setup after committing destination. It regenerates details for the new current index, not market vectors; selected zero can still retain prior diameter.
@@ -23310,8 +23338,8 @@ abs_0_0001D946:
     ; Galaxy-map mode: project system coordinates, match the cursor, show range and accept a course only after range/fuel checks. Static reconstruction; live behavior is unobserved.
 ShowGalaxyNavigationMap:
 	clr.w gGalaxyMapHasSelection.l
-	clr.w gGalaxyMapFuelWarningCountdown.l
-	clr.w gGalaxyMapDriveWarningCountdown.l
+	clr.w galaxyMapWarningCountdowns.l
+	clr.w galaxyMapWarningCountdowns_driveWarningCountdown.l
 	clr.w gViewTurnInputSuppressed.l
     ; Set the shared zoom movement step and source coordinates. Save view transforms after its return; the ordinary map path later presents and begins its cleared map frame.
 	move.w #$FFFF,d7
@@ -23328,9 +23356,9 @@ ShowGalaxyNavigationMap:
 	move.w gMissionCheckSystemIndex.l,gGalaxyMapSelectedSystemIndex.l
 	bra.b abs_0_0001D9E2
 abs_0_0001D9D0:
-	tst.w gCourseLocked.l
+	tst.w courseNavigationSlots.l
 	beq.b abs_0_0001DA04
-	move.w gDestinationSystemIndex.l,gGalaxyMapSelectedSystemIndex.l
+	move.w courseNavigationSlots_destinationSystemIndex.l,gGalaxyMapSelectedSystemIndex.l
 abs_0_0001D9E2:
 	move.w gGalaxyMapSelectedSystemIndex(pc),d0
 	swap.w d0
@@ -23499,9 +23527,9 @@ GalaxyMapMatchCursor:
 	st.b abs_0_0001FD4C.l
 	st.b gGalaxyMapHasSelection.l
 	move.w gGalaxyMapSelectedSystemIndex.l,d0
-	cmp.w gDestinationSystemIndex.l,d0
+	cmp.w courseNavigationSlots_destinationSystemIndex.l,d0
 	beq.b GalaxyMapDrawSelectedSystem
-	clr.w gCourseLocked.l
+	clr.w courseNavigationSlots.l
 	bra.b GalaxyMapDrawSelectedSystem
 abs_0_0001DCA0:
 	lea.l $0004(a6),a6
@@ -23625,8 +23653,8 @@ GalaxyMapDrawZoomAndCourse:
 	moveq.l #20,d5
 	moveq.l #57,d4
 	jsr DrawFiveRowGlyphRun.l
-	tst.w gCourseLocked.l
-	beq.w abs_0_0001DE8E
+	tst.w courseNavigationSlots.l
+	beq.w CheckGalacticJumpLockNotice
 	moveq.l #13,d6
 	moveq.l #8,d5
 	moveq.l #71,d4
@@ -23642,46 +23670,104 @@ GalaxyMapDrawZoomAndCourse:
 	moveq.l #89,d4
 	lea.l glyphMapGalacticJumpKeys(pc),a5
 	jsr DrawFiveRowGlyphRun.l
-abs_0_0001DE8E:
+CheckGalacticJumpLockNotice:
 	tst.w gGalacticJumpLocked.l
-	beq.b abs_0_0001DEA6
+	beq.b CheckGalaxyMapFuelWarning
 	lea.l glyphMapGalaxyJumpLocked(pc),a5
 	moveq.l #50,d5
 	moveq.l #80,d4
 	moveq.l #18,d6
 	jsr DrawFiveRowGlyphRun.l
-abs_0_0001DEA6:
-	tst.w gGalaxyMapFuelWarningCountdown.l
-	beq.b abs_0_0001DEC8
+CheckGalaxyMapFuelWarning:
+	tst.w galaxyMapWarningCountdowns.l
+	beq.b CheckGalaxyMapDriveWarning
 	lea.l glyphMapInsufficientFuel(pc),a5
 	moveq.l #8,d5
 	moveq.l #80,d4
 	moveq.l #16,d6
 	jsr DrawFiveRowGlyphRun.l
-	subq.w #1,gGalaxyMapFuelWarningCountdown.l
+	subq.w #1,galaxyMapWarningCountdowns.l
 	bra.w GalaxyMapFinishFrameAndReadKeys
-abs_0_0001DEC8:
-	tst.w gGalaxyMapDriveWarningCountdown.l
+CheckGalaxyMapDriveWarning:
+	tst.w galaxyMapWarningCountdowns_driveWarningCountdown.l
 	beq.w GalaxyMapFinishFrameAndReadKeys
 	lea.l glyphMapInsufficientDrivePower(pc),a5
 	moveq.l #8,d5
 	moveq.l #80,d4
 	moveq.l #16,d6
 	jsr DrawFiveRowGlyphRun.l
-	subq.w #1,gGalaxyMapDriveWarningCountdown.l
+	subq.w #1,galaxyMapWarningCountdowns_driveWarningCountdown.l
 	bra.w GalaxyMapFinishFrameAndReadKeys
 glyphMapPressHForHyperspace:
-	dc.w $007D,$0087,$0046,$008C,$008C,$00B4,$0055,$00B4
-	dc.w $004B,$0078,$0087,$00B4,$0055,$00AA,$007D,$0046
-	dc.w $0087,$008C,$007D,$0032,$003C,$0046
+	dc.w $007D	; glyphWordOffset
+	dc.w $0087	; glyphWordOffset
+	dc.w $0046	; glyphWordOffset
+	dc.w $008C	; glyphWordOffset
+	dc.w $008C	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $0055	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $004B	; glyphWordOffset
+	dc.w $0078	; glyphWordOffset
+	dc.w $0087	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $0055	; glyphWordOffset
+	dc.w $00AA	; glyphWordOffset
+	dc.w $007D	; glyphWordOffset
+	dc.w $0046	; glyphWordOffset
+	dc.w $0087	; glyphWordOffset
+	dc.w $008C	; glyphWordOffset
+	dc.w $007D	; glyphWordOffset
+	dc.w $0032	; glyphWordOffset
+	dc.w $003C	; glyphWordOffset
+	dc.w $0046	; glyphWordOffset
 glyphMapGalacticJumpKeys:
-	dc.w $0078,$0087,$00B4,$0050,$00B4,$0091,$0055,$0046
-	dc.w $0073,$00B4,$0055,$00B4,$004B,$0078,$0087,$00B4
-	dc.w $0050,$0032,$0069,$0032,$003C,$0091,$005A,$003C
-	dc.w $00B4,$005F,$0096,$006E,$007D
+	dc.w $0078	; glyphWordOffset
+	dc.w $0087	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $0050	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $0091	; glyphWordOffset
+	dc.w $0055	; glyphWordOffset
+	dc.w $0046	; glyphWordOffset
+	dc.w $0073	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $0055	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $004B	; glyphWordOffset
+	dc.w $0078	; glyphWordOffset
+	dc.w $0087	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $0050	; glyphWordOffset
+	dc.w $0032	; glyphWordOffset
+	dc.w $0069	; glyphWordOffset
+	dc.w $0032	; glyphWordOffset
+	dc.w $003C	; glyphWordOffset
+	dc.w $0091	; glyphWordOffset
+	dc.w $005A	; glyphWordOffset
+	dc.w $003C	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $005F	; glyphWordOffset
+	dc.w $0096	; glyphWordOffset
+	dc.w $006E	; glyphWordOffset
+	dc.w $007D	; glyphWordOffset
 glyphMapInsufficientDrivePower:
-	dc.w $0073,$0078,$0091,$00B4,$0046,$0073,$0078,$0096
-	dc.w $0050,$0055,$00B4,$007D,$0078,$00A0,$0046,$0087
+	dc.w $0073	; glyphWordOffset
+	dc.w $0078	; glyphWordOffset
+	dc.w $0091	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $0046	; glyphWordOffset
+	dc.w $0073	; glyphWordOffset
+	dc.w $0078	; glyphWordOffset
+	dc.w $0096	; glyphWordOffset
+	dc.w $0050	; glyphWordOffset
+	dc.w $0055	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $007D	; glyphWordOffset
+	dc.w $0078	; glyphWordOffset
+	dc.w $00A0	; glyphWordOffset
+	dc.w $0046	; glyphWordOffset
+	dc.w $0087	; glyphWordOffset
 GalaxyMapFinishFrameAndReadKeys:
 	lea.l glyphMapGalaxyLabel.l,a5
 	moveq.l #6,d6
@@ -23749,31 +23835,61 @@ abs_0_0001E080:
 	subi.w #8,gGalaxyMapCursorX.l
 	subi.w #8,gGalaxyMapCursorY.l
 	bra.w GalaxyMapCheckCloseKey
+    ; Signed drive/fuel comparisons admit equality at 100. Galactic lock sets lock flags and displayed range only; destination and cached course cost are not replaced on this path.
 GalaxyMapCheckGalacticJumpKey:
 	tst.w KeyboardHeldStateWord_activeLowWord+34*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.w GalaxyMapCheckCloseKey
 	cmpi.w #100,gDriveCourseRange.l
-	bge.w abs_0_0001E0BA
-	move.w #$64,gGalaxyMapDriveWarningCountdown.l
+	bge.w CheckGalacticJumpFuelAdmission
+	move.w #$64,galaxyMapWarningCountdowns_driveWarningCountdown.l
 	bra.w GalaxyMapCheckCloseKey
-abs_0_0001E0BA:
+CheckGalacticJumpFuelAdmission:
 	cmpi.w #100,playerVarFuel.l
 	bge.b GalaxyMapLockGalacticJump
-	move.w #$64,gGalaxyMapFuelWarningCountdown.l
+	move.w #$64,galaxyMapWarningCountdowns.l
 	bra.w GalaxyMapCheckCloseKey
 glyphMapInsufficientFuel:
-	dc.w $005A,$0073,$008C,$0096,$004B,$004B,$005A,$003C
-	dc.w $0046,$0073,$0091,$00B4,$004B,$0096,$0046,$0069
+	dc.w $005A	; glyphWordOffset
+	dc.w $0073	; glyphWordOffset
+	dc.w $008C	; glyphWordOffset
+	dc.w $0096	; glyphWordOffset
+	dc.w $004B	; glyphWordOffset
+	dc.w $004B	; glyphWordOffset
+	dc.w $005A	; glyphWordOffset
+	dc.w $003C	; glyphWordOffset
+	dc.w $0046	; glyphWordOffset
+	dc.w $0073	; glyphWordOffset
+	dc.w $0091	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $004B	; glyphWordOffset
+	dc.w $0096	; glyphWordOffset
+	dc.w $0046	; glyphWordOffset
+	dc.w $0069	; glyphWordOffset
     ; Latch galactic and course lock; set the displayed selected range to 100. This branch does not update destination index or locked-course fuel cost; those remain separate state.
 GalaxyMapLockGalacticJump:
 	st.b gGalacticJumpLocked.l
-	st.b gCourseLocked.l
+	st.b courseNavigationSlots.l
 	move.w #$64,gGalaxyMapSelectedRange.l
 	bra.w GalaxyMapCheckCloseKey
 glyphMapGalaxyJumpLocked:
-	dc.w $0050,$0032,$0069,$0032,$00A5,$00AA,$00B4,$005F
-	dc.w $0096,$006E,$007D,$00B4,$0069,$0078,$003C,$0064
-	dc.w $0046,$0041
+	dc.w $0050	; glyphWordOffset
+	dc.w $0032	; glyphWordOffset
+	dc.w $0069	; glyphWordOffset
+	dc.w $0032	; glyphWordOffset
+	dc.w $00A5	; glyphWordOffset
+	dc.w $00AA	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $005F	; glyphWordOffset
+	dc.w $0096	; glyphWordOffset
+	dc.w $006E	; glyphWordOffset
+	dc.w $007D	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $0069	; glyphWordOffset
+	dc.w $0078	; glyphWordOffset
+	dc.w $003C	; glyphWordOffset
+	dc.w $0064	; glyphWordOffset
+	dc.w $0046	; glyphWordOffset
+	dc.w $0041	; glyphWordOffset
 GalaxyMapCheckCloseKey:
 	tst.w KeyboardHeldStateWord_activeLowWord+57*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b GalaxyMapCheckCursorKeys
@@ -23842,15 +23958,15 @@ abs_0_0001E220:
 	move.w d0,gGalaxyMapMagnificationIndex.l
 	add.w d0,d0
 	move.w $0(a1,d0.w),gGalaxyMapDepthOffset.l
-    ; Ordinary course lock: compare selected range to drive range and fuel, copy the selected three coordinate bytes, set course-locked, save system index and later fuel cost.
+    ; Signed range checks admit equality. Ordinary lock stores destination/cost and coordinate high BYTEs; galactic lock has a different transaction. Loaded indexes remain unbounded here.
 GalaxyMapCheckCourseLockKey:
 	tst.w KeyboardHeldStateWord_activeLowWord+28*KeyboardHeldStateWord_SIZEOF(a0)
-	bne.b abs_0_0001E29A
+	bne.b GalaxyMapCheckBodyOverviewKey
 	move.w gGalaxyMapSelectedRange(pc),d0
 	cmp.w gDriveCourseRange.l,d0
-	bgt.b abs_0_0001E29A
+	bgt.b GalaxyMapCheckBodyOverviewKey
 	cmp.w playerVarFuel.l,d0
-	bgt.b abs_0_0001E29A
+	bgt.b GalaxyMapCheckBodyOverviewKey
 	lea.l systemCoordinateTriplets.l,a5
 	move.w gGalaxyMapSelectedSystemIndex(pc),d0
 	add.w d0,d0
@@ -23859,14 +23975,14 @@ GalaxyMapCheckCourseLockKey:
 	move.b (a5)+,gLockedCourseCoord0.l
 	move.b (a5)+,gLockedCourseCoord1.l
 	move.b (a5)+,gLockedCourseCoord2.l
-	move.w #$FFFF,gCourseLocked.l
-	move.w gGalaxyMapSelectedSystemIndex(pc),gDestinationSystemIndex.l
+	move.w #$FFFF,courseNavigationSlots.l
+	move.w gGalaxyMapSelectedSystemIndex(pc),courseNavigationSlots_destinationSystemIndex.l
 	move.w gGalaxyMapSelectedRange.l,gLockedCourseFuelCost.l
-abs_0_0001E29A:
+GalaxyMapCheckBodyOverviewKey:
 	tst.w KeyboardHeldStateWord_activeLowWord+31*KeyboardHeldStateWord_SIZEOF(a0)
-	bne.b abs_0_0001E2A4
+	bne.b GalaxyMapCheckSystemDetailKey
 	bra.w ShowCurrentSystemBodyOverview
-abs_0_0001E2A4:
+GalaxyMapCheckSystemDetailKey:
 	tst.w KeyboardHeldStateWord_activeLowWord+32*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.w abs_0_0001DA04
 	bra.w ShowSelectedSystemDetailView
@@ -23900,8 +24016,19 @@ glyphMapPlanetsPrefix:
 	dc.b $00,$87,$00,$46,$00,$4B,$00,$46,$00,$87,$00,$46,$00,$73,$00,$3C
 	dc.b $00,$46
 glyphMapCourseLocked:
-	dc.w $003C,$0078,$0096,$0087,$008C,$0046,$00B4,$0069
-	dc.w $0078,$003C,$0064,$0046,$0041
+	dc.w $003C	; glyphWordOffset
+	dc.w $0078	; glyphWordOffset
+	dc.w $0096	; glyphWordOffset
+	dc.w $0087	; glyphWordOffset
+	dc.w $008C	; glyphWordOffset
+	dc.w $0046	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $0069	; glyphWordOffset
+	dc.w $0078	; glyphWordOffset
+	dc.w $003C	; glyphWordOffset
+	dc.w $0064	; glyphWordOffset
+	dc.w $0046	; glyphWordOffset
+	dc.w $0041	; glyphWordOffset
 	dc.b $00,$B4
 gGalaxyMapDepthOffset:
 	dc.w $04B0
@@ -23912,10 +24039,16 @@ galaxyMapDepthOffsets:
 	dc.w $04B0,$0320,$0258,$0190,$012C,$00C8,$0064,$0032
 	dc.b $00,$01
 glyphMapMagnificationLabel:
-	dc.w $006E,$0032,$0050
+	dc.w $006E	; glyphWordOffset
+	dc.w $0032	; glyphWordOffset
+	dc.w $0050	; glyphWordOffset
 	dc.b $00,$B4
 glyphMapRangeLabel:
-	dc.w $0087,$0032,$0073,$0050,$0046
+	dc.w $0087	; glyphWordOffset
+	dc.w $0032	; glyphWordOffset
+	dc.w $0073	; glyphWordOffset
+	dc.w $0050	; glyphWordOffset
+	dc.w $0046	; glyphWordOffset
 gGalaxyMapViewOriginX:
 	dc.w $0000
 gGalaxyMapViewOriginY:
@@ -24691,14 +24824,14 @@ BodyOverviewAdvanceDisplayRow:
 	movem.l (a7)+,d7/a3-a6
 	lea.l $0020(a5),a5
 	dbf.w d7,BodyOverviewProjectAndDrawNextRow
-	move.w gCurrentSystemIndex.l,d0
+	move.w courseNavigationSlots_currentSystemIndex.l,d0
 	swap.w d0
-	move.w gCurrentSystemIndex.l,d0
+	move.w courseNavigationSlots_currentSystemIndex.l,d0
 	move.l gGalaxySeed.l,d1
 	eor.l d1,d0
 	jsr GenerateSystemDetailState.l
 	moveq.l #0,d0
-	move.w gCurrentSystemIndex.l,d0
+	move.w courseNavigationSlots_currentSystemIndex.l,d0
 	jsr PrepareSignedWordFiveRowGlyphOffsets.l
 	lea.l fiveRowNumberDigitOffsets.l,a5
 	move.w #$5,d6
@@ -25521,10 +25654,11 @@ gSystemDetailAngleIndex:
 systemDetailGlyphIds:
 	dc.w $0087,$0087,$008B,$008B,$008D,$008D,$008F,$0089
 	dc.b $00,$87
-gGalaxyMapFuelWarningCountdown:
-	dc.w $0000
-gGalaxyMapDriveWarningCountdown:
-	dc.w $0000
+    ; Map entry clears both WORDs; failed checks set 100. Fuel notice has priority and skips drive decrement while drawn. Only the selected warning draw decrements its counter.
+galaxyMapWarningCountdowns:
+	dc.w $0000	; fuelWarningCountdown
+galaxyMapWarningCountdowns_driveWarningCountdown:
+	dc.w $0000	; driveWarningCountdown
     ; Post-zoom entry snapshot; frame overlays and close reload it. Their working-copy clamps do not write back here. This is separate from the retained map orientation.
 galaxyMapSavedTransformWords:
 	dc.w $0000	; m00
@@ -38297,9 +38431,9 @@ abs_0_00029E5A:
 InitializeSystemEncounterObjects:
 	movem.l d0-d4/a0-a6,-(a7)
 	move.w #$FFFF,gGalNetContactCode.l
-	move.w gCurrentSystemIndex.l,d0
+	move.w courseNavigationSlots_currentSystemIndex.l,d0
 	swap.w d0
-	move.w gCurrentSystemIndex.l,d0
+	move.w courseNavigationSlots_currentSystemIndex.l,d0
 	move.l gGalaxySeed.l,d1
 	eor.l d1,d0
 	jsr GenerateSystemDetailState.l
@@ -38315,7 +38449,7 @@ abs_0_00029ED4:
 MissionEncounterOverrideCheck:
 	tst.w gMissionEncounterOverride.l
 	beq.w abs_0_00029EF8
-	move.w gCurrentSystemIndex.l,d1
+	move.w courseNavigationSlots_currentSystemIndex.l,d1
 	cmp.w gMissionCheckSystemIndex.l,d1
 	bne.w abs_0_00029EF8
     ; The shared override at the mission system forces offset limit 31. Evacuation and defense both enable it; this value is not a count of all models or a defense-only flag.
@@ -38467,7 +38601,7 @@ PopulatePirateBaseMissionEncounter:
 	beq.w PopulateLostShipSearchEncounter
 	tst.w gPirateBaseDestructionRecorded.l
 	bne.w PopulateLostShipSearchEncounter
-	move.w gCurrentSystemIndex.l,d0
+	move.w courseNavigationSlots_currentSystemIndex.l,d0
 	cmp.w gMissionCheckSystemIndex.l,d0
 	bne.w PopulateLostShipSearchEncounter
     ; Index state/action slots by active count times 20 and orientation by half that byte offset. Initialize original fields and increment the active count; no wider capacity invariant is added.
@@ -38513,7 +38647,7 @@ PopulateLostShipSearchEncounter:
 	beq.w ApplyMissionEncounterTypeFilter
 	tst.w gLostShipRecoveryRecorded.l
 	bne.w ApplyMissionEncounterTypeFilter
-	move.w gCurrentSystemIndex.l,d0
+	move.w courseNavigationSlots_currentSystemIndex.l,d0
 	cmp.w gMissionCheckSystemIndex.l,d0
 	bne.w ApplyMissionEncounterTypeFilter
 	jsr RandomWordMaybe.l
@@ -38569,7 +38703,7 @@ ApplyMissionEncounterTypeFilter:
 	tst.w gMissionEncounterOverride.l
 	beq.w PopulateConvoyEncounterRecords
 	move.w #$0,encounterIndicatorWords.l
-	move.w gCurrentSystemIndex.l,d0
+	move.w courseNavigationSlots_currentSystemIndex.l,d0
 	cmp.w gMissionCheckSystemIndex.l,d0
 	bne.w PopulateConvoyEncounterRecords
 	movem.l d0-d7/a0-a6,-(a7)
@@ -44688,9 +44822,9 @@ dataSprite67_1:	; ARRAY SpritePositionControlRecord[1]
     ; Generates market reference values, 24 stock WORDs and 24 price WORDs. Reset calls this before its template copy; arrival handling also calls it. Do not reorder those writes.
 GenerateStandardMarketState:
 	movem.l d0-d7/a0-a6,-(a7)
-	move.w gCurrentSystemIndex.l,d0
+	move.w courseNavigationSlots_currentSystemIndex.l,d0
 	swap.w d0
-	move.w gCurrentSystemIndex.l,d0
+	move.w courseNavigationSlots_currentSystemIndex.l,d0
 	move.l gGalaxySeed.l,d1
 	eor.l d1,d0
 	jsr GenerateSystemDetailState.l
@@ -58358,9 +58492,9 @@ RunHartleyControlView:
 	move.w #$E0C0,gSceneryVerticalOffset.l
 	clr.w gSceneryPageColumn.l
 	clr.w gSceneryPageRow.l
-	move.w gCurrentSystemIndex.l,d0
+	move.w courseNavigationSlots_currentSystemIndex.l,d0
 	swap.w d0
-	move.w gCurrentSystemIndex.l,d0
+	move.w courseNavigationSlots_currentSystemIndex.l,d0
 	move.l gGalaxySeed.l,d1
 	eor.l d1,d0
 	jsr GenerateSystemDetailState.l
@@ -58375,9 +58509,9 @@ RunHartleyControlView:
 	clr.w viewOrientationWords_m12.l
 	clr.w viewOrientationWords_m20.l
 	clr.w viewOrientationWords_m21.l
-	move.w gCurrentSystemIndex.l,d0
+	move.w courseNavigationSlots_currentSystemIndex.l,d0
 	swap.w d0
-	move.w gCurrentSystemIndex.l,d0
+	move.w courseNavigationSlots_currentSystemIndex.l,d0
 	move.l gGalaxySeed.l,d1
 	eor.l d1,d0
 	jsr GenerateSystemDetailState.l
@@ -64619,12 +64753,19 @@ gLockedCourseCoord1:
 	dc.w $0000
 gLockedCourseCoord2:
 	dc.w $0000
-gCourseLocked:
-	dc.b $00,$00,$00,$00
-gDestinationSystemIndex:
-	dc.b $00,$00,$00,$00
-gCurrentSystemIndex:
-	dc.b $00,$00,$00,$00
+    ; Three WORD slots at +0,+4,+8 hold lock, destination and current index. Each intervening two-byte gap stays unnamed; the view is not three LONG values or a selector bound.
+courseNavigationSlots:
+	dc.w $0000	; lockedWord
+courseNavigationSlots_gap_2:
+	dc.w $0000	; typed data block gap
+courseNavigationSlots_destinationSystemIndex:
+	dc.w $0000	; destinationSystemIndex
+courseNavigationSlots_gap_6:
+	dc.w $0000	; typed data block gap
+courseNavigationSlots_currentSystemIndex:
+	dc.w $0000	; currentSystemIndex
+courseNavigationSlots_gap_A:
+	dc.w $0000	; typed data block gap
 gDriveCourseRange:
 	dc.w $0000
 gPendingSystemDamageAmount:
@@ -66152,7 +66293,7 @@ systemRepairCountdowns:
 	dc.b $76,$61,$72,$65,$6E,$64	; opaque_data
     ; Course-lock stores the selected range here; hyperspace completion subtracts this WORD from fuel. No fuel debit is moved or changed by reconstruction.
 gLockedCourseFuelCost:
-	dc.w $0000
+	dc.w $0000	; value
 gReferenceBodyView0:
 	dc.w $0000
 gReferenceBodyView1:
@@ -66163,7 +66304,7 @@ gReferenceBodyReverseIndex:
 	dc.b $00,$00,$FF,$FF
     ; Map galactic-jump lock flag: the guarded map path sets it; completion clears it, advances the galaxy seed and applies the additional 100-fuel charge.
 gGalacticJumpLocked:
-	dc.w $0000
+	dc.w $0000	; value
 gEncounterControlWord:
 	dc.w $0000	; value
 gGalNetContactCode:
