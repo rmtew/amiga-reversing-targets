@@ -1,6 +1,6 @@
 # F.O.F.T. SPS 0613 reconstruction map
 
-Analysis: [cca696e5](https://github.com/rmtew/amiga-reversing2/commit/cca696e59baea99f81a0b6f75160818efa0b4f94). Facts revision `462e1f154726c93ba294be6b0b32669f9061867bf05d20f64fe3e0ba91255746`.
+Analysis: [c3c22aa2](https://github.com/rmtew/amiga-reversing2/commit/c3c22aa2a83af1343fab8961bc1c38bfc724522d). Facts revision `abd0537259e06d72994fb9ae11cfe27a7d5eea9988913455eba3136d6195e7ff`.
 
 This is a static evidence map, not a completion percentage. Byte-identical reconstruction, supported layouts, and runtime witnesses are different claims.
 
@@ -34,7 +34,7 @@ Legend: gray = unclassified; blue = recognized with semantic completeness unmeas
 | Member | Unclassified | Recognized | Record layout | Assets |
 |---|---:|---:|---:|---:|
 | boot | 763 | 1472 | 1765 | 0 |
-| main | 2838 | 268724 | 62215 | 155695 |
+| main | 2838 | 268588 | 62351 | 155695 |
 | music-5 | 623 | 2961 | 2628 | 23366 |
 
 [Accessible complete ranges and no-inbound lists](reports/ranges.md). Recognized code is never promoted to supported structure merely by renaming a label. Unresolved control flow is recorded separately; no-inbound does not mean dead.
@@ -67,7 +67,7 @@ The immediately preceding publication has no comparable full native snapshot. It
 
 ## Verification
 
-Independent native/vasm, five disk placements and exact IPF reconstruction: receipt `376d5f3e0e79213a84915ce728f114658268589f9d8585f0a776f035f8b078ef`. No emulator run is implied. See [provenance](../PROVENANCE.md) and the [analysis receipt](https://github.com/rmtew/amiga-reversing2/blob/cca696e59baea99f81a0b6f75160818efa0b4f94/docs/validation/foft-fixed-array-byte-span.json).
+Independent native/vasm, five disk placements and exact IPF reconstruction: receipt `9287484861586c6574810079e8ffd909a1ce4f697252d5b1cc6e9bc4ee3b8d09`. No emulator run is implied. See [provenance](../PROVENANCE.md) and the [analysis receipt](https://github.com/rmtew/amiga-reversing2/blob/c3c22aa2a83af1343fab8961bc1c38bfc724522d/docs/validation/foft-initial-player-voice-owner.json).
 
 ## Native publication counts
 
@@ -122,7 +122,8 @@ The history chart uses one fixed Main-owner scale and cumulative boundary lines 
 | [90063284](https://github.com/rmtew/amiga-reversing2/commit/90063284493a7548a1bf8994dd4737eb61c0e30a) / 2026-12-06; export [a972cb59](https://github.com/rmtew/amiga-reversing-targets/commit/a972cb59c9b6b1c8614c431fa1f6fa62c09ec72a) 2026-12-06T13:39:48Z | 3028 | 486444 | 62025 | 155695 | comparable |
 | [5c8d3fd0](https://github.com/rmtew/amiga-reversing2/commit/5c8d3fd05bda69e77c7f24f63a541d0c1068a50c) / 2026-12-06; export [85ae3a64](https://github.com/rmtew/amiga-reversing-targets/commit/85ae3a64e83e7d590009b6af43b9c7342592e348) 2026-12-06T14:47:22Z | 2838 | 486634 | 62215 | 155695 | comparable |
 | [471cf29f](https://github.com/rmtew/amiga-reversing2/commit/471cf29f2bfd54fdbef6423db4e4fb6954f324d4) / 2026-12-06; export [5c896f6d](https://github.com/rmtew/amiga-reversing-targets/commit/5c896f6dc9212147c568f1b47135a095aab8dbc9) 2026-12-06T15:56:16Z | 2838 | 486634 | 62215 | 155695 | comparable |
-| [cca696e5](https://github.com/rmtew/amiga-reversing2/commit/cca696e59baea99f81a0b6f75160818efa0b4f94) / 2026-12-06; export time pending | 2838 | 486634 | 62215 | 155695 | changed identity: backend_sha256 |
+| [cca696e5](https://github.com/rmtew/amiga-reversing2/commit/cca696e59baea99f81a0b6f75160818efa0b4f94) / 2026-12-06; export [b14b8e27](https://github.com/rmtew/amiga-reversing-targets/commit/b14b8e270f74e4c060f8924e63024c0d16953854) 2026-12-06T16:54:04Z | 2838 | 486634 | 62215 | 155695 | changed identity: backend_sha256 |
+| [c3c22aa2](https://github.com/rmtew/amiga-reversing2/commit/c3c22aa2a83af1343fab8961bc1c38bfc724522d) / 2026-12-06; export time pending | 2838 | 486634 | 62351 | 155695 | changed identity: analysis_implementation_sha256 |
 
 ## Optional one-page viewer
 

@@ -67181,6 +67181,7 @@ audioPitchScaleTable:
 	dc.w $0020,$0000,$0021,$E71F,$0023,$EB35,$0026,$0DFC
 	dc.w $0028,$5145,$002A,$B702,$002D,$413C,$002F,$F221
 	dc.w $0032,$CBFD,$0035,$D13F,$0039,$047C,$003C,$6870
+    ; Four 34-byte initial-player voices. Song update visits them before the run test; mute leaves instrument/callback LONGs intact, while a zero phase bypasses their loads.
 audioVoice0:
 	dc.w $0001	; dma_mask
 	dc.w $0080	; irq_mask
@@ -67328,9 +67329,9 @@ MuteAudio:
     ; Mute clears four phase WORDs at stride 34 but retains callback LONGs. Fixed mask 15 clears audio DMA bits; it does not wait for blitter completion or clear render state.
 	lea.l audioVoice0(pc),a0
 	move.w d0,Audio2_playback_phase(a0)
-	move.w d0,$0028(a0)
-	move.w d0,$004A(a0)
-	move.w d0,$006C(a0)
+	move.w d0,Audio2_playback_phase+Audio2_SIZEOF(a0)
+	move.w d0,Audio2_playback_phase+2*Audio2_SIZEOF(a0)
+	move.w d0,Audio2_playback_phase+3*Audio2_SIZEOF(a0)
 AudioReturn:
 	rts
     ; Update master fade before selecting the four fixed voice roots. This initial-player order does not identify the bank currently installed at the shared tick entry.
@@ -68971,6 +68972,7 @@ AudioPatternCheckOrderEnd:
 	beq.b AudioUpdatePatternTrack\.finish_track
 	cmp.w #$8000,d0
 	bne.w AudioReturn
+    ; In the ordinary song-update path, run reduction precedes this clear. A later call visits voices before testing run again; zero run is not a DMA-drain proof.
 AudioUpdatePatternTrack\.finish_track:
 	clr.b $0016(a4)
 	rts

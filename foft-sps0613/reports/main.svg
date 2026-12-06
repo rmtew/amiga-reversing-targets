@@ -1353,10 +1353,10 @@
 <g><title>00057400..00057800: unclassified=0, recognized=1024, structure=0, assets=0</title>
 <rect x="645" y="234.00000" width="18" height="18.00000" fill="#547fbd"/>
 <rect class="border" x="645" y="234" width="18" height="18" fill="none"/></g>
-<g><title>00057800..00057C00: unclassified=4, recognized=1018, structure=2, assets=0</title>
+<g><title>00057800..00057C00: unclassified=4, recognized=882, structure=138, assets=0</title>
 <rect x="665" y="234.00000" width="18" height="0.07031" fill="#969ca8"/>
-<rect x="665" y="234.07031" width="18" height="17.89453" fill="#547fbd"/>
-<rect x="665" y="251.96484" width="18" height="0.03516" fill="#14866f"/>
+<rect x="665" y="234.07031" width="18" height="15.50391" fill="#547fbd"/>
+<rect x="665" y="249.57422" width="18" height="2.42578" fill="#14866f"/>
 <path d="M665,234h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
 <rect class="border" x="665" y="234" width="18" height="18" fill="none"/></g>
 <g><title>00057C00..00058000: unclassified=2, recognized=308, structure=714, assets=0</title>

@@ -1854,3 +1854,19 @@ and independently reconstructs the identical IPF. All 37 assets remain unchanged
 Main unknown bytes remain 2,838. Typed field counts rise by three, while history
 retains an explicit backend-identity break; this is not comparable byte progress
 or proof of runtime bank/vector identity, IRQ order or audible playback.
+
+
+## FOFT initial-player voice ownership
+
+[Framework state c3c22aa2a83af1343fab8961bc1c38bfc724522d](https://github.com/rmtew/amiga-reversing2/commit/c3c22aa2a83af1343fab8961bc1c38bfc724522d)
+binds the four existing 34-byte Audio2 voices to one checked 136-byte source
+owner. Original types, field renames, imported facts, comments and voice labels
+remain intact. Three mute-phase stores now name playback_phase plus the row
+stride. Source comments distinguish voice-before-run ordering and track-active
+clear from DMA completion. This establishes source ownership, not current
+replacement-bank identity or a universal callback/IRQ lifetime.
+[Independent byte-exact verification](https://github.com/rmtew/amiga-reversing2/blob/c3c22aa2a83af1343fab8961bc1c38bfc724522d/docs/validation/foft-initial-player-voice-owner.json)
+regenerates the frozen package, checks native/vasm, all five placements and the
+identical rebuilt IPF. All 37 assets remain unchanged. Music-5 retains its
+separate 71-byte prefixes, internal gaps and 72-byte spacing; no padded array,
+alias or source entry is invented.
