@@ -2100,6 +2100,17 @@ ModelOrientationInputWords_orientation2 RS.W 1
 ModelOrientationInputWords_orientation1 RS.W 1
 ModelOrientationInputWords_SIZEOF EQU __RS
 
+; STRUCT ShieldMeterLevelWord
+    RSRESET
+ShieldMeterLevelWord_level RS.W 1
+ShieldMeterLevelWord_SIZEOF EQU __RS
+
+; STRUCT HartleyShieldMeterCacheRecord
+    RSRESET
+HartleyShieldMeterCacheRecord_slot7Level RS.W 1
+HartleyShieldMeterCacheRecord_slot6Level RS.W 1
+HartleyShieldMeterCacheRecord_SIZEOF EQU __RS
+
 ADKF_CLRALL	EQU	$7FFF
 INTF_CLRALL	EQU	$7FFF
 _ciaa	EQU	$BFE001
@@ -2156,16 +2167,16 @@ abs_0_0000086E:
 	jsr SetupIrqsCopperlist.l
 	jsr WaitIrqAndPresentDrawBuffer.l
 	jsr InitializePolygonSpanLookup.l
-	lea.l tableColours1.l,a0
+	lea.l gameplayBasePaletteWords.l,a0
 	lea.l _custom+color.l,a1
 	moveq.l #15,d7
 abs_0_000008AA:
-	move.w (a0)+,(a1)+
+	move.w (a0)+,(a1)+	; operand 1: PaletteCycleWord_colorWord at (a0)+ | operand 2: PaletteCycleWord_colorWord at (a1)+
 	dbf.w d7,abs_0_000008AA
-	lea.l tableColours1.l,a0
+	lea.l gameplayBasePaletteWords.l,a0
 	moveq.l #15,d7
 abs_0_000008B8:
-	move.w (a0)+,(a1)+
+	move.w (a0)+,(a1)+	; operand 1: PaletteCycleWord_colorWord at (a0)+
 	dbf.w d7,abs_0_000008B8
 	clr.b gJoy1InputBits.l
 	bsr.w InitializeHyperspaceParticles
@@ -2985,7 +2996,7 @@ abs_0_00001628:
 	move.w d0,sharedSpawnOrientationWords_orientation1.l
 	move.w d0,sharedSpawnOrientationWords_orientation0.l
 	move.w d0,gMissileTargetSelectedWord.l
-    ; Keyboard WORD +2 must be zero and escape state1. Clear escape before loss call, skipping its report/reset. Then set escape4 and mode bits without clearing loss here.
+    ; Clears escape state before loss, then performs two stateful overlay updates with bank XORs; stores state 4 afterward. No saved entry orientation is reloaded here.
 CheckEscapePodLossTransition:
 	tst.w KeyboardHeldStateWord_activeLowWord+KeyboardHeldStateWord_SIZEOF(a0)
 	bne.w MainFlightFrameLoop
@@ -3006,13 +3017,26 @@ CheckEscapePodLossTransition:
 	bra.w MainFlightFrameLoop
 	dc.w $0000
 	dc.w $0000
-tableColours1:
-	dc.w $0000,$0800,$0C00,$0E44,$0E88,$0048,$026A,$048C
-	dc.w $08CE
-abs_0_000016D4:
-	dc.w $0040,$0262,$08C8,$0AEA,$0888
-abs_0_000016DE:
-	dc.w $0EE0,$0FFF
+    ; Separate 16-color source copied to COLOR00..15 after loss effects. Hartley base and mutable fade-work palettes have distinct storage even where original color values agree.
+gameplayBasePaletteWords:
+	dc.w $0000	; colorWord
+	dc.w $0800	; colorWord
+	dc.w $0C00	; colorWord
+	dc.w $0E44	; colorWord
+	dc.w $0E88	; colorWord
+	dc.w $0048	; colorWord
+	dc.w $026A	; colorWord
+	dc.w $048C	; colorWord
+	dc.w $08CE	; colorWord
+gameplayBasePaletteWords_colorWord_9:
+	dc.w $0040	; colorWord
+	dc.w $0262	; colorWord
+	dc.w $08C8	; colorWord
+	dc.w $0AEA	; colorWord
+	dc.w $0888	; colorWord
+gameplayBasePaletteWords_colorWord_14:
+	dc.w $0EE0	; colorWord
+	dc.w $0FFF	; colorWord
 gDrawBankByteOffset:
 	dc.l $00000000
 gIrqWaitPending:
@@ -4980,7 +5004,7 @@ BeginHyperspaceExitEffect:
 	jsr DrainAndResetHyperspaceParticles.l
 	jsr ClearViewRectangleFourPlanes.l
 	lea.l _custom+color.l,a0
-	lea.l tableColours1(pc),a1
+	lea.l gameplayBasePaletteWords(pc),a1
 	move.l (a1)+,(a0)+
 	move.l (a1)+,(a0)+
 	move.l (a1)+,(a0)+
@@ -6256,8 +6280,8 @@ abs_0_00006D48:
 	dbf.w d6,abs_0_00006D18
 	bclr.b #6,gSceneControlWord.l
 	bclr.b #4,gSceneControlWord.l
-	move.w #$5D,sprite7Offset.l
-	move.w #$5D,sprite6Offset.l
+	move.w #$5D,gShieldMeter7Level.l
+	move.w #$5D,gShieldMeter6Level.l
 	move.w #$64,gLaserCharge.l
     ; Outward-shift tail arms planetfall notice 30, clears immigration notice and BYTE-sets its latch before drive refresh. Thus latch nonzero does not imply an immigration message is pending.
 	move.w #$1E,gPlanetfallNoticeCountdown.l
@@ -6304,8 +6328,8 @@ abs_0_00006EDC:
 abs_0_00006F14:
 	bclr.b #6,gSceneControlWord.l
 	bclr.b #4,gSceneControlWord.l
-	move.w #$5D,sprite7Offset.l
-	move.w #$5D,sprite6Offset.l
+	move.w #$5D,gShieldMeter7Level.l
+	move.w #$5D,gShieldMeter6Level.l
 	move.w #$64,gLaserCharge.l
 	move.w gReferenceObjectOrigin0.l,gBodyViewOrigin0.l
 	move.w gReferenceObjectOrigin2.l,gBodyViewOrigin2.l
@@ -7806,14 +7830,15 @@ abs_0_0000CE2C:
     ; After the repair tail, call UpdateSprite6And7. The preceding orientation WORD test does not branch around the call; this order does not establish IRQ or visible-frame ordering.
 abs_0_0000CE36:
 	tst.w gHartleyOrientationInputEnabled.l
-	bsr.w UpdateSprite6And7
+	bsr.w StageShieldMeterSpriteSources
 	movem.l (a7)+,d0-d7/a0-a6
 	rts
 	dc.w $0003
-gLastHartleySprite7Offset:
-	dc.w $FFFF
-gLastHartleySprite6Offset:
-	dc.w $FFFF
+    ; Hartley comparison cache, initially FFFF/FFFF. Other header-staging calls do not update it. Outside the reset-template copy; no direct loss/reset cache clear is present.
+gLastHartleyMeter7Level:
+	dc.w $FFFF	; slot7Level
+gLastHartleyMeter6Level:
+	dc.w $FFFF	; slot6Level
 	dc.w $0002
 	dc.w $0008
 	dc.w $0000
@@ -7830,16 +7855,16 @@ contactInstrumentZoomGlyphOffsets:
 	dc.w $0000	; tensGlyphOffset
 	dc.w $0000	; unitsGlyphOffset
     ; For each slot, write low8(153-offset) to only the first byte of its separate sprite data, then install that data address. Initial POS low byte and CTL bytes are untouched here.
-UpdateSprite6And7:
+StageShieldMeterSpriteSources:
 	moveq.l #93,d0
-	sub.w sprite7Offset.l,d0
+	sub.w gShieldMeter7Level.l,d0
 	addi.w #60,d0
     ; Write the high BYTE of slot 7 source positionWord: low8(153-offset). With offset 0..93, the first segment has 2..95 rows; subsequent in-asset F000/F000 pairs have equal start/stop values.
 	move.b d0,dataSprite7_1.l
     ; Stage this distinct source address in slot 7 software pointer $10ABA. The recognized IRQ transfer at $10A22 copies it to SPR7PTH/PTL; actual DMA fetch ordering is not observed.
 	move.l #dataSprite7_1,pSPR7PTH.l
 	moveq.l #93,d0
-	sub.w sprite6Offset.l,d0
+	sub.w gShieldMeter6Level.l,d0
 	addi.w #60,d0
     ; Slot 6 updates its distinct source positionWord high BYTE in the same way. The low position BYTE, controlWord, 100 uniform data pairs and final zero pair are untouched by this helper.
 	move.b d0,dataSprite6_1.l
@@ -11425,10 +11450,10 @@ HandleCOPERIrq:
     ; After intact VBlank setup, the first 48 COPER calls read within phase-base plus 148 bytes. Call 48 flips step before saving the cursor; no total interrupts-per-frame bound is implied.
 abs_0_00010D10:
 	movea.l coperPaletteScanState(pc),a0
-	move.w (a0)+,(a1)+
-	move.w (a0)+,(a1)+
-	move.w (a0)+,(a1)+
-	move.w (a0),(a1)
+	move.w (a0)+,(a1)+	; operand 2: PaletteCycleWord_colorWord at (a1)+
+	move.w (a0)+,(a1)+	; operand 2: PaletteCycleWord_colorWord at (a1)+
+	move.w (a0)+,(a1)+	; operand 2: PaletteCycleWord_colorWord at (a1)+
+	move.w (a0),(a1)	; operand 2: PaletteCycleWord_colorWord at (a1)
 	subq.w #6,a0
 	adda.w coperPaletteScanState_stepByteDelta(pc),a0
 	move.l a0,coperPaletteScanState.l
@@ -14832,7 +14857,7 @@ UpdateSpritesForShieldClass:
 	add.w d0,d0
 	add.w d0,d0
 	move.w d0,gShieldSpriteRefillCountdown.l
-	move.w sprite7Offset.l,d0
+	move.w gShieldMeter7Level.l,d0
 	cmp.w #$5C,d0
 	beq.b .was_max1
 	add.w playerVarShieldsClass.l,d0
@@ -14840,9 +14865,9 @@ UpdateSpritesForShieldClass:
 	ble.b .is_max_or_less1
 	move.w #$5C,d0
 .is_max_or_less1:
-	move.w d0,sprite7Offset.l
+	move.w d0,gShieldMeter7Level.l
 .was_max1:
-	move.w sprite6Offset.l,d0
+	move.w gShieldMeter6Level.l,d0
 	cmp.w #$5C,d0
 	beq.b .was_max2
 	add.w playerVarShieldsClass.l,d0
@@ -14850,12 +14875,12 @@ UpdateSpritesForShieldClass:
 	ble.b .is_max_or_less2
 	move.w #$5C,d0
 .is_max_or_less2:
-	move.w d0,sprite6Offset.l
+	move.w d0,gShieldMeter6Level.l
 .was_max2:
 	movem.l (a7)+,d0-d7/a0-a6
 	rts
 gShieldSpriteRefillCountdown:
-	dc.w $0000
+	dc.w $0000	; value
 ReturnOnlyViewStage:
 	rts
 flightLocalPositionWords:
@@ -34795,16 +34820,16 @@ DrawSceneryVariant2:
 	move.w ProjectedVertexRecord_screenX(a0),d0
 	cmp.w #$A0,d0
 	bgt.b abs_0_000275BE
-	subi.w #10,sprite7Offset.l
+	subi.w #10,gShieldMeter7Level.l
 	bpl.b abs_0_000275D6
 	addi.w #10,gPendingSystemDamageAmount.l
-	clr.w sprite7Offset.l
+	clr.w gShieldMeter7Level.l
 	bra.b abs_0_000275D6
 abs_0_000275BE:
-	subi.w #10,sprite6Offset.l
+	subi.w #10,gShieldMeter6Level.l
 	bpl.b abs_0_000275D6
 	addi.w #10,gPendingSystemDamageAmount.l
-	clr.w sprite6Offset.l
+	clr.w gShieldMeter6Level.l
     ; Variant 2 requests sound index 9 after the line draw. Its earlier negative sprite-offset arm accumulates 10 in the pending damage WORD; these memory effects survive register restoration.
 abs_0_000275D6:
 	move.w ProjectedVertexRecord_screenY(a0),d1
@@ -35988,16 +36013,16 @@ DrawSceneryVariant0:
 	move.w ProjectedVertexRecord_screenX(a0),d0
 	cmp.w #$A0,d0
 	bgt.b abs_0_000284AC
-	subi.w #5,sprite7Offset.l
+	subi.w #5,gShieldMeter7Level.l
 	bpl.b abs_0_000284C4
-	clr.w sprite7Offset.l
+	clr.w gShieldMeter7Level.l
 	addi.w #5,gPendingSystemDamageAmount.l
 	bra.b abs_0_000284C4
 abs_0_000284AC:
-	subi.w #5,sprite6Offset.l
+	subi.w #5,gShieldMeter6Level.l
 	bpl.b abs_0_000284C4
 	addi.w #5,gPendingSystemDamageAmount.l
-	clr.w sprite6Offset.l
+	clr.w gShieldMeter6Level.l
     ; Variant 0 requests sound index 9 after the line draw. Its earlier negative sprite-offset arm accumulates 5 in the pending damage WORD; these memory effects survive register restoration.
 abs_0_000284C4:
 	move.w ProjectedVertexRecord_screenY(a0),d1
@@ -38672,11 +38697,11 @@ abs_0_0002A7B6:
 	move.w $0000(a1),d0
 	bpl.b abs_0_0002A7FC
     ; This recognized category-2 near-object path selects slot 7 on negative orientation WORD, otherwise slot 6. Subtract 50, clamp a negative result to zero and add the deficit to $4E69C.
-	move.w sprite7Offset.l,d0
+	move.w gShieldMeter7Level.l,d0
 	subi.w #50,d0
-	move.w d0,sprite7Offset.l
+	move.w d0,gShieldMeter7Level.l
 	bpl.b abs_0_0002A7EC
-	clr.w sprite7Offset.l
+	clr.w gShieldMeter7Level.l
 	neg.w d0
 	add.w d0,gPendingSystemDamageAmount.l
 abs_0_0002A7EC:
@@ -38684,11 +38709,11 @@ abs_0_0002A7EC:
 	st.b projectedBurstControl_activeWord.l
 	bra.w BuildPackedObjectViewRecords\.accept_view
 abs_0_0002A7FC:
-	move.w sprite6Offset.l,d0
+	move.w gShieldMeter6Level.l,d0
 	subi.w #50,d0
-	move.w d0,sprite6Offset.l
+	move.w d0,gShieldMeter6Level.l
 	bpl.b abs_0_0002A81C
-	clr.w sprite6Offset.l
+	clr.w gShieldMeter6Level.l
 	neg.w d0
 	add.w d0,gPendingSystemDamageAmount.l
 abs_0_0002A81C:
@@ -43412,15 +43437,15 @@ UpdateNearbyObjectActions:
 	andi.w #$FFFF,d0
 	bpl.w .apply_other_sprite_delta
     ; The ordinary object-action effect subtracts its decoded delta from one sprite offset. On a negative result it clears that offset and adds the original delta to $4E69C; preserve this order.
-	sub.w d2,sprite7Offset.l
+	sub.w d2,gShieldMeter7Level.l
 	bpl.w .advance_object
-	clr.w sprite7Offset.l
+	clr.w gShieldMeter7Level.l
 	add.w d2,gPendingSystemDamageAmount.l
 	bra.w .advance_object
 .apply_other_sprite_delta:
-	sub.w d2,sprite6Offset.l
+	sub.w d2,gShieldMeter6Level.l
 	bpl.w .advance_object
-	clr.w sprite6Offset.l
+	clr.w gShieldMeter6Level.l
 	add.w d2,gPendingSystemDamageAmount.l
 	bra.w .advance_object
 .check_missile_emission_flag:
@@ -43845,8 +43870,8 @@ RunShipLossTransition:
 	jsr RunHartleyPaletteTransition.l
 PrepareShipLossView:
 	jsr ResetAxisAlignedViewWords.l
-	clr.w sprite7Offset.l
-	clr.w sprite6Offset.l
+	clr.w gShieldMeter7Level.l
+	clr.w gShieldMeter6Level.l
 	move.w #$1F,gLossViewIterationCountdown.l
     ; Install the same distinct zero-control source in slots 6 and 7, then present and toggle again before the transition writes. Do not merge this store with the other blank sprite sources.
 	move.l #dataSprite67_1,pSPR6PTH.l
@@ -43859,22 +43884,22 @@ PrepareShipLossView:
 	adda.l gDrawBankByteOffset.l,a0
 	lea.l $0258(a0),a0
 	moveq.l #39,d7
-abs_0_0002F138:
+ShipLossClearInitialPlaneWords:
 	clr.w (a0)
 	clr.w $2000(a0)
 	clr.w $4000(a0)
 	clr.w $6000(a0)
 	addq.w #2,a0
-	dbf.w d7,abs_0_0002F138
+	dbf.w d7,ShipLossClearInitialPlaneWords
 	moveq.l #35,d7
     ; 36 visits: copy top rows upward, shift left/right edge words outward, then call the lower clear/down-copy helper twice. All are in-place views of the selected four-plane bank.
-abs_0_0002F14E:
+ShipLossShiftEdges:
 	bsr.w CopyTop16RowsFromNextRow
 	bsr.w ShiftLeftEdgeWordsOutward
 	bsr.w ShiftRightEdgeWordsOutward
 	bsr.w ClearRow128AndShiftLowerRowsDown
 	bsr.w ClearRow128AndShiftLowerRowsDown
-	dbf.w d7,abs_0_0002F14E
+	dbf.w d7,ShipLossShiftEdges
 	clr.w gViewPitchIncrement.l
 	clr.w gViewRollIncrement.l
 	clr.w flightLocalPositionWords.l
@@ -43884,15 +43909,15 @@ abs_0_0002F14E:
 	move.w #$21,-$0004(a0)
 	move.w #$21,-$0002(a0)
     ; Two IRQ-flag waits precede clear, basis/scale, backdrop, bodies and one Hartley model view. Countdown 31 gives 32 visits; no selector toggle or presentation call occurs in this loop.
-abs_0_0002F196:
+ShipLossDrawModelIteration:
 	st.b gIrqWaitPending.l
-abs_0_0002F19C:
+ShipLossWaitModelIrqFirst:
 	tst.w gIrqWaitPending.l
-	bne.b abs_0_0002F19C
+	bne.b ShipLossWaitModelIrqFirst
 	st.b gIrqWaitPending.l
-abs_0_0002F1AA:
+ShipLossWaitModelIrqSecond:
 	tst.w gIrqWaitPending.l
-	bne.b abs_0_0002F1AA
+	bne.b ShipLossWaitModelIrqSecond
 	jsr ClearViewRectangleFourPlanes.l
 	jsr RotateClampAndBuildBodyViewBasis.l
 	jsr BuildBodyViewSignedScaleTable.l
@@ -43909,24 +43934,24 @@ abs_0_0002F1AA:
 	jsr DrawDepthOrderedObjectViews.l
 	bsr.w RotateViewOrientationSecondThirdPairs
 	subq.w #1,gLossViewIterationCountdown.l
-	bpl.w abs_0_0002F196
+	bpl.w ShipLossDrawModelIteration
 	clr.w projectedBurstOrigin.l
 	clr.w projectedBurstOrigin_y.l
 	move.w #$1F4,projectedBurstOrigin_z.l
 	bset.b #7,gSceneControlWord.l
 	move.w #$2,gLossBurstPassCountdown.l
     ; Three completed burst passes. ST writes only the active WORD first BYTE; step/index/parity persist. Each visit dispatches models/burst then calls the separate particle updater three times.
-abs_0_0002F234:
+ShipLossBeginBurstPass:
 	st.b projectedBurstControl_activeWord.l
-abs_0_0002F23A:
+ShipLossDrawBurstIteration:
 	st.b gIrqWaitPending.l
-abs_0_0002F240:
+ShipLossWaitBurstIrqFirst:
 	tst.w gIrqWaitPending.l
-	bne.b abs_0_0002F240
+	bne.b ShipLossWaitBurstIrqFirst
 	st.b gIrqWaitPending.l
-abs_0_0002F24E:
+ShipLossWaitBurstIrqSecond:
 	tst.w gIrqWaitPending.l
-	bne.b abs_0_0002F24E
+	bne.b ShipLossWaitBurstIrqSecond
 	jsr ClearViewRectangleFourPlanes.l
 	jsr RotateClampAndBuildBodyViewBasis.l
 	jsr BuildBodyViewSignedScaleTable.l
@@ -43952,17 +43977,17 @@ abs_0_0002F24E:
 	moveq.l #5,d0
 	jsr PlaySoundN.l
 	tst.w projectedBurstControl_activeWord.l
-	bne.w abs_0_0002F23A
+	bne.w ShipLossDrawBurstIteration
 	subq.w #1,gLossBurstPassCountdown.l
-	bpl.w abs_0_0002F234
+	bpl.w ShipLossBeginBurstPass
 	jsr FadeOutHartleyPalette.l
 	move.w #$64,d7
-abs_0_0002F2FA:
+ShipLossRequestFadeHold:
 	st.b gIrqWaitPending.l
-abs_0_0002F300:
+ShipLossWaitFadeHold:
 	tst.w gIrqWaitPending.l
-	bne.b abs_0_0002F300
-	dbf.w d7,abs_0_0002F2FA
+	bne.b ShipLossWaitFadeHold
+	dbf.w d7,ShipLossRequestFadeHold
 	bclr.b #7,gSceneControlWord.l
 	lea.l BasePlaneBuffer.l,a0
 	lea.l (a0),a1
@@ -43971,13 +43996,13 @@ abs_0_0002F300:
 	adda.l gDrawBankByteOffset.l,a1
 	move.w #$F9F,d7
     ; Copy 4,000 WORD positions per plane from the opposite bank into the former current bank after one selector XOR. These are overlapping-bank views, not a third scratch allocation.
-abs_0_0002F336:
+ShipLossCopyPartnerPlaneWords:
 	move.w $2000(a1),$2000(a0)
 	move.w $4000(a1),$4000(a0)
 	move.w $6000(a1),$6000(a0)
 	move.w (a1)+,(a0)+
-	dbf.w d7,abs_0_0002F336
-	lea.l tableColours1.l,a0
+	dbf.w d7,ShipLossCopyPartnerPlaneWords
+	lea.l gameplayBasePaletteWords.l,a0
 	lea.l _custom+color.l,a1
 	move.l (a0)+,(a1)+
 	move.l (a0)+,(a1)+
@@ -44011,14 +44036,14 @@ SelectShipLossCauseText:
 	jsr DisplayText1.l
 	move.w gLossReportCategory.l,d1
 	lea.l tableCollisionTargets(pc),a1
-abs_0_0002F3E2:
+ShipLossNextCauseGroup:
 	movea.l (a1)+,a2
 	movea.l (a2)+,a0
-abs_0_0002F3E6:
+ShipLossNextCauseCategory:
 	move.w (a2)+,d0
-	bmi.b abs_0_0002F3E2
+	bmi.b ShipLossNextCauseGroup
 	cmp.w d1,d0
-	bne.b abs_0_0002F3E6
+	bne.b ShipLossNextCauseCategory
 	jsr DisplayText1.l
 	bra.w ShowShipLossRankAndIdentity
 ShowEnemyActionLossCause:
@@ -44317,10 +44342,10 @@ gBurstMeshSkipGate:
 gIrqPaletteCycleSuppressed:
 	dc.w $0000
 gLossBurstPassCountdown:
-	dc.w $0000
+	dc.w $0000	; value
 gLossReportCategory:
-	dc.w $FFFF
-    ; Rotate the second/third WORD pair of each orientation row using lookup byte offset 16. Preserve signed multiply, SWAP and ROL arithmetic; no new world-axis convention is assigned.
+	dc.w $FFFF	; value
+    ; Loss-view step uses Q15 sine/cosine at byte offset 16 with per-product reduction. Mutates shared orientation; loss saves no entry matrix for its later pixel/palette restore.
 RotateViewOrientationSecondThirdPairs:
 	lea.l sineQ15CycleWords.l,a0
 	lea.l cosineQ15CycleWords.l,a1
@@ -44457,7 +44482,7 @@ RotateViewOrientationFirstSecondPairs:
 	move.w d4,viewOrientationWords_m21.l
 	rts
 gLossViewIterationCountdown:
-	dc.w $0000
+	dc.w $0000	; value
 dataSprite67_1:	; ARRAY SpritePositionControlRecord[1]
 	dc.w $0000,$0000
 	dc.w $0000,$0000,$0000,$0000
@@ -58132,8 +58157,22 @@ HartleyControlViewIteration:
 	eori.l #32768,gDrawBankByteOffset.l
 	rts
 hartleyBasePalette:
-	dc.w $0000,$0800,$0C00,$0E44,$0E88,$0048,$026A,$048C
-	dc.w $08CE,$0040,$0262,$08C8,$0AEA,$0888,$0EE0,$0FFF
+	dc.w $0000	; colorWord
+	dc.w $0800	; colorWord
+	dc.w $0C00	; colorWord
+	dc.w $0E44	; colorWord
+	dc.w $0E88	; colorWord
+	dc.w $0048	; colorWord
+	dc.w $026A	; colorWord
+	dc.w $048C	; colorWord
+	dc.w $08CE	; colorWord
+	dc.w $0040	; colorWord
+	dc.w $0262	; colorWord
+	dc.w $08C8	; colorWord
+	dc.w $0AEA	; colorWord
+	dc.w $0888	; colorWord
+	dc.w $0EE0	; colorWord
+	dc.w $0FFF	; colorWord
 sceneryKindWindowWords:
 	dc.w $0000	; selector0
 sceneryKindWindowWords_selector1_0:
@@ -58625,22 +58664,22 @@ DrawHartleyInstrumentsAndSceneryCue:
 	jsr DrawMaskedGlyph16x16.l
     ; Compare slot-7 offset with its Hartley draw cache. A change updates that cache then calls the shared helper, which writes BOTH sprite headers and pointer slots.
 .check_sprite7_offset:
-	move.w gLastHartleySprite7Offset.l,d0
-	cmp.w sprite7Offset.l,d0
+	move.w gLastHartleyMeter7Level.l,d0
+	cmp.w gShieldMeter7Level.l,d0
 	beq.w .check_sprite6_offset
 	move.l #$A01,d0
-	move.w sprite7Offset.l,d2
-	move.w d2,gLastHartleySprite7Offset.l
-	jsr UpdateSprite6And7.l
+	move.w gShieldMeter7Level.l,d2
+	move.w d2,gLastHartleyMeter7Level.l
+	jsr StageShieldMeterSpriteSources.l
     ; The slot-6 comparison follows the slot-7 check. Both can call the same two-slot updater in one instrument pass; the caches are distinct from live offsets and DMA control data.
 .check_sprite6_offset:
-	move.w gLastHartleySprite6Offset.l,d0
-	cmp.w sprite6Offset.l,d0
+	move.w gLastHartleyMeter6Level.l,d0
+	cmp.w gShieldMeter6Level.l,d0
 	beq.w .update_clearance_exit
 	move.l #$A98,d0
-	move.w sprite6Offset.l,d2
-	move.w d2,gLastHartleySprite6Offset.l
-	jsr UpdateSprite6And7.l
+	move.w gShieldMeter6Level.l,d2
+	move.w d2,gLastHartleyMeter6Level.l
+	jsr StageShieldMeterSpriteSources.l
 .update_clearance_exit:
 	bsr.w UpdateHartleyClearanceBarAndExitState
 	rts
@@ -63817,7 +63856,7 @@ RunHartleyPaletteTransition:
 	lea.l hartleyBasePalette.l,a0
 	lea.l hartleyTransitionPalette.l,a1
 .copy_base_palette:
-	move.w (a0)+,(a1)+
+	move.w (a0)+,(a1)+	; operand 1: PaletteCycleWord_colorWord at (a0)+ | operand 2: PaletteCycleWord_colorWord at (a1)+
 	dbf.w d7,.copy_base_palette
 	moveq.l #14,d7
 .next_transition_step:
@@ -63825,13 +63864,13 @@ RunHartleyPaletteTransition:
 	lea.l hartleyTransitionPalette.l,a0
 	lea.l _custom+color.l,a1
 .next_transition_color:
-	move.w (a0),d0
+	move.w (a0),d0	; operand 1: PaletteCycleWord_colorWord at (a0)
 	andi.w #15,d0
 	subq.w #1,d0
 	bpl.b .update_green
 	moveq.l #0,d0
 .update_green:
-	move.w (a0),d1
+	move.w (a0),d1	; operand 1: PaletteCycleWord_colorWord at (a0)
 	lsr.w #4,d1
 	andi.w #15,d1
 	subq.w #1,d1
@@ -63840,7 +63879,7 @@ RunHartleyPaletteTransition:
 .update_red:
 	lsl.w #4,d1
 	or.w d1,d0
-	move.w (a0),d1
+	move.w (a0),d1	; operand 1: PaletteCycleWord_colorWord at (a0)
 	lsr.w #8,d1
 	andi.w #15,d1
 	addq.w #1,d1
@@ -63850,8 +63889,8 @@ RunHartleyPaletteTransition:
 .store_transition_color:
 	lsl.w #8,d1
 	or.w d1,d0
-	move.w d0,(a0)+
-	move.w d0,(a1)+
+	move.w d0,(a0)+	; operand 2: PaletteCycleWord_colorWord at (a0)+
+	move.w d0,(a1)+	; operand 2: PaletteCycleWord_colorWord at (a1)+
 	dbf.w d6,.next_transition_color
 	moveq.l #2,d6
 .request_transition_wait:
@@ -63875,8 +63914,8 @@ RunHartleyPaletteTransition:
 	lea.l _custom+color.l,a2
 	lea.l hartleyBasePalette.l,a1
 .next_restore_color:
-	move.w (a1),d0
-	move.w (a0),d1
+	move.w (a1),d0	; operand 1: PaletteCycleWord_colorWord at (a1)
+	move.w (a0),d1	; operand 1: PaletteCycleWord_colorWord at (a0)
 	andi.w #15,d0
 	andi.w #15,d1
 	addq.w #1,d1
@@ -63884,8 +63923,8 @@ RunHartleyPaletteTransition:
 	ble.b .restore_green
 	move.w d0,d1
 .restore_green:
-	move.w (a1),d0
-	move.w (a0),d2
+	move.w (a1),d0	; operand 1: PaletteCycleWord_colorWord at (a1)
+	move.w (a0),d2	; operand 1: PaletteCycleWord_colorWord at (a0)
 	andi.w #240,d0
 	andi.w #240,d2
 	addi.w #16,d2
@@ -63894,8 +63933,8 @@ RunHartleyPaletteTransition:
 	move.w d0,d2
 .restore_red:
 	or.w d2,d1
-	move.w (a1),d0
-	move.w (a0),d2
+	move.w (a1),d0	; operand 1: PaletteCycleWord_colorWord at (a1)
+	move.w (a0),d2	; operand 1: PaletteCycleWord_colorWord at (a0)
 	andi.w #3840,d0
 	andi.w #3840,d2
 	subi.w #256,d2
@@ -63904,8 +63943,8 @@ RunHartleyPaletteTransition:
 	move.w d0,d2
 .store_restored_color:
 	or.w d2,d1
-	move.w d1,(a0)+
-	move.w d1,(a2)+
+	move.w d1,(a0)+	; operand 2: PaletteCycleWord_colorWord at (a0)+
+	move.w d1,(a2)+	; operand 2: PaletteCycleWord_colorWord at (a2)+
 	addq.w #2,a1
 	dbf.w d6,.next_restore_color
 	st.b gIrqWaitPending.l
@@ -63923,7 +63962,22 @@ RunHartleyPaletteTransition:
 	dbf.w d7,.next_restore_step
 	rts
 hartleyTransitionPalette:
-	dcb.w $10,$0000
+	dc.w $0000	; colorWord
+	dc.w $0000	; colorWord
+	dc.w $0000	; colorWord
+	dc.w $0000	; colorWord
+	dc.w $0000	; colorWord
+	dc.w $0000	; colorWord
+	dc.w $0000	; colorWord
+	dc.w $0000	; colorWord
+	dc.w $0000	; colorWord
+	dc.w $0000	; colorWord
+	dc.w $0000	; colorWord
+	dc.w $0000	; colorWord
+	dc.w $0000	; colorWord
+	dc.w $0000	; colorWord
+	dc.w $0000	; colorWord
+	dc.w $0000	; colorWord
 dataSprite67_2:	; ARRAY SpritePositionControlRecord[1]
 	dc.w $0000,$0000
 	dcb.b $C,$00
@@ -63937,7 +63991,7 @@ FadeOutHartleyPalette:
 	lea.l hartleyBasePalette.l,a0
 	lea.l hartleyTransitionPalette.l,a1
 .copy_base_palette:
-	move.w (a0)+,(a1)+
+	move.w (a0)+,(a1)+	; operand 1: PaletteCycleWord_colorWord at (a0)+ | operand 2: PaletteCycleWord_colorWord at (a1)+
 	dbf.w d7,.copy_base_palette
 	moveq.l #14,d7
 .next_fade_step:
@@ -63945,13 +63999,13 @@ FadeOutHartleyPalette:
 	lea.l hartleyTransitionPalette.l,a0
 	lea.l _custom+color.l,a1
 .next_fade_color:
-	move.w (a0),d0
+	move.w (a0),d0	; operand 1: PaletteCycleWord_colorWord at (a0)
 	andi.w #15,d0
 	subq.w #1,d0
 	bpl.b .fade_green
 	moveq.l #0,d0
 .fade_green:
-	move.w (a0),d1
+	move.w (a0),d1	; operand 1: PaletteCycleWord_colorWord at (a0)
 	lsr.w #4,d1
 	andi.w #15,d1
 	subq.w #1,d1
@@ -63960,7 +64014,7 @@ FadeOutHartleyPalette:
 .fade_red:
 	lsl.w #4,d1
 	or.w d1,d0
-	move.w (a0),d1
+	move.w (a0),d1	; operand 1: PaletteCycleWord_colorWord at (a0)
 	lsr.w #8,d1
 	andi.w #15,d1
 	subq.w #1,d1
@@ -63969,8 +64023,8 @@ FadeOutHartleyPalette:
 .store_faded_color:
 	lsl.w #8,d1
 	or.w d1,d0
-	move.w d0,(a0)+
-	move.w d0,(a1)+
+	move.w d0,(a0)+	; operand 2: PaletteCycleWord_colorWord at (a0)+
+	move.w d0,(a1)+	; operand 2: PaletteCycleWord_colorWord at (a1)+
 	dbf.w d6,.next_fade_color
 	moveq.l #2,d6
 .request_fade_wait:
@@ -64164,13 +64218,14 @@ tertiarySystemAlternateGlyphStream:
 	dc.w $0034	; y
 	dc.w $0000	; terminator
 gEscapePodState:
-	dc.w $0002
+	dc.w $0002	; value
 gEscapePodDamageWord:
 	dc.w $0000	; value
-sprite7Offset:
-	dc.w $001E
-sprite6Offset:
-	dc.w $001E
+    ; Shield-meter WORDs feed header BYTE 153-level. Image/template levels are 30, full-view preset 93; refill tests/clamps 92. Damage can debit them; no global range is implied.
+gShieldMeter7Level:
+	dc.w $001E	; level
+gShieldMeter6Level:
+	dc.w $001E	; level
 playerVarShieldsClass:
 	dc.w $0005
 gSceneControlWord:

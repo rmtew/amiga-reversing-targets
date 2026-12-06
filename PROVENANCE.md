@@ -1539,3 +1539,23 @@ deterministic native/vasm, five placements, independently identical IPF and
 supported layout bytes: 59,665 → 59,679.
 The same analyzer and metric definitions support this paired comparison.
 No runtime or gameplay-change claim.
+
+
+## FOFT ship-loss presentation and meter restoration
+
+[Framework state 9066370e567a5c51920cc3f8462134ff8edfd566](https://github.com/rmtew/amiga-reversing2/commit/9066370e567a5c51920cc3f8462134ff8edfd566)
+connects ship-loss phase loops, bank/palette copies, caller-specific return and
+reset paths to live shield-meter levels, refill/damage consumers and Hartley-only
+comparison caches. Eleven bounded bindings cover 114 bytes, including three
+physically distinct sixteen-color palettes. Meaningful loop names expose the
+ordered model, burst, hold and partner-bank copy phases. Pixel/palette restoration
+is distinct from restoring an incoming orientation; no such matrix snapshot is
+saved here. Meter image/template30, full-view preset93 and refill92 remain distinct.
+The cache does not certify hardware state or global IRQ/alias preservation.
+[Exact verification receipt](https://github.com/rmtew/amiga-reversing2/blob/9066370e567a5c51920cc3f8462134ff8edfd566/docs/validation/foft-ship-loss-presentation-return.json):
+deterministic native/vasm, five placements, independently identical IPF and
+37 unchanged assets. Main unknown bytes:
+3,294 → 3,294;
+supported layout bytes: 59,679 → 59,793.
+The same analyzer and metric definitions support this paired comparison.
+No runtime or gameplay-change claim.
