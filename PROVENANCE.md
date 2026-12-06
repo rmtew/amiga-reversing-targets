@@ -1602,3 +1602,24 @@ deterministic native/vasm, five placements, independently identical IPF and
 supported layout bytes: 60,121 → 60,145.
 The same analyzer and metric definitions support this paired comparison.
 No gameplay change.
+
+
+## FOFT seek, resource transfer and retained-bank playback state
+
+[Framework state ea3feaa28d5d877d0521ca789c2471ebeedbcf9a](https://github.com/rmtew/amiga-reversing2/commit/ea3feaa28d5d877d0521ca789c2471ebeedbcf9a)
+connects ordinary disk selection/seek callers and software track state to mutable
+resource-transfer work, initial music template spans and retained-bank playback.
+Four bindings cover 62 bytes: the formatter cursor, mixed-width song-run state,
+four eight-slot instrument maps and the coordinate/text record reached by the
+track-zero data-root store. Ten names and twelve source comments clarify the
+caller-specific bounds, hardware read-to-clear polling and selected versus
+logical track progression. The four song-offset WORDs keep their existing
+unsigned relative-reference contract. Initial map groups and fixed resource
+spans do not prove current bank identity or global IRQ/alias lifetime.
+[Exact verification receipt](https://github.com/rmtew/amiga-reversing2/blob/ea3feaa28d5d877d0521ca789c2471ebeedbcf9a/docs/validation/foft-seek-bank-transfer-playback.json):
+deterministic native/vasm, five placements, independently identical IPF and
+37 unchanged assets. Main unknown bytes:
+3,294 → 3,273;
+supported layout bytes: 60,145 → 60,207.
+The same analyzer and metric definitions support this paired comparison.
+No new runtime observation or gameplay change.

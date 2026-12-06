@@ -2111,6 +2111,25 @@ HartleyShieldMeterCacheRecord_slot7Level RS.W 1
 HartleyShieldMeterCacheRecord_slot6Level RS.W 1
 HartleyShieldMeterCacheRecord_SIZEOF EQU __RS
 
+; STRUCT AudioInstrumentSlotMap8
+    RSRESET
+AudioInstrumentSlotMap8_slot0_table_byte_offset RS.B 1
+AudioInstrumentSlotMap8_slot1_table_byte_offset RS.B 1
+AudioInstrumentSlotMap8_slot2_table_byte_offset RS.B 1
+AudioInstrumentSlotMap8_slot3_table_byte_offset RS.B 1
+AudioInstrumentSlotMap8_slot4_table_byte_offset RS.B 1
+AudioInstrumentSlotMap8_slot5_table_byte_offset RS.B 1
+AudioInstrumentSlotMap8_slot6_table_byte_offset RS.B 1
+AudioInstrumentSlotMap8_slot7_table_byte_offset RS.B 1
+AudioInstrumentSlotMap8_SIZEOF EQU __RS
+
+; STRUCT PositionedTextRecord22
+    RSRESET
+PositionedTextRecord22_x RS.W 1
+PositionedTextRecord22_y RS.W 1
+PositionedTextRecord22_textBytes RS.B 22
+PositionedTextRecord22_SIZEOF EQU __RS
+
 ADKF_CLRALL	EQU	$7FFF
 INTF_CLRALL	EQU	$7FFF
 _ciaa	EQU	$BFE001
@@ -2666,22 +2685,22 @@ WaitGameSaveKeyboardIdle:
 	clr.w gSoundEffectIrqServiceEnabled.l
 	jsr StopCurrentMusicBank.l
 	jsr DisableAudioDmaAndResetEffectPhases.l
-	jsr ResetDiskMaybe.l
-	jsr WaitDisk0Ready.l
+	jsr InitializeDisk0ControllerAndSeekZero.l
+	jsr SelectDisk0AndWaitReady.l
 	moveq.l #1,d0
-	jsr MoveDiskToTrack.l
+	jsr SelectDiskSideAndSeekTrack.l
 	moveq.l #1,d0
 	jsr FormatDiskTrackFromD0.l
 	tst.w gDiskIoErrorWord.l
 	bne.w ReportGameDataDiskError
 	moveq.l #1,d0
-	jsr MoveDiskToTrack.l
+	jsr SelectDiskSideAndSeekTrack.l
 	lea.l gameStateSaveBuffer.l,a0
 	moveq.l #1,d0
 	jsr Write6000ByteTrackFromA0.l
 	tst.w gDiskIoErrorWord.l
 	bne.w ReportGameDataDiskError
-	jsr PulseSelectDisk0.l
+	jsr PulseDisk0SelectWithMotorHigh.l
 	move (a7)+,sr
 	move.w #DMAF_SETCLR|DMAF_SPRITE,_custom+dmacon.l
 	lea.l sGameSaved(pc),a0
@@ -2704,7 +2723,7 @@ ToggleBankAfterGameDataDialog:
 	bra.w MainFlightFrameLoop
     ; Shared post-SR-push error path restores SR and sprite DMA, waits for a key, then conditionally copies the panel. Unlike normal finish, it has no explicit inverse selector XOR.
 ReportGameDataDiskError:
-	jsr PulseSelectDisk0.l
+	jsr PulseDisk0SelectWithMotorHigh.l
 	move (a7)+,sr
 	move.w #DMAF_SETCLR|DMAF_SPRITE,_custom+dmacon.l
 	lea.l sDiscError1(pc),a0
@@ -2786,13 +2805,13 @@ WaitGameLoadConfirmation:
 	st.b musicTickSuppressed.l
 	jsr StopCurrentMusicBank.l
 	jsr DisableAudioDmaAndResetEffectPhases.l
-	jsr ResetDiskMaybe.l
-	jsr WaitDisk0Ready.l
+	jsr InitializeDisk0ControllerAndSeekZero.l
+	jsr SelectDisk0AndWaitReady.l
 	moveq.l #1,d0
 	jsr LoadDiskResourceByIndex.l
 	tst.w gDiskIoErrorWord.l
 	bne.w ReportGameDataDiskError
-	jsr PulseSelectDisk0.l
+	jsr PulseDisk0SelectWithMotorHigh.l
 	move (a7)+,sr
 	lea.l sGameLoaded(pc),a0
 	jsr DisplayText1.l
@@ -56084,7 +56103,7 @@ textFileNotFound:
 	dc.w $0000
 	dc.b "File Not Found",$00
 	dc.b $00	; opaque_data
-    ; This caller stops/quiesces audio, then sets SR=2700. It does not set the music gate before those calls. Restoring SR and sprite DMA later is not an audio-bank restart.
+    ; Formatting visits 0..159; last advance keeps track WORD 159 while cursor 160 ends the loop. The directory write then visits 0 and returns cursor 1. No global cursor bound follows.
 FormatUserDisk:
 	lea.l textFormattingTrack(pc),a0
 	jsr DisplayText1.l
@@ -56096,8 +56115,8 @@ WaitUserDiskFormatKeyboardIdle:
 	jsr DisableAudioDmaAndResetEffectPhases.l
 	move #$2700,sr
 	lea.l _custom.l,a6
-	jsr ResetDiskMaybe(pc)
-	jsr WaitDisk0Ready(pc)
+	jsr InitializeDisk0ControllerAndSeekZero(pc)
+	jsr SelectDisk0AndWaitReady(pc)
 	move.w #$0,gUserDiskTrackCursor.l
 FormatNextUserDiskTrack:
 	movem.l d0-d7/a0-a6,-(a7)
@@ -56111,7 +56130,7 @@ FormatNextUserDiskTrack:
 	bsr.w FormatDiskTrackFromD0
 	or.w gDiskIoErrorWord.l,d1
 	bne.w ReportUserDiskFormatFailure
-	bsr.w StepDiskNextTrack
+	bsr.w AdvanceDiskTrackAndSide
 	addq.w #1,gUserDiskTrackCursor.l
 	cmpi.w #160,gUserDiskTrackCursor.l
 	bne.b FormatNextUserDiskTrack
@@ -56140,7 +56159,7 @@ FinishUserDiskFormat:
 ReportUserDiskFormatFailure:
 	lea.l textDiskWriteProtected(pc),a0
 	jsr DisplayText1.l
-	jsr PulseSelectDisk0.l
+	jsr PulseDisk0SelectWithMotorHigh.l
 	move.w #DMAF_SETCLR|DMAF_SPRITE,dmacon(a6)
 	bra.b FinishUserDiskFormat
 UserDiskFileOperationFailed:
@@ -56158,12 +56177,12 @@ WriteUserDiskTracks:
 	move.l d1,-(a7)
 	move.l a0,-(a7)
 	move.w d0,gUserDiskTrackCursor.l
-	jsr MoveDiskToTrack.l
+	jsr SelectDiskSideAndSeekTrack.l
 	movea.l (a7),a0
 WriteNextUserDiskDataTrack:
 	move.w gUserDiskTrackCursor.l,d0
 	jsr Write6000ByteTrackFromA0.l
-	jsr StepDiskNextTrack.l
+	jsr AdvanceDiskTrackAndSide.l
 	addq.w #1,gUserDiskTrackCursor.l
 	movea.l (a7)+,a0
 	move.l (a7)+,d1
@@ -56175,7 +56194,7 @@ WriteNextUserDiskDataTrack:
 	move.l a0,-(a7)
 	bra.b WriteNextUserDiskDataTrack
 FinishUserDiskTrackWrite:
-	jsr PulseSelectDisk0.l
+	jsr PulseDisk0SelectWithMotorHigh.l
 	lea.l _custom.l,a6
 	move.w #INTF_CLRALL,intreq(a6)
 	move.w #DMAF_SETCLR|DMAF_SPRITE,dmacon(a6)
@@ -56187,15 +56206,15 @@ ReadUserDiskDirectory:
 	move sr,-(a7)
 	move #$2700,sr
 	clr.w gDiskIoErrorWord.l
-	jsr ResetDiskMaybe.l
-	jsr WaitDisk0Ready.l
+	jsr InitializeDisk0ControllerAndSeekZero.l
+	jsr SelectDisk0AndWaitReady.l
 	moveq.l #3,d0
 	jsr LoadDiskResourceByIndex.l
 	cmpi.l #1145655873,userDiskHeader_signature.l
 	beq.b .done
 	st.b gDiskIoErrorWord.l
 .done:
-	jsr PulseSelectDisk0.l
+	jsr PulseDisk0SelectWithMotorHigh.l
 	lea.l _custom.l,a6
 	move.w #INTF_CLRALL,intreq(a6)
 	move (a7)+,sr
@@ -56914,14 +56933,14 @@ EraseUserDiskFile:
 	clr.w (a1)
 	move sr,-(a7)
 	move #$2700,sr
-	jsr ResetDiskMaybe.l
-	jsr WaitDisk0Ready.l
+	jsr InitializeDisk0ControllerAndSeekZero.l
+	jsr SelectDisk0AndWaitReady.l
 	moveq.l #0,d0
-	jsr MoveDiskToTrack.l
+	jsr SelectDiskSideAndSeekTrack.l
 	moveq.l #0,d0
 	lea.l userDiskEntries(pc),a0
 	jsr Write6000ByteTrackFromA0.l
-	jsr PulseSelectDisk0.l
+	jsr PulseDisk0SelectWithMotorHigh.l
 	lea.l _custom.l,a6
 	move.w #INTF_CLRALL,intreq(a6)
 	move.w #DMAF_SETCLR|DMAF_SPRITE,dmacon(a6)
@@ -56972,15 +56991,15 @@ SaveUserDiskFile:
 	move sr,-(a7)
 	move #$2700,sr
 	movem.l d0-d7/a0-a6,-(a7)
-	jsr ResetDiskMaybe.l
-	jsr WaitDisk0Ready.l
+	jsr InitializeDisk0ControllerAndSeekZero.l
+	jsr SelectDisk0AndWaitReady.l
 	movem.l (a7)+,d0-d7/a0-a6
 	move.w d5,UserDiskEntry_start_track(a0)
 	move.w d5,d0
 	movem.l d0-d7/a0-a6,-(a7)
 	move.l a5,-(a7)
 	move.w d0,-(a7)
-	jsr MoveDiskToTrack.l
+	jsr SelectDiskSideAndSeekTrack.l
 	move.w (a7)+,d0
 	movea.l (a7)+,a0
 	jsr Write6000ByteTrackFromA0.l
@@ -57011,11 +57030,11 @@ SaveUserDiskFile:
 	move sr,-(a7)
 	move #$2700,sr
 	moveq.l #0,d0
-	jsr MoveDiskToTrack.l
+	jsr SelectDiskSideAndSeekTrack.l
 	moveq.l #0,d0
 	lea.l userDiskEntries(pc),a0
 	jsr Write6000ByteTrackFromA0.l
-	jsr PulseSelectDisk0.l
+	jsr PulseDisk0SelectWithMotorHigh.l
 	lea.l _custom.l,a6
 	move.w #INTF_CLRALL,intreq(a6)
 	move.w #DMAF_SETCLR|DMAF_SPRITE,dmacon(a6)
@@ -57023,7 +57042,7 @@ SaveUserDiskFile:
 	rts
     ; This existing-name path restores SR, although this routine has not pushed SR on the path through directory lookup. Preserve the original sequence; runtime outcome unobserved.
 .already_exists:
-	jsr PulseSelectDisk0.l
+	jsr PulseDisk0SelectWithMotorHigh.l
 	lea.l _custom.l,a6
 	move.w #INTF_CLRALL,intreq(a6)
 	move.w #DMAF_SETCLR|DMAF_SPRITE,dmacon(a6)
@@ -57048,12 +57067,12 @@ LoadUserDiskFile:
 	andi.l #255,d0
 	move.l (a0),d6	; operand 1: UserDiskEntry_byte_count at (a0)
 .read_track:
-	move.l d0,diskResourceCatalog_start_track_2.l
-	move.l a5,diskResourceCatalog_destination_2.l
-	move.l #$1770,diskResourceCatalog_remaining_bytes_2.l
+	move.l d0,diskResourceTemplates_start_track_2.l
+	move.l a5,diskResourceTemplates_destination_2.l
+	move.l #$1770,diskResourceTemplates_remaining_bytes_2.l
 	cmp.l #$1770,d6
 	bge.b .save_read_state
-	move.l d6,diskResourceCatalog_remaining_bytes_2.l
+	move.l d6,diskResourceTemplates_remaining_bytes_2.l
 .save_read_state:
 	move.l a5,-(a7)
 	move.l d0,-(a7)
@@ -57063,8 +57082,8 @@ LoadUserDiskFile:
 	bne.b .wait_keyboard_before_read
 	move sr,-(a7)
 	move #$2700,sr
-	jsr ResetDiskMaybe.l
-	jsr WaitDisk0Ready.l
+	jsr InitializeDisk0ControllerAndSeekZero.l
+	jsr SelectDisk0AndWaitReady.l
 	moveq.l #2,d0
 	jsr LoadDiskResourceByIndex.l
 	lea.l _custom.l,a6
@@ -57089,7 +57108,7 @@ LoadUserDiskFile:
 	bne.b .finish_read
 	move sr,-(a7)
 	move #$2700,sr
-	jsr PulseSelectDisk0.l
+	jsr PulseDisk0SelectWithMotorHigh.l
 	lea.l _custom.l,a6
 	move.w #INTF_CLRALL,intreq(a6)
 	move.w #DMAF_SETCLR|DMAF_SPRITE,dmacon(a6)
@@ -57103,8 +57122,9 @@ DisplayFileNotFoundText:
 gDiskIoErrorWord:
 	dc.w $0000	; value
 gUserDiskTrackCursor:
-	dc.w $0000
-diskResourceCatalog:
+	dc.w $0000	; value
+    ; Ten initial templates; entry 2 is rewritten by user-file LOAD. Music entries 4..9 all target 58000, with distinct track/length spans. An attempted read does not authenticate the current bank.
+diskResourceTemplates:
 	dc.l $0000B4A8	; destination
 	dc.l $00000071	; start_track
 	dc.l $00000000	; track_offset
@@ -57113,12 +57133,12 @@ diskResourceCatalog:
 	dc.l $00000001	; start_track
 	dc.l $00000000	; track_offset
 	dc.l $00001400	; remaining_bytes
-diskResourceCatalog_destination_2:
+diskResourceTemplates_destination_2:
 	dc.l $00000000	; destination
-diskResourceCatalog_start_track_2:
+diskResourceTemplates_start_track_2:
 	dc.l $00000000	; start_track
 	dc.l $00000000	; track_offset
-diskResourceCatalog_remaining_bytes_2:
+diskResourceTemplates_remaining_bytes_2:
 	dc.w $0000	; remaining_bytes (first 2 of 4 bytes)
 	dc.w $1770
 	dc.b $00,$03	; destination (first 2 of 4 bytes)
@@ -57177,7 +57197,7 @@ abs_0_00043FB0:
 abs_0_00044F50:
 	INCBIN "assets/abs_0_00044F50.bin"
 ; opaque_data
-ResetDiskMaybe:
+InitializeDisk0ControllerAndSeekZero:
 	clr.w gDiskIoErrorWord.l
 	lea.l _custom.l,a6
 	lea.l _ciaa.l,a5
@@ -57208,9 +57228,9 @@ ResetDiskMaybe:
 	move.b #$FF,ciaddrb(a4)
     ; Port A output direction
 	move.b #$3,ciaddra(a5)
-	jsr WaitDisk0Ready(pc)
-	jsr StepDiskTrack0(pc)
-	jsr PulseSelectDisk0(pc)
+	jsr SelectDisk0AndWaitReady(pc)
+	jsr SeekDisk0TrackZero(pc)
+	jsr PulseDisk0SelectWithMotorHigh(pc)
 	rts
     ; Direct read path clears this LONG, then sets only BYTE indices 0..2 after byte decoding and <=2 filtering. FFFFFF00 completes the track. Keep LONG packing; no global alias lifetime.
 gDecodedTrackSectorSeenMask:
@@ -57224,7 +57244,7 @@ ReadDecodedDiskTrack:
 	move.w #$5,gDiskResyncRetryBudget.l
 	move.w #$A,gDiskSectorReadRetryCountdown.l
 WaitDiskReadCiaFlagEvent:
-	jsr WaitForCIABFlag(pc)
+	jsr WaitCiaBFlagClearThenSet(pc)
 RetryDiskTrackCapture:
 	jsr ReadMfmBuffer6076Words(pc)
 	move.w abs_0_00042000.l,d0
@@ -57390,7 +57410,7 @@ WriteMfmBuffer6076Words:
 	beq.b DiskWrite_17BC\.exit_write_protected
 	move sr,-(a7)
 	ori #1792,sr
-	jsr WaitForCIABFlag(pc)
+	jsr WaitCiaBFlagClearThenSet(pc)
     ; INTREQ[CLR DSKBLK]
 	move.w #INTF_DSKBLK,intreq(a6)
 	move.l #MFMBuffer,dskpt(a6)	; disk_buffer pointer
@@ -57422,7 +57442,7 @@ WriteMfmBuffer7000Words:
 	beq.b DiskWrite_1B58\.exit_write_protected
 	move sr,-(a7)
 	ori #1792,sr
-	jsr WaitForCIABFlag(pc)
+	jsr WaitCiaBFlagClearThenSet(pc)
     ; INTREQ[CLR DSKBLK]
 	move.w #INTF_DSKBLK,intreq(a6)
 	move.l #MFMBuffer,dskpt(a6)	; disk_buffer pointer
@@ -57462,20 +57482,21 @@ WaitForSoftwareInterrupt\.loop:
     ; Write DSKBLK without SETCLR to acknowledge/clear the request.
 	move.w #INTF_DSKBLK,intreq(a6)
 	rts
-MoveDiskToTrack:
+    ; Select side from D0.W bit 0 before the signed >=160 rejection. Accepted calls seek by cylinder difference and store the target WORD; this routine has no explicit nonnegative guard.
+SelectDiskSideAndSeekTrack:
 	move.w d0,d1
 	lea.l _ciaa.l,a5
 	lea.l _ciab.l,a4
     ; DSKSIDE (0 = upper head)
 	bclr.b #CIAB_DSKSIDE,ciaprb(a4)
 	btst #0,d1
-	beq.b .select_direction
+	beq.b MoveDiskToTrack\.select_direction
     ; DSKSIDE (1 = lower head)
 	bset.b #CIAB_DSKSIDE,ciaprb(a4)
     ; 80 cylinders per disk, 2 tracks per cylinder
-.select_direction:
+MoveDiskToTrack\.select_direction:
 	cmpi.w #160,d1
-	bge.b .step_exit
+	bge.b MoveDiskToTrack\.step_exit
 	move.w d1,d2
 	move.w gCurrentDiskTrack(pc),d0
     ; Two tracks per cylinder
@@ -57483,19 +57504,19 @@ MoveDiskToTrack:
 	lsr.w #1,d1
     ; Which cylinder
 	sub.w d0,d1
-	beq.b .step_done
-	bmi.b .step_tracks_back
+	beq.b MoveDiskToTrack\.step_done
+	bmi.b MoveDiskToTrack\.step_tracks_back
     ; DSKDIREC (0 = inward from track zero)
 	bclr.b #CIAB_DSKDIREC,ciaprb(a4)
-	bra.b .step_tracks
+	bra.b MoveDiskToTrack\.step_tracks
     ; DSKDIREC (1 = outward to track zero)
-.step_tracks_back:
+MoveDiskToTrack\.step_tracks_back:
 	bset.b #CIAB_DSKDIREC,ciaprb(a4)
 	neg.w d1
-.step_tracks:
+MoveDiskToTrack\.step_tracks:
 	subq.w #1,d1
     ; DSKSTEP (high, low, high)
-.next_track:
+MoveDiskToTrack\.next_track:
 	bset.b #CIAB_DSKSTEP,ciaprb(a4)
 	bclr.b #CIAB_DSKSTEP,ciaprb(a4)
 	nop
@@ -57504,33 +57525,34 @@ MoveDiskToTrack:
 	nop
 	bset.b #CIAB_DSKSTEP,ciaprb(a4)
 	move.w #$FA0,d0
-.step_delay:
-	dbf.w d0,.step_delay
-	dbf.w d1,.next_track
-.step_done:
+MoveDiskToTrack\.step_delay:
+	dbf.w d0,MoveDiskToTrack\.step_delay
+	dbf.w d1,MoveDiskToTrack\.next_track
+MoveDiskToTrack\.step_done:
 	lea.l gCurrentDiskTrack(pc),a4
 	move.w d2,(a4)	; operand 2: WordValueCell_value at (a4)
-.step_exit:
+MoveDiskToTrack\.step_exit:
 	rts
-StepDiskNextTrack:
+    ; Reject exact successor 160 before storing it. Odd successors change side; even successors also pulse STEP. This software WORD does not prove mechanical completion or a global input bound.
+AdvanceDiskTrackAndSide:
 	lea.l _ciab.l,a4
     ; DSKDIREC (0 = inward from track zero)
 	bclr.b #CIAB_DSKDIREC,ciaprb(a4)
 	move.w gCurrentDiskTrack(pc),d0
 	addq.w #1,d0
 	cmpi.w #160,d0
-	beq.b .exit
+	beq.b StepDiskNextTrack\.exit
 	lea.l gCurrentDiskTrack(pc),a0
 	move.w d0,(a0)	; operand 2: WordValueCell_value at (a0)
     ; DSKSIDE (0 = upper head)
 	bclr.b #CIAB_DSKSIDE,ciaprb(a4)
 	lsr.w #1,d0
-	bcc.b .next_track
+	bcc.b StepDiskNextTrack\.next_track
     ; DSKSIDE (1 = lower head)
 	bset.b #CIAB_DSKSIDE,ciaprb(a4)
-	bra.b .exit
+	bra.b StepDiskNextTrack\.exit
     ; DSKSTEP (high, low, high)
-.next_track:
+StepDiskNextTrack\.next_track:
 	bset.b #CIAB_DSKSTEP,ciaprb(a4)
 	bclr.b #CIAB_DSKSTEP,ciaprb(a4)
 	nop
@@ -57539,19 +57561,20 @@ StepDiskNextTrack:
 	nop
 	bset.b #CIAB_DSKSTEP,ciaprb(a4)
 	move.w #$1770,d0
-.exit_wait:
-	dbf.w d0,.exit_wait
-.exit:
+StepDiskNextTrack\.exit_wait:
+	dbf.w d0,StepDiskNextTrack\.exit_wait
+StepDiskNextTrack\.exit:
 	rts
-StepDiskTrack0:
+    ; Poll CIAA track-zero bit 4, pulse outward until low, then clear the software track WORD. The following BCLR uses that data root, not CIAB. No timeout is present.
+SeekDisk0TrackZero:
 	lea.l _ciaa.l,a5
 	lea.l _ciab.l,a4
     ; DSKDIREC (1 = outward toward track zero).
 	bset.b #CIAB_DSKDIREC,ciaprb(a4)
     ; DSKCHANGE
-.step_track:
+StepDiskTrack0\.step_track:
 	btst.b #4,(a5)
-	beq.b .track_zero
+	beq.b StepDiskTrack0\.track_zero
     ; DSKSTEP (high, low, high)
 	bset.b #CIAB_DSKSTEP,ciaprb(a4)
 	bclr.b #CIAB_DSKSTEP,ciaprb(a4)
@@ -57561,16 +57584,16 @@ StepDiskTrack0:
 	nop
 	bset.b #CIAB_DSKSTEP,ciaprb(a4)
 	move.w #$FA0,d0
-.step_delay:
-	dbf.w d0,.step_delay
-	bra.b .step_track
-.track_zero:
+StepDiskTrack0\.step_delay:
+	dbf.w d0,StepDiskTrack0\.step_delay
+	bra.b StepDiskTrack0\.step_track
+StepDiskTrack0\.track_zero:
 	lea.l gCurrentDiskTrack(pc),a4
 	clr.w (a4)	; operand 1: WordValueCell_value at (a4)
-    ; BUG! A4 clobbered. DSKSIDE (0 = upper head)
+    ; A4 addresses the track WORD: +256 targets textMusicPrompt2 text byte 18, whose initial bit 2 is clear. This is not a CIAB side write; live alias changes remain separate.
 	bclr.b #2,$0100(a4)
 	rts
-PulseSelectDisk0:
+PulseDisk0SelectWithMotorHigh:
 	lea.l _ciab.l,a4
     ; Inactive high DISKSEL0
 	bset.b #CIAB_DSKSEL0,ciaprb(a4)
@@ -57589,7 +57612,8 @@ PulseSelectDisk0:
     ; Inactive high DISKSEL0
 	bset.b #CIAB_DSKSEL0,ciaprb(a4)
 	rts
-WaitDisk0Ready:
+    ; Drive select and motor lines go low before the ready poll. The delay is a DBF count, not measured time; the routine leaves disk 0 selected.
+SelectDisk0AndWaitReady:
 	lea.l _ciab.l,a4
     ; Deselect DISKSEL0
 	bset.b #CIAB_DSKSEL0,ciaprb(a4)
@@ -57597,25 +57621,26 @@ WaitDisk0Ready:
 	bclr.b #CIAB_DSKMOTOR,ciaprb(a4)
     ; Select DISKSEL0
 	bclr.b #CIAB_DSKSEL0,ciaprb(a4)
-	jsr WaitDiskReady(pc)
+	jsr DelayAndWaitDiskReadyLow(pc)
 	rts
-WaitDiskReady:
+DelayAndWaitDiskReadyLow:
 	move.w #$BB8,d0
-.loop1:
-	dbf.w d0,.loop1
+WaitDiskReady\.loop1:
+	dbf.w d0,WaitDiskReady\.loop1
 	lea.l _ciaa.l,a4
-.ready_when_low:
+WaitDiskReady\.ready_when_low:
 	btst.b #5,(a4)
-	bne.b .ready_when_low
+	bne.b WaitDiskReady\.ready_when_low
 	rts
-WaitForCIABFlag:
+    ; Poll FLG until a read reports clear, then until set. Reading CIA ICR acknowledges pending status; this is not a passive flag snapshot or a measured disk-index period.
+WaitCiaBFlagClearThenSet:
 	lea.l _ciab.l,a4
-.loop1:
+WaitForCIABFlag\.loop1:
 	btst.b #CIAICRB_FLG,ciaicr(a4)
-	bne.b .loop1
-.loop2:
+	bne.b WaitForCIABFlag\.loop1
+WaitForCIABFlag\.loop2:
 	btst.b #CIAICRB_FLG,ciaicr(a4)
-	beq.b .loop2
+	beq.b WaitForCIABFlag\.loop2
 	rts
 MFMDecodeA1ToA0:
 	moveq.l #0,d1
@@ -57702,7 +57727,7 @@ FormatDiskTrackFromD0:
 	lea.l _custom.l,a6
     ; DMACON[CLR DMAEN]
 	move.w #DMAF_SPRITE,dmacon(a6)
-	jsr MoveDiskToTrack(pc)
+	jsr SelectDiskSideAndSeekTrack(pc)
 	jsr FillMfmBufferWithAlternatingBits(pc)
 	jsr WriteMfmBuffer7000Words(pc)
 	move.w (a7),d0
@@ -57760,11 +57785,11 @@ MFMEncodeWriteBuffer:
 	rts
 ResyncDiskCurrentTrack:
 	move.w gCurrentDiskTrack(pc),gDiskResyncSavedTrack.l
-	jsr StepDiskTrack0(pc)
-	jsr PulseSelectDisk0(pc)
-	jsr WaitDisk0Ready(pc)
+	jsr SeekDisk0TrackZero(pc)
+	jsr PulseDisk0SelectWithMotorHigh(pc)
+	jsr SelectDisk0AndWaitReady(pc)
 	move.w gDiskResyncSavedTrack(pc),d0
-	jsr MoveDiskToTrack(pc)
+	jsr SelectDiskSideAndSeekTrack(pc)
 	rts
 XorWordPairsToD1:
 	move.w d2,-(a7)
@@ -57779,9 +57804,10 @@ ChecksumBufferInA0ToD1\.loop:
 	dbf.w d0,ChecksumBufferInA0ToD1\.loop
 	move.w (a7)+,d2
 	rts
+    ; Copy one 16-byte template to mutable work. D0.W*16 uses a signed WORD address index without a range guard; ordinary callers and ten physical entries provide separate premises.
 LoadDiskResourceByIndex:
-	lea.l diskResourceCatalog(pc),a0
-	lea.l diskReadWork(pc),a1
+	lea.l diskResourceTemplates(pc),a0
+	lea.l diskResourceTransferWork(pc),a1
 	movea.l a1,a3
 	mulu.w #$10,d0
 	lea.l $0(a0,d0.w),a0
@@ -57790,7 +57816,7 @@ LoadDiskResourceByIndex:
 	move.b (a0)+,(a1)+
 	dbf.w d1,.copy_descriptor
 	move.l DiskResourceDescriptor_start_track(a3),d0
-	jsr MoveDiskToTrack(pc)
+	jsr SelectDiskSideAndSeekTrack(pc)
 .read_track:
 	jsr ReadDecodedDiskTrack(pc)
 	tst.w d0
@@ -57810,7 +57836,7 @@ LoadDiskResourceByIndex:
 	move.b (a0)+,(a1)+
 	dbf.w d0,.copy_bytes
 	move.l a1,DiskResourceDescriptor_destination.w(a3)
-	jsr StepDiskNextTrack(pc)
+	jsr AdvanceDiskTrackAndSide(pc)
 	addq.l #1,DiskResourceDescriptor_start_track(a3)
 	clr.l DiskResourceDescriptor_track_offset(a3)
 	sub.l d1,DiskResourceDescriptor_remaining_bytes(a3)
@@ -57819,7 +57845,7 @@ LoadDiskResourceByIndex:
 .done:
 	rts
 .disk_error:
-	jsr PulseSelectDisk0(pc)
+	jsr PulseDisk0SelectWithMotorHigh(pc)
 	st.b gDiskIoErrorWord.l
 	rts
 gDiskResyncRetryBudget:
@@ -57832,7 +57858,8 @@ gDiskSectorReadRetryCountdown:
 	dc.w $0000	; value
 gDiskSectorScanCountdown:
 	dc.w $0000	; value
-diskReadWork:
+    ; Destination, logical track, first-track offset and remaining count are LONGs. Direct helpers retain A3; selected track is a separate WORD. Final chunks still step before completion.
+diskResourceTransferWork:
 	dc.b $00	; opaque_data
 	dc.b $00	; opaque_data
 	dc.b $00	; opaque_data
@@ -57865,11 +57892,11 @@ ShowMusicLoadMenu:
 	bne.b .wait_insert_or_cancel
 	bra.w .cancel
 .check_disk:
-	jsr ResetDiskMaybe.l
-	jsr WaitDisk0Ready.l
+	jsr InitializeDisk0ControllerAndSeekZero.l
+	jsr SelectDisk0AndWaitReady.l
 	moveq.l #0,d0
 	jsr LoadDiskResourceByIndex.l
-	jsr PulseSelectDisk0.l
+	jsr PulseDisk0SelectWithMotorHigh.l
 	move.l musicDiskIdentityProbeWords.l,d0
 	cmp.l #$4D616E64,d0
 	beq.w MusicMenuSelectTrack
@@ -57891,8 +57918,8 @@ textMusicPrompt1:
 	dc.w $0036
 	dc.b "Please Insert GAME Disc",$00
 textMusicPrompt2:
-	dc.w $0008
-	dc.w $003F
+	dc.w $0008	; x
+	dc.w $003F	; y
 	dc.b $20	; opaque_data
 	dc.b $20,$20,$20,$20,$41,$6E,$64,$20,$50,$72,$65,$73,$73,$20,$53,$70
 	dc.b $61,$63,$65,$20,$00
@@ -57932,8 +57959,8 @@ MusicMenuSelectTrack:
 .check_return:
 	tst.w KeyboardHeldStateWord_activeLowWord+28*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.w .check_cancel
-	jsr ResetDiskMaybe.l
-	jsr WaitDisk0Ready.l
+	jsr InitializeDisk0ControllerAndSeekZero.l
+	jsr SelectDisk0AndWaitReady.l
 	lea.l musicLoadChoices(pc),a0
 	move.w gMusicMenuSelection(pc),d0
 	add.w d0,d0
@@ -57942,7 +57969,7 @@ MusicMenuSelectTrack:
 	move.w (a0)+,gSelectedMusicSubsong.l
 	move.w (a0),d0
 	jsr LoadDiskResourceByIndex.l
-	jsr PulseSelectDisk0.l
+	jsr PulseDisk0SelectWithMotorHigh.l
 	move.w gSelectedMusicSubsong.l,d0
     ; Calls the fixed music start entry with the selected subsong after a resource read; this path does not test diskReadFailedFlag before the call.
 	jsr MusicEntryStart.l
@@ -66508,7 +66535,7 @@ gAudioSongRunState:
 	dc.b $60,$00,$09,$90
 MusicEntryStop:
 	lea.l gAudioSongRunState(pc),a0
-	clr.w (a0)
+	clr.w (a0)	; operand 1: WordValueCell_value at (a0)
 	bra.w MuteAudio
 	dc.l $00001000,$000010F3,$000011F5,$00001306
 	dc.l $00001429,$0000155B,$000016A0,$000017F9
@@ -66860,7 +66887,7 @@ AudioUpdateMasterFade:
 	bpl.w AudioReturn
 	lea.l gAudioSongRunState(pc),a0
     ; After the volume limit becomes negative, clear the run WORD and tail to MuteAudio. The four voice phases are cleared; no render wait flag or backup is restored here.
-	clr.w (a0)
+	clr.w (a0)	; operand 1: WordValueCell_value at (a0)
 	bra.w MuteAudio
 audioPattern0:
 	dc.b $80	; instrument_select_0
@@ -68116,7 +68143,39 @@ audioPatternTrack3:
 	dc.b $00	; unknown_41
 	dc.w $0000	; volume_scale
 audioInstrumentMap:
-	dcb.b $20,$00	; audio_data
+	dc.b $00
+	dc.b $00	; slot1_table_byte_offset
+	dc.b $00	; slot2_table_byte_offset
+	dc.b $00	; slot3_table_byte_offset
+	dc.b $00	; slot4_table_byte_offset
+	dc.b $00	; slot5_table_byte_offset
+	dc.b $00	; slot6_table_byte_offset
+	dc.b $00	; slot7_table_byte_offset
+	dc.b $00	; slot0_table_byte_offset
+	dc.b $00	; slot1_table_byte_offset
+	dc.b $00	; slot2_table_byte_offset
+	dc.b $00	; slot3_table_byte_offset
+	dc.b $00	; slot4_table_byte_offset
+	dc.b $00	; slot5_table_byte_offset
+	dc.b $00	; slot6_table_byte_offset
+	dc.b $00	; slot7_table_byte_offset
+	dc.b $00	; slot0_table_byte_offset
+	dc.b $00	; slot1_table_byte_offset
+	dc.b $00	; slot2_table_byte_offset
+	dc.b $00	; slot3_table_byte_offset
+	dc.b $00	; slot4_table_byte_offset
+	dc.b $00	; slot5_table_byte_offset
+	dc.b $00	; slot6_table_byte_offset
+	dc.b $00	; slot7_table_byte_offset
+	dc.b $00	; slot0_table_byte_offset
+	dc.b $00	; slot1_table_byte_offset
+	dc.b $00	; slot2_table_byte_offset
+	dc.b $00	; slot3_table_byte_offset
+	dc.b $00	; slot4_table_byte_offset
+	dc.b $00	; slot5_table_byte_offset
+	dc.b $00	; slot6_table_byte_offset
+	dc.b $00	; slot7_table_byte_offset
+    ; This retained bank has one eight-byte song row: four unsigned WORD offsets from the table base. Start masks D0.W to 255 then uses stride 8; other loaded banks need their own song extents.
 AudioStartSong:
 	move.w d0,-(a7)
 	bsr.w MuteAudio
@@ -68224,23 +68283,24 @@ AudioStartSong:
 	move.b d0,AudioPatternTrack_active(a3)
 	move.b d0,AudioPatternTrack_active(a4)
 	lea.l gAudioSongRunState(pc),a0
-	move.b d0,(a0)
+	move.b d0,(a0)	; operand 2: WordValueCell_value at (a0)
 	move.w d0,AudioPatternTrack_volume_scale(a1)
 	move.w d0,AudioPatternTrack_volume_scale(a2)
 	move.w d0,AudioPatternTrack_volume_scale(a3)
 	move.w d0,AudioPatternTrack_volume_scale(a4)
 	rts
+    ; Voice updates run before testing the song-run BYTE. With intact track layout, OR the four active bytes into it; zero skips pattern updates. Stop/fade clear the WORD, unlike BYTE publication.
 AudioUpdateSong:
 	bsr.w AudioUpdateVoices
 	lea.l gAudioSongRunState(pc),a0
-	tst.b (a0)
+	tst.b (a0)	; operand 1: WordValueCell_value at (a0)
 	beq.w AudioReturn
 	lea.l audioPatternTracks(pc),a1
 	move.b AudioPatternTrack_active(a1),d0
 	or.b $005A(a1),d0
 	or.b $009E(a1),d0
 	or.b $00E2(a1),d0
-	move.b d0,(a0)
+	move.b d0,(a0)	; operand 2: WordValueCell_value at (a0)
 	bne.b AudioUpdatePatternTracks
 	rts
 AudioUpdatePatternTracks:
