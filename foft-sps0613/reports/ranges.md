@@ -4,7 +4,7 @@ Ranges are half-open decoded-member source offsets. Embedded views are not added
 
 ## boot
 
-Revision `0144d9722fd498310b6acc24ee3c9865ea09bf409cf1d961a339989969ce623d`; payload SHA-256 `b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1`.
+Revision `67aca08534c0edefc4f813020f20fcb5e3e5630f8ce7485881ce89e7fa671246`; payload SHA-256 `b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1`.
 
 | Start | End | Bytes | Evidence |
 |---:|---:|---:|---|
@@ -27,7 +27,7 @@ No recorded synchronous inbound (not dead): .
 
 ## main
 
-Revision `0144d9722fd498310b6acc24ee3c9865ea09bf409cf1d961a339989969ce623d`; payload SHA-256 `85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b`.
+Revision `67aca08534c0edefc4f813020f20fcb5e3e5630f8ce7485881ce89e7fa671246`; payload SHA-256 `85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b`.
 
 | Start | End | Bytes | Evidence |
 |---:|---:|---:|---|
@@ -1003,7 +1003,45 @@ Revision `0144d9722fd498310b6acc24ee3c9865ea09bf409cf1d961a339989969ce623d`; pay
 | `$467A6` | `$467A8` | 2 | Unclassified by accepted ownership |
 | `$467A8` | `$467EA` | 66 | Recognized; semantic completeness unmeasured |
 | `$467EA` | `$46838` | 78 | Supported typed record layout |
-| `$46838` | `$46E8A` | 1618 | Recognized; semantic completeness unmeasured |
+| `$46838` | `$46884` | 76 | Recognized; semantic completeness unmeasured |
+| `$46884` | `$46888` | 4 | Supported typed record layout |
+| `$46888` | `$468A4` | 28 | Recognized; semantic completeness unmeasured |
+| `$468A4` | `$468A8` | 4 | Supported typed record layout |
+| `$468A8` | `$468C4` | 28 | Recognized; semantic completeness unmeasured |
+| `$468C4` | `$468C8` | 4 | Supported typed record layout |
+| `$468C8` | `$468E4` | 28 | Recognized; semantic completeness unmeasured |
+| `$468E4` | `$468E8` | 4 | Supported typed record layout |
+| `$468E8` | `$46900` | 24 | Recognized; semantic completeness unmeasured |
+| `$46900` | `$46904` | 4 | Supported typed record layout |
+| `$46904` | `$46924` | 32 | Recognized; semantic completeness unmeasured |
+| `$46924` | `$46928` | 4 | Supported typed record layout |
+| `$46928` | `$46948` | 32 | Recognized; semantic completeness unmeasured |
+| `$46948` | `$4694C` | 4 | Supported typed record layout |
+| `$4694C` | `$46966` | 26 | Recognized; semantic completeness unmeasured |
+| `$46966` | `$4696A` | 4 | Supported typed record layout |
+| `$4696A` | `$46986` | 28 | Recognized; semantic completeness unmeasured |
+| `$46986` | `$4698A` | 4 | Supported typed record layout |
+| `$4698A` | `$469A8` | 30 | Recognized; semantic completeness unmeasured |
+| `$469A8` | `$469AC` | 4 | Supported typed record layout |
+| `$469AC` | `$469C8` | 28 | Recognized; semantic completeness unmeasured |
+| `$469C8` | `$469CC` | 4 | Supported typed record layout |
+| `$469CC` | `$469E6` | 26 | Recognized; semantic completeness unmeasured |
+| `$469E6` | `$469EA` | 4 | Supported typed record layout |
+| `$469EA` | `$46A04` | 26 | Recognized; semantic completeness unmeasured |
+| `$46A04` | `$46A08` | 4 | Supported typed record layout |
+| `$46A08` | `$46A22` | 26 | Recognized; semantic completeness unmeasured |
+| `$46A22` | `$46A26` | 4 | Supported typed record layout |
+| `$46A26` | `$46A40` | 26 | Recognized; semantic completeness unmeasured |
+| `$46A40` | `$46A44` | 4 | Supported typed record layout |
+| `$46A44` | `$46A5E` | 26 | Recognized; semantic completeness unmeasured |
+| `$46A5E` | `$46A62` | 4 | Supported typed record layout |
+| `$46A62` | `$46A82` | 32 | Recognized; semantic completeness unmeasured |
+| `$46A82` | `$46A86` | 4 | Supported typed record layout |
+| `$46A86` | `$46AA6` | 32 | Recognized; semantic completeness unmeasured |
+| `$46AA6` | `$46AAA` | 4 | Supported typed record layout |
+| `$46AAA` | `$46ACA` | 32 | Recognized; semantic completeness unmeasured |
+| `$46ACA` | `$46ACE` | 4 | Supported typed record layout |
+| `$46ACE` | `$46E8A` | 956 | Recognized; semantic completeness unmeasured |
 | `$46E8A` | `$46ECA` | 64 | Supported typed record layout |
 | `$46ECA` | `$46F7E` | 180 | Recognized; semantic completeness unmeasured |
 | `$46F7E` | `$48C56` | 7384 | Intentional packaged asset |
@@ -1119,7 +1157,7 @@ No recorded synchronous inbound (not dead): `$10080`, `$102E4`, `$18C18`, `$207F
 
 ## music-5
 
-Revision `0144d9722fd498310b6acc24ee3c9865ea09bf409cf1d961a339989969ce623d`; payload SHA-256 `3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190`.
+Revision `67aca08534c0edefc4f813020f20fcb5e3e5630f8ce7485881ce89e7fa671246`; payload SHA-256 `3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190`.
 
 | Start | End | Bytes | Evidence |
 |---:|---:|---:|---|

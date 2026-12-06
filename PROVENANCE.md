@@ -1623,3 +1623,26 @@ deterministic native/vasm, five placements, independently identical IPF and
 supported layout bytes: 60,145 → 60,207.
 The same analyzer and metric definitions support this paired comparison.
 No new runtime observation or gameplay change.
+
+
+## FOFT music request, interrupt ownership and tracker consumers
+
+[Framework state d65ff8eb574f31525ca332a96716f9cbde20fcb4](https://github.com/rmtew/amiga-reversing2/commit/d65ff8eb574f31525ca332a96716f9cbde20fcb4)
+connects the retained resource request and transfer-return boundary to mutable
+menu-title coordinate headers, bank-specific audio interrupt installation,
+SFX vector replacement and tracker note/voice controls. Nineteen four-byte
+headers reuse PositionedTextCoordinates; text bodies, pointer tables and assets
+stay intact. Source names and comments distinguish pattern-repeat BYTE, row-tick
+BYTE, voice-hold WORD and high-BYTE volume-scale updates. The remap decoder
+produces 0..12 before adding the current base; declared eight-slot maps do not
+establish a universal write bound. Main and resource5 IRQ bodies are byte-equal
+at different entry addresses, with distinct voice layouts. Requested selection,
+transfer attempt, software tick gates and mute do not authenticate current bank
+or vector identity. No new IRQ-window or audible-output observation is claimed.
+[Exact verification receipt](https://github.com/rmtew/amiga-reversing2/blob/d65ff8eb574f31525ca332a96716f9cbde20fcb4/docs/validation/foft-music-bank-request-tracker.json):
+deterministic native/vasm, five placements, independently identical IPF and
+37 unchanged assets. Main unknown bytes:
+3,273 → 3,273;
+supported layout bytes: 60,207 → 60,283.
+The same analyzer and metric definitions support this paired comparison.
+No gameplay change.

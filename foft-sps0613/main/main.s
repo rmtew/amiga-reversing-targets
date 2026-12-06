@@ -57842,6 +57842,7 @@ LoadDiskResourceByIndex:
 	sub.l d1,DiskResourceDescriptor_remaining_bytes(a3)
 	beq.b .done
 	bpl.b .read_track
+    ; Valid positive fragments return with remaining=0 after advancing destination/track. D0 is not a success flag; the error WORD is separate. No completed-bank identity is published.
 .done:
 	rts
 .disk_error:
@@ -57971,7 +57972,7 @@ MusicMenuSelectTrack:
 	jsr LoadDiskResourceByIndex.l
 	jsr PulseDisk0SelectWithMotorHigh.l
 	move.w gSelectedMusicSubsong.l,d0
-    ; Calls the fixed music start entry with the selected subsong after a resource read; this path does not test diskReadFailedFlag before the call.
+    ; Selection/subsong retain the request. This call starts bytes at 58000 without checking I/O error or publishing completed-bank identity; failed copies are not rolled back.
 	jsr MusicEntryStart.l
 	clr.w abs_0_00010CDE.l
 	clr.w musicTickSuppressed.l
@@ -57993,6 +57994,7 @@ DrawMusicMenuNames:
 	moveq.l #9,d7
 .draw_name:
 	movea.l (a6)+,a0
+    ; Copy adjacent X/Y WORDs with one LONG store into each selected title header, then DisplayText1 reads that prefix. Text stays separate; current selection bounds need their own premise.
 	move.l TextXCoord.l,(a0)
 	move.w d7,-(a7)
 	jsr DisplayText1.l
@@ -58061,89 +58063,89 @@ musicMenuNamePointers:
 	dc.l sSabreDance
 	dc.l sSongFoFTTheme
 sSongSpringMvt1:
-	dc.w $0004
-	dc.w $0024
+	dc.w $0004	; x
+	dc.w $0024	; y
 	dc.b "Spring Mvt 1       Vivaldi ",$00
 sSongSpringMvt2:
-	dc.w $0004
-	dc.w $002D
+	dc.w $0004	; x
+	dc.w $002D	; y
 	dc.b "Spring Mvt 2       Vivaldi ",$00
 sSongSpringMvt3:
-	dc.w $0004
-	dc.w $0000
+	dc.w $0004	; x
+	dc.w $0000	; y
 musicTitleSpringMvt3Text:
 	dc.b "Spring Mvt 3       Vivaldi",$00
 	dc.b $00	; opaque_data
 sSongBourree:
-	dc.w $0004
-	dc.w $003F
+	dc.w $0004	; x
+	dc.w $003F	; y
 	dc.b "Bourree            Bach",$00
 sSongNutcrackerMvt3:
-	dc.w $0004
-	dc.w $0048
+	dc.w $0004	; x
+	dc.w $0048	; y
 	dc.b "Nutcracker Mvt 3   Tchaikovsky",$00
 	dc.b $00	; opaque_data
 sSongNutcrackerMvt4:
-	dc.w $0004
-	dc.w $0051
+	dc.w $0004	; x
+	dc.w $0051	; y
 	dc.b "Nutcracker Mvt 4   Tchaikovsky",$00
 	dc.b $00	; opaque_data
 sSongAllaTurca:
-	dc.w $0004
-	dc.w $0000
+	dc.w $0004	; x
+	dc.w $0000	; y
 	dc.b "Alla Turca         Mozart",$00
 sSongPizzicatoPolka:
-	dc.w $0000
-	dc.w $001B
+	dc.w $0000	; x
+	dc.w $001B	; y
 	dc.b "Pizzicato Polka    Delibes",$00
 	dc.b $00	; opaque_data
 sSongBarcarolle:
-	dc.w $0000
-	dc.w $0024
+	dc.w $0000	; x
+	dc.w $0024	; y
 	dc.b "Barcarolle         Offenbach",$00
 	dc.b $00	; opaque_data
 sSongSorcerersApprentice:
-	dc.w $0000
-	dc.w $002D
+	dc.w $0000	; x
+	dc.w $002D	; y
 	dc.b "Sorcerers Apprentice Dukas",$00
 	dc.b $00	; opaque_data
 sSongWaterMusicMvt4:
-	dc.w $0000
-	dc.w $0036
+	dc.w $0000	; x
+	dc.w $0036	; y
 	dc.b "Water Music Mvt 4  Handel",$00
 sSongWaterMusicMvt9:
-	dc.w $0000
-	dc.w $003F
+	dc.w $0000	; x
+	dc.w $003F	; y
 	dc.b "Water Music Mvt 9  Handel",$00
 sSongWaterMusicMvt10:
-	dc.w $0000
-	dc.w $0048
+	dc.w $0000	; x
+	dc.w $0048	; y
 	dc.b "Water Music Mvt 10 Handel",$00
 sSongWaterMusicMvt13:
-	dc.w $0000
-	dc.w $0051
+	dc.w $0000	; x
+	dc.w $0051	; y
 	dc.b "Water Music Mvt 13 Handel",$00
 sSongWaterMusicMvt7:
-	dc.w $0000
-	dc.w $0051
+	dc.w $0000	; x
+	dc.w $0051	; y
 	dc.b "Water Music Mvt 7  Handel",$00
 sSongSwanLakeScene:
-	dc.w $0000
-	dc.w $0000
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "Swan Lake Scene    Tchaikovsky",$00
 	dc.b $00	; opaque_data
 sSongLittleSwanDance:
-	dc.w $0000
-	dc.w $003F
+	dc.w $0000	; x
+	dc.w $003F	; y
 	dc.b "Little Swan Dance  Tchaikovsky",$00
 	dc.b $00	; opaque_data
 sSabreDance:
-	dc.w $0000
-	dc.w $0048
+	dc.w $0000	; x
+	dc.w $0048	; y
 	dc.b "Sabre Dance     Khatatchaturian",$00
 sSongFoFTTheme:
-	dc.w $0000
-	dc.w $0048
+	dc.w $0000	; x
+	dc.w $0048	; y
 	dc.b "FOFT theme        Benn Daglish",$00
 	dc.b $00	; opaque_data
     ; Initializes the Hartley control view and enters its shared iteration path. Existing mode exits and automatic sequences are preserved; this name does not assign a world-space scene identity.
@@ -66242,9 +66244,10 @@ tableSound6_3:
     ; A zero audio-update WORD returns immediately. Nonzero enters existing channel setup; a BEEP request alone is not evidence of installed samples or observed playback.
 PlaySoundN:
 	tst.w gSoundEffectIrqServiceEnabled.l
-	bne.b UpdateAudioChannels1
+	bne.b StartSoundEffectOnAud0AndAud2
 	rts
-UpdateAudioChannels1:
+    ; Install fixed SFX vector before both channel calls. MOVEM saves registers, not SR; each helper separately masks/restores SR. No atomic AUD0/AUD2 setup or music-vector identity follows.
+StartSoundEffectOnAud0AndAud2:
 	movem.l d0-d7/a0-a6,-(a7)
 	move.l #SoundEffectAudioInterruptAcknowledge,m68k_vector_level_4_interrupt_autovector.w
 	lea.l tableAudioChannelData1(pc),a0
@@ -66698,6 +66701,7 @@ AudioStartVoice:
 	move.l a3,Audio2_update_callback(a1)
 	move.w #$2,Audio2_playback_phase(a1)
 	rte
+    ; Main mute clears DMA, volumes and phase WORDs, but not audio INTENA, pending requests or vector4. Resource5 mute has the same limits with a different voice stride; other banks are separate.
 MuteAudio:
 	lea.l _custom.l,a6
 	moveq.l #15,d0
@@ -66856,8 +66860,8 @@ AudioUpdatePeriodModulation:
 	neg.w Audio2_alternating_period_step(a3)
 .done:
 	rts
-    ; Initial-bank acknowledge has the same local D0.W/custom-register contract as the separate sound handler. Loading another music bank can replace this entry; it is not an immutable IRQ target.
-MusicBankAudioInterruptAcknowledge:
+    ; Filter requested and enabled audio bits, clear those INTENA/INTREQ bits, then their DMA bits. Save/restore D0.W around RTE. This replaceable entry does not prove current-vector identity.
+DisableRequestedMusicAudioChannelsIrq:
 	move.w d0,-(a7)
 	move.w _custom+intreqr.l,d0	; interrupt request state
 	andi.w #1920,d0
@@ -68180,7 +68184,8 @@ AudioStartSong:
 	move.w d0,-(a7)
 	bsr.w MuteAudio
 	move.w #ADKF_USE3PN|ADKF_USE2P3|ADKF_USE1P2|ADKF_USE0P1|ADKF_USE3VN|ADKF_USE2V3|ADKF_USE1V2|ADKF_USE0V1,adkcon(a6)
-	lea.l MusicBankAudioInterruptAcknowledge(pc),a0
+	lea.l DisableRequestedMusicAudioChannelsIrq(pc),a0
+    ; Install this bank IRQ entry before clearing audio requests/enables. Main and resource5 handlers share bytes at different entry addresses; a load or stop alone does not prove vector identity.
 	move.l a0,m68k_vector_level_4_interrupt_autovector.w
 	lea.l gAudioVolumeLimit(pc),a0
 	move.w #$40,(a0)
@@ -68319,6 +68324,7 @@ AudioUpdatePatternTracks:
 	lea.l audioVoice3(pc),a1
     ; Initial channel three selects instrument one through map base twenty-four. The four original order streams together contain no instrument-map rewrite command.
 	lea.l audioPatternTrack3(pc),a4
+    ; Slide/volume updates precede the row BYTE countdown. Pattern ticks, order-repeat countdown and voice hold WORD are different state; no video-frame or audible-duration unit follows.
     ; KNOWN: type A4=Target code-entry register seed:AudioPatternTrack; type A1=Target code-entry register seed:Audio2
 AudioUpdatePatternTrack:
 	tst.b AudioPatternTrack_active(a4)
@@ -68327,7 +68333,8 @@ AudioUpdatePatternTrack:
 	bsr.w AudioUpdateVolumeModulation
 	tst.b $0014(a4)
 	beq.w .resume_pattern
-abs_0_00058D02:
+    ; Decrement the repeat BYTE before testing zero. An input zero wraps to FF rather than loading the next order; other values replay the saved pattern until the decrement reaches zero.
+AudioPatternAdvanceRepeatCountdown:
 	subq.b #1,$0012(a4)
 	beq.b AudioUpdatePatternTrack\.load_next_order
 	move.l $0006(a4),$000A(a4)
@@ -68343,11 +68350,11 @@ AudioUpdatePatternTrack\.read_order_packet:
 	cmp.b #$C8,d0
 	bcs.b AudioUpdatePatternTrack\.select_pattern
 	cmp.b #$FE,d0
-	bne.b abs_0_00058D36
+	bne.b AudioPatternCheckOrderEnd
 	move.b (a3)+,$0013(a4)
 	bra.b AudioUpdatePatternTrack\.read_order_packet
     ; An order FF waits here unless the voice phase is zero or 8000, then clears track-active. This path does not publish the post-FF local cursor as a new order cursor.
-abs_0_00058D36:
+AudioPatternCheckOrderEnd:
 	cmp.b #$FF,d0
 	bne.b AudioUpdatePatternTrack\.check_fade_command
 	move.w $0006(a1),d0
@@ -68377,7 +68384,7 @@ AudioUpdatePatternTrack\.remap_instrument:
 	subi.b #240,d0
 	add.w (a4),d0
 	lea.l audioInstrumentMap(pc),a0
-    ; This separate BYTE writer uses map base plus D0.W after adding the current track base WORD. A bounded map needs current index provenance; declared map size alone is not a guard.
+    ; Read-order MOVEQ and F0..FC decoding give D0.W=0..12 before adding the current base WORD. Bases 0/8/16/24 permit indices 0..36, not a universal 32-byte write bound.
 	move.b (a3)+,$0(a0,d0.w)
 	bra.b AudioUpdatePatternTrack\.read_order_packet
     ; Only a pattern-index packet publishes the advanced order cursor, then derives pattern start from the WORD offset table. Initial stream indices cover exactly the seventeen proved patterns.
@@ -68397,9 +68404,9 @@ AudioUpdatePatternTrack\.advance_pattern_tick:
 	subq.b #1,$0015(a4)
 	beq.b AudioUpdatePatternTrack\.read_due_pattern_row
 	tst.b (a3)
-	bpl.b abs_0_00058DB2
+	bpl.b AudioPatternSaveWaitingCursor
 	bsr.w AudioDecodePatternCommand
-abs_0_00058DB2:
+AudioPatternSaveWaitingCursor:
 	move.l a3,$000A(a4)
 	rts
     ; Consume commands until a due note/rest or pattern-end transition. The initial seventeen streams are independently bounded at packet boundaries; no current cursor invariant is added.
@@ -68409,7 +68416,7 @@ AudioUpdatePatternTrack\.read_due_pattern_row:
 	bsr.w AudioDecodePatternCommand
 	tst.b $0014(a4)
 	beq.b AudioUpdatePatternTrack\.read_due_pattern_row
-	bra.w abs_0_00058D02
+	bra.w AudioPatternAdvanceRepeatCountdown
 AudioUpdatePatternTrack\.consume_note_or_rest:
 	move.b (a3)+,d0
 	cmp.b #$7F,d0
@@ -68421,7 +68428,7 @@ AudioUpdatePatternTrack\.consume_note_or_rest:
 	ori.b #192,d1
 	move.b d1,$0040(a4)
 	move.b $001F(a4),$0023(a4)
-	beq.b abs_0_00058E16
+	beq.b AudioPatternSetupNoteVolumeModulation
 	move.b $0020(a4),$0024(a4)
 	move.b $0021(a4),$0025(a4)
 	move.b $0022(a4),d1
@@ -68431,35 +68438,36 @@ AudioUpdatePatternTrack\.consume_note_or_rest:
 	add.w d1,d1
 	lea.l audioPitchScaleTable(pc),a0
 	move.l $0(a0,d1.w),$0026(a4)
-abs_0_00058E16:
+AudioPatternSetupNoteVolumeModulation:
 	move.b $002B(a4),$0030(a4)
-	beq.b abs_0_00058E3A
+	beq.b AudioPatternReadNoteDuration
 	move.b $002C(a4),d2
 	move.b d2,$0031(a4)
 	move.b d2,$0032(a4)
 	move.b $002D(a4),$0033(a4)
 	move.w $002E(a4),$0034(a4)
 	clr.w $0036(a4)
-abs_0_00058E3A:
+    ; Nonzero duration sets row ticks and the voice hold count. Zero consumes an extra row-tick BYTE and passes hold WORD FFFF. Pattern timing and voice termination therefore remain distinct.
+AudioPatternReadNoteDuration:
 	moveq.l #0,d1
 	move.b (a3)+,d1
-	bne.b abs_0_00058E48
+	bne.b AudioPatternUseShortNoteDuration
 	move.b (a3)+,$0015(a4)
 	moveq.l #-1,d1
-	bra.b abs_0_00058E4C
-abs_0_00058E48:
+	bra.b AudioPatternCheckLegatoForNote
+AudioPatternUseShortNoteDuration:
 	move.b d1,$0015(a4)
-abs_0_00058E4C:
+AudioPatternCheckLegatoForNote:
 	tst.b $002A(a4)
-	beq.b abs_0_00058E84
+	beq.b AudioPatternStartSelectedInstrument
 	st.b $0023(a4)
 	clr.b $0024(a4)
 	move.b $0021(a4),$0025(a4)
 	move.b d0,d2
 	tst.b $0018(a4)
-	bne.b abs_0_00058E6C
+	bne.b AudioPatternCommitLegatoTarget
 	move.b $001E(a4),d0
-abs_0_00058E6C:
+AudioPatternCommitLegatoTarget:
 	move.b d0,$0017(a4)
 	sub.b d0,d2
 	ext.w d2
@@ -68468,7 +68476,8 @@ abs_0_00058E6C:
 	add.w d2,d2
 	lea.l audioPitchScaleTable(pc),a0
 	move.l $0(a0,d2.w),$0026(a4)
-abs_0_00058E84:
+    ; Save the pattern cursor and latch the selected instrument before the voice-start tail branch. Volume uses the full scale WORD; this handoff is not a proof of sample completion.
+AudioPatternStartSelectedInstrument:
 	move.b $0017(a4),$001E(a4)
 	move.l a3,$000A(a4)
 	movea.l $000E(a4),a0
@@ -68493,7 +68502,7 @@ AudioDecodePatternCommand:
 	andi.w #7,d0
 	add.w (a4),d0	; operand 1: AudioPatternTrack_instrument_map_base at (a4)
 	lea.l audioInstrumentMap(pc),a0
-    ; The bounded initial map index has a zero upper byte. Reading its initialized offset byte therefore yields WORD offsets 0,4,...,28 into the eight-LONG instrument table.
+    ; With current bases 0/8/16/24, masked slots 0..7 keep this read in 32 bytes. Its BYTE value separately needs an aligned offset 0..28 for the eight-LONG table; live map state remains unproved.
 	move.b $0(a0,d0.w),d0
 	lea.l audioInstrumentOffsets(pc),a0
     ; Read one bank-relative LONG and add it to the table base. The original mapped offsets select eight proved headers; a changed map byte or current bank requires separate validation.
@@ -68548,15 +68557,16 @@ abs_0_00058F40:
 	rts
 abs_0_00058F54:
 	cmp.b #$C5,d0
-	bne.b abs_0_00058F60
+	bne.b AudioPatternCheckVolumeScaleCommand
 	clr.b AudioPatternTrack_legato_enabled(a4)
 	rts
-abs_0_00058F60:
+    ; C6 writes only the high BYTE of the volume-scale WORD; the low BYTE survives. Song start initializes FFFF, and note setup multiplies the whole WORD. Preserve the mixed widths.
+AudioPatternCheckVolumeScaleCommand:
 	cmp.b #$C6,d0
-	bne.b abs_0_00058F6C
+	bne.b AudioPatternRaiseIllegalInstruction
 	move.b (a3)+,AudioPatternTrack_volume_scale(a4)
 	rts
-abs_0_00058F6C:
+AudioPatternRaiseIllegalInstruction:
 	illegal
 	dc.b $66,$00,$F4,$12,$10,$2C,$00,$40,$6A,$00,$F4,$0A,$02,$00,$00,$3F
 	dc.b $66,$08,$08,$AC,$00,$07,$00,$40,$4E,$75,$7E,$07,$08,$2C,$00,$06
@@ -68568,6 +68578,7 @@ abs_0_00058F6C:
 	dc.b $00,$01,$00,$3F,$4E,$75,$08,$AC,$00,$06,$00,$40,$10,$13,$E6,$08
 	dc.b $C0,$07,$19,$40,$00,$3E,$10,$1B,$C0,$07,$52,$00,$19,$40,$00,$3F
 	dc.b $29,$4B,$00,$3A,$10,$2C,$00,$17,$48,$80,$D0,$40,$4E,$75
+    ; Negative slide state computes a period delta divided by the zero-extended step-counter BYTE, then clears its sign bit. A nonzero divisor is required; later ticks add the WORD delta.
     ; KNOWN: type A4=Target code-entry register seed:AudioPatternTrack; type A1=Target code-entry register seed:Audio2
 AudioUpdatePeriodSlide:
 	tst.b AudioPatternTrack_slide_state(a4)
@@ -68601,6 +68612,7 @@ abs_0_0005904C:
 	move.w AudioPatternTrack_slide_work(a4),d0
 	add.w d0,Audio2_period_slide_offset(a1)
 	rts
+    ; On timer expiry add the WORD delta and instrument volume. Negative sum stops modulation; otherwise clamp to 64 and tail into voice start with reload ticks. The pattern cursor is not advanced.
     ; KNOWN: type A4=Target code-entry register seed:AudioPatternTrack; type A1=Target code-entry register seed:Audio2
 AudioUpdateVolumeModulation:
 	tst.b AudioPatternTrack_volume_mod_active(a4)

@@ -1111,9 +1111,9 @@
 <rect x="565" y="210.66406" width="18" height="1.33594" fill="#14866f"/>
 <path d="M565,194h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
 <rect class="border" x="565" y="194" width="18" height="18" fill="none"/></g>
-<g><title>00046800..00046C00: unclassified=0, recognized=968, structure=56, assets=0</title>
-<rect x="585" y="194.00000" width="18" height="17.01562" fill="#547fbd"/>
-<rect x="585" y="211.01562" width="18" height="0.98438" fill="#14866f"/>
+<g><title>00046800..00046C00: unclassified=0, recognized=892, structure=132, assets=0</title>
+<rect x="585" y="194.00000" width="18" height="15.67969" fill="#547fbd"/>
+<rect x="585" y="209.67969" width="18" height="2.32031" fill="#14866f"/>
 <rect class="border" x="585" y="194" width="18" height="18" fill="none"/></g>
 <g><title>00046C00..00047000: unclassified=0, recognized=830, structure=64, assets=130</title>
 <rect x="605" y="194.00000" width="18" height="14.58984" fill="#547fbd"/>
