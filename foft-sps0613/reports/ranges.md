@@ -4,7 +4,7 @@ Ranges are half-open decoded-member source offsets. Embedded views are not added
 
 ## boot
 
-Revision `436adbdfafbb9b7033967294a51f1c78b417077239a84d8f535b0151545ceed4`; payload SHA-256 `b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1`.
+Revision `462e1f154726c93ba294be6b0b32669f9061867bf05d20f64fe3e0ba91255746`; payload SHA-256 `b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1`.
 
 | Start | End | Bytes | Evidence |
 |---:|---:|---:|---|
@@ -27,7 +27,7 @@ No recorded synchronous inbound (not dead): .
 
 ## main
 
-Revision `436adbdfafbb9b7033967294a51f1c78b417077239a84d8f535b0151545ceed4`; payload SHA-256 `85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b`.
+Revision `462e1f154726c93ba294be6b0b32669f9061867bf05d20f64fe3e0ba91255746`; payload SHA-256 `85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b`.
 
 | Start | End | Bytes | Evidence |
 |---:|---:|---:|---|
@@ -1360,7 +1360,7 @@ No recorded synchronous inbound (not dead): `$10080`, `$102E4`, `$18C18`, `$207F
 
 ## music-5
 
-Revision `436adbdfafbb9b7033967294a51f1c78b417077239a84d8f535b0151545ceed4`; payload SHA-256 `3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190`.
+Revision `462e1f154726c93ba294be6b0b32669f9061867bf05d20f64fe3e0ba91255746`; payload SHA-256 `3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190`.
 
 | Start | End | Bytes | Evidence |
 |---:|---:|---:|---|

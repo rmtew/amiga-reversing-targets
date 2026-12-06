@@ -68912,9 +68912,9 @@ AudioUpdateSong:
 	beq.w AudioReturn
 	lea.l audioPatternTracks(pc),a1
 	move.b AudioPatternTrack_active(a1),d0
-	or.b $005A(a1),d0
-	or.b $009E(a1),d0
-	or.b $00E2(a1),d0
+	or.b AudioPatternTrack_active+AudioPatternTrack_SIZEOF(a1),d0
+	or.b AudioPatternTrack_active+2*AudioPatternTrack_SIZEOF(a1),d0
+	or.b AudioPatternTrack_active+3*AudioPatternTrack_SIZEOF(a1),d0
 	move.b d0,(a0)	; operand 2: WordValueCell_value at (a0)
 	bne.b AudioUpdatePatternTracks
 	rts

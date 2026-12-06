@@ -11,7 +11,7 @@
       "size": 489472,
       "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
       "qualification": "exact decoded program/member payload; not whole-media or emulator boot",
-      "source_framework_commit": "5c8d3fd05bda69e77c7f24f63a541d0c1068a50c"
+      "source_framework_commit": "cca696e59baea99f81a0b6f75160818efa0b4f94"
     },
     {
       "id": "foft-boot",
@@ -86,8 +86,8 @@
     {
       "path": "PROVENANCE.md",
       "kind": "provenance_and_notices",
-      "size": 121886,
-      "sha256": "ee74e1047b93f9446f8a71fc42c255967af7433f9d6bae48ae3bb90de9730ed7"
+      "size": 123067,
+      "sha256": "8d3c583e1ebfe0e174ad29b1d094ffbfbb70f04dc4a7bdce9baf8a760e8ef400"
     },
     {
       "path": "README.md",
@@ -338,8 +338,8 @@
     {
       "path": "foft-sps0613/main/main.s",
       "kind": "generated_disassembly_source",
-      "size": 2469651,
-      "sha256": "bb42f1e3d443a4a137d73fe7bcaabd9f583fa351888f46968a5639516b2fe838"
+      "size": 2469787,
+      "sha256": "75aacaf2d8d884d4b18c1cae3f282f52b41851116656def9739f629e02b79491"
     },
     {
       "path": "foft-sps0613/main/platform/amiga-export-symbols.i",
@@ -1226,8 +1226,8 @@
     {
       "path": "foft-sps0613/README.md",
       "kind": "build_documentation",
-      "size": 20926,
-      "sha256": "d993dda0da2720906b73e23b23e4686828b9f5e9ead9b052d0d5731330c39e6a"
+      "size": 21405,
+      "sha256": "0bed9a3dcc32b9aedfe9da437f87f6400d6c3499cc71b0cab18b814d5fe2a01e"
     },
     {
       "path": "foft-sps0613/reports/boot.svg",
@@ -1238,8 +1238,8 @@
     {
       "path": "foft-sps0613/reports/history.svg",
       "kind": "build_documentation",
-      "size": 47018,
-      "sha256": "029da7987357f34edc24cb08068085b14c00b36ac607161ec14b111257d80c82"
+      "size": 48291,
+      "sha256": "63ebf208da82cbeb609436277be9ec6fdd884b699cc3e3568b8483e0cab1773b"
     },
     {
       "path": "foft-sps0613/reports/main.svg",
@@ -1257,13 +1257,13 @@
       "path": "foft-sps0613/reports/ranges.md",
       "kind": "build_documentation",
       "size": 128205,
-      "sha256": "40f30bdfbcd7eee0effc2f138f289649a0073414a751e36a951e304319704872"
+      "sha256": "3c23bf4296f1ec60a812e994f0ff89f41d1de35863a42909c46e8b1282c38431"
     },
     {
       "path": "foft-sps0613/reports/summary.json",
       "kind": "build_documentation",
-      "size": 474334,
-      "sha256": "c9f2351b13951766d6d65bf0f0c5f05906ce09ff8c1af367857e3debaf33cf79"
+      "size": 477041,
+      "sha256": "7483d2de010c5b7309dfe4b65cc066ffe546837569ba468c7f236c158696e160"
     },
     {
       "path": "foft-sps0613/reports/source-index.json",

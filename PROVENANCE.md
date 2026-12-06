@@ -1838,3 +1838,19 @@ deterministic native/vasm, five placements, independently identical IPF and
 37 unchanged assets. Boot unknown bytes remain 763 across three ranges;
 the explicit catalog layout accounts for 48 already imported descriptor bytes,
 not newly discovered data. Main and music sources are unchanged.
+
+
+## FOFT fixed track-array field projection
+
+[Framework state cca696e59baea99f81a0b6f75160818efa0b4f94](https://github.com/rmtew/amiga-reversing2/commit/cca696e59baea99f81a0b6f75160818efa0b4f94)
+uses complete existing record leaves, including an explicitly declared BYTE span,
+to retain the four-row AudioPatternTrack address view. Three song-run reduction
+reads now name the active field plus the existing 68-byte row stride. No row type,
+source owner, journal, instruction or asset changes. All earlier symbolic operands
+remain intact; six other candidate accesses retain their owner/stride limits.
+[Independent final-backend verification](https://github.com/rmtew/amiga-reversing2/blob/cca696e59baea99f81a0b6f75160818efa0b4f94/docs/validation/foft-fixed-array-byte-span.json)
+regenerates the frozen package exactly, checks native/vasm and all five placements,
+and independently reconstructs the identical IPF. All 37 assets remain unchanged.
+Main unknown bytes remain 2,838. Typed field counts rise by three, while history
+retains an explicit backend-identity break; this is not comparable byte progress
+or proof of runtime bank/vector identity, IRQ order or audible playback.
