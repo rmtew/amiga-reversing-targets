@@ -47523,7 +47523,7 @@ HandleLaserUpgrade:
 	lea.l textReplaceLasersFail(pc),a0
 	bsr.w DisplayText1
 .return_to_stores:
-	bsr.w abs_0_00034C24
+	bsr.w DelayStoreResponseWithGridRefresh
 	bra.w ShowWeaponryStoreMenu
 .replace:
 	lea.l textReplaceLasersSuccess(pc),a0
@@ -47546,13 +47546,13 @@ HandleLaserUpgrade:
 	move.w d6,gLaserGrade.l
 	bra.b .return_to_stores
 textReplaceLasersFail:
-	dc.w $0004
-	dc.w $006C
+	dc.w $0004	; x
+	dc.w $006C	; y
 	dc.b "Sorry Insufficent Funds           ",$00
 	dc.b $00	; opaque_data
 textReplaceLasersSuccess:
-	dc.w $0004
-	dc.w $006C
+	dc.w $0004	; x
+	dc.w $006C	; y
 	dc.b "Replacing Existing Lasers        ",$00
     ; Existing missile model offers (2-current quantity)*model refill price. N or Space enters the new-model menu; Y confirms. A zero model enters purchase directly.
 ShowMissileStoresMenu:
@@ -47574,6 +47574,7 @@ ShowMissileStoresMenu:
 	adda.w d1,a0
 	move.l (a0),d1
 	mulu.w d1,d2
+    ; Cache the full unsigned MULU.W product. Display consumes its signed low WORD; confirmation subtracts the cached LONG. Quantity is not clamped before 2-quantity.
 	move.l d2,gMissileReequipCost.l
 	bsr.w DrawSignedWordDecimal
 	moveq.l #25,d0
@@ -47600,12 +47601,12 @@ ShowMissileStoresMenu:
 	bpl.b .refill
 	lea.l textMissileInsufficientFunds(pc),a0
 	bsr.w DisplayText1
-	bsr.w abs_0_00034C24
+	bsr.w DelayStoreResponseWithGridRefresh
 	clr.w flagKeyDownEvent.l
 	bra.w ShowWeaponryStoreMenu
 .refill:
 	move.l d1,$0034(a0)
-    ; Refill writes 2 to the first WORD of liveGameState (missile quantity), clears the next status WORD, and copies the matching 28-byte slot display. Preserve the reset-buffer root name.
+    ; Refill writes quantity 2 and clears damage at liveGameState+4. The model WORD at +2 is not written here; the selected 28-byte slot display copy follows.
 	move.w #$2,liveGameState.l
 	clr.w installedSystemRecords_damageWord_0.l
 	lea.l secondarySystemDisplayRecords.l,a0
@@ -47625,7 +47626,7 @@ ShowMissileStoresMenu:
 	clr.w flagKeyDownEvent.l
 	bra.w ShowWeaponryStoreMenu
 gMissileReequipCost:
-	dc.l $00000000
+	dc.l $00000000	; value
 ShowMissilePurchaseMenu:
 	bsr.w fClsCommand
 	lea.l missilePurchaseMenu(pc),a6
@@ -47653,7 +47654,7 @@ HandleMissilePurchase:
 	bpl.b .choose_slot
 	lea.l textMissileInsufficientFunds(pc),a0
 	bsr.w DisplayText1
-	bsr.w abs_0_00034C24
+	bsr.w DelayStoreResponseWithGridRefresh
 	bra.w ShowWeaponryStoreMenu
 .choose_slot:
 	move.l d1,$0034(a0)
@@ -47689,12 +47690,12 @@ HandleMissilePurchase:
 	move.l (a2)+,(a0)+
 	move.l (a2)+,(a0)+
 	move.l (a2)+,(a0)+
-	tst.w (a1)
+	tst.w (a1)	; operand 1: WordValueCell_value at (a1)
 	bpl.b .refund_old_system
 	addq.w #1,gRepairPanelRowCountBaseline.l
 	bra.w .install
 .refund_old_system:
-	move.w (a1),d0
+	move.w (a1),d0	; operand 1: WordValueCell_value at (a1)
 	add.w d0,d0
 	add.w d0,d0
 	lea.l installedSystemStatePointers(pc),a3
@@ -47712,9 +47713,9 @@ HandleMissilePurchase:
 	lsr.l #1,d0
 	lea.l tradeAccountBase.l,a3
 	add.l d0,$0034(a3)
-    ; Install type 0 in the selected slot, write missile quantity 2 at liveGameState, and store model index+1. The adjacent cleared-on-refill status remains unnamed.
+    ; Set quantity 2 and model=index+1; this block contains no damage-WORD clear. Refill has its own clear. Display was copied before the old-system trade-in.
 .install:
-	clr.w (a1)
+	clr.w (a1)	; operand 1: WordValueCell_value at (a1)
 	move.w #$2,liveGameState.l
 	move.w gMissilePurchaseIndex.l,gMissileModel.l
 	addq.w #1,gMissileModel.l
@@ -47763,7 +47764,8 @@ missileTertiaryDisplayRecords:
 	dc.w $0034	; y
 	dc.w $0000	; terminator
 gMissilePurchaseIndex:
-	dc.w $0000
+	dc.w $0000	; value
+    ; D7=3 scans four held keys for three advertised choices and three prices. The fourth match reads the next Plasma heading prefix as one LONG; retain separate price and text owners.
 ShowFusionGunPurchaseMenu:
 	bsr.w fClsCommand
 	lea.l fusionGunPurchaseMenu(pc),a6
@@ -47801,7 +47803,7 @@ HandleFusionGunPurchase:
 	add.l d0,$0034(a0)
 	lea.l textFusionPurchaseInsufficientFunds(pc),a0
 	bsr.w DisplayText1
-	bsr.w abs_0_00034C24
+	bsr.w DelayStoreResponseWithGridRefresh
 	bra.w ShowWeaponryStoreMenu
 .choose_slot:
 	lea.l textChooseFusionReplacementSlot(pc),a0
@@ -47830,12 +47832,12 @@ HandleFusionGunPurchase:
 	bra.w ShowWeaponryStoreMenu
     ; A negative slot increments the allocation count. Otherwise clear the old grade and credit half its base price. Install type 5, grade index+1 and charge 100, then copy display data.
 .replace_slot:
-	tst.w (a1)
+	tst.w (a1)	; operand 1: WordValueCell_value at (a1)
 	bpl.b .refund_old_system
 	addq.w #1,gRepairPanelRowCountBaseline.l
 	bra.w .install
 .refund_old_system:
-	move.w (a1),d0
+	move.w (a1),d0	; operand 1: WordValueCell_value at (a1)
 	add.w d0,d0
 	add.w d0,d0
 	lea.l installedSystemStatePointers(pc),a3
@@ -47854,7 +47856,7 @@ HandleFusionGunPurchase:
 	lea.l tradeAccountBase.l,a3
 	add.l d0,$0034(a3)
 .install:
-	move.w #$5,(a1)
+	move.w #$5,(a1)	; operand 2: WordValueCell_value at (a1)
 	move.w gFusionPurchaseIndex.l,gFusionGunGrade.l
 	addq.w #1,gFusionGunGrade.l
 	clr.w installedSystemRecords_damageWord_5.l
@@ -47869,16 +47871,17 @@ HandleFusionGunPurchase:
 	clr.w flagKeyDownEvent.l
 	bra.w ShowWeaponryStoreMenu
 textFusionPurchaseInsufficientFunds:
-	dc.b $00,$04,$00
-	dc.b "lSorry Insufficent Funds         ",$00
+	dc.w $0004	; x
+	dc.w $006C	; y
+	dc.b "Sorry Insufficent Funds         ",$00
 	dc.b $00
 textChooseFusionReplacementSlot:
-	dc.b $00,$04,$00
-	dc.b $6C,$52,$65,$70,$6C,$61,$63,$65,$20,$28,$53,$29,$65,$63,$6F,$6E	; opaque_data
-	dc.b $64,$61,$72,$79,$20,$2C,$20,$28,$54,$29,$65,$72,$74,$69,$61,$72
-	dc.b $79,$00,$00
+	dc.w $0004	; x
+	dc.w $006C	; y
+	dc.b "Replace (S)econdary , (T)ertiary",$00
+	dc.b $00	; opaque_data
 gFusionPurchaseIndex:
-	dc.w $0000
+	dc.w $0000	; value
     ; Seven LONGs copied to secondarySystemDisplayRecords. The two 14-byte streams each contain two glyph/x/y WORD triples and a zero sentinel, using the same drawing contract as the Gauss payload.
 fusionSecondaryDisplayRecords:
 	dc.w $006F	; glyphIndex
@@ -47920,6 +47923,7 @@ installedSystemStatePointers:
 	dc.l gFusionGunCharge
 	dc.l gSystemType6RemainingUnits
 	dc.l liveGameState+$2A
+    ; D7=4 scans five held keys; index=4-D7 is saved before the price read. Three advertised options and four declared price LONGs do not bound the fifth match.
 ShowPlasmaProjectorPurchaseMenu:
 	bsr.w fClsCommand
 	lea.l plasmaProjectorPurchaseMenu(pc),a6
@@ -47939,6 +47943,7 @@ HandlePlasmaProjectorPurchase:
 	add.w d6,d6
 	add.w d6,d6
 	lea.l plasmaProjectorBasePrices(pc),a0
+    ; Index 4 reads at the declared price-row end, across the next physical WORD pair. Keep that LONG view separate; no local model-index check rejects it before fee or funds handling.
 	move.l $0(a0,d6.w),d0
 	move.l d0,d1
 	cmp.l #$64,d1
@@ -47949,6 +47954,7 @@ HandlePlasmaProjectorPurchase:
 	bra.w .debit
 .minimum_fee:
 	addq.l #1,d0
+    ; Cache the request debit outside the live reset image, then subtract LONG credits. BPL accepts sign clear; the negative path restores D0 before feedback. The model index is not rechecked.
 .debit:
 	lea.l tradeAccountBase.l,a0
 	move.l d0,gSystemPurchaseDebit.l
@@ -47957,11 +47963,12 @@ HandlePlasmaProjectorPurchase:
 	add.l d0,$0034(a0)
 	lea.l textPlasmaPurchaseInsufficientFunds(pc),a0
 	bsr.w DisplayText1
-	bsr.w abs_0_00034C24
+	bsr.w DelayStoreResponseWithGridRefresh
 	bra.w ShowWeaponryStoreMenu
 .choose_slot:
 	lea.l textChoosePlasmaReplacementSlot(pc),a0
 	bsr.w DisplayText1
+    ; This loop samples S/T held levels, with S tested first. Matching the opposite slot type uses the cached-debit refund; this body has no Q cancellation test.
 .wait_slot:
 	jsr DrawPlaneWordOccupancyGrid.l
 	lea.l bufferKeyboardState.l,a0
@@ -47985,12 +47992,13 @@ HandlePlasmaProjectorPurchase:
 	bsr.w RefundRejectedSystemPurchase
 	bra.w ShowWeaponryStoreMenu
 .replace_slot:
-	tst.w (a1)
+	tst.w (a1)	; operand 1: WordValueCell_value at (a1)
 	bpl.b .refund_old_system
 	addq.w #1,gRepairPanelRowCountBaseline.l
 	bra.w .install
+    ; Nonnegative type indexes 8 state and 7 price pointers. Save the old +2 WORD, clear it, then read at 4*(oldWord-1) in that price vector; no local type/value bounds checks.
 .refund_old_system:
-	move.w (a1),d0
+	move.w (a1),d0	; operand 1: WordValueCell_value at (a1)
 	add.w d0,d0
 	add.w d0,d0
 	lea.l installedSystemStatePointers(pc),a3
@@ -48008,8 +48016,9 @@ HandlePlasmaProjectorPurchase:
 	lsr.l #1,d0
 	lea.l tradeAccountBase.l,a3
 	add.l d0,$0034(a3)
+    ; A0 keeps the selected display source through the call-free trade-in; A2 is the live slot destination. Copy 28 bytes. Installation reloads the cached index WORD and adds one.
 .install:
-	move.w #$2,(a1)
+	move.w #$2,(a1)	; operand 2: WordValueCell_value at (a1)
 	move.w gPlasmaPurchaseIndex.l,gPlasmaProjectorGrade.l
 	addq.w #1,gPlasmaProjectorGrade.l
 	clr.w installedSystemRecords_damageWord_2.l
@@ -48024,16 +48033,17 @@ HandlePlasmaProjectorPurchase:
 	clr.w flagKeyDownEvent.l
 	bra.w ShowWeaponryStoreMenu
 textPlasmaPurchaseInsufficientFunds:
-	dc.b $00,$04,$00
-	dc.b "lSorry Insufficent Funds         ",$00
+	dc.w $0004	; x
+	dc.w $006C	; y
+	dc.b "Sorry Insufficent Funds         ",$00
 	dc.b $00
 textChoosePlasmaReplacementSlot:
-	dc.b $00,$04,$00
-	dc.b $6C,$52,$65,$70,$6C,$61,$63,$65,$20,$28,$53,$29,$65,$63,$6F,$6E	; opaque_data
-	dc.b $64,$61,$72,$79,$20,$2C,$20,$28,$54,$29,$65,$72,$74,$69,$61,$72
-	dc.b $79,$00,$00
+	dc.w $0004	; x
+	dc.w $006C	; y
+	dc.b "Replace (S)econdary , (T)ertiary",$00
+	dc.b $00	; opaque_data
 gPlasmaPurchaseIndex:
-	dc.w $0000
+	dc.w $0000	; value
 plasmaSecondaryDisplayRecords:
 	dc.w $0069	; glyphIndex
 	dc.w $0032	; x
@@ -48064,7 +48074,7 @@ plasmaTertiaryDisplayRecords:
 	dc.w $0078	; x
 	dc.w $0035	; y
 	dc.w $0000	; terminator
-    ; Draws the menu pointing directly to Gauss Gun text and three price-labelled choices. D7=3 scans four keys; only three menu/price entries are established. No extra valid option is inferred.
+    ; Three advertised options and three prices; D7=3 scans four keys. Index 3 reads the Sand heading WORD pair. Slot installation later reloads the cached index rather than imposing a range.
 ShowGaussGunPurchaseMenu:
 	bsr.w fClsCommand
 	lea.l gaussGunPurchaseMenu(pc),a6
@@ -48102,7 +48112,7 @@ HandleGaussGunPurchase:
 	add.l d0,$0034(a0)
 	lea.l textGaussPurchaseInsufficientFunds(pc),a0
 	bsr.w DisplayText1
-	bsr.w abs_0_00034C24
+	bsr.w DelayStoreResponseWithGridRefresh
 	bra.w ShowWeaponryStoreMenu
 .choose_slot:
 	lea.l textChooseGaussReplacementSlot(pc),a0
@@ -48131,12 +48141,12 @@ HandleGaussGunPurchase:
 	bra.w ShowWeaponryStoreMenu
     ; An empty slot increments the shared allocation count. Replacing an installed type clears its grade and credits half its old base price. The new grade is index+1; remaining units become 100.
 .replace_slot:
-	tst.w (a1)
+	tst.w (a1)	; operand 1: WordValueCell_value at (a1)
 	bpl.b .refund_old_system
 	addq.w #1,gRepairPanelRowCountBaseline.l
 	bra.w .install
 .refund_old_system:
-	move.w (a1),d0
+	move.w (a1),d0	; operand 1: WordValueCell_value at (a1)
 	add.w d0,d0
 	add.w d0,d0
 	lea.l installedSystemStatePointers(pc),a3
@@ -48155,7 +48165,7 @@ HandleGaussGunPurchase:
 	lea.l tradeAccountBase.l,a3
 	add.l d0,$0034(a3)
 .install:
-	move.w #$3,(a1)
+	move.w #$3,(a1)	; operand 2: WordValueCell_value at (a1)
 	move.w gGaussPurchaseIndex.l,gGaussGunGrade.l
 	addq.w #1,gGaussGunGrade.l
 	clr.w installedSystemRecords_damageWord_3.l
@@ -48170,16 +48180,17 @@ HandleGaussGunPurchase:
 	clr.w flagKeyDownEvent.l
 	bra.w ShowWeaponryStoreMenu
 textGaussPurchaseInsufficientFunds:
-	dc.b $00,$04,$00
-	dc.b "lSorry Insufficent Funds         ",$00
+	dc.w $0004	; x
+	dc.w $006C	; y
+	dc.b "Sorry Insufficent Funds         ",$00
 	dc.b $00
 textChooseGaussReplacementSlot:
-	dc.b $00,$04,$00
-	dc.b $6C,$52,$65,$70,$6C,$61,$63,$65,$20,$28,$53,$29,$65,$63,$6F,$6E	; opaque_data
-	dc.b $64,$61,$72,$79,$20,$2C,$20,$28,$54,$29,$65,$72,$74,$69,$61,$72
-	dc.b $79,$00,$00
+	dc.w $0004	; x
+	dc.w $006C	; y
+	dc.b "Replace (S)econdary , (T)ertiary",$00
+	dc.b $00	; opaque_data
 gGaussPurchaseIndex:
-	dc.w $0000
+	dc.w $0000	; value
     ; Copied as seven LONGs to the secondary display buffer. Each 14-byte stream is two glyph-index/x/y WORD triples followed by zero. The renderer consumes the streams separately.
 gaussSecondaryDisplayRecords:
 	dc.w $007F	; glyphIndex
@@ -48212,6 +48223,7 @@ gaussTertiaryDisplayRecords:
 	dc.w $0076	; x
 	dc.w $0034	; y
 	dc.w $0000	; terminator
+    ; D7=1 scans two held keys for one advertised option. Both matches use the fixed LONG debit 202; the handler reads no choice index or second price.
 ShowSandDispenserPurchaseMenu:
 	bsr.w fClsCommand
 	lea.l sandDispenserPurchaseMenu(pc),a6
@@ -48233,7 +48245,7 @@ HandleSandDispenserPurchase:
 	add.l d0,$0034(a0)
 	lea.l textSandPurchaseInsufficientFunds(pc),a0
 	bsr.w DisplayText1
-	bsr.w abs_0_00034C24
+	bsr.w DelayStoreResponseWithGridRefresh
 	bra.w ShowWeaponryStoreMenu
 abs_0_00032D74:
 	lea.l textChooseSandReplacementSlot(pc),a0
@@ -48261,12 +48273,12 @@ abs_0_00032DB4:
 	bsr.w RefundRejectedSystemPurchase
 	bra.w ShowWeaponryStoreMenu
 abs_0_00032DE0:
-	tst.w (a1)
+	tst.w (a1)	; operand 1: WordValueCell_value at (a1)
 	bpl.b abs_0_00032DEE
 	addq.w #1,gRepairPanelRowCountBaseline.l
 	bra.w abs_0_00032E22
 abs_0_00032DEE:
-	move.w (a1),d0
+	move.w (a1),d0	; operand 1: WordValueCell_value at (a1)
 	add.w d0,d0
 	add.w d0,d0
 	lea.l installedSystemStatePointers(pc),a3
@@ -48285,7 +48297,7 @@ abs_0_00032DEE:
 	lea.l tradeAccountBase.l,a3
 	add.l d0,$0034(a3)
 abs_0_00032E22:
-	move.w #$4,(a1)
+	move.w #$4,(a1)	; operand 2: WordValueCell_value at (a1)
 	move.w #$1,gSandRefillGateWord.l
 	clr.w installedSystemRecords_damageWord_4.l
 	move.w #$64,gSystemType4RemainingUnits.l
@@ -48336,6 +48348,7 @@ sandTertiaryDisplayRecords_gap_8_0:
 	dc.w $0000	; terminator
 sandTertiaryDisplayRecords_gap_16_1:
 	dc.b $00,$00,$00,$00,$00,$00	; typed data block gap
+    ; Three advertised options and three prices; D7=3 scans four keys. Index 3 reaches the Free Hardpoints text header. Keep scan count, declared prices and displayed options distinct.
 ShowDronePurchaseMenu:
 	bsr.w fClsCommand
 	lea.l dronePurchaseTextPointers(pc),a6
@@ -48374,7 +48387,7 @@ abs_0_00032F2C:
 	add.l d0,$0034(a0)
 	lea.l textDronePurchaseInsufficientFunds(pc),a0
 	bsr.w DisplayText1
-	bsr.w abs_0_00034C24
+	bsr.w DelayStoreResponseWithGridRefresh
 	bra.w ShowWeaponryStoreMenu
 abs_0_00032F52:
 	lea.l textChooseDroneReplacementSlot(pc),a0
@@ -48402,12 +48415,12 @@ abs_0_00032F92:
 	bsr.w RefundRejectedSystemPurchase
 	bra.w ShowWeaponryStoreMenu
 abs_0_00032FBE:
-	tst.w (a1)
+	tst.w (a1)	; operand 1: WordValueCell_value at (a1)
 	bpl.b abs_0_00032FCC
 	addq.w #1,gRepairPanelRowCountBaseline.l
 	bra.w abs_0_00033000
 abs_0_00032FCC:
-	move.w (a1),d0
+	move.w (a1),d0	; operand 1: WordValueCell_value at (a1)
 	add.w d0,d0
 	add.w d0,d0
 	lea.l installedSystemStatePointers(pc),a3
@@ -48427,7 +48440,7 @@ abs_0_00032FCC:
 	add.l d0,$0034(a3)
     ; Seven LONG copies preserve both 14-byte streams. The panel reads slot+0 and slot+14 independently; clearing a first glyph suppresses that stream without changing its tail or the other stream.
 abs_0_00033000:
-	move.w #$6,(a1)
+	move.w #$6,(a1)	; operand 2: WordValueCell_value at (a1)
 	move.w gDronePurchaseIndex.l,installedSystemRecords_installationWord_6.l
 	addq.w #1,installedSystemRecords_installationWord_6.l
 	clr.w installedSystemRecords_damageWord_6.l
@@ -48454,7 +48467,7 @@ chooseDroneReplacementSlotCharacters:
 	dc.b "Replace (S)econdary , (T)ertiary",$00
 	dc.b $00
 gDronePurchaseIndex:
-	dc.w $0000
+	dc.w $0000	; value
 droneSecondaryDisplayStreams:
 	dc.w $007B	; firstGlyphIndex
 	dc.w $0034	; firstX
@@ -48485,7 +48498,7 @@ droneTertiaryDisplayStreams:
 	dc.w $0078	; secondX
 	dc.w $0036	; secondY
 	dc.w $0000	; terminator
-    ; Displays the allocation error, waits for flagKeyDownEvent, restores the saved debit to credits, and returns. Shared by duplicate-system rejection paths.
+    ; Opposite-slot duplicate rejection calls here before trade-in. After the key-event wait, credit the live cached LONG debit; this helper does not clear the cache.
 RefundRejectedSystemPurchase:
 	bsr.w fClsCommand
 	lea.l systemAllocationErrorMenu(pc),a6
@@ -48501,29 +48514,29 @@ RefundRejectedSystemPurchase:
 	move.l d0,$0034(a0)
 	rts
 systemAllocationErrorMenu:
-	dc.l abs_0_00033108
-	dc.l abs_0_00033124
-	dc.l abs_0_00033140
-	dc.l abs_0_0003315C
+	dc.l textSystemAllocationErrorHeading
+	dc.l textSystemAllocationReplacePrompt
+	dc.l textSystemAllocationSlotNames
+	dc.l textSystemAllocationDuplicateRule
 	dc.l $00000000
-abs_0_00033108:
-	dc.w $0006
-	dc.w $0024
+textSystemAllocationErrorHeading:
+	dc.w $0006	; x
+	dc.w $0024	; y
 	dc.b "System Allocation Error",$00
-abs_0_00033124:
-	dc.w $0006
-	dc.w $0036
+textSystemAllocationReplacePrompt:
+	dc.w $0006	; x
+	dc.w $0036	; y
 	dc.b "Replace existing system",$00
-abs_0_00033140:
-	dc.w $0006
-	dc.w $003F
+textSystemAllocationSlotNames:
+	dc.w $0006	; x
+	dc.w $003F	; y
 	dc.b " secondary and tertiary",$00
-abs_0_0003315C:
-	dc.w $0005
-	dc.w $0048
+textSystemAllocationDuplicateRule:
+	dc.w $0005	; x
+	dc.w $0048	; y
 	dc.b "systems may not be the same",$00
 gSystemPurchaseDebit:
-	dc.l $00000000
+	dc.l $00000000	; value
 ShowGeneralStoresMenu:
 	bsr.w fClsCommand
 	lea.l generalStoresMenu(pc),a6
@@ -48769,7 +48782,7 @@ textNoSandDispenser:
 	dc.b "ZReplace Secondary/Tertiary",$00
 	dc.b $00
 generalOrderPromptMenu:
-	dc.l abs_0_00033BFA
+	dc.l textCentralStoresHeading
 	dc.l abs_0_00033536
 	dc.l abs_0_0003354C
 	dc.l abs_0_00033560
@@ -48862,7 +48875,7 @@ ShowDriveClassPrices:
 	movea.l (a1),a2
 	movea.l (a1),a3
 	jsr DisplayText1.l
-	lea.l abs_0_00033BFA.l,a0
+	lea.l textCentralStoresHeading.l,a0
 	jsr DisplayText1.l
 	lea.l driveClassChoiceTextPointers.l,a6
 	bsr.w DrawTextLines
@@ -49096,25 +49109,25 @@ installedSystemPricePointers:
 	dc.l fusionGunBasePrices
 	dc.l droneBasePrices
 centralStoresMenu:
-	dc.l abs_0_00033BFA
+	dc.l textCentralStoresHeading
 	dc.l abs_0_00033C1A
 	dc.l abs_0_00033C2A
 	dc.l abs_0_00033C3C
 	dc.l textGalnetGoodsPrompt
 	dc.l $00000000	; pointer_table
 weaponryStoresMenu:
-	dc.l abs_0_00033BFA
-	dc.l abs_0_00033C4A
-	dc.l abs_0_00033C58
-	dc.l abs_0_00033C68
-	dc.l abs_0_00033C7A
-	dc.l abs_0_00033C92
-	dc.l abs_0_00033CA4
-	dc.l abs_0_00033CBA
+	dc.l textCentralStoresHeading
+	dc.l textWeaponryLasersOption
+	dc.l textWeaponryMissilesOption
+	dc.l textWeaponryFusionOption
+	dc.l textWeaponryPlasmaOption
+	dc.l textWeaponryGaussOption
+	dc.l textWeaponrySandOption
+	dc.l textWeaponryDroneOption
 	dc.l textGalnetGoodsPrompt
 	dc.l $00000000	; pointer_table
 driveAndShieldStoreTextPointers:
-	dc.l abs_0_00033BFA	; textAddress
+	dc.l textCentralStoresHeading	; textAddress
 	dc.l driveStoreHeadingOptionText
 	dc.l driveStoreIonOptionText
 	dc.l driveStorePlasmaOptionText
@@ -49125,7 +49138,7 @@ driveAndShieldStoreTextPointers:
 	dc.l textGalnetGoodsPrompt
 	dc.l $00000000
 generalStoresMenu:
-	dc.l abs_0_00033BFA
+	dc.l textCentralStoresHeading
 	dc.l abs_0_00033D52
 	dc.l abs_0_00033D6C
 	dc.l abs_0_00033D86
@@ -49135,25 +49148,25 @@ generalStoresMenu:
 	dc.l textGalnetGoodsPrompt
 	dc.l $00000000	; pointer_table
 laserUpgradeMenu:
-	dc.l abs_0_00033BFA
-	dc.l abs_0_00033DEE
-	dc.l abs_0_00033DFE
-	dc.l abs_0_00033E18
-	dc.l abs_0_00033E32
-	dc.l abs_0_00033E4C
-	dc.l abs_0_00033E66
+	dc.l textCentralStoresHeading
+	dc.l textLaserUpgradeHeading
+	dc.l textLaserOneMegawattPrice
+	dc.l textLaserTwoMegawattPrice
+	dc.l textLaserThreeMegawattPrice
+	dc.l textLaserFourMegawattPrice
+	dc.l textLaserFiveMegawattPrice
 	dc.l textGalnetGoodsPrompt
 	dc.l $00000000	; pointer_table
 missilePurchaseMenu:
-	dc.l abs_0_00033BFA
-	dc.l abs_0_00033E94
-	dc.l abs_0_00033EA6
-	dc.l abs_0_00033EC0
-	dc.l abs_0_00033EDA
+	dc.l textCentralStoresHeading
+	dc.l textMissilePurchaseHeading
+	dc.l textMissileLimaPrice
+	dc.l textMissileDartPrice
+	dc.l textMissileSieraPrice
 	dc.l textGalnetGoodsPrompt
 	dc.l $00000000	; pointer_table
 missileReequipMenu:
-	dc.l abs_0_00033BFA
+	dc.l textCentralStoresHeading
 	dc.l abs_0_00033EF4
 	dc.l abs_0_00033F0A
 	dc.l abs_0_00033F22
@@ -49163,31 +49176,31 @@ missileReequipMenu:
 	dc.l abs_0_00033F7A
 	dc.l $00000000	; pointer_table
 fusionGunPurchaseMenu:
-	dc.l abs_0_00033BFA
-	dc.l abs_0_00033FA4
-	dc.l abs_0_00033FBA
-	dc.l abs_0_00033FD4
-	dc.l abs_0_00033FEE
+	dc.l textCentralStoresHeading
+	dc.l textFusionPurchaseHeading
+	dc.l textFusionMkOnePrice
+	dc.l textFusionMkTwoPrice
+	dc.l textFusionMkThreePrice
 	dc.l textGalnetGoodsPrompt
 	dc.l $00000000	; pointer_table
 plasmaProjectorPurchaseMenu:
-	dc.l abs_0_00033BFA
-	dc.l abs_0_00034014
-	dc.l abs_0_00034030
-	dc.l abs_0_0003404A
-	dc.l abs_0_00034064
+	dc.l textCentralStoresHeading
+	dc.l textPlasmaPurchaseHeading
+	dc.l textPlasmaOneGigaErgPrice
+	dc.l textPlasmaTwoGigaErgPrice
+	dc.l textPlasmaThreeGigaErgPrice
 	dc.l textGalnetGoodsPrompt
 	dc.l $00000000	; pointer_table
 gaussGunPurchaseMenu:
-	dc.l abs_0_00033BFA
-	dc.l abs_0_00034150
-	dc.l abs_0_00034164
-	dc.l abs_0_00034182
-	dc.l abs_0_000341A0
+	dc.l textCentralStoresHeading
+	dc.l textGaussPurchaseHeading
+	dc.l textGaussStandardPrice
+	dc.l textGaussRapidFirePrice
+	dc.l textGaussVeryRapidFirePrice
 	dc.l textGalnetGoodsPrompt
 	dc.l $00000000	; pointer_table
 sandDispenserPurchaseMenu:
-	dc.l abs_0_00033BFA	; textAddress
+	dc.l textCentralStoresHeading	; textAddress
 	dc.l textSandDispenserMenuHeading
 	dc.l textSandDispenserStandardPrice
 	dc.l textGalnetGoodsPrompt
@@ -49202,7 +49215,7 @@ sandDispenserPurchaseMenu:
 	dc.l $000344C2
 	dc.l $00000000
 dronePurchaseTextPointers:
-	dc.l abs_0_00033BFA	; textAddress
+	dc.l textCentralStoresHeading	; textAddress
 	dc.l textDronePurchaseMenuHeading
 	dc.l textDroneStandardPrice
 	dc.l textDroneIntelligentPrice
@@ -49216,9 +49229,9 @@ storeAccountSummaryMenu:
 	dc.l $00000000
 sandDispenserBasePrice:
 	dc.l $000000C8	; value
-abs_0_00033BFA:
-	dc.w $0004
-	dc.w $0012
+textCentralStoresHeading:
+	dc.w $0004	; x
+	dc.w $0012	; y
 	dc.b "** Galnet Central Stores **",$00
 abs_0_00033C1A:
 	dc.w $0008
@@ -49233,36 +49246,36 @@ abs_0_00033C3C:
 	dc.w $0008
 	dc.w $0048
 	dc.b "3 General",$00
-abs_0_00033C4A:
-	dc.w $0008
-	dc.w $0024
+textWeaponryLasersOption:
+	dc.w $0008	; x
+	dc.w $0024	; y
 	dc.b "1 Lasers",$00
 	dc.b $00	; opaque_data
-abs_0_00033C58:
-	dc.w $0008
-	dc.w $002D
+textWeaponryMissilesOption:
+	dc.w $0008	; x
+	dc.w $002D	; y
 	dc.b "2 Missiles",$00
 	dc.b $00	; opaque_data
-abs_0_00033C68:
-	dc.w $0008
-	dc.w $0036
+textWeaponryFusionOption:
+	dc.w $0008	; x
+	dc.w $0036	; y
 	dc.b "3 Fusion Guns",$00
-abs_0_00033C7A:
-	dc.w $0008
-	dc.w $003F
+textWeaponryPlasmaOption:
+	dc.w $0008	; x
+	dc.w $003F	; y
 	dc.b "4 Plasma Projectors",$00
-abs_0_00033C92:
-	dc.w $0008
-	dc.w $0048
+textWeaponryGaussOption:
+	dc.w $0008	; x
+	dc.w $0048	; y
 	dc.b "5 Gauss Guns",$00
 	dc.b $00	; opaque_data
-abs_0_00033CA4:
-	dc.w $0008
-	dc.w $0051
+textWeaponrySandOption:
+	dc.w $0008	; x
+	dc.w $0051	; y
 	dc.b "6 Sand Dispensers",$00
-abs_0_00033CBA:
-	dc.w $0008
-	dc.w $005A
+textWeaponryDroneOption:
+	dc.w $0008	; x
+	dc.w $005A	; y
 	dc.b "7 Drones",$00
 	dc.b $00	; opaque_data
 driveStoreHeadingOptionText:
@@ -49321,50 +49334,50 @@ abs_0_00033DD4:
 	dc.w $0008
 	dc.w $0051
 	dc.b "6 Escape Pod     1000",$00
-abs_0_00033DEE:
-	dc.w $0008
-	dc.w $001B
+textLaserUpgradeHeading:
+	dc.w $0008	; x
+	dc.w $001B	; y
 	dc.b "     Lasers",$00
-abs_0_00033DFE:
-	dc.w $0008
-	dc.w $002D
+textLaserOneMegawattPrice:
+	dc.w $0008	; x
+	dc.w $002D	; y
 	dc.b "1 Megawatt       1000",$00
-abs_0_00033E18:
-	dc.w $0008
-	dc.w $0036
+textLaserTwoMegawattPrice:
+	dc.w $0008	; x
+	dc.w $0036	; y
 	dc.b "2 Megawatt       2000",$00
-abs_0_00033E32:
-	dc.w $0008
-	dc.w $003F
+textLaserThreeMegawattPrice:
+	dc.w $0008	; x
+	dc.w $003F	; y
 	dc.b "3 Megawatt       3000",$00
-abs_0_00033E4C:
-	dc.w $0008
-	dc.w $0048
+textLaserFourMegawattPrice:
+	dc.w $0008	; x
+	dc.w $0048	; y
 	dc.b "4 Megawatt       5000",$00
-abs_0_00033E66:
-	dc.w $0008
-	dc.w $0051
+textLaserFiveMegawattPrice:
+	dc.w $0008	; x
+	dc.w $0051	; y
 	dc.b "5 Megawatt       8000",$00
 laserBasePrices:
 	dc.l $000003E8,$000007D0,$00000BB8,$00001388
 	dc.l $00001F40
-abs_0_00033E94:
-	dc.w $0008
-	dc.w $001B
+textMissilePurchaseHeading:
+	dc.w $0008	; x
+	dc.w $001B	; y
 	dc.b "     Missiles",$00
-abs_0_00033EA6:
-	dc.w $0008
-	dc.w $002D
+textMissileLimaPrice:
+	dc.w $0008	; x
+	dc.w $002D	; y
 	dc.b "1 Lima           100",$00
 	dc.b $00	; opaque_data
-abs_0_00033EC0:
-	dc.w $0008
-	dc.w $0036
+textMissileDartPrice:
+	dc.w $0008	; x
+	dc.w $0036	; y
 	dc.b "2 Dart           200",$00
 	dc.b $00	; opaque_data
-abs_0_00033EDA:
-	dc.w $0008
-	dc.w $003F
+textMissileSieraPrice:
+	dc.w $0008	; x
+	dc.w $003F	; y
 	dc.b "3 Siera          450",$00
 	dc.b $00	; opaque_data
 abs_0_00033EF4:
@@ -49405,40 +49418,43 @@ missileRefillPrices:
 	dc.l $0000001E
 	dc.l $0000003C
 	dc.l $0000008C
-abs_0_00033FA4:
-	dc.b $00,$08,$00,$1B
+textFusionPurchaseHeading:
+	dc.w $0008	; x
+	dc.w $001B	; y
 	dc.b "     Fusion Guns",$00
 	dc.b $00
-abs_0_00033FBA:
-	dc.b $00,$08,$00,$2D
+textFusionMkOnePrice:
+	dc.w $0008	; x
+	dc.w $002D	; y
 	dc.b "1 Mk I           4000",$00
-abs_0_00033FD4:
-	dc.b $00,$08,$00
-	dc.b "62 Mk II          9000",$00
-abs_0_00033FEE:
-	dc.b $00,$08,$00,$3F
+textFusionMkTwoPrice:
+	dc.w $0008	; x
+	dc.w $0036	; y
+	dc.b "2 Mk II          9000",$00
+textFusionMkThreePrice:
+	dc.w $0008	; x
+	dc.w $003F	; y
 	dc.b "3 MK III        15000",$00
 fusionGunBasePrices:
 	dc.l $00000FA0
 	dc.l $00002328
 	dc.l $00003A98
-abs_0_00034014:
-	dc.w $0008
-	dc.w $001B
-	dc.b $20,$20,$20,$20,$20,$50,$6C,$61,$73,$6D,$61,$20,$50,$72,$6F,$6A	; opaque_data
-	dc.b $65,$63,$74,$6F,$72,$73,$00,$00
-abs_0_00034030:
-	dc.w $0008
-	dc.w $002D
-	dc.b $31,$20,$47,$69,$67,$61,$2D,$45,$72,$67,$20,$20,$20,$20,$20,$20
-	dc.b $20,$39,$30,$30,$30,$00
-abs_0_0003404A:
-	dc.w $0008
-	dc.w $0036
+textPlasmaPurchaseHeading:
+	dc.w $0008	; x
+	dc.w $001B	; y
+	dc.b "     Plasma Projectors",$00
+	dc.b $00	; opaque_data
+textPlasmaOneGigaErgPrice:
+	dc.w $0008	; x
+	dc.w $002D	; y
+	dc.b "1 Giga-Erg       9000",$00
+textPlasmaTwoGigaErgPrice:
+	dc.w $0008	; x
+	dc.w $0036	; y
 	dc.b "2 Giga-Erg      18000",$00
-abs_0_00034064:
-	dc.w $0008
-	dc.w $003F
+textPlasmaThreeGigaErgPrice:
+	dc.w $0008	; x
+	dc.w $003F	; y
 	dc.b "3 Giga-Erg      30000",$00
 	dc.w $0008
 	dc.w $0048
@@ -49465,23 +49481,24 @@ plasmaProjectorBasePrices:
 	dc.b "QClass 5         20000",$00
 	dc.b $00,$00,$03,$E8,$00,$00,$07,$D0,$00,$00,$13,$88,$00,$00,$27,$10
 	dc.b $00,$00,$4E,$20
-abs_0_00034150:
-	dc.w $0008
-	dc.w $001B
-	dc.b $20,$20,$20,$20,$20,$47,$61,$75,$73,$73,$20,$47,$75,$6E,$00,$00	; opaque_data
-abs_0_00034164:
-	dc.w $0008
-	dc.w $002D
+textGaussPurchaseHeading:
+	dc.w $0008	; x
+	dc.w $001B	; y
+	dc.b "     Gauss Gun",$00
+	dc.b $00	; opaque_data
+textGaussStandardPrice:
+	dc.w $0008	; x
+	dc.w $002D	; y
 	dc.b "1 Standard          2000",$00
 	dc.b $00
-abs_0_00034182:
-	dc.w $0008
-	dc.w $0036
+textGaussRapidFirePrice:
+	dc.w $0008	; x
+	dc.w $0036	; y
 	dc.b "2 Rapid Fire        3000",$00
 	dc.b $00
-abs_0_000341A0:
-	dc.w $0008
-	dc.w $003F
+textGaussVeryRapidFirePrice:
+	dc.w $0008	; x
+	dc.w $003F	; y
 	dc.b "3 Very Rapid Fire   6000",$00
 	dc.b $00
 gaussGunBasePrices:
@@ -50278,17 +50295,18 @@ DrawMarketAccountSummary:
 	move.w $0038(a0),d2
 	bsr.w DrawSignedWordDecimal
 	rts
-abs_0_00034C24:
+    ; 50 D0.W-controlled iterations: refresh the grid, ST.B the shared IRQ flag, wait on its WORD. Only D0.W is saved across refresh. No measured frame duration or fresh-key wait is implied.
+DelayStoreResponseWithGridRefresh:
 	moveq.l #49,d0
-abs_0_00034C26:
+StoreResponseRefreshIteration:
 	move.w d0,-(a7)
 	jsr DrawPlaneWordOccupancyGrid.l
 	move.w (a7)+,d0
 	st.b gIrqWaitPending.l
-abs_0_00034C36:
+StoreResponseWaitForIrqFlag:
 	tst.w gIrqWaitPending.l
-	bne.b abs_0_00034C36
-	dbf.w d0,abs_0_00034C26
+	bne.b StoreResponseWaitForIrqFlag
+	dbf.w d0,StoreResponseRefreshIteration
 	clr.w flagKeyDownEvent.l
 	rts
     ; Terminal HELP prints ten EDI command descriptions. Distinct from physical HELP (music) and GalNet help.
@@ -64380,11 +64398,11 @@ installedSystemRecords_installationWord_7:
 installedSystemRecords_damageWord_7:
 	dc.w $0000	; damageWord
 gPrimarySystemType:
-	dc.b $00,$01
+	dc.w $0001	; value
 gSecondarySystemType:
-	dc.w $0000
+	dc.w $0000	; value
 gTertiarySystemType:
-	dc.b $00,$05
+	dc.w $0005	; value
 driveInstallationSlots:
 	dc.w $0005	; gradeWord
 driveInstallationSlots_damageWord_0:

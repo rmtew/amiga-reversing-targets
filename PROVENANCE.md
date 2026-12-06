@@ -1672,3 +1672,27 @@ deterministic native/vasm, five placements, independently identical IPF and
 supported layout bytes: 60,283 → 60,663.
 The same analyzer and metric definitions support this paired comparison.
 No gameplay change.
+
+
+## FOFT weapon-store selection and replacement lifecycle
+
+[Framework state 5c9c607b670ba1f26fe29ae81454587be810c740](https://github.com/rmtew/amiga-reversing2/commit/5c9c607b670ba1f26fe29ae81454587be810c740)
+connects seven weapon-store scans to price/debit, S/T selection, duplicate
+rejection, trade-in and installation. Forty-two additional coordinate headers,
+ten mutable WORD/LONG cells and twelve corrected ASCII extents use existing
+types and retain the original glyph, price and pointer layouts. The shared
+feedback delay now has a purpose name and explicit fifty-iteration flag protocol.
+Source contracts distinguish advertised choices, scanned keys and declared
+price extents: no price row is enlarged and no extra valid model is inferred.
+The compiled extra-index paths have funds and slot checks, with no separate
+model-range rejection. Their intent and natural outcomes remain unverified.
+Missile refill and purchase retain their distinct damage writes, full-LONG
+cached quote and signed-WORD display; reset-copy and pending-cache ownership
+stay separate. Original game behavior and all other targets are unchanged.
+[Exact verification receipt](https://github.com/rmtew/amiga-reversing2/blob/5c9c607b670ba1f26fe29ae81454587be810c740/docs/validation/foft-weapon-store-choice-lifecycle.json):
+deterministic native/vasm, five placements, independently identical IPF and
+37 unchanged assets. Main unknown bytes:
+3,179 → 3,110;
+supported layout bytes: 60,663 → 60,855.
+The same analyzer and metric definitions support this paired comparison.
+No gameplay change.
