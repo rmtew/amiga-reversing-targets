@@ -47157,7 +47157,7 @@ ShowStandardMarketMenu:
 	jsr fClsCommand.l
 	clr.w gTextAutoNewlineEnabled.l
 	clr.w gTextScrollSuppressed.l
-	lea.l tableTextGalnetCommoditiesMenu(pc),a6
+	lea.l marketCategoryMenuTextPointers(pc),a6
 	bsr.w DrawTextLines
 PollStandardMarketMenu:
 	jsr DrawPlaneWordOccupancyGrid.l
@@ -47185,7 +47185,7 @@ PollStandardMarketMenu:
 	clr.w gTextScrollSuppressed.l
 	rts
 ShowMetalsMarketCategory:
-	lea.l abs_0_00034356(pc),a6
+	lea.l marketMetalsMenuTextPointers(pc),a6
 	bsr.w fClsCommand
 	bsr.w DrawTextLines
 	clr.w flagKeyDownEvent.l
@@ -47201,7 +47201,7 @@ abs_0_00031F3E:
 	bsr.w DispatchMarketCategoryKey
 	bra.b ShowMetalsMarketCategory
 ShowArmsMarketCategory:
-	lea.l abs_0_0003437A(pc),a6
+	lea.l marketArmsMenuTextPointers(pc),a6
 	bsr.w fClsCommand
 	bsr.w DrawTextLines
 	clr.w flagKeyDownEvent.l
@@ -47217,7 +47217,7 @@ abs_0_00031F78:
 	bsr.w DispatchMarketCategoryKey
 	bra.b ShowArmsMarketCategory
 ShowAgriculturalMarketCategory:
-	lea.l abs_0_0003439A(pc),a6
+	lea.l marketAgriculturalMenuTextPointers(pc),a6
 	bsr.w fClsCommand
 	bsr.w DrawTextLines
 	clr.w flagKeyDownEvent.l
@@ -47232,8 +47232,9 @@ abs_0_00031FB2:
 	lea.l SelectAgriculturalMarketItem(pc),a6
 	bsr.w DispatchMarketCategoryKey
 	bra.b ShowAgriculturalMarketCategory
+    ; D7=4 scans five keys for four items. Limit 8 rejects the fifth inside DrawSelectedMarketItem after updating selection, before its own item, stock, cargo or price read.
 ShowManufacturedMarketCategory:
-	lea.l abs_0_000343BA(pc),a6
+	lea.l marketManufacturedMenuTextPointers(pc),a6
 	bsr.w fClsCommand
 	bsr.w DrawTextLines
 	clr.w flagKeyDownEvent.l
@@ -47288,7 +47289,7 @@ abs_0_00032096:
 	bsr.w fClsCommand
 abs_0_0003209A:
 	jsr TickStandardMarketStock.l
-	lea.l abs_0_0003429E(pc),a6
+	lea.l marketSelectedItemTextPointers(pc),a6
 	bsr.w DrawTextLines
 	lea.l marketAccountDisplayRecords(pc),a6
 	bsr.w DrawMarketAccountValueRecords
@@ -47315,7 +47316,7 @@ abs_0_00032100:
 	bsr.w fClsCommand
 abs_0_00032104:
 	jsr TickStandardMarketStock.l
-	lea.l abs_0_0003429E(pc),a6
+	lea.l marketSelectedItemTextPointers(pc),a6
 	bsr.w DrawTextLines
 	lea.l marketAccountDisplayRecords(pc),a6
 	bsr.w DrawMarketAccountValueRecords
@@ -47342,7 +47343,7 @@ abs_0_0003216A:
 	bsr.w fClsCommand
 abs_0_0003216E:
 	jsr TickStandardMarketStock.l
-	lea.l abs_0_0003429E(pc),a6
+	lea.l marketSelectedItemTextPointers(pc),a6
 	bsr.w DrawTextLines
 	lea.l marketAccountDisplayRecords(pc),a6
 	bsr.w DrawMarketAccountValueRecords
@@ -47369,7 +47370,7 @@ abs_0_000321D4:
 	bsr.w fClsCommand
 abs_0_000321D8:
 	jsr TickStandardMarketStock.l
-	lea.l abs_0_0003429E(pc),a6
+	lea.l marketSelectedItemTextPointers(pc),a6
 	bsr.w DrawTextLines
 	lea.l marketAccountDisplayRecords(pc),a6
 	bsr.w DrawMarketAccountValueRecords
@@ -47398,7 +47399,7 @@ SelectDrugsMedicineMarketItem:
     ; Redraws item/account values, then handles normal buy/sell or Space return. Shared selection uses base+key byte offset-4. Native control-flow recovery preserves all original operations.
 .refresh_values:
 	jsr TickStandardMarketStock.l
-	lea.l abs_0_0003429E(pc),a6
+	lea.l marketSelectedItemTextPointers(pc),a6
 	bsr.w DrawTextLines
 	lea.l marketAccountDisplayRecords(pc),a6
 	bsr.w DrawMarketAccountValueRecords
@@ -47427,7 +47428,7 @@ SelectLuxuryGoodsMarketItem:
     ; Refreshes stock and draws account/item values; key limit 8 admits four luxury items. Space returns; buy/sell uses the shared helper. Original control flow and arithmetic remain unchanged.
 .refresh_values:
 	jsr TickStandardMarketStock.l
-	lea.l abs_0_0003429E(pc),a6
+	lea.l marketSelectedItemTextPointers(pc),a6
 	bsr.w DrawTextLines
 	lea.l marketAccountDisplayRecords(pc),a6
 	bsr.w DrawMarketAccountValueRecords
@@ -49528,14 +49529,14 @@ textStoreBankBalance:
 	dc.w $0063	; y
 	dc.b "Bank Balance",$00
 	dc.b $00
-abs_0_0003429E:
-	dc.l $00034416
-	dc.l $000342CC
-	dc.l $000342E2
-	dc.l $000342F4
-	dc.l $00034302
-	dc.l $0003430E
-	dc.l $00034324
+marketSelectedItemTextPointers:
+	dc.l textGalnetCommodityPrices	; textAddress
+	dc.l textMarketItemCargoSpace
+	dc.l textMarketItemBankBalance
+	dc.l textMarketItemStockLabel
+	dc.l textMarketItemCargoLabel
+	dc.l textMarketItemActionPrompt
+	dc.l textMarketItemPriceLabel
 	dc.l $00000000
     ; Two WORD x/y/account-offset records and a zero WORD sentinel. Offsets $32/$34 refer to the shared free-cargo WORD and credit LONG, not absolute addresses.
 marketAccountDisplayRecords:
@@ -49546,75 +49547,90 @@ marketAccountDisplayRecords:
 	dc.w $003F
 	dc.w gCreditBalance-tradeAccountBase
 	dc.w $0000
-	dc.b $00,$08,$00
-	dc.b "6Cargo Space Left",$00
-	dc.b $00,$00,$08,$00
-	dc.b $3F,$42,$61,$6E,$6B,$20,$42,$61,$6C,$61,$6E,$63,$65,$00,$00	; opaque_data
-	dc.b $00,$08,$00
-	dc.b "HIn Stock",$00
-	dc.b $00,$00,$08,$00
-	dc.b "QIn Hold",$00
-	dc.b $00,$08,$00
-	dc.b $63,$42,$75,$79,$2C,$53,$65,$6C,$6C,$20,$6F,$72,$20,$51,$75,$69	; opaque_data
-	dc.b $74,$00,$00
-	dc.b $00,$08,$00
-	dc.b "-Price",$00
-tableTextGalnetCommoditiesMenu:
-	dc.l $00034416
-	dc.l $0003443A
-	dc.l $00034454
-	dc.l $00034460
-	dc.l $0003447C
-	dc.l $00034496
-	dc.l $000344C2
-	dc.l $000344D8
-	dc.l $000344AC
+textMarketItemCargoSpace:
+	dc.w $0008	; x
+	dc.w $0036	; y
+	dc.b "Cargo Space Left",$00
+	dc.b $00
+textMarketItemBankBalance:
+	dc.w $0008	; x
+	dc.w $003F	; y
+	dc.b "Bank Balance",$00
+	dc.b $00	; opaque_data
+textMarketItemStockLabel:
+	dc.w $0008	; x
+	dc.w $0048	; y
+	dc.b "In Stock",$00
+	dc.b $00
+textMarketItemCargoLabel:
+	dc.w $0008	; x
+	dc.w $0051	; y
+	dc.b "In Hold",$00
+textMarketItemActionPrompt:
+	dc.w $0008	; x
+	dc.w $0063	; y
+	dc.b "Buy,Sell or Quit",$00
+	dc.b $00	; opaque_data
+textMarketItemPriceLabel:
+	dc.w $0008	; x
+	dc.w $002D	; y
+	dc.b "Price",$00
+marketCategoryMenuTextPointers:
+	dc.l textGalnetCommodityPrices	; textAddress
+	dc.l textMarketMenuMetals
+	dc.l textMarketMenuArms
+	dc.l textMarketMenuAgriculture
+	dc.l textMarketMenuManufactured
+	dc.l textMarketMenuDrugsMedicine
+	dc.l textGalnetGoodsPrompt
+	dc.l textMarketMenuLuxury
+	dc.l textMarketMenuEquipStarship
 	dc.l $00000000
-abs_0_00034356:
-	dc.l $00034416
-	dc.l $000344EC
+marketMetalsMenuTextPointers:
+	dc.l textGalnetCommodityPrices	; textAddress
+	dc.l textMarketMetalsHeading
 tableTextMetalsRareEarths:
-	dc.l $00034504
-	dc.l $0003451A
-	dc.l $00034528
-	dc.l $0003453A
-	dc.l $00034546
-	dc.l $000344C2
+	dc.l textMarketFerrousMetals	; textAddress
+	dc.l textMarketAlloys
+	dc.l textMarketNonFerrousMetals
+	dc.l textMarketGold
+	dc.l textMarketSilver
+	dc.l textGalnetGoodsPrompt
 	dc.l $00000000
-abs_0_0003437A:
-	dc.l $00034416
-	dc.l $00034574
+marketArmsMenuTextPointers:
+	dc.l textGalnetCommodityPrices	; textAddress
+	dc.l textMarketArmsHeading
 tableTextArms:
-	dc.l $0003457E
-	dc.l $00034590
-	dc.l $000345A4
-	dc.l $000345BA
-	dc.l $000344C2
+	dc.l textMarketSmallArms	; textAddress
+	dc.l textMarketHeavyWeapons
+	dc.l textMarketSupportSystems
+	dc.l textMarketAmmunition
+	dc.l textGalnetGoodsPrompt
 	dc.l $00000000
-abs_0_0003439A:
-	dc.l $00034416
-	dc.l $000345E6
+marketAgriculturalMenuTextPointers:
+	dc.l textGalnetCommodityPrices	; textAddress
+	dc.l textMarketAgriculturalHeading
 tableTextAgriculturalGoods:
-	dc.l $000345FE
-	dc.l $00034610
-	dc.l $00034620
-	dc.l $0003462C
-	dc.l $000344C2
+	dc.l textMarketFoodstuffs	; textAddress
+	dc.l textMarketTextiles
+	dc.l textMarketGrain
+	dc.l textMarketTools
+	dc.l textGalnetGoodsPrompt
 	dc.l $00000000
-abs_0_000343BA:
-	dc.l $00034416
-	dc.l $00034652
+marketManufacturedMenuTextPointers:
+	dc.l textGalnetCommodityPrices	; textAddress
+	dc.l textMarketManufacturedHeading
 tableTextManufacturedItems:
-	dc.l $0003466A
-	dc.l $00034682
-	dc.l $00034694
-	dc.l $000346AA
-	dc.l $000344C2
+	dc.l textMarketElectricalGoods	; textAddress
+	dc.l textMarketHeavyPlant
+	dc.l textMarketLowTechGoods
+	dc.l textMarketHighTechGoods
+	dc.l textGalnetGoodsPrompt
 	dc.l $00000000
     ; Seven LONGs: two header records, three Drugs/Medicine item records, one return prompt and a zero terminator. tableTextDrugsMedicine remains the interior item-list anchor at +8.
 marketDrugsMedicineMenu:
 	dc.l textGalnetCommodityPrices
-	dc.l abs_0_000346DA
+	dc.l textMarketDrugsMedicineHeading
 tableTextDrugsMedicine:
 	dc.l textDrugs1Drugs
 	dc.l textDrugs2SurgicalEquipment
@@ -49626,57 +49642,81 @@ marketLuxuryGoodsMenu:
 	dc.l textGalnetCommodityPrices
 	dc.l textLuxuryGoodsHeader
 tableTextLuxuryGoods:
-	dc.l abs_0_00034752
-	dc.l abs_0_00034768
-	dc.l abs_0_00034774
-	dc.l abs_0_00034782
+	dc.l textMarketWinesAndSpirits
+	dc.l textMarketGems
+	dc.l textMarketJewelry
+	dc.l textMarketFurs
 	dc.l textGalnetGoodsPrompt
 	dc.l $00000000
 textGalnetCommodityPrices:
-	dc.w $0004
-	dc.w $0012
+	dc.w $0004	; x
+	dc.w $0012	; y
 	dc.b "** Gal-Net Commodity Prices **",$00
 	dc.b $00	; opaque_data
-	dc.w $0008
-	dc.w $0024
+textMarketMenuMetals:
+	dc.w $0008	; x
+	dc.w $0024	; y
 	dc.b "1 Metals/Rare Earths",$00
 	dc.b $00
-	dc.w $0008
-	dc.w $002D
+textMarketMenuArms:
+	dc.w $0008	; x
+	dc.w $002D	; y
 	dc.b "2 Arms",$00
 	dc.b $00
-	dc.w $0008
+textMarketMenuAgriculture:
+	dc.w $0008	; x
+	dc.w $0036	; y
+	dc.b "3 Agricultural Products",$00
+textMarketMenuManufactured:
+	dc.w $0008	; x
+	dc.w $003F	; y
+	dc.b "4 Manufactured Goods",$00
 	dc.b $00
-	dc.b "63 Agricultural Products",$00
-	dc.b $00,$08,$00
-	dc.b "?4 Manufactured Goods",$00
-	dc.b $00,$00,$08,$00
-	dc.b "H5 Drugs/Medicines",$00
-	dc.b $00,$08,$00
-	dc.b "Z7 Equip Starship",$00
+textMarketMenuDrugsMedicine:
+	dc.w $0008	; x
+	dc.w $0048	; y
+	dc.b "5 Drugs/Medicines",$00
+textMarketMenuEquipStarship:
+	dc.w $0008	; x
+	dc.w $005A	; y
+	dc.b "7 Equip Starship",$00
 	dc.b $00
 textGalnetGoodsPrompt:
 	dc.w $0004
 	dc.w $006C
 	dc.b "Enter number or Q",$00
-	dc.b $00,$08,$00
-	dc.b $51,$36,$20,$4C,$75,$78,$75,$72,$79,$20,$67,$6F,$6F,$64,$73,$00	; opaque_data
+textMarketMenuLuxury:
+	dc.w $0008	; x
+	dc.w $0051	; y
+	dc.b "6 Luxury goods",$00
+	dc.b $00	; opaque_data
+textMarketMetalsHeading:
+	dc.w $0008	; x
+	dc.w $002D	; y
+	dc.b "Metals/Rare Earths",$00
+	dc.b $00	; opaque_data
+textMarketFerrousMetals:
+	dc.w $0008	; x
+	dc.w $003F	; y
+	dc.b "1 Ferrous Metals",$00
 	dc.b $00
-	dc.b $00,$08,$00
-	dc.b $2D,$4D,$65,$74,$61,$6C,$73,$2F,$52,$61,$72,$65,$20,$45,$61,$72	; opaque_data
-	dc.b $74,$68,$73,$00,$00
-	dc.b $00,$08,$00
-	dc.b "?1 Ferrous Metals",$00
-	dc.b $00,$00,$08,$00
-	dc.b $48,$32,$20,$41,$6C,$6C,$6F,$79,$73,$00,$00	; opaque_data
-	dc.b $00,$08,$00
-	dc.b "Q3 Non Ferrous",$00
-	dc.w $0008
-	dc.w $005A
+textMarketAlloys:
+	dc.w $0008	; x
+	dc.w $0048	; y
+	dc.b "2 Alloys",$00
+	dc.b $00	; opaque_data
+textMarketNonFerrousMetals:
+	dc.w $0008	; x
+	dc.w $0051	; y
+	dc.b "3 Non Ferrous",$00
+textMarketGold:
+	dc.w $0008	; x
+	dc.w $005A	; y
 	dc.b "4 Gold",$00
 	dc.b $00	; opaque_data
-	dc.w $0008
-	dc.w $0063
+textMarketSilver:
+	dc.w $0008	; x
+	dc.w $0063	; y
 	dc.b "5 Silver",$00
 	dc.b $00	; opaque_data
 marketMetalsPriceDisplayRecords:
@@ -49697,14 +49737,29 @@ marketMetalsPriceDisplayRecords:
 	dc.w $0008	; accountByteOffset
 marketMetalsPriceDisplayEndX:
 	dc.w $0000	; market_price_xy_offset_word_records_with_zero_x_sentinel
-	dc.b $00,$08,$00,$2D,$41,$72,$6D,$73,$00,$00,$00,$08,$00
-	dc.b $3F,$31,$20,$53,$6D,$61,$6C,$6C,$20,$41,$72,$6D,$73,$00,$00	; opaque_data
-	dc.b $00,$08,$00
-	dc.b "H2 Heavy Weapons",$00
-	dc.b $00,$08,$00
-	dc.b "Q3 Support Systems",$00
-	dc.b $00,$08,$00
-	dc.b $5A,$34,$20,$41,$6D,$6D,$75,$6E,$69,$74,$69,$6F,$6E,$00,$00	; opaque_data
+textMarketArmsHeading:
+	dc.w $0008	; x
+	dc.w $002D	; y
+	dc.b "Arms",$00
+	dc.b $00
+textMarketSmallArms:
+	dc.w $0008	; x
+	dc.w $003F	; y
+	dc.b "1 Small Arms",$00
+	dc.b $00	; opaque_data
+textMarketHeavyWeapons:
+	dc.w $0008	; x
+	dc.w $0048	; y
+	dc.b "2 Heavy Weapons",$00
+textMarketSupportSystems:
+	dc.w $0008	; x
+	dc.w $0051	; y
+	dc.b "3 Support Systems",$00
+textMarketAmmunition:
+	dc.w $0008	; x
+	dc.w $005A	; y
+	dc.b "4 Ammunition",$00
+	dc.b $00	; opaque_data
 marketArmsPriceDisplayRecords:
 	dc.w $001B	; x
 	dc.w $003F	; y
@@ -49720,16 +49775,29 @@ marketArmsPriceDisplayRecords:
 	dc.w $0010	; accountByteOffset
 marketArmsPriceDisplayEndX:
 	dc.w $0000	; market_price_xy_offset_word_records_with_zero_x_sentinel
-	dc.b $00,$08,$00
-	dc.b "-Agricultural Goods",$00
-	dc.b $00,$00,$08,$00
-	dc.b $3F,$31,$20,$46,$6F,$6F,$64,$73,$74,$75,$66,$66,$73,$00,$00	; opaque_data
-	dc.b $00,$08,$00
-	dc.b $48,$32,$20,$54,$65,$78,$74,$69,$6C,$65,$73,$00,$00	; opaque_data
-	dc.b $00,$08,$00
-	dc.b "Q3 Grain",$00
-	dc.b $00,$08,$00
-	dc.b "Z4 Tools",$00
+textMarketAgriculturalHeading:
+	dc.w $0008	; x
+	dc.w $002D	; y
+	dc.b "Agricultural Goods",$00
+	dc.b $00
+textMarketFoodstuffs:
+	dc.w $0008	; x
+	dc.w $003F	; y
+	dc.b "1 Foodstuffs",$00
+	dc.b $00	; opaque_data
+textMarketTextiles:
+	dc.w $0008	; x
+	dc.w $0048	; y
+	dc.b "2 Textiles",$00
+	dc.b $00	; opaque_data
+textMarketGrain:
+	dc.w $0008	; x
+	dc.w $0051	; y
+	dc.b "3 Grain",$00
+textMarketTools:
+	dc.w $0008	; x
+	dc.w $005A	; y
+	dc.b "4 Tools",$00
 marketAgriculturalPriceDisplayRecords:
 	dc.w $0016	; x
 	dc.w $003F	; y
@@ -49745,16 +49813,29 @@ marketAgriculturalPriceDisplayRecords:
 	dc.w $0018	; accountByteOffset
 marketAgriculturalPriceDisplayEndX:
 	dc.w $0000	; market_price_xy_offset_word_records_with_zero_x_sentinel
-	dc.b $00,$08,$00
-	dc.b "-Manufactured Items",$00
-	dc.b $00,$00,$08,$00
-	dc.b "?1 Electrical Goods",$00
-	dc.b $00,$00,$08,$00
-	dc.b "H2 Heavy Plant",$00
-	dc.b $00,$08,$00
-	dc.b "Q3 Low Tech Goods",$00
-	dc.b $00,$00,$08,$00
-	dc.b "Z4 High Tech Goods",$00
+textMarketManufacturedHeading:
+	dc.w $0008	; x
+	dc.w $002D	; y
+	dc.b "Manufactured Items",$00
+	dc.b $00
+textMarketElectricalGoods:
+	dc.w $0008	; x
+	dc.w $003F	; y
+	dc.b "1 Electrical Goods",$00
+	dc.b $00
+textMarketHeavyPlant:
+	dc.w $0008	; x
+	dc.w $0048	; y
+	dc.b "2 Heavy Plant",$00
+textMarketLowTechGoods:
+	dc.w $0008	; x
+	dc.w $0051	; y
+	dc.b "3 Low Tech Goods",$00
+	dc.b $00
+textMarketHighTechGoods:
+	dc.w $0008	; x
+	dc.w $005A	; y
+	dc.b "4 High Tech Goods",$00
 marketManufacturedPriceDisplayRecords:
 	dc.w $001C	; x
 	dc.w $003F	; y
@@ -49770,22 +49851,22 @@ marketManufacturedPriceDisplayRecords:
 	dc.w $0020	; accountByteOffset
 marketManufacturedPriceDisplayEndX:
 	dc.w $0000	; market_price_xy_offset_word_records_with_zero_x_sentinel
-abs_0_000346DA:
-	dc.w $0008
-	dc.w $002D
+textMarketDrugsMedicineHeading:
+	dc.w $0008	; x
+	dc.w $002D	; y
 	dc.b "Drugs/Medicines",$00
 textDrugs1Drugs:
-	dc.w $0008
-	dc.w $003F
+	dc.w $0008	; x
+	dc.w $003F	; y
 	dc.b "1 Drugs",$00
 textDrugs2SurgicalEquipment:
-	dc.w $0008
-	dc.w $0048
+	dc.w $0008	; x
+	dc.w $0048	; y
 	dc.b "2 Surgical Equipment",$00
 	dc.b $00	; opaque_data
 textDrugs3Organs:
-	dc.w $0008
-	dc.w $0051
+	dc.w $0008	; x
+	dc.w $0051	; y
 	dc.b "3 Transplant Organs",$00
 marketDrugsPriceDisplayRecords:
 	dc.w $001E	; x
@@ -49800,26 +49881,26 @@ marketDrugsPriceDisplayRecords:
 marketDrugsPriceDisplayEndX:
 	dc.w $0000	; market_price_xy_offset_word_records_with_zero_x_sentinel
 textLuxuryGoodsHeader:
-	dc.w $0008
-	dc.w $002D
+	dc.w $0008	; x
+	dc.w $002D	; y
 	dc.b "Luxury Goods",$00
 	dc.b $00	; opaque_data
-abs_0_00034752:
-	dc.w $0008
-	dc.w $003F
+textMarketWinesAndSpirits:
+	dc.w $0008	; x
+	dc.w $003F	; y
 	dc.b "1 Wines & Spirits",$00
-abs_0_00034768:
-	dc.w $0008
-	dc.w $0048
+textMarketGems:
+	dc.w $0008	; x
+	dc.w $0048	; y
 	dc.b "2 Gems",$00
 	dc.b $00	; opaque_data
-abs_0_00034774:
-	dc.w $0008
-	dc.w $0051
+textMarketJewelry:
+	dc.w $0008	; x
+	dc.w $0051	; y
 	dc.b "3 Jewelry",$00
-abs_0_00034782:
-	dc.w $0008
-	dc.w $005A
+textMarketFurs:
+	dc.w $0008	; x
+	dc.w $005A	; y
 	dc.b "4 Furs",$00
 	dc.b $00	; opaque_data
 marketLuxuryPriceDisplayRecords:
@@ -49841,7 +49922,7 @@ gMarketKeyByteOffset:
 	dc.l $00000000
 gMarketSelectionOffset:
 	dc.w $0000
-    ; Read/display the first A6 LONG pointer unconditionally, then test the next LONG. Zero stops without consumption. The normal path needs a nonempty list of valid display-record addresses.
+    ; Read a nonempty A6 LONG-address list; test the next LONG without consuming the zero sentinel. Each target has two coordinate WORDs and separately terminated text.
 DrawTextLines:
 	movea.l (a6)+,a0
 	bsr.w DisplayText1
@@ -49887,6 +49968,7 @@ ClearMarketAccountTrailingByteColumn:
 	tst.w (a6)
 	bne.b DrawMarketAccountValueRecords
 	rts
+    ; D7+1 tests start at keyboard+4. The matched postincrement pointer yields byte offset 4,6,...; JMP A6 retains the BSR return. Caller item/limit tables must agree.
 DispatchMarketCategoryKey:
 	lea.l bufferKeyboardState.l,a0
 	addq.w #4,a0
@@ -49928,7 +50010,7 @@ abs_0_0003489E:
 	clr.w flagKeyDownEvent.l
 	move.l (a7)+,d0
 	bra.w ShowWeaponryStoreMenu
-    ; Stock, held quantity and price use the same byte offset: gMarketSelectionOffset-4. Selected text uses twice the keyboard byte offset; these are not pointer-valued state slots.
+    ; Key byte offset updates selection before the signed limit test. An admitted key reads A6+2*key-8; record+6 skips its two WORD coordinates, digit and space.
 DrawSelectedMarketItem:
 	move.l gMarketKeyByteOffset(pc),d0
 	add.w d0,gMarketSelectionOffset.l
@@ -50092,7 +50174,7 @@ MarketCompleteSell:
 	add.w d1,$0032(a0)
 MarketTransactionReturn:
 	rts
-    ; Normal market buy. Parse and quantity checks precede pricing; credit debit precedes capacity. Preserve original WORD/LONG arithmetic and the distinct GalNet settlement path.
+    ; Uses stored selection-4 without a category recheck here. Quantity checks precede pricing; preserve the original credit debit before capacity is tested.
 MarketBeginBuy:
 	lea.l standardMarketStock.l,a1
 	adda.w gMarketSelectionOffset(pc),a1

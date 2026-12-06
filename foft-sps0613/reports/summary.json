@@ -1,6 +1,6 @@
 {
-  "analysis_commit": "d65ff8eb574f31525ca332a96716f9cbde20fcb4",
-  "analysis_receipt_url": "https://github.com/rmtew/amiga-reversing2/blob/d65ff8eb574f31525ca332a96716f9cbde20fcb4/docs/validation/foft-music-bank-request-tracker.json",
+  "analysis_commit": "56d0925e3d80c676bd0a4ecd1e8ae46d77637635",
+  "analysis_receipt_url": "https://github.com/rmtew/amiga-reversing2/blob/56d0925e3d80c676bd0a4ecd1e8ae46d77637635/docs/validation/foft-market-display-records.json",
   "assets": [
     {
       "classification": "opaque_data",
@@ -542,7 +542,7 @@
         "status": "measured",
         "unavailable_reason": null,
         "unit": "identities",
-        "value": 1180
+        "value": 1170
       },
       "payload.unclassified_bytes": {
         "denominator": 489472,
@@ -557,7 +557,7 @@
         "status": "measured",
         "unavailable_reason": null,
         "unit": "bytes",
-        "value": 3273
+        "value": 3179
       },
       "payload.unclassified_intervals": {
         "denominator": null,
@@ -572,7 +572,7 @@
         "status": "measured",
         "unavailable_reason": null,
         "unit": "intervals",
-        "value": 186
+        "value": 166
       },
       "typed.resolved": {
         "denominator": 7804,
@@ -736,7 +736,7 @@
         "status": "measured",
         "unavailable_reason": null,
         "unit": "identities",
-        "value": 1191
+        "value": 1180
       },
       "payload.unclassified_bytes": {
         "denominator": 489472,
@@ -812,7 +812,7 @@
         "analysis_sha256": "96e80700608d5e5fe35d5d7d7e8afc6082c342af19c8fd483c40c6efa60ee0ec",
         "analyzer": {
           "native_backend_sha256": "34786e8dfa7bbdd65dd040cd78935b572e52ba266638ef39c656bbe2a9309fdc",
-          "source_revision": "ea3feaa28d5d877d0521ca789c2471ebeedbcf9a"
+          "source_revision": "d65ff8eb574f31525ca332a96716f9cbde20fcb4"
         },
         "backend_sha256": "34786e8dfa7bbdd65dd040cd78935b572e52ba266638ef39c656bbe2a9309fdc",
         "inventory_implementation_sha256": "00a2d1490b59c2d2cfe03747c11ee363f38fe1cab17d7479efc91a45c3a4d710",
@@ -821,7 +821,7 @@
         "package_manifest_sha256": "80604f82d7d8f66c4681c8f8b5786580cfcf9a47ebc697b3e3ee583f6f4f7e1d",
         "payload_sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
         "scorecard_implementation_sha256": "a25202d0dad42b313f905ed3aae5bc0a45c3526ad7cdec22c8df7449ef98d856",
-        "source_version": "67aca08534c0edefc4f813020f20fcb5e3e5630f8ce7485881ce89e7fa671246",
+        "source_version": "362f1a163a63883a9ac357faa88a1ae6a63253c40e25f0dbe5d36dbb562f9db0",
         "target": "amiga_raw_foft/boot"
       },
       "map_policy": "native-record-layout-map-v1",
@@ -1153,19 +1153,19 @@
     "main": {
       "identity": {
         "analysis_implementation_sha256": "0a3c73851d4f5dff4293cb68b4caf43d465e5d843558f5368fb73756c71af1d6",
-        "analysis_sha256": "621ddd4758ecdd59a7e26ce1b25c5ceff1424a717882738994e1fd3c2c7d59ab",
+        "analysis_sha256": "4c30993f9b1997e5571c7b549e460b6632014e398a69a119cb7d64043c89c925",
         "analyzer": {
           "native_backend_sha256": "34786e8dfa7bbdd65dd040cd78935b572e52ba266638ef39c656bbe2a9309fdc",
-          "source_revision": "ea3feaa28d5d877d0521ca789c2471ebeedbcf9a"
+          "source_revision": "d65ff8eb574f31525ca332a96716f9cbde20fcb4"
         },
         "backend_sha256": "34786e8dfa7bbdd65dd040cd78935b572e52ba266638ef39c656bbe2a9309fdc",
         "inventory_implementation_sha256": "00a2d1490b59c2d2cfe03747c11ee363f38fe1cab17d7479efc91a45c3a4d710",
         "map_policy": "native-record-layout-map-v1",
-        "metadata_sha256": "111575de6ecf06553e1219fec5c932ec2e361c601be4113d5c357d3f99efb9e8",
-        "package_manifest_sha256": "9adc04ff24a2fc495a475319cc6a3df8ec95db3200874bcd90753573881c8b00",
+        "metadata_sha256": "e0f85afdcc1ef52dbd1cd1d9f225d1bb7aad49e3b5981eaa486db8cdfb7acf34",
+        "package_manifest_sha256": "85b1a45eb6e5da2739c09615828576047fd38aae3b4bf8af834ccc1a6cdeb3cc",
         "payload_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
         "scorecard_implementation_sha256": "a25202d0dad42b313f905ed3aae5bc0a45c3526ad7cdec22c8df7449ef98d856",
-        "source_version": "67aca08534c0edefc4f813020f20fcb5e3e5630f8ce7485881ce89e7fa671246",
+        "source_version": "362f1a163a63883a9ac357faa88a1ae6a63253c40e25f0dbe5d36dbb562f9db0",
         "target": "amiga_raw_foft/main"
       },
       "map_policy": "native-record-layout-map-v1",
@@ -1300,7 +1300,7 @@
           "status": "measured",
           "unavailable_reason": null,
           "unit": "identities",
-          "value": 1180
+          "value": 1170
         },
         "payload.unclassified_bytes": {
           "denominator": 489472,
@@ -1315,7 +1315,7 @@
           "status": "measured",
           "unavailable_reason": null,
           "unit": "bytes",
-          "value": 3273
+          "value": 3179
         },
         "payload.unclassified_intervals": {
           "denominator": null,
@@ -1330,7 +1330,7 @@
           "status": "measured",
           "unavailable_reason": null,
           "unit": "intervals",
-          "value": 186
+          "value": 166
         },
         "typed.resolved": {
           "denominator": 7804,
@@ -5741,69 +5741,114 @@
           "start": 211613
         },
         {
-          "category": "recognized",
-          "end": 211660,
+          "category": "structure",
+          "end": 211646,
           "start": 211614
         },
         {
-          "category": "unclassified",
-          "end": 211663,
+          "category": "recognized",
+          "end": 211660,
+          "start": 211646
+        },
+        {
+          "category": "structure",
+          "end": 211664,
           "start": 211660
         },
         {
           "category": "recognized",
           "end": 211681,
-          "start": 211663
+          "start": 211664
         },
         {
           "category": "unclassified",
-          "end": 211685,
+          "end": 211682,
           "start": 211681
+        },
+        {
+          "category": "structure",
+          "end": 211686,
+          "start": 211682
         },
         {
           "category": "recognized",
           "end": 211700,
-          "start": 211685
+          "start": 211686
         },
         {
-          "category": "unclassified",
-          "end": 211703,
+          "category": "structure",
+          "end": 211704,
           "start": 211700
         },
         {
           "category": "recognized",
           "end": 211713,
-          "start": 211703
+          "start": 211704
         },
         {
           "category": "unclassified",
-          "end": 211717,
+          "end": 211714,
           "start": 211713
+        },
+        {
+          "category": "structure",
+          "end": 211718,
+          "start": 211714
         },
         {
           "category": "recognized",
           "end": 211726,
-          "start": 211717
+          "start": 211718
         },
         {
-          "category": "unclassified",
-          "end": 211729,
+          "category": "structure",
+          "end": 211730,
           "start": 211726
         },
         {
           "category": "recognized",
           "end": 211748,
-          "start": 211729
+          "start": 211730
         },
         {
-          "category": "unclassified",
-          "end": 211751,
+          "category": "structure",
+          "end": 211752,
           "start": 211748
         },
         {
           "category": "recognized",
+          "end": 211758,
+          "start": 211752
+        },
+        {
+          "category": "structure",
+          "end": 211930,
+          "start": 211758
+        },
+        {
+          "category": "recognized",
+          "end": 211990,
+          "start": 211930
+        },
+        {
+          "category": "structure",
+          "end": 211994,
+          "start": 211990
+        },
+        {
+          "category": "recognized",
+          "end": 212026,
+          "start": 211994
+        },
+        {
+          "category": "structure",
+          "end": 212030,
+          "start": 212026
+        },
+        {
+          "category": "recognized",
           "end": 212051,
-          "start": 211751
+          "start": 212030
         },
         {
           "category": "unclassified",
@@ -5811,9 +5856,14 @@
           "start": 212051
         },
         {
+          "category": "structure",
+          "end": 212056,
+          "start": 212052
+        },
+        {
           "category": "recognized",
           "end": 212063,
-          "start": 212052
+          "start": 212056
         },
         {
           "category": "unclassified",
@@ -5821,49 +5871,49 @@
           "start": 212063
         },
         {
-          "category": "recognized",
-          "end": 212066,
+          "category": "structure",
+          "end": 212068,
           "start": 212064
-        },
-        {
-          "category": "unclassified",
-          "end": 212067,
-          "start": 212066
         },
         {
           "category": "recognized",
           "end": 212092,
-          "start": 212067
+          "start": 212068
         },
         {
-          "category": "unclassified",
-          "end": 212095,
+          "category": "structure",
+          "end": 212096,
           "start": 212092
         },
         {
           "category": "recognized",
           "end": 212117,
-          "start": 212095
+          "start": 212096
         },
         {
           "category": "unclassified",
-          "end": 212121,
+          "end": 212118,
           "start": 212117
+        },
+        {
+          "category": "structure",
+          "end": 212122,
+          "start": 212118
         },
         {
           "category": "recognized",
           "end": 212140,
-          "start": 212121
+          "start": 212122
         },
         {
-          "category": "unclassified",
-          "end": 212143,
+          "category": "structure",
+          "end": 212144,
           "start": 212140
         },
         {
           "category": "recognized",
           "end": 212161,
-          "start": 212143
+          "start": 212144
         },
         {
           "category": "unclassified",
@@ -5876,54 +5926,79 @@
           "start": 212162
         },
         {
-          "category": "unclassified",
-          "end": 212187,
+          "category": "structure",
+          "end": 212188,
           "start": 212184
         },
         {
           "category": "recognized",
           "end": 212204,
-          "start": 212187
+          "start": 212188
         },
         {
-          "category": "unclassified",
-          "end": 212207,
+          "category": "structure",
+          "end": 212208,
           "start": 212204
         },
         {
           "category": "recognized",
           "end": 212228,
-          "start": 212207
+          "start": 212208
         },
         {
-          "category": "unclassified",
-          "end": 212231,
+          "category": "structure",
+          "end": 212232,
           "start": 212228
         },
         {
           "category": "recognized",
           "end": 212249,
-          "start": 212231
+          "start": 212232
         },
         {
           "category": "unclassified",
-          "end": 212253,
+          "end": 212250,
           "start": 212249
+        },
+        {
+          "category": "structure",
+          "end": 212254,
+          "start": 212250
         },
         {
           "category": "recognized",
           "end": 212264,
-          "start": 212253
+          "start": 212254
         },
         {
-          "category": "unclassified",
-          "end": 212267,
+          "category": "structure",
+          "end": 212268,
           "start": 212264
         },
         {
           "category": "recognized",
+          "end": 212282,
+          "start": 212268
+        },
+        {
+          "category": "structure",
+          "end": 212286,
+          "start": 212282
+        },
+        {
+          "category": "recognized",
+          "end": 212294,
+          "start": 212286
+        },
+        {
+          "category": "structure",
+          "end": 212298,
+          "start": 212294
+        },
+        {
+          "category": "recognized",
           "end": 212308,
-          "start": 212267
+          "start": 212298
         },
         {
           "category": "structure",
@@ -5936,44 +6011,59 @@
           "start": 212338
         },
         {
-          "category": "unclassified",
-          "end": 212353,
+          "category": "structure",
+          "end": 212344,
           "start": 212340
         },
         {
           "category": "recognized",
-          "end": 212368,
-          "start": 212353
+          "end": 212349,
+          "start": 212344
         },
         {
           "category": "unclassified",
-          "end": 212371,
+          "end": 212350,
+          "start": 212349
+        },
+        {
+          "category": "structure",
+          "end": 212354,
+          "start": 212350
+        },
+        {
+          "category": "recognized",
+          "end": 212368,
+          "start": 212354
+        },
+        {
+          "category": "structure",
+          "end": 212372,
           "start": 212368
         },
         {
           "category": "recognized",
           "end": 212388,
-          "start": 212371
+          "start": 212372
         },
         {
-          "category": "unclassified",
-          "end": 212391,
+          "category": "structure",
+          "end": 212392,
           "start": 212388
         },
         {
           "category": "recognized",
           "end": 212410,
-          "start": 212391
+          "start": 212392
         },
         {
-          "category": "unclassified",
-          "end": 212413,
+          "category": "structure",
+          "end": 212414,
           "start": 212410
         },
         {
           "category": "recognized",
           "end": 212428,
-          "start": 212413
+          "start": 212414
         },
         {
           "category": "structure",
@@ -5986,54 +6076,59 @@
           "start": 212452
         },
         {
-          "category": "unclassified",
-          "end": 212457,
+          "category": "structure",
+          "end": 212458,
           "start": 212454
         },
         {
           "category": "recognized",
           "end": 212477,
-          "start": 212457
+          "start": 212458
         },
         {
           "category": "unclassified",
-          "end": 212481,
+          "end": 212478,
           "start": 212477
+        },
+        {
+          "category": "structure",
+          "end": 212482,
+          "start": 212478
         },
         {
           "category": "recognized",
           "end": 212496,
-          "start": 212481
+          "start": 212482
         },
         {
-          "category": "unclassified",
-          "end": 212499,
+          "category": "structure",
+          "end": 212500,
           "start": 212496
         },
         {
           "category": "recognized",
           "end": 212512,
-          "start": 212499
+          "start": 212500
         },
         {
-          "category": "unclassified",
-          "end": 212515,
+          "category": "structure",
+          "end": 212516,
           "start": 212512
         },
         {
           "category": "recognized",
           "end": 212524,
-          "start": 212515
+          "start": 212516
         },
         {
-          "category": "unclassified",
-          "end": 212527,
+          "category": "structure",
+          "end": 212528,
           "start": 212524
         },
         {
           "category": "recognized",
           "end": 212536,
-          "start": 212527
+          "start": 212528
         },
         {
           "category": "structure",
@@ -6046,54 +6141,69 @@
           "start": 212560
         },
         {
-          "category": "unclassified",
-          "end": 212565,
+          "category": "structure",
+          "end": 212566,
           "start": 212562
         },
         {
           "category": "recognized",
           "end": 212585,
-          "start": 212565
+          "start": 212566
         },
         {
           "category": "unclassified",
-          "end": 212589,
+          "end": 212586,
           "start": 212585
+        },
+        {
+          "category": "structure",
+          "end": 212590,
+          "start": 212586
         },
         {
           "category": "recognized",
           "end": 212609,
-          "start": 212589
+          "start": 212590
         },
         {
           "category": "unclassified",
-          "end": 212613,
+          "end": 212610,
           "start": 212609
+        },
+        {
+          "category": "structure",
+          "end": 212614,
+          "start": 212610
         },
         {
           "category": "recognized",
           "end": 212628,
-          "start": 212613
+          "start": 212614
         },
         {
-          "category": "unclassified",
-          "end": 212631,
+          "category": "structure",
+          "end": 212632,
           "start": 212628
         },
         {
           "category": "recognized",
           "end": 212649,
-          "start": 212631
+          "start": 212632
         },
         {
           "category": "unclassified",
-          "end": 212653,
+          "end": 212650,
           "start": 212649
+        },
+        {
+          "category": "structure",
+          "end": 212654,
+          "start": 212650
         },
         {
           "category": "recognized",
           "end": 212672,
-          "start": 212653
+          "start": 212654
         },
         {
           "category": "structure",
@@ -6102,8 +6212,48 @@
         },
         {
           "category": "recognized",
-          "end": 212780,
+          "end": 212698,
           "start": 212696
+        },
+        {
+          "category": "structure",
+          "end": 212702,
+          "start": 212698
+        },
+        {
+          "category": "recognized",
+          "end": 212718,
+          "start": 212702
+        },
+        {
+          "category": "structure",
+          "end": 212722,
+          "start": 212718
+        },
+        {
+          "category": "recognized",
+          "end": 212730,
+          "start": 212722
+        },
+        {
+          "category": "structure",
+          "end": 212734,
+          "start": 212730
+        },
+        {
+          "category": "recognized",
+          "end": 212756,
+          "start": 212734
+        },
+        {
+          "category": "structure",
+          "end": 212760,
+          "start": 212756
+        },
+        {
+          "category": "recognized",
+          "end": 212780,
+          "start": 212760
         },
         {
           "category": "structure",
@@ -6112,8 +6262,58 @@
         },
         {
           "category": "recognized",
-          "end": 212878,
+          "end": 212800,
           "start": 212798
+        },
+        {
+          "category": "structure",
+          "end": 212804,
+          "start": 212800
+        },
+        {
+          "category": "recognized",
+          "end": 212818,
+          "start": 212804
+        },
+        {
+          "category": "structure",
+          "end": 212822,
+          "start": 212818
+        },
+        {
+          "category": "recognized",
+          "end": 212840,
+          "start": 212822
+        },
+        {
+          "category": "structure",
+          "end": 212844,
+          "start": 212840
+        },
+        {
+          "category": "recognized",
+          "end": 212852,
+          "start": 212844
+        },
+        {
+          "category": "structure",
+          "end": 212856,
+          "start": 212852
+        },
+        {
+          "category": "recognized",
+          "end": 212866,
+          "start": 212856
+        },
+        {
+          "category": "structure",
+          "end": 212870,
+          "start": 212866
+        },
+        {
+          "category": "recognized",
+          "end": 212878,
+          "start": 212870
         },
         {
           "category": "structure",
@@ -9758,9 +9958,9 @@
         {
           "bytes": {
             "assets": 0,
-            "recognized": 894,
-            "structure": 44,
-            "unclassified": 86
+            "recognized": 684,
+            "structure": 272,
+            "unclassified": 68
           },
           "end": 211968,
           "start": 210944
@@ -9768,9 +9968,9 @@
         {
           "bytes": {
             "assets": 0,
-            "recognized": 794,
-            "structure": 144,
-            "unclassified": 86
+            "recognized": 718,
+            "structure": 296,
+            "unclassified": 10
           },
           "end": 212992,
           "start": 211968
@@ -12478,9 +12678,9 @@
       ],
       "totals": {
         "assets": 155695,
-        "recognized": 270221,
-        "structure": 60283,
-        "unclassified": 3273
+        "recognized": 269935,
+        "structure": 60663,
+        "unclassified": 3179
       }
     },
     "music-5": {
@@ -12489,7 +12689,7 @@
         "analysis_sha256": "776cd7421e1b1b7ffb23ead502bd42c906b8d9c5d950b351c2f89b1fee2f8b5b",
         "analyzer": {
           "native_backend_sha256": "34786e8dfa7bbdd65dd040cd78935b572e52ba266638ef39c656bbe2a9309fdc",
-          "source_revision": "ea3feaa28d5d877d0521ca789c2471ebeedbcf9a"
+          "source_revision": "d65ff8eb574f31525ca332a96716f9cbde20fcb4"
         },
         "backend_sha256": "34786e8dfa7bbdd65dd040cd78935b572e52ba266638ef39c656bbe2a9309fdc",
         "inventory_implementation_sha256": "00a2d1490b59c2d2cfe03747c11ee363f38fe1cab17d7479efc91a45c3a4d710",
@@ -12498,7 +12698,7 @@
         "package_manifest_sha256": "f651c91801ab50beb1aa5b5f7bbe7d20afbbca2fec27f9bc0f112bcffe757756",
         "payload_sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
         "scorecard_implementation_sha256": "a25202d0dad42b313f905ed3aae5bc0a45c3526ad7cdec22c8df7449ef98d856",
-        "source_version": "67aca08534c0edefc4f813020f20fcb5e3e5630f8ce7485881ce89e7fa671246",
+        "source_version": "362f1a163a63883a9ac357faa88a1ae6a63253c40e25f0dbe5d36dbb562f9db0",
         "target": "amiga_raw_foft/music-5"
       },
       "map_policy": "native-record-layout-map-v1",
@@ -16872,10 +17072,16 @@
         "supported_record_layout_bytes": 60283,
         "unclassified_bytes": 3273
       },
-      "export_commit": null,
-      "export_commit_time_utc": null,
-      "export_partition": null,
-      "export_source_package_sha256": null,
+      "export_commit": "e9d354586b2867ac798ef597ae14b727ae76e641",
+      "export_commit_time_utc": "2026-12-06T06:21:59Z",
+      "export_partition": {
+        "assets": 155695,
+        "owner_bytes": 489472,
+        "recognized": 270221,
+        "structure": 60283,
+        "unclassified": 3273
+      },
+      "export_source_package_sha256": "b4fe903a17b69c7685e0bf02a02c71b5d31452d2f7b2133fdffe0adec0ecf5e7",
       "identity": {
         "analysis_implementation_sha256": "0a3c73851d4f5dff4293cb68b4caf43d465e5d843558f5368fb73756c71af1d6",
         "analysis_sha256": "621ddd4758ecdd59a7e26ce1b25c5ceff1424a717882738994e1fd3c2c7d59ab",
@@ -16906,6 +17112,55 @@
       },
       "publication_date": "2026-12-06",
       "revision": "67aca08534c0edefc4f813020f20fcb5e3e5630f8ce7485881ce89e7fa671246"
+    },
+    {
+      "analysis_commit": "56d0925e3d80c676bd0a4ecd1e8ae46d77637635",
+      "comparison": {
+        "comparable": true,
+        "reasons": []
+      },
+      "evidence": {
+        "classified_bytes": 486293,
+        "explicitly_reviewed_source_bytes": null,
+        "intentional_asset_bytes": 155695,
+        "owner_bytes": 489472,
+        "supported_record_layout_bytes": 60663,
+        "unclassified_bytes": 3179
+      },
+      "export_commit": null,
+      "export_commit_time_utc": null,
+      "export_partition": null,
+      "export_source_package_sha256": null,
+      "identity": {
+        "analysis_implementation_sha256": "0a3c73851d4f5dff4293cb68b4caf43d465e5d843558f5368fb73756c71af1d6",
+        "analysis_sha256": "4c30993f9b1997e5571c7b549e460b6632014e398a69a119cb7d64043c89c925",
+        "analyzer": {
+          "native_backend_sha256": "34786e8dfa7bbdd65dd040cd78935b572e52ba266638ef39c656bbe2a9309fdc",
+          "source_revision": "d65ff8eb574f31525ca332a96716f9cbde20fcb4"
+        },
+        "backend_sha256": "34786e8dfa7bbdd65dd040cd78935b572e52ba266638ef39c656bbe2a9309fdc",
+        "inventory_implementation_sha256": "00a2d1490b59c2d2cfe03747c11ee363f38fe1cab17d7479efc91a45c3a4d710",
+        "map_policy": "native-record-layout-map-v1",
+        "metadata_sha256": "e0f85afdcc1ef52dbd1cd1d9f225d1bb7aad49e3b5981eaa486db8cdfb7acf34",
+        "package_manifest_sha256": "85b1a45eb6e5da2739c09615828576047fd38aae3b4bf8af834ccc1a6cdeb3cc",
+        "payload_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+        "scorecard_implementation_sha256": "a25202d0dad42b313f905ed3aae5bc0a45c3526ad7cdec22c8df7449ef98d856",
+        "source_version": "362f1a163a63883a9ac357faa88a1ae6a63253c40e25f0dbe5d36dbb562f9db0",
+        "target": "amiga_raw_foft/main"
+      },
+      "metrics": {
+        "assets.incbin_bytes": 155695,
+        "control.accepted_cfg_blocks": 7525,
+        "control.blocks_without_inbound": 16,
+        "control.disconnected_accepted_blocks": 353,
+        "labels.generic": 1170,
+        "payload.unclassified_bytes": 3179,
+        "payload.unclassified_intervals": 166,
+        "typed.resolved": 7525,
+        "typed.unresolved": 279
+      },
+      "publication_date": "2026-12-06",
+      "revision": "362f1a163a63883a9ac357faa88a1ae6a63253c40e25f0dbe5d36dbb562f9db0"
     }
   ],
   "history_note": "History links only comparable payload/analyzer/metric identities; breaks are retained explicitly.",
@@ -16985,9 +17240,9 @@
     }
   ],
   "publication_date": "2026-12-06",
-  "revision": "67aca08534c0edefc4f813020f20fcb5e3e5630f8ce7485881ce89e7fa671246",
+  "revision": "362f1a163a63883a9ac357faa88a1ae6a63253c40e25f0dbe5d36dbb562f9db0",
   "schema": "reconstruction-publication-map/v1",
-  "source_package_sha256": "b4fe903a17b69c7685e0bf02a02c71b5d31452d2f7b2133fdffe0adec0ecf5e7",
+  "source_package_sha256": "12222d84f77d5efa850d164434523af100078fd37b9665d451ecd32e33c7ca3b",
   "unique_owner_bytes": 523050,
-  "verification_receipt": "44d3d981a065049b1783b7f04cbadbf670ffc6369338022023adeb18462f486f"
+  "verification_receipt": "293fd13d324f5a3f2fe22c37af7762ecfd5a86de68450616e3f7885f18dc2f74"
 }

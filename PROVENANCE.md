@@ -1646,3 +1646,29 @@ deterministic native/vasm, five placements, independently identical IPF and
 supported layout bytes: 60,207 → 60,283.
 The same analyzer and metric definitions support this paired comparison.
 No gameplay change.
+
+
+## FOFT market menu and positioned-text reconstruction
+
+[Framework state 56d0925e3d80c676bd0a4ecd1e8ae46d77637635](https://github.com/rmtew/amiga-reversing2/commit/56d0925e3d80c676bd0a4ecd1e8ae46d77637635)
+binds six previously unowned market menu address lists and forty-four previously unbound
+positioned-text headers. The existing two-WORD return-prompt header and the Drugs/Medicine and Luxury lists remain
+unchanged; shared targets and the interior item-list anchors retain their exact
+addresses. The existing TextLineAddressCell and PositionedTextCoordinates types
+separate LONG pointers, X/Y WORDs and separately bounded NUL text. Thirty newly bounded ASCII spans and fifteen preserved exact imported spans retain the original text bytes and omit alignment padding.
+The source connects all twenty-four displayed items to the normal key byte
+offsets, item-name suffixes, price rows and account-vector offsets. It records
+that the manufactured category scans an extra key: the shared reader changes
+selection before its signed limit test, while later buy code consumes the stored
+selection without a category recheck. This is a static conditional result, not
+a played-route or visible-bug claim, and no game bytes or behavior change.
+The larger unused panel/orientation/workspace tails stay unclassified; there is
+no new callback admission, global alias proof, audio-bank identity or runtime
+observation.
+[Exact verification receipt](https://github.com/rmtew/amiga-reversing2/blob/56d0925e3d80c676bd0a4ecd1e8ae46d77637635/docs/validation/foft-market-display-records.json):
+deterministic native/vasm, five placements, independently identical IPF and
+37 unchanged assets. Main unknown bytes:
+3,273 → 3,179;
+supported layout bytes: 60,283 → 60,663.
+The same analyzer and metric definitions support this paired comparison.
+No gameplay change.

@@ -817,16 +817,16 @@
 <rect x="325" y="171.50781" width="18" height="0.49219" fill="#14866f"/>
 <path d="M325,154h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
 <rect class="border" x="325" y="154" width="18" height="18" fill="none"/></g>
-<g><title>00033800..00033C00: unclassified=86, recognized=894, structure=44, assets=0</title>
-<rect x="345" y="154.00000" width="18" height="1.51172" fill="#969ca8"/>
-<rect x="345" y="155.51172" width="18" height="15.71484" fill="#547fbd"/>
-<rect x="345" y="171.22656" width="18" height="0.77344" fill="#14866f"/>
+<g><title>00033800..00033C00: unclassified=68, recognized=684, structure=272, assets=0</title>
+<rect x="345" y="154.00000" width="18" height="1.19531" fill="#969ca8"/>
+<rect x="345" y="155.19531" width="18" height="12.02344" fill="#547fbd"/>
+<rect x="345" y="167.21875" width="18" height="4.78125" fill="#14866f"/>
 <path d="M345,154h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
 <rect class="border" x="345" y="154" width="18" height="18" fill="none"/></g>
-<g><title>00033C00..00034000: unclassified=86, recognized=794, structure=144, assets=0</title>
-<rect x="365" y="154.00000" width="18" height="1.51172" fill="#969ca8"/>
-<rect x="365" y="155.51172" width="18" height="13.95703" fill="#547fbd"/>
-<rect x="365" y="169.46875" width="18" height="2.53125" fill="#14866f"/>
+<g><title>00033C00..00034000: unclassified=10, recognized=718, structure=296, assets=0</title>
+<rect x="365" y="154.00000" width="18" height="0.17578" fill="#969ca8"/>
+<rect x="365" y="154.17578" width="18" height="12.62109" fill="#547fbd"/>
+<rect x="365" y="166.79688" width="18" height="5.20312" fill="#14866f"/>
 <path d="M365,154h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
 <rect class="border" x="365" y="154" width="18" height="18" fill="none"/></g>
 <g><title>00034000..00034400: unclassified=1, recognized=1023, structure=0, assets=0</title>
