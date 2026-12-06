@@ -1696,3 +1696,25 @@ deterministic native/vasm, five placements, independently identical IPF and
 supported layout bytes: 60,663 → 60,855.
 The same analyzer and metric definitions support this paired comparison.
 No gameplay change.
+
+
+## FOFT GalNet session lists and command-to-contact ownership
+
+[Framework state fa88af2aa1811a197d9e561e6e2700304a2e0b1e](https://github.com/rmtew/amiga-reversing2/commit/fa88af2aa1811a197d9e561e6e2700304a2e0b1e)
+structures the two null-consuming GalNet entry/help lists, the separately counted
+six-line command help, and 32 shared coordinate headers. Seven corrected ASCII
+extents retain their original bytes and distinct terminators. The shared blank
+record is counted once; adjacent spare nulls and unreferenced text remain separate.
+The existing seven six-byte key/handler rows and every interpreted callback
+reference are preserved. Point-of-use contracts connect held-key priority and
+handler returns to current-coordinate header writes, direct contact filtering
+and the two-byte auto-newline/contact caches. Contact selection's early exits
+perform no local contact store; helper/alias activity and cache freshness remain
+separate. There is no new callback admission, immutable-table claim or runtime
+observation, and no gameplay change.
+[Exact verification receipt](https://github.com/rmtew/amiga-reversing2/blob/fa88af2aa1811a197d9e561e6e2700304a2e0b1e/docs/validation/foft-galnet-session-command-lists.json):
+deterministic native/vasm, five placements, independently identical IPF and
+37 unchanged assets. Main unknown bytes:
+3,110 → 3,072;
+supported layout bytes: 60,855 → 61,071.
+The paired comparison uses the same analyzer and metric definitions.

@@ -41812,6 +41812,7 @@ UpdateSystemStatusOrContactDisplay:
 	move.w gTertiarySystemType.l,d0
 	bmi.w .scan_contacts
 	bra.w DrawSelectedSystemStatus
+    ; Clear status-icon and missile-target state, not the contact WORD. Empty count, empty center sample or no chosen row exits before its contact store. Helper/alias writes remain separate.
 .scan_contacts:
 	lea.l absolute_slot_000007E2.l,a0
 	clr.w gStatusIconSelector.l
@@ -45456,7 +45457,8 @@ fNetCommand:
 	clr.w gIrqClockMinutes.l
 	clr.w irqClockTimeWords.l
 	bsr.w fClsCommand
-	lea.l abs_0_000305FA(pc),a4
+	lea.l galNetWelcomeTextPointers(pc),a4
+    ; Consume seven pointers (one shared blank), then the tested zero LONG. Copy current packed XY into each reached header and save A4 around display. The following zero is outside this list.
 GalNetDrawWelcomeLine:
 	movea.l (a4)+,a0
 	move.l a0,d0
@@ -45472,7 +45474,8 @@ GalNetReadLogon:
 	lea.l bufferEDIInput(pc),a0
 	cmpi.l #1751477360,(a0)
 	bne.w GalNetValidateLogon
-	lea.l abs_0_000306A6(pc),a4
+	lea.l galNetNewUserHelpTextPointers(pc),a4
+    ; Six pointers plus a consumed null; the next physical LONG is not read. Rewrite each header from current packed XY. The text records are shared writable data, not fixed screen coordinates.
 GalNetDrawNewUserHelpLine:
 	movea.l (a4)+,a0
 	move.l a0,d0
@@ -45522,8 +45525,8 @@ GalNetStoreNewUserIdentity:
 	adda.w d0,a0
 	clr.b (a0)
 	st.b gTextAutoNewlineEnabled.l
-	lea.l abs_0_0003078A(pc),a0
-	move.l TextXCoord.l,(a0)
+	lea.l textGalNetAssignedCodePrompt(pc),a0
+	move.l TextXCoord.l,(a0)	; operand 2: PositionedTextCoordinates_x at (a0)
 	bsr.w DisplayText1
     ; The header precedes the hex workspace. Clear WORD at header+8 after storing identity: this cuts displayed text after four digits, without shortening the stored 24-byte copy.
 	lea.l galNetAssignedCodeTextHeader.l,a0
@@ -45532,16 +45535,17 @@ GalNetStoreNewUserIdentity:
 	bsr.w DisplayText1
 GalNetShowCommandPrompt:
 	lea.l sNetCommands(pc),a0
-	move.l TextXCoord.l,(a0)
+	move.l TextXCoord.l,(a0)	; operand 2: PositionedTextCoordinates_x at (a0)
 	bsr.w DisplayText1
 	tst.w pendingMessageCount.l
 	beq.b GalNetPollCommandKeys
-	lea.l abs_0_00030454(pc),a0
-	move.l TextXCoord.l,(a0)
+	lea.l textGalNetMailNotification(pc),a0
+	move.l TextXCoord.l,(a0)	; operand 2: PositionedTextCoordinates_x at (a0)
 	bsr.w DisplayText1
 	bra.w GalNetPollCommandKeys
-abs_0_00030454:
-	dc.b $00,$00,$00,$00
+textGalNetMailNotification:
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "You Have Mail",$00
 GalNetPollCommandKeys:
 	jsr DrawPlaneWordOccupancyGrid.l
@@ -45566,6 +45570,7 @@ GalNetPollCommandKeys:
 	lea.l bufferKeyboardState.l,a0
 	lea.l tableNetCommands(pc),a1
 	moveq.l #6,d5
+    ; D5=6 scans seven six-byte rows: keyboard byte displacement WORD, then handler LONG. First held-key match wins in table order; the selected handler receives a new JSR continuation.
 GalNetScanCommandBindings:
 	move.w (a1)+,d0
 	tst.w $0(a0,d0.w)
@@ -45599,7 +45604,7 @@ GalNetReportUnknownUser:
 	jsr PlaySoundN.l
 	movem.l (a7)+,d0-d7/a0-a6
 	lea.l sNetUnknownUser(pc),a0
-	move.l TextXCoord.l,(a0)
+	move.l TextXCoord.l,(a0)	; operand 2: PositionedTextCoordinates_x at (a0)
 	bsr.w DisplayText1
 	move.l #$F800,d0
 abs_0_0003053A:
@@ -45607,8 +45612,8 @@ abs_0_0003053A:
 	bne.b abs_0_0003053A
 	bra.w fQuitCommand
 GalNetConfirmNewGame:
-	lea.l abs_0_00030592.l,a0
-	move.l TextXCoord.l,(a0)
+	lea.l textGalNetNewGameConfirmation.l,a0
+	move.l TextXCoord.l,(a0)	; operand 2: PositionedTextCoordinates_x at (a0)
 	jsr DisplayText1.l
 	clr.w flagKeyDownEvent.l
 GalNetPollNewGameChoice:
@@ -45624,8 +45629,9 @@ GalNetResetBeforeStoringIdentity:
 	jsr ResetGameStateFromTemplate.l
 	clr.w flagKeyDownEvent.l
 	bra.w GalNetStoreNewUserIdentity
-abs_0_00030592:
-	dc.b $00,$00,$00,$00
+textGalNetNewGameConfirmation:
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "Newgame y/n",$00
 tableNetCommands:
 	dc.w $0046
@@ -45656,111 +45662,137 @@ galNetQuitKeyStateOffset:
 galNetQuitHandler:
 	dc.l netCmdQuitGalNet
 sNetUnknownUser:
-	dc.w $0000
-	dc.w $0000
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "Unknown User ",$00
 sNetCommands:
-	dc.w $0000
-	dc.w $0000
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "Commands h,p,t,r,e,i,q",$00
 	dc.b $00
-abs_0_000305FA:
-	dc.l $0003061E
-	dc.l $0003063A
-	dc.l $00030656
-	dc.l $00030662
-	dc.l $00030684
-	dc.l $00030656
-	dc.l $00030698
+galNetWelcomeTextPointers:
+	dc.l textGalNetWelcomeHeading	; textAddress
+	dc.l textGalNetWelcomeUnderline
+	dc.l textGalNetWelcomeBlankLine
+	dc.l textGalNetNewUserHelpPrompt
+	dc.l textGalNetHelpKeyInstruction
+	dc.l textGalNetWelcomeBlankLine
+	dc.l textGalNetLogonPrompt
 	dc.l $00000000
 	dc.l $00000000
-	dc.b $00,$00,$00,$00
+textGalNetWelcomeHeading:
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "      Welcome to GalNet",$00
-	dc.w $0000
-	dc.w $0000
+textGalNetWelcomeUnderline:
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "      -----------------",$00
-	dc.w $0000
-	dc.w $0000
+textGalNetWelcomeBlankLine:
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "       ",$00
-	dc.w $0000
-	dc.w $0000
+textGalNetNewUserHelpPrompt:
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "New users please enter HELP  ",$00
-	dc.w $0000
-	dc.w $0000
+textGalNetHelpKeyInstruction:
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "at the prompt .",$00
-	dc.w $0000
-	dc.w $0000
+textGalNetLogonPrompt:
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "Logon ? ",$00
 	dc.b $00	; opaque_data
-abs_0_000306A6:
-	dc.l $000306C6
-	dc.l $000306E0
-	dc.l $000306FA
-	dc.l $0003071E
-	dc.l $00030742
-	dc.l $00030762
+galNetNewUserHelpTextPointers:
+	dc.l textGalNetNetworkDescription	; textAddress
+	dc.l textGalNetCommunicationDescription
+	dc.l textGalNetSpeciesDescription
+	dc.l textGalNetCommandListDescription
+	dc.l textGalNetHelpKeyDescription
+	dc.l textGalNetEnterNamePrompt
 	dc.l $00000000
 	dc.l $00000000
-	dc.w $0000
-	dc.w $0000
+textGalNetNetworkDescription:
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "Galnet is the central",$00
-	dc.w $0000
-	dc.w $0000
+textGalNetCommunicationDescription:
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "communication system ",$00
-	dc.w $0000
-	dc.w $0000
+textGalNetSpeciesDescription:
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "used by all known spacefaring ",$00
 	dc.b $00	; opaque_data
-	dc.w $0000
-	dc.w $0000
+textGalNetCommandListDescription:
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "galaxies,The list of commands ",$00
 	dc.b $00	; opaque_data
-	dc.w $0000
-	dc.w $0000
+textGalNetHelpKeyDescription:
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "is available by pressing H",$00
 	dc.b $00	; opaque_data
-	dc.w $0000
-	dc.w $0000
+textGalNetEnterNamePrompt:
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "Please enter your name",$00
 	dc.b $00
 	dc.w $0000
 	dc.w $0000
 	dc.b "Logon ",$00
 	dc.b $00	; opaque_data
-abs_0_0003078A:
-	dc.w $0000
-	dc.w $0000
+textGalNetAssignedCodePrompt:
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "Your Id number is ",$00
 	dc.b $00	; opaque_data
+    ; D2=5 consumes six pointers without a sentinel. Each target header is rewritten from current packed XY before display. Keep the first text header outside the counted pointer list.
 ShowGalNetCommandHelp:
-	lea.l abs_0_000307BA(pc),a5
+	lea.l galNetCommandHelpTextPointers(pc),a5
 	moveq.l #5,d2
 abs_0_000307A8:
-	movea.l (a5)+,a0
+	movea.l (a5)+,a0	; operand 1: TextLineAddressCell_textAddress at (a5)+
 	move.l TextXCoord.l,(a0)
 	bsr.w DisplayText1
 	dbf.w d2,abs_0_000307A8
 	rts
-abs_0_000307BA:
-	dc.l $000307D2
-	dc.l $000307EA
-	dc.l $00030804
-	dc.l $00030820
-	dc.l $0003083C
-	dc.l $00030854
-	dc.b $00,$00,$00,$00
-	dc.b $50,$20,$20,$20,$50,$72,$69,$6E,$74,$20,$6D,$65,$73,$73,$61,$67	; opaque_data
-	dc.b $65,$20,$00,$00,$00,$00
-	dc.w $0000
+galNetCommandHelpTextPointers:
+	dc.l textGalNetPrintMessagesHelp	; textAddress
+	dc.l textGalNetTransmitHelp
+	dc.l textGalNetBulletinHelp
+	dc.l textGalNetTradingHelp
+	dc.l textGalNetInventoryHelp
+	dc.l textGalNetQuitHelp
+textGalNetPrintMessagesHelp:
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b "P   Print message ",$00
+	dc.b $00
+textGalNetTransmitHelp:
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "T   Transmit message ",$00
-	dc.b $00,$00,$00,$00
+textGalNetBulletinHelp:
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "R   Read bulletin board",$00
-	dc.b $00,$00,$00,$00
+textGalNetTradingHelp:
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "E   Enter trading level",$00
-	dc.b $00,$00,$00,$00
-	dc.b $49,$20,$20,$20,$53,$68,$6F,$77,$20,$69,$6E,$76,$65,$6E,$74,$6F	; opaque_data
-	dc.b $72,$79,$00,$00
-	dc.b $00,$00,$00,$00
+textGalNetInventoryHelp:
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b "I   Show inventory",$00
+	dc.b $00	; opaque_data
+textGalNetQuitHelp:
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "Q   Quit ",$00
     ; Inventory summary, three eight-row cargo pages, then sixteen special rows. Writes shared text coordinates and exits with fixed newline/scroll flags; no incoming UI-state snapshot is restored.
 netCmdShowInventory:
@@ -46461,7 +46493,7 @@ ConsumePendingGalNetMessage:
 	beq.b abs_0_0003123E
 	addi.w #9,TextYCoord.l
 	lea.l textNetNextMessage(pc),a0
-	move.l TextXCoord.l,(a0)
+	move.l TextXCoord.l,(a0)	; operand 2: PositionedTextCoordinates_x at (a0)
 	bsr.w DisplayText1
 	clr.w flagKeyDownEvent.l
     ; The poll helper can update view/condition state before drawing its grid; it is not only a key wait. Its register save does not freeze shared memory.
@@ -46480,21 +46512,21 @@ abs_0_0003123E:
     ; Zero pending count displays this record with the inherited scroll gate. The nonzero path has a final WORD clear rather than saving/restoring the entry value.
 abs_0_00031246:
 	lea.l textNetNoMessages(pc),a0
-	move.l TextXCoord.l,(a0)
+	move.l TextXCoord.l,(a0)	; operand 2: PositionedTextCoordinates_x at (a0)
 	bsr.w DisplayText1
 	rts
 pendingMessageCount:
 	dc.w $0004	; value
 textNetNoMessages:
-	dc.w $0000
-	dc.w $0000
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "No messages pending ",$00
 	dc.b $00	; opaque_data
 textNetNextMessage:
-	dc.w $0000
-	dc.w $0000
-	dc.b $68,$69,$74,$20,$6B,$65,$79,$20,$66,$6F,$72,$20,$6E,$65,$78,$74	; opaque_data
-	dc.b $20,$6D,$65,$73,$73,$61,$67,$65,$00,$00
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b "hit key for next message",$00
+	dc.b $00	; opaque_data
 galNetMessageTextPointers:
 	dc.l galNetMessageTextRecords	; textRecordAddress
 	dc.l textGalnetWelcome2
@@ -46853,13 +46885,14 @@ textAlienRaid9:
 netCmdTransmit:
 	bsr.w fClsCommand
 	lea.l sNetEnterTransmitTarget(pc),a0
-	move.l TextXCoord.l,(a0)
+	move.l TextXCoord.l,(a0)	; operand 2: PositionedTextCoordinates_x at (a0)
 	bsr.w DisplayText1
 	bsr.w ReadEDIInputLine
 	move.l bufferEDIInput.l,d0
 	cmp.l #$666F6674,d0
 	bne.b GalNetCheckContactCode
 	jmp HandleFederationHeadquarters.l
+    ; The cached WORD is a selected state category, not the entered target. Input LONG foft branches to HQ first. Listed sentinels/categories reject; other cached values use direct conversation.
 GalNetCheckContactCode:
 	cmpi.w #$FFFF,gGalNetContactCode.l
 	beq.w GalNetReportWrongNumber
@@ -46890,6 +46923,7 @@ textGalNetTakeMeHome:
 	dc.w $0000
 	dc.b "Take me home man",$00
 	dc.b $00	; opaque_data
+    ; Clear the auto-newline WORD for direct conversation, then ST.B it on return. This enables its high byte rather than restoring the incoming WORD; the callee can change the retained low byte.
 GalNetOpenDirectConversation:
 	clr.w gTextAutoNewlineEnabled.l
 	jsr RunGalNetDirectConversation.l
@@ -46898,32 +46932,34 @@ GalNetOpenDirectConversation:
 GalNetReportWrongNumber:
 	bsr.w fClsCommand
 	lea.l sWrongNumber(pc),a0
-	move.l TextXCoord(pc),(a0)
+	move.l TextXCoord(pc),(a0)	; operand 2: PositionedTextCoordinates_x at (a0)
 	bsr.w DisplayText1
 	rts
 GalNetReportConnectionRefused:
 	bsr.w fClsCommand
 	lea.l sConnectionRefused(pc),a0
-	move.l TextXCoord(pc),(a0)
+	move.l TextXCoord(pc),(a0)	; operand 2: PositionedTextCoordinates_x at (a0)
 	bsr.w DisplayText1
 	rts
 sWrongNumber:
-	dc.w $0000
-	dc.w $0000
-	dc.b $57,$72,$6F,$6E,$67,$20,$4E,$75,$6D,$62,$65,$72,$00,$00	; opaque_data
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b "Wrong Number",$00
+	dc.b $00	; opaque_data
 sConnectionRefused:
-	dc.w $0000
-	dc.w $0000
-	dc.b $43,$6F,$6E,$6E,$65,$63,$74,$69,$6F,$6E,$20,$52,$65,$66,$75,$73	; opaque_data
-	dc.b $65,$64,$00,$00
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b "Connection Refused",$00
+	dc.b $00	; opaque_data
 	dcb.b $A,$00
 	dc.b $30,$31,$32,$33,$34,$35,$36,$37,$38,$39
     ; Shared ST.B/WORD flag: DisplayText1 advances a line on nonzero after its byte loop. Other direct line helpers have separate scroll and threshold rules.
 gTextAutoNewlineEnabled:
-	dcb.b $1A,$00
+	dc.w $0000	; value
+	dcb.b $18,$00
 sNetEnterTransmitTarget:
-	dc.w $0000
-	dc.w $0000
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "Enter user to transmit to",$00
 	dc.b $00,$00,$00,$00,$20,$00
     ; Copy the global bulletin WORD to D4. Each iteration reads exactly two text pointers and decrements D4; this handler does not decrement the global count. No global count bound is added.
@@ -46951,7 +46987,7 @@ DrawNextGalNetBulletinPair:
 	subq.w #1,d4
 	beq.b abs_0_00031B2C
 	lea.l textNetNextMessage(pc),a0
-	move.l TextXCoord.l,(a0)
+	move.l TextXCoord.l,(a0)	; operand 2: PositionedTextCoordinates_x at (a0)
 	bsr.w DisplayText1
 	clr.w flagKeyDownEvent.l
 WaitForGalNetBulletinAdvance:
@@ -46967,14 +47003,14 @@ abs_0_00031B2C:
 	rts
 abs_0_00031B2E:
 	lea.l sNoNewBulletins(pc),a0
-	move.l TextXCoord.l,(a0)
+	move.l TextXCoord.l,(a0)	; operand 2: PositionedTextCoordinates_x at (a0)
 	bsr.w DisplayText1
 	rts
 sNoNewBulletins:
-	dc.w $0000
-	dc.w $0000
-	dc.b $4E,$6F,$20,$6E,$65,$77,$20,$62,$75,$6C,$6C,$65,$74,$69,$6E,$73	; opaque_data
-	dc.b $00,$00
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b "No new bulletins",$00
+	dc.b $00	; opaque_data
 gGalNetBulletinPairCount:
 	dc.w $0003	; value
 galNetBulletinTextPairs:
@@ -47122,13 +47158,13 @@ netCmdQuitGalNet:
 	move.l (a7)+,d1
 	rts
 sEDIBye:
-	dc.w $0004
-	dc.w $001B
+	dc.w $0004	; x
+	dc.w $001B	; y
 	dc.b "Bye ",$00
 	dc.b $00
 sEDIDisconnect:
-	dc.w $0004
-	dc.w $0024
+	dc.w $0004	; x
+	dc.w $0024	; y
 	dc.b "Connect Time Hours Mins Secs",$00
 	dc.b $00
 netCmdEnterTradingLevel:
@@ -47146,8 +47182,8 @@ abs_0_00031E6C:
 	jsr fClsCommand.l
 	rts
 sEDIOnlyInStation:
-	dc.w $0005
-	dc.w $0024
+	dc.w $0005	; x
+	dc.w $0024	; y
 	dc.b "Only available when docked",$00
 	dc.b $00	; opaque_data
 abs_0_00031EA8:
@@ -66077,7 +66113,7 @@ gGalacticJumpLocked:
 gEncounterControlWord:
 	dc.w $0000	; value
 gGalNetContactCode:
-	dc.w $0000
+	dc.w $0000	; value
     ; WORD-tested by setup/removal, BYTE-set by assignment and WORD-cleared by its HQ checker before either outcome. This search gate is distinct from recorded destruction.
 gPirateBaseSearchEnabled:
 	dc.w $0000
