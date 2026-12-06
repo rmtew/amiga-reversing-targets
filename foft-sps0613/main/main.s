@@ -2088,6 +2088,18 @@ KeyboardLanguageSelectionFlags_SIZEOF EQU __RS
 DecodedRawKeyCodeByte_rawCode RS.B 1
 DecodedRawKeyCodeByte_SIZEOF EQU __RS
 
+; STRUCT ViewPhaseIncrementWord
+    RSRESET
+ViewPhaseIncrementWord_phaseIncrement RS.W 1
+ViewPhaseIncrementWord_SIZEOF EQU __RS
+
+; STRUCT ModelOrientationInputWords
+    RSRESET
+ModelOrientationInputWords_orientation0 RS.W 1
+ModelOrientationInputWords_orientation2 RS.W 1
+ModelOrientationInputWords_orientation1 RS.W 1
+ModelOrientationInputWords_SIZEOF EQU __RS
+
 ADKF_CLRALL	EQU	$7FFF
 INTF_CLRALL	EQU	$7FFF
 _ciaa	EQU	$BFE001
@@ -3301,8 +3313,9 @@ speedNegativeGlyphOffsets:
 	dc.w $0000	; tensGlyphOffset
 	dc.w $0000	; unitsGlyphOffset
 	dc.w $0000,$0000,$0000
+    ; Foreground bit7 polling writes this WORD when scene bit2 is clear; activation tails can clear it. It is a held-level request, separate from the keyboard press latch.
 gSelectedSystemActivationRequest:
-	dc.w $0000
+	dc.w $0000	; value
     ; Orphaned data?
 	dc.w $0000,$0000,$0000,$0000,$0032,$0069,$007D,$0055
 	dc.w $0032,$0000,$0000,$0000,$0037,$0046,$0091,$0032
@@ -6823,118 +6836,120 @@ TranslateBodyOriginFromBasisRow:
 UpdateFlightTurnInputIncrements:
 	clr.w gFlightTranslationSkipWord.l
 	tst.w gViewTurnInputSuppressed.l
-	beq.b abs_0_0000C05E
+	beq.b FlightTurnReadJoystickAxes
 	clr.w gViewPitchIncrement.l
 	clr.w gViewRollIncrement.l
 	rts
-abs_0_0000C05E:
+    ; Use one sampled BYTE in D3: bit3 wins over bit2 for roll; bit0 wins over bit1 for pitch. Hartley IRQ tests are sequential instead; these consumers do not share a direction-step contract.
+FlightTurnReadJoystickAxes:
 	btst.b #2,gSceneControlWord.l
-	bne.w abs_0_0000C1EA
+	bne.w FlightTurnSkipSceneMode
 	move.b gJoy1InputBits.l,d3
 	btst #3,d3
-	bne.b abs_0_0000C0C0
+	bne.b FlightTurnRollIncreaseHeld
 	btst #2,d3
-	bne.b abs_0_0000C0F6
+	bne.b FlightTurnRollDecreaseHeld
 	move.w #$7,d0
 	sub.w gDriveTurnStep.l,d0
-	bgt.b abs_0_0000C08A
+	bgt.b FlightTurnRollNeutralReload
 	moveq.l #1,d0
-abs_0_0000C08A:
+    ; Reload uses WORD 7-turnStep and SUB's BGT condition; otherwise one. Preserve overflow flags: this is not a clamp of the wrapped result. The counter measures foreground calls, not IRQ ticks.
+FlightTurnRollNeutralReload:
 	move.w d0,gRollInputRepeatCountdown.l
 	tst.w gViewRollIncrement.l
-	beq.w abs_0_0000C12A
-	bpl.b abs_0_0000C0AE
+	beq.w FlightTurnCheckPitchAxis
+	bpl.b FlightTurnRollDecayPositive
 	addq.w #1,gViewRollIncrement.l
-	bmi.w abs_0_0000C12A
+	bmi.w FlightTurnCheckPitchAxis
 	clr.w gViewRollIncrement.l
-	bra.b abs_0_0000C12A
-abs_0_0000C0AE:
+	bra.b FlightTurnCheckPitchAxis
+FlightTurnRollDecayPositive:
 	subq.w #1,gViewRollIncrement.l
-	bpl.b abs_0_0000C12A
+	bpl.b FlightTurnCheckPitchAxis
 	clr.w gViewRollIncrement.l
-	bra.w abs_0_0000C12A
+	bra.w FlightTurnCheckPitchAxis
     ; Held roll input decrements its WORD countdown, reloads only on zero, then changes/clamps the increment. Neutral input reloads and decays it; no universal initial value or rate is proved.
-abs_0_0000C0C0:
+FlightTurnRollIncreaseHeld:
 	subq.w #1,gRollInputRepeatCountdown.l
-	bne.w abs_0_0000C12A
+	bne.w FlightTurnCheckPitchAxis
 	moveq.l #7,d0
 	sub.w gDriveTurnStep.l,d0
-	bgt.b abs_0_0000C0D6
+	bgt.b FlightTurnRollIncreaseReload
 	moveq.l #1,d0
-abs_0_0000C0D6:
+FlightTurnRollIncreaseReload:
 	move.w d0,gRollInputRepeatCountdown.l
 	addq.w #1,gViewRollIncrement.l
 	cmpi.w #15,gViewRollIncrement.l
-	ble.b abs_0_0000C12A
+	ble.b FlightTurnCheckPitchAxis
 	move.w #$F,gViewRollIncrement.l
-	bra.b abs_0_0000C12A
-abs_0_0000C0F6:
+	bra.b FlightTurnCheckPitchAxis
+FlightTurnRollDecreaseHeld:
 	subq.w #1,gRollInputRepeatCountdown.l
-	bne.w abs_0_0000C12A
+	bne.w FlightTurnCheckPitchAxis
 	moveq.l #7,d0
 	sub.w gDriveTurnStep.l,d0
-	bgt.b abs_0_0000C10C
+	bgt.b FlightTurnRollDecreaseReload
 	moveq.l #1,d0
-abs_0_0000C10C:
+FlightTurnRollDecreaseReload:
 	move.w d0,gRollInputRepeatCountdown.l
 	subq.w #1,gViewRollIncrement.l
 	cmpi.w #65521,gViewRollIncrement.l
-	bge.b abs_0_0000C12A
+	bge.b FlightTurnCheckPitchAxis
 	move.w #$FFF1,gViewRollIncrement.l
-abs_0_0000C12A:
+FlightTurnCheckPitchAxis:
 	btst #0,d3
-	bne.w abs_0_0000C1B4
+	bne.w FlightTurnPitchDecreaseHeld
 	btst #1,d3
-	bne.b abs_0_0000C17C
+	bne.b FlightTurnPitchIncreaseHeld
 	moveq.l #7,d0
 	sub.w gDriveTurnStep.l,d0
-	bgt.b abs_0_0000C144
+	bgt.b FlightTurnPitchNeutralReload
 	moveq.l #1,d0
-abs_0_0000C144:
+FlightTurnPitchNeutralReload:
 	move.w d0,gPitchInputRepeatCountdown.l
 	tst.w gViewPitchIncrement.l
-	beq.w abs_0_0000C1E8
-	bpl.b abs_0_0000C16A
+	beq.w FlightTurnFinishTurnUpdate
+	bpl.b FlightTurnPitchDecayPositive
 	addq.w #1,gViewPitchIncrement.l
-	bmi.w abs_0_0000C1E8
+	bmi.w FlightTurnFinishTurnUpdate
 	clr.w gViewPitchIncrement.l
-	bra.w abs_0_0000C1E8
-abs_0_0000C16A:
+	bra.w FlightTurnFinishTurnUpdate
+FlightTurnPitchDecayPositive:
 	subq.w #1,gViewPitchIncrement.l
-	bpl.b abs_0_0000C1E8
+	bpl.b FlightTurnFinishTurnUpdate
 	clr.w gViewPitchIncrement.l
-	bra.w abs_0_0000C1E8
+	bra.w FlightTurnFinishTurnUpdate
     ; Pitch uses the same countdown/reload and signed increment protocol as roll, after roll has been handled. The stored WORD arithmetic and original clamp ordering are preserved.
-abs_0_0000C17C:
+FlightTurnPitchIncreaseHeld:
 	subq.w #1,gPitchInputRepeatCountdown.l
-	bne.w abs_0_0000C1E8
+	bne.w FlightTurnFinishTurnUpdate
 	moveq.l #7,d0
 	sub.w gDriveTurnStep.l,d0
-	bgt.b abs_0_0000C192
+	bgt.b FlightTurnPitchIncreaseReload
 	moveq.l #1,d0
-abs_0_0000C192:
+FlightTurnPitchIncreaseReload:
 	move.w d0,gPitchInputRepeatCountdown.l
 	addq.w #1,gViewPitchIncrement.l
 	cmpi.w #15,gViewPitchIncrement.l
-	ble.b abs_0_0000C1E8
+	ble.b FlightTurnFinishTurnUpdate
 	move.w #$F,gViewPitchIncrement.l
-	bra.w abs_0_0000C1E8
-abs_0_0000C1B4:
+	bra.w FlightTurnFinishTurnUpdate
+FlightTurnPitchDecreaseHeld:
 	subq.w #1,gPitchInputRepeatCountdown.l
-	bne.w abs_0_0000C1E8
+	bne.w FlightTurnFinishTurnUpdate
 	moveq.l #7,d0
 	sub.w gDriveTurnStep.l,d0
-	bgt.b abs_0_0000C1CA
+	bgt.b FlightTurnPitchDecreaseReload
 	moveq.l #1,d0
-abs_0_0000C1CA:
+FlightTurnPitchDecreaseReload:
 	move.w d0,gPitchInputRepeatCountdown.l
 	subq.w #1,gViewPitchIncrement.l
 	cmpi.w #65521,gViewPitchIncrement.l
-	bge.b abs_0_0000C1E8
+	bge.b FlightTurnFinishTurnUpdate
 	move.w #$FFF1,gViewPitchIncrement.l
-abs_0_0000C1E8:
+FlightTurnFinishTurnUpdate:
 	rts
-abs_0_0000C1EA:
+FlightTurnSkipSceneMode:
 	rts
 	dc.l $00000000
 	dc.l $00000000
@@ -6955,11 +6970,11 @@ retainedFlightDirectionWords_component1:
 retainedFlightDirectionWords_component2:
 	dc.w $0000	; component2
 gViewRollIncrement:
-	dc.w $0000
+	dc.w $0000	; phaseIncrement
 gRollInputRepeatCountdown:
 	dc.w $000A
 gViewPitchIncrement:
-	dc.w $0000
+	dc.w $0000	; phaseIncrement
 gPitchInputRepeatCountdown:
 	dc.w $000A
 flightTranslationInputState:
@@ -6979,7 +6994,7 @@ flightLocalMotionDeltaWords_component2:
 gFlightTranslationSkipWord:
 	dc.w $0000
 gViewTurnInputSuppressed:
-	dc.w $0000
+	dc.w $0000	; value
 hudIndicatorComparisonWords:
 	dc.w $FFFF	; modeSnapshotWord
 hudIndicatorComparisonWords_encounterSnapshotWord:
@@ -9441,12 +9456,13 @@ modelAngle1TrigWords_cosineQ15:
 	dc.w $0000	; cosineQ15
 	dc.w $0000
 	dc.w $0000
+    ; Shared coefficient-builder inputs are physically ordered 0,2,1. Model prefixes are 0,1,2; keep their schemas distinct. Builder indexing still requires its documented phase precondition.
 gModelOrientation0:
-	dc.w $0000
+	dc.w $0000	; orientation0
 gModelOrientation2:
-	dc.w $0000
+	dc.w $0000	; orientation2
 gModelOrientation1:
-	dc.w $0000
+	dc.w $0000	; orientation1
     ; Copies 138 LONGs (552 bytes), transforms with stride 32, then selects/draws bodies. The swap copies nine LONGs; this does not prove a closed 32-byte record schema.
 TransformSortAndDrawSystemBodies:
 	lea.l systemBodyDisplayWork(pc),a0
@@ -14658,6 +14674,7 @@ ResetGameStateFromTemplate:
 	beq.w .after_template_copy
 	move.w (a0)+,(a1)+
 	bra.b .copy_template_word
+    ; Direct reset clears only this sample BYTE. The turn increments/countdowns and adjacent byte lie outside the template copy; helper or alias preservation is not established.
 .after_template_copy:
 	clr.b gJoy1InputBits.l
 	clr.w gSceneControlWord.l
@@ -32559,6 +32576,7 @@ gHartleyControlAngleB:
     ; Table-model path: project 23 slots, cache screen endpoints, then interleave one of two 20-face lists with two line edges. Keep shared control WORDs and per-branch count sites.
 fShipHartleyMkI:
 	move.w vShipHartleyMkI1(pc),gModelOrientation0.l
+    ; Three separate header WORD loads feed shared model inputs. The IRQ may update the last two header WORDs; these loads provide no atomic orientation snapshot.
 	move.w gHartleyControlAngleA(pc),gModelOrientation1.l
 	move.w gHartleyControlAngleB(pc),gModelOrientation2.l
 	jsr BuildModelViewCoefficients.l

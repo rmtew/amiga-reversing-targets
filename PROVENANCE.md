@@ -1519,3 +1519,23 @@ deterministic native/vasm, five placements, independently identical IPF and
 supported layout bytes: 58,114 → 59,665.
 The same analyzer and metric definitions support this paired comparison.
 No runtime or gameplay-change claim.
+
+
+## FOFT sampled input, flight turn lifecycle and model handoff
+
+[Framework state 3830e07395cbdf5761244cacd04f58e112b89535](https://github.com/rmtew/amiga-reversing2/commit/3830e07395cbdf5761244cacd04f58e112b89535)
+connects the one-BYTE VBlank joystick sample to foreground turn repeat/decay,
+activation requests, reset boundaries and model orientation consumers. The full
+turn-input decision body has qualified branch names. Five bounded bindings cover fourteen bytes, preserving
+existing countdown, sample and header scalar contracts. Hartley's three named
+header WORDs remain separate from the thirty-one already typed ship prefixes. The shared builder scratch has its distinct physical
+orientation order0/2/1; it is not a prefix-order0/1/2 alias. Foreground bit priority
+and sequential IRQ tests remain distinct. Neither the sample nor three separate
+header loads imply atomic sampling, current-frame freshness or alias closure.
+[Exact verification receipt](https://github.com/rmtew/amiga-reversing2/blob/3830e07395cbdf5761244cacd04f58e112b89535/docs/validation/foft-joystick-flight-view-controls.json):
+deterministic native/vasm, five placements, independently identical IPF and
+37 unchanged assets. Main unknown bytes:
+3,294 → 3,294;
+supported layout bytes: 59,665 → 59,679.
+The same analyzer and metric definitions support this paired comparison.
+No runtime or gameplay-change claim.

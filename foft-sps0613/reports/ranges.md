@@ -4,7 +4,7 @@ Ranges are half-open decoded-member source offsets. Embedded views are not added
 
 ## boot
 
-Revision `68091bb52dc85ee2d431e43120065938a8627a9e7c109bdc1a48519ef0e2dde1`; payload SHA-256 `b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1`.
+Revision `be39113f79e773dab42479fcd3a2e9ebad13febacab95202cb4d23ae643cf70f`; payload SHA-256 `b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1`.
 
 | Start | End | Bytes | Evidence |
 |---:|---:|---:|---|
@@ -27,7 +27,7 @@ No recorded synchronous inbound (not dead): .
 
 ## main
 
-Revision `68091bb52dc85ee2d431e43120065938a8627a9e7c109bdc1a48519ef0e2dde1`; payload SHA-256 `85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b`.
+Revision `be39113f79e773dab42479fcd3a2e9ebad13febacab95202cb4d23ae643cf70f`; payload SHA-256 `85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b`.
 
 | Start | End | Bytes | Evidence |
 |---:|---:|---:|---|
@@ -49,7 +49,9 @@ Revision `68091bb52dc85ee2d431e43120065938a8627a9e7c109bdc1a48519ef0e2dde1`; pay
 | `$F8A` | `$F8E` | 4 | Supported typed record layout |
 | `$F8E` | `$13B8` | 1066 | Recognized; semantic completeness unmeasured |
 | `$13B8` | `$13D8` | 32 | Supported typed record layout |
-| `$13D8` | `$151A` | 322 | Recognized; semantic completeness unmeasured |
+| `$13D8` | `$13DE` | 6 | Recognized; semantic completeness unmeasured |
+| `$13DE` | `$13E0` | 2 | Supported typed record layout |
+| `$13E0` | `$151A` | 314 | Recognized; semantic completeness unmeasured |
 | `$151A` | `$176C` | 594 | Supported typed record layout |
 | `$176C` | `$1ACE` | 866 | Recognized; semantic completeness unmeasured |
 | `$1ACE` | `$1B4E` | 128 | Supported typed record layout |
@@ -64,11 +66,13 @@ Revision `68091bb52dc85ee2d431e43120065938a8627a9e7c109bdc1a48519ef0e2dde1`; pay
 | `$B4AA` | `$B9F4` | 1354 | Recognized; semantic completeness unmeasured |
 | `$B9F4` | `$B9FA` | 6 | Supported typed record layout |
 | `$B9FA` | `$BA00` | 6 | Recognized; semantic completeness unmeasured |
-| `$BA00` | `$BA06` | 6 | Supported typed record layout |
-| `$BA06` | `$BA0E` | 8 | Recognized; semantic completeness unmeasured |
+| `$BA00` | `$BA08` | 8 | Supported typed record layout |
+| `$BA08` | `$BA0A` | 2 | Recognized; semantic completeness unmeasured |
+| `$BA0A` | `$BA0C` | 2 | Supported typed record layout |
+| `$BA0C` | `$BA0E` | 2 | Recognized; semantic completeness unmeasured |
 | `$BA0E` | `$BA1C` | 14 | Supported typed record layout |
-| `$BA1C` | `$BA20` | 4 | Recognized; semantic completeness unmeasured |
-| `$BA20` | `$BA26` | 6 | Supported typed record layout |
+| `$BA1C` | `$BA1E` | 2 | Recognized; semantic completeness unmeasured |
+| `$BA1E` | `$BA26` | 8 | Supported typed record layout |
 | `$BA26` | `$C656` | 3120 | Recognized; semantic completeness unmeasured |
 | `$C656` | `$C666` | 16 | Supported typed record layout |
 | `$C666` | `$C6A0` | 58 | Recognized; semantic completeness unmeasured |
@@ -91,7 +95,9 @@ Revision `68091bb52dc85ee2d431e43120065938a8627a9e7c109bdc1a48519ef0e2dde1`; pay
 | `$E6B0` | `$E7AC` | 252 | Supported typed record layout |
 | `$E7AC` | `$EAEE` | 834 | Recognized; semantic completeness unmeasured |
 | `$EAEE` | `$EAF2` | 4 | Supported typed record layout |
-| `$EAF2` | `$EDBC` | 714 | Recognized; semantic completeness unmeasured |
+| `$EAF2` | `$EAF6` | 4 | Recognized; semantic completeness unmeasured |
+| `$EAF6` | `$EAFC` | 6 | Supported typed record layout |
+| `$EAFC` | `$EDBC` | 704 | Recognized; semantic completeness unmeasured |
 | `$EDBC` | `$EFBC` | 512 | Supported typed record layout |
 | `$EFBC` | `$F492` | 1238 | Recognized; semantic completeness unmeasured |
 | `$F492` | `$F4A4` | 18 | Supported typed record layout |
@@ -1100,7 +1106,7 @@ No recorded synchronous inbound (not dead): `$10080`, `$102E4`, `$18C18`, `$207F
 
 ## music-5
 
-Revision `68091bb52dc85ee2d431e43120065938a8627a9e7c109bdc1a48519ef0e2dde1`; payload SHA-256 `3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190`.
+Revision `be39113f79e773dab42479fcd3a2e9ebad13febacab95202cb4d23ae643cf70f`; payload SHA-256 `3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190`.
 
 | Start | End | Bytes | Evidence |
 |---:|---:|---:|---|
