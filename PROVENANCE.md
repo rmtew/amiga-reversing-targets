@@ -1500,3 +1500,22 @@ deterministic native/vasm, five placements, independently identical IPF and
 supported layout bytes: 58,104 → 58,114.
 The same analyzer and metric definitions support this paired comparison.
 No runtime or gameplay-change claim.
+
+
+## FOFT keyboard translation and terminal input/return
+
+[Framework state 5f10f700d364f07a51574e33d007e8c41a3b0d6e](https://github.com/rmtew/amiga-reversing2/commit/5f10f700d364f07a51574e33d007e8c41a3b0d6e)
+connects CIA keyboard decoding, the raw/layout/logical maps, held-state WORDs and
+the independent press latch to flight's EDI request, shared editor selection,
+command prefix dispatch and QUIT return. Bounded records expose the original
+lookup and character-pair widths; the initial composition reaches logical
+indices 0..114 without making the writable map constant or closing IRQ aliases.
+The remaining held-state tail, extra map WORDs and companion-byte readers remain
+explicit boundaries. The font asset and all prior quoted text are preserved.
+[Exact verification receipt](https://github.com/rmtew/amiga-reversing2/blob/5f10f700d364f07a51574e33d007e8c41a3b0d6e/docs/validation/foft-input-modes-polling-return.json):
+deterministic native/vasm, five placements, independently identical IPF and
+37 unchanged assets. Main unknown bytes:
+3,294 → 3,294;
+supported layout bytes: 58,114 → 59,665.
+The same analyzer and metric definitions support this paired comparison.
+No runtime or gameplay-change claim.

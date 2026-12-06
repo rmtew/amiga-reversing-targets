@@ -2055,6 +2055,39 @@ TextBankCursorCell_SIZEOF EQU __RS
 TextPollingGlyphWord_glyphAndNulWord RS.W 1
 TextPollingGlyphWord_SIZEOF EQU __RS
 
+; STRUCT EditorLogicalKeyCharacterPair
+    RSRESET
+EditorLogicalKeyCharacterPair_characterByte RS.B 1
+EditorLogicalKeyCharacterPair_companionByte RS.B 1
+EditorLogicalKeyCharacterPair_SIZEOF EQU __RS
+
+; STRUCT RawKeyLayoutIndexByte
+    RSRESET
+RawKeyLayoutIndexByte_layoutIndex RS.B 1
+RawKeyLayoutIndexByte_SIZEOF EQU __RS
+
+; STRUCT KeyboardLogicalIndexWord
+    RSRESET
+KeyboardLogicalIndexWord_logicalIndex RS.W 1
+KeyboardLogicalIndexWord_SIZEOF EQU __RS
+
+; STRUCT KeyboardHeldStateWord
+    RSRESET
+KeyboardHeldStateWord_activeLowWord RS.W 1
+KeyboardHeldStateWord_SIZEOF EQU __RS
+
+; STRUCT KeyboardLanguageSelectionFlags
+    RSRESET
+KeyboardLanguageSelectionFlags_frenchRequestedWord RS.W 1
+KeyboardLanguageSelectionFlags_englishRequestedWord RS.W 1
+KeyboardLanguageSelectionFlags_germanRequestedWord RS.W 1
+KeyboardLanguageSelectionFlags_SIZEOF EQU __RS
+
+; STRUCT DecodedRawKeyCodeByte
+    RSRESET
+DecodedRawKeyCodeByte_rawCode RS.B 1
+DecodedRawKeyCodeByte_SIZEOF EQU __RS
+
 ADKF_CLRALL	EQU	$7FFF
 INTF_CLRALL	EQU	$7FFF
 _ciaa	EQU	$BFE001
@@ -2156,7 +2189,7 @@ abs_0_00000968:
 abs_0_00000974:
 	tst.w flagKeyDownEvent.l
 	beq.b abs_0_00000974
-	tst.w $0004(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+2*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b abs_0_000009AC
 	st.b flagEnglishKeyboard.l
 	eori.l #32768,gDrawBankByteOffset.l
@@ -2168,7 +2201,7 @@ abs_0_00000974:
 	jsr abs_0_00010CD6.l
 	bra.w MainFlightFrameLoop
 abs_0_000009AC:
-	tst.w $0006(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+3*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b abs_0_000009DC
 	st.b flagFrenchKeyboard.l
 	eori.l #32768,gDrawBankByteOffset.l
@@ -2180,7 +2213,7 @@ abs_0_000009AC:
 	jsr abs_0_00010CD6.l
 	bra.w MainFlightFrameLoop
 abs_0_000009DC:
-	tst.w $0008(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+4*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b abs_0_00000968
 	st.b flagGermanKeyboard.l
 	eori.l #32768,gDrawBankByteOffset.l
@@ -2255,7 +2288,7 @@ abs_0_00000AFE:
 	tst.w gHartleyOrientationInputEnabled.l
 	bne.w CheckPausedFlightBackgroundRestore
 	lea.l bufferKeyboardState.l,a0
-	tst.w $0040(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+32*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b CheckPausedFlightBackgroundRestore
 	btst.b #2,gSceneControlWord.l
 	beq.b CheckDockingComputerRequestPermission
@@ -2305,7 +2338,7 @@ abs_0_00000BBC:
 	beq.w PollFlightFrameAndMenuKeys
 abs_0_00000BE8:
 	lea.l bufferKeyboardState.l,a0
-	tst.w $0032(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+25*KeyboardHeldStateWord_SIZEOF(a0)
 	beq.b abs_0_00000BE8
 	clr.w abs_0_0000B3D6.l
 	bra.w PollFlightFrameAndMenuKeys
@@ -2562,7 +2595,7 @@ PollFlightFrameAndMenuKeys:
 	or.w gHyperspaceEffectActive.l,d0
 	bne.w MainFlightFrameLoop
 	lea.l bufferKeyboardState.l,a0
-	tst.w $00E2(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+113*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b abs_0_00001036
 	movem.l d0-d7/a0-a6,-(a7)
 	moveq.l #30,d0
@@ -2572,7 +2605,7 @@ PollFlightFrameAndMenuKeys:
 	jsr DrawLongDecimalMagnitude.l
 	movem.l (a7)+,d0-d7/a0-a6
 abs_0_00001036:
-	tst.w $007E(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+63*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b HandleGameSaveKey
 	tst.w abs_0_0000B3DE.l
 	bne.b HandleGameSaveKey
@@ -2580,7 +2613,7 @@ abs_0_00001036:
 	move.w #$19,abs_0_0000B3DE.l
     ; Normal save-key path. After confirmation, initializes track 1 and writes 6000 bytes from gameStateSaveBuffer. It checks the shared disk error flag; no save execution is implied.
 HandleGameSaveKey:
-	tst.w $003E(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+31*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.w HandleGameLoadKey
 	eori.l #32768,gDrawBankByteOffset.l
 	jsr ClearViewRectangleFourPlanes.l
@@ -2598,7 +2631,7 @@ abs_0_000010A0:
 	tst.w flagKeyDownEvent.l
 	beq.b abs_0_000010A0
 	lea.l bufferKeyboardState.l,a0
-	tst.w $0072(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+57*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.w abs_0_0000114E
 	move sr,-(a7)
 abs_0_000010B8:
@@ -2706,7 +2739,7 @@ sDiscError1:
 	dc.b $00	; opaque_data
     ; Normal load-key path, not a save routine. Resource 1 copies 5120 bytes from track 1 to gameStateSaveBuffer, then successful control flow rebuilds dependent state.
 HandleGameLoadKey:
-	tst.w $004C(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+38*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.w abs_0_00001358
 	eori.l #32768,gDrawBankByteOffset.l
 	jsr ClearViewRectangleFourPlanes.l
@@ -2721,7 +2754,7 @@ abs_0_000012DA:
 	tst.w flagKeyDownEvent.l
 	beq.b abs_0_000012DA
 	lea.l bufferKeyboardState.l,a0
-	tst.w $0072(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+57*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.w abs_0_0000114E
 	move sr,-(a7)
     ; DMACON
@@ -2747,7 +2780,7 @@ abs_0_000012DA:
 	jsr InitializeDestinationSystemState.l
 	bra.w abs_0_00001140
 abs_0_00001358:
-	tst.w $00C4(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+98*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b abs_0_0000138E
 	jsr ShowMusicLoadMenu.l
 	btst.b #4,gSceneControlWord.l
@@ -2759,7 +2792,7 @@ abs_0_00001358:
 	jsr CopyPanelImageToBothBanks.l
 	bra.w MainFlightFrameLoop
 abs_0_0000138E:
-	tst.w $0064(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+50*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b abs_0_000013B8
 	clr.w flagUpdateAudioChannels.l
 	jsr abs_0_0004F396.l
@@ -2768,7 +2801,7 @@ abs_0_0000138E:
 	jsr abs_0_00010CD6.l
 	jmp MainFlightFrameLoop.l
 abs_0_000013B8:
-	tst.w $004A(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+37*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b abs_0_000013DC
 	st.b musicTickSuppressed.l
 	jsr abs_0_00010CC6.l
@@ -2776,7 +2809,7 @@ abs_0_000013B8:
 	st.b flagUpdateAudioChannels.l
 	jmp MainFlightFrameLoop.l
 abs_0_000013DC:
-	tst.w $001C(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+14*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b abs_0_000013F4
 	btst.b #4,gSceneControlWord.l
 	beq.b abs_0_000013F4
@@ -2785,11 +2818,11 @@ abs_0_000013F4:
 	tst.w abs_0_0000B3D6.l
 	beq.w abs_0_0000140A
 abs_0_000013FE:
-	tst.w $0032(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+25*KeyboardHeldStateWord_SIZEOF(a0)
 	beq.b abs_0_000013FE
 	clr.w abs_0_0000B3D6.l
 abs_0_0000140A:
-	tst.w $0032(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+25*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b abs_0_00001430
 	move.w abs_0_00006894(pc),d0
 	eori.w #$FFFF,d0
@@ -2802,7 +2835,7 @@ abs_0_0000142A:
 abs_0_00001430:
 	tst.w abs_0_00006894.l
 	bne.w CheckPausedFlightBackgroundRestore
-	tst.w $0046(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+35*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b abs_0_00001462
 	tst.w gHyperspaceRequested.l
 	bne.b abs_0_00001462
@@ -2812,12 +2845,12 @@ abs_0_00001430:
 	bne.b abs_0_00001462
 	move.w #$FFFF,gHyperspaceRequested.l
 abs_0_00001462:
-	tst.w $0080(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+64*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b abs_0_00001474
 	move.w #$FFFF,gGalaxyMapRequested.l
 	bra.w MainFlightFrameLoop
 abs_0_00001474:
-	tst.w $0048(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+36*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.w abs_0_000014CC
     ; Recovery-recorded bypasses the distress gate in this existing regeneration input path. Other count/status flags still gate the call; this is not a new pickup operation.
 	tst.w gLostShipRecoveryRecorded.l
@@ -2838,30 +2871,31 @@ abs_0_000014AA:
 	bclr.b #4,gFlightModeFlagsWord.l
 	lea.l bufferKeyboardState.l,a0
 abs_0_000014CC:
-	tst.w $0006(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+3*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b abs_0_000014EC
 	move.w #$14,abs_0_00001B46.l
 	cmpi.w #4,gEscapePodState.l
 	beq.b PollSystemStatusPanelKey
 	move.w #$2,gEscapePodState.l
 abs_0_000014EC:
-	tst.w $0004(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+2*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b PollSystemStatusPanelKey
 	move.w #$14,abs_0_00001B46.l
 	cmpi.w #4,gEscapePodState.l
 	beq.b PollSystemStatusPanelKey
 	move.w #$1,gEscapePodState.l
 PollSystemStatusPanelKey:
-	tst.w $0082(a0)
-	bne.b abs_0_00001518
+	tst.w KeyboardHeldStateWord_activeLowWord+65*KeyboardHeldStateWord_SIZEOF(a0)
+	bne.b PollEDITerminalRequestKey
 	st.b gSystemStatusPanelRequestedWord.l
-abs_0_00001518:
-	tst.w $0084(a0)
+    ; Held logical key +$84 requests EDI at the later frame gate, without requiring or consuming the press latch. Also writes the separate SCP/EDI marker.
+PollEDITerminalRequestKey:
+	tst.w KeyboardHeldStateWord_activeLowWord+66*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b abs_0_0000152E
 	move.w #$FFFF,gEDITerminalActiveWord.l
 	move.w #$1,abs_0_00035B4A.l
 abs_0_0000152E:
-	tst.w $0088(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+68*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b abs_0_0000154E
     ; Ordinary increment clamps this retained zoom-shift WORD at fifteen; the companion decrement clamps at eight. Initial fifteen supports 8..15 only while other writers preserve the field.
 	addq.w #1,gContactInstrumentScaleShift.l
@@ -2870,7 +2904,7 @@ abs_0_0000152E:
 	ble.b abs_0_0000154E
 	move.w #$F,gContactInstrumentScaleShift.l
 abs_0_0000154E:
-	tst.w $0086(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+67*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b abs_0_0000156E
 	subq.w #1,gContactInstrumentScaleShift.l
 	move.w gContactInstrumentScaleShift.l,d0
@@ -2878,21 +2912,21 @@ abs_0_0000154E:
 	bge.b abs_0_0000156E
 	move.w #$8,gContactInstrumentScaleShift.l
 abs_0_0000156E:
-	tst.w $00A4(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+82*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b abs_0_0000157A
 	clr.w abs_0_00002372.l
 abs_0_0000157A:
-	tst.w $008E(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+71*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b abs_0_00001588
 	move.w #$FFFF,abs_0_00002372.l
 abs_0_00001588:
 	btst.b #2,gSceneControlWord.l
 	bne.b PollFlightNoticeToggle
-	tst.w $003A(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+29*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b abs_0_0000159E
 	st.b flightTranslationInputState_increaseRequest.l
 abs_0_0000159E:
-	tst.w $0070(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+56*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b abs_0_000015AA
 	st.b flightTranslationInputState_decreaseRequest.l
     ; With mode bit 2 clear, normalized input bit 7 writes FFFF or zero to the activation request WORD. The skipped subsection preserves it.
@@ -2906,13 +2940,13 @@ abs_0_000015C0:
 	clr.w gSelectedSystemActivationRequest.l
     ; Initial notice gate is 1; this input XORs WORD bit 0. Whole-WORD zero skips notices/distress and clears missile selection. This gate is separate from every notice countdown.
 PollFlightNoticeToggle:
-	tst.w $001E(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+15*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b abs_0_000015DC
 	move.w gFlightNoticeGateWord.l,d0
 	eori.w #1,d0
 	move.w d0,gFlightNoticeGateWord.l
 abs_0_000015DC:
-	tst.w $0076(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+59*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b abs_0_000015FE
 	clr.w abs_0_00001B44.l
 	clr.w abs_0_00001B42.l
@@ -2920,19 +2954,19 @@ abs_0_000015DC:
 	move.b #$8,gFlightModeFlagsWord.l
     ; The ordinary slot keys store masks 1, 2 or 4 in the high BYTE of the shared mode WORD. These replace other BYTE flags; WORD reset also clears the low BYTE.
 abs_0_000015FE:
-	tst.w $0078(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+60*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b abs_0_0000160C
 	move.b #$1,gFlightModeFlagsWord.l
 abs_0_0000160C:
-	tst.w $007A(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+61*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b abs_0_0000161A
 	move.b #$2,gFlightModeFlagsWord.l
 abs_0_0000161A:
-	tst.w $007C(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+62*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b abs_0_00001628
 	move.b #$4,gFlightModeFlagsWord.l
 abs_0_00001628:
-	tst.w $00E4(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+114*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.w CheckEscapePodLossTransition
 	moveq.l #0,d0
 	move.w d0,sharedSpawnOrientationWords.l
@@ -2941,7 +2975,7 @@ abs_0_00001628:
 	move.w d0,gMissileTargetSelectedWord.l
     ; Keyboard WORD +2 must be zero and escape state1. Clear escape before loss call, skipping its report/reset. Then set escape4 and mode bits without clearing loss here.
 CheckEscapePodLossTransition:
-	tst.w $0002(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+KeyboardHeldStateWord_SIZEOF(a0)
 	bne.w MainFlightFrameLoop
 	cmpi.w #1,gEscapePodState.l
 	bne.w MainFlightFrameLoop
@@ -10684,16 +10718,131 @@ smallRoundProfiles:
 	dc.w $0004	; positiveXOffset
 	dc.w $0004	; negativeXOffset
 flagKeyDownEvent:
-	dc.w $0000
+	dc.w $0000	; value
 musicTickSuppressed:
 	dc.w $0000
 irqServiceTickWords:
 	dc.w $0000	; ticksWithinThousand
 gIrqThousandTickCarry:
 	dc.w $0000	; thousandTickCarry
-    ; Initial storage is 512 WORDs of $FFFF. KEY scans only the first 115; the ordinary IRQ writes a translated index. Preserve the wider imported extent without claiming writer closure.
+    ; Original map composition reaches logical indices 0..114: 115 WORD states. Preserve the other 397 imported WORDs; mutable-map aliases are not bounded by this initial set.
 bufferKeyboardState:
-	dcb.w $200,$FFFF
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dc.w $FFFF	; activeLowWord
+	dcb.w $18D,$FFFF
     ; One input BYTE written by the IRQ polling helper and cleared by two known paths. The next original byte is not part of the observed input value; it stays untyped.
 gJoy1InputBits:
 	dc.b $00
@@ -10772,7 +10921,7 @@ RestoreKeyboardMapping:
 .copy:
 	moveq.l #127,d7
 .copy_loop:
-	move.w (a0)+,(a1)+
+	move.w (a0)+,(a1)+	; operand 2: KeyboardLogicalIndexWord_logicalIndex at (a1)+
 	dbf.w d7,.copy_loop
     ; DMACON
 	move.w #DMAF_SETCLR|DMAF_BLITHOG|DMAF_MASTER|DMAF_RASTER|DMAF_COPPER|DMAF_BLITTER|DMAF_SPRITE,_custom+dmacon.l
@@ -11021,21 +11170,142 @@ Level2IrqHandler:
 	rte
     ; The serial branch sets this BYTE and the common IRQ tail clears its WORD; foreground disk paths wait on the WORD. It is handler activity, not a retained pressed-key indication.
 gKeyboardSerialHandlerActive:
-	dc.w $0000
+	dc.w $0000	; value
     ; Decoded raw-key BYTE after removing release bit 7, before either translation. Adjacent bytes and the mapped logical index remain distinct.
 lastRawKeyCode:
-	dc.b $00	; opaque_data
+	dc.b $00	; rawCode
 	dc.b $00	; opaque_data
 	dc.w $0000
 tableRawKeyToLayoutIndex:
-	dc.b $00,$02,$03,$04,$05,$06,$07,$08,$09,$0A,$0B,$4A,$4E,$29,$00,$70	; opaque_data
-	dc.b $10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$1A,$1B,$00,$6D,$6E,$6F
-	dc.b $1E,$1F,$20,$21,$22,$23,$24,$25,$26,$27,$28,$00,$00,$6A,$6B,$6C
-	dc.b $00,$2C,$2D,$2E,$2F,$30,$31,$32,$33,$34,$35,$00,$71,$67,$68,$69
-	dc.b $39,$0E,$0F,$72,$1C,$01,$61,$00,$00,$00,$4A,$00,$48,$50,$4D,$4B
-	dc.b $3B,$3C,$3D,$3E,$3F,$40,$41,$42,$43,$44,$63,$64,$65,$66,$4E,$62
-	dc.b $2A,$36,$3A,$1D,$38
-	dcb.b $2F,$00
+	dc.b $00
+	dc.b $02	; layoutIndex
+	dc.b $03	; layoutIndex
+	dc.b $04	; layoutIndex
+	dc.b $05	; layoutIndex
+	dc.b $06	; layoutIndex
+	dc.b $07	; layoutIndex
+	dc.b $08	; layoutIndex
+	dc.b $09	; layoutIndex
+	dc.b $0A	; layoutIndex
+	dc.b $0B	; layoutIndex
+	dc.b $4A	; layoutIndex
+	dc.b $4E	; layoutIndex
+	dc.b $29	; layoutIndex
+	dc.b $00	; layoutIndex
+	dc.b $70	; layoutIndex
+	dc.b $10	; layoutIndex
+	dc.b $11	; layoutIndex
+	dc.b $12	; layoutIndex
+	dc.b $13	; layoutIndex
+	dc.b $14	; layoutIndex
+	dc.b $15	; layoutIndex
+	dc.b $16	; layoutIndex
+	dc.b $17	; layoutIndex
+	dc.b $18	; layoutIndex
+	dc.b $19	; layoutIndex
+	dc.b $1A	; layoutIndex
+	dc.b $1B	; layoutIndex
+	dc.b $00	; layoutIndex
+	dc.b $6D	; layoutIndex
+	dc.b $6E	; layoutIndex
+	dc.b $6F	; layoutIndex
+	dc.b $1E	; layoutIndex
+	dc.b $1F	; layoutIndex
+	dc.b $20	; layoutIndex
+	dc.b $21	; layoutIndex
+	dc.b $22	; layoutIndex
+	dc.b $23	; layoutIndex
+	dc.b $24	; layoutIndex
+	dc.b $25	; layoutIndex
+	dc.b $26	; layoutIndex
+	dc.b $27	; layoutIndex
+	dc.b $28	; layoutIndex
+	dc.b $00	; layoutIndex
+	dc.b $00	; layoutIndex
+	dc.b $6A	; layoutIndex
+	dc.b $6B	; layoutIndex
+	dc.b $6C	; layoutIndex
+	dc.b $00	; layoutIndex
+	dc.b $2C	; layoutIndex
+	dc.b $2D	; layoutIndex
+	dc.b $2E	; layoutIndex
+	dc.b $2F	; layoutIndex
+	dc.b $30	; layoutIndex
+	dc.b $31	; layoutIndex
+	dc.b $32	; layoutIndex
+	dc.b $33	; layoutIndex
+	dc.b $34	; layoutIndex
+	dc.b $35	; layoutIndex
+	dc.b $00	; layoutIndex
+	dc.b $71	; layoutIndex
+	dc.b $67	; layoutIndex
+	dc.b $68	; layoutIndex
+	dc.b $69	; layoutIndex
+	dc.b $39	; layoutIndex
+	dc.b $0E	; layoutIndex
+	dc.b $0F	; layoutIndex
+	dc.b $72	; layoutIndex
+	dc.b $1C	; layoutIndex
+	dc.b $01	; layoutIndex
+	dc.b $61	; layoutIndex
+	dc.b $00	; layoutIndex
+	dc.b $00	; layoutIndex
+	dc.b $00	; layoutIndex
+	dc.b $4A	; layoutIndex
+	dc.b $00	; layoutIndex
+	dc.b $48	; layoutIndex
+	dc.b $50	; layoutIndex
+	dc.b $4D	; layoutIndex
+	dc.b $4B	; layoutIndex
+	dc.b $3B	; layoutIndex
+	dc.b $3C	; layoutIndex
+	dc.b $3D	; layoutIndex
+	dc.b $3E	; layoutIndex
+	dc.b $3F	; layoutIndex
+	dc.b $40	; layoutIndex
+	dc.b $41	; layoutIndex
+	dc.b $42	; layoutIndex
+	dc.b $43	; layoutIndex
+	dc.b $44	; layoutIndex
+	dc.b $63	; layoutIndex
+	dc.b $64	; layoutIndex
+	dc.b $65	; layoutIndex
+	dc.b $66	; layoutIndex
+	dc.b $4E	; layoutIndex
+	dc.b $62	; layoutIndex
+	dc.b $2A	; layoutIndex
+	dc.b $36	; layoutIndex
+	dc.b $3A	; layoutIndex
+	dc.b $1D	; layoutIndex
+	dc.b $38	; layoutIndex
+	dc.b $00	; layoutIndex
+	dc.b $00	; layoutIndex
+	dc.b $00	; layoutIndex
+	dc.b $00	; layoutIndex
+	dc.b $00	; layoutIndex
+	dc.b $00	; layoutIndex
+	dc.b $00	; layoutIndex
+	dc.b $00	; layoutIndex
+	dc.b $00	; layoutIndex
+	dc.b $00	; layoutIndex
+	dc.b $00	; layoutIndex
+	dc.b $00	; layoutIndex
+	dc.b $00	; layoutIndex
+	dc.b $00	; layoutIndex
+	dc.b $00	; layoutIndex
+	dc.b $00	; layoutIndex
+	dc.b $00	; layoutIndex
+	dc.b $00	; layoutIndex
+	dc.b $00	; layoutIndex
+	dc.b $00	; layoutIndex
+	dc.b $00	; layoutIndex
+	dc.b $00	; layoutIndex
+	dc.b $00	; layoutIndex
+	dc.b $00	; layoutIndex
+	dc.b $00	; layoutIndex
+	dc.b $00	; layoutIndex
+	dc.b $00	; layoutIndex
+	dcb.b $14,$00
 displayCopperTemplate:
 	dc.w $00E0	; word0
 	dc.w $0007	; word1
@@ -11203,67 +11473,530 @@ coperPalettePhaseWords:
 abs_0_00010F8A:
 	dc.w $0000
 flagFrenchKeyboard:
-	dc.w $0000
+	dc.w $0000	; frenchRequestedWord
 flagEnglishKeyboard:
-	dc.w $0000
+	dc.w $0000	; englishRequestedWord
 flagGermanKeyboard:
-	dc.w $0000
+	dc.w $0000	; germanRequestedWord
 tableKeyboardFrench:
-	dc.w $0000,$0001,$0002,$0003,$0004,$0005,$0006,$0007
-	dc.w $0008,$0009,$000A,$000B,$000C,$000D,$000E,$000F
-	dc.w $001E,$002C,$0012,$0013,$0014,$0015,$0016,$0017
-	dc.w $0018,$0019,$001A,$001B,$001C,$001D,$0010,$001F
-	dc.w $0020,$0021,$0022,$0023,$0024,$0025,$0026,$0032
-	dc.w $0028,$0029,$002A,$002B,$0011,$002D,$002E,$002F
-	dc.w $0030,$0031,$0033,$0027,$0034,$0035,$0036,$0037
-	dc.w $0038,$0039,$003A,$003B,$003C,$003D,$003E,$003F
-	dc.w $0040,$0041,$0042,$0043,$0044,$0045,$0046,$0047
-	dc.w $0048,$0049,$004A,$004B,$004C,$004D,$004E,$004F
-	dc.w $0050,$0051,$0052,$0053,$0054,$0055,$0056,$0057
-	dc.w $0058,$0059,$005A,$005B,$005C,$005D,$005E,$005F
-	dc.w $0060,$0061,$0062,$0063,$0064,$0065,$0066,$0067
-	dc.w $0068,$0069,$006A,$006B,$006C,$006D,$006E,$006F
-	dc.w $0070,$0071,$0072,$0073,$0074,$0075,$0076,$0077
-	dc.w $0078,$0079,$007A,$007B,$007C,$007D,$007E,$007F
+	dc.w $0000	; logicalIndex
+	dc.w $0001	; logicalIndex
+	dc.w $0002	; logicalIndex
+	dc.w $0003	; logicalIndex
+	dc.w $0004	; logicalIndex
+	dc.w $0005	; logicalIndex
+	dc.w $0006	; logicalIndex
+	dc.w $0007	; logicalIndex
+	dc.w $0008	; logicalIndex
+	dc.w $0009	; logicalIndex
+	dc.w $000A	; logicalIndex
+	dc.w $000B	; logicalIndex
+	dc.w $000C	; logicalIndex
+	dc.w $000D	; logicalIndex
+	dc.w $000E	; logicalIndex
+	dc.w $000F	; logicalIndex
+	dc.w $001E	; logicalIndex
+	dc.w $002C	; logicalIndex
+	dc.w $0012	; logicalIndex
+	dc.w $0013	; logicalIndex
+	dc.w $0014	; logicalIndex
+	dc.w $0015	; logicalIndex
+	dc.w $0016	; logicalIndex
+	dc.w $0017	; logicalIndex
+	dc.w $0018	; logicalIndex
+	dc.w $0019	; logicalIndex
+	dc.w $001A	; logicalIndex
+	dc.w $001B	; logicalIndex
+	dc.w $001C	; logicalIndex
+	dc.w $001D	; logicalIndex
+	dc.w $0010	; logicalIndex
+	dc.w $001F	; logicalIndex
+	dc.w $0020	; logicalIndex
+	dc.w $0021	; logicalIndex
+	dc.w $0022	; logicalIndex
+	dc.w $0023	; logicalIndex
+	dc.w $0024	; logicalIndex
+	dc.w $0025	; logicalIndex
+	dc.w $0026	; logicalIndex
+	dc.w $0032	; logicalIndex
+	dc.w $0028	; logicalIndex
+	dc.w $0029	; logicalIndex
+	dc.w $002A	; logicalIndex
+	dc.w $002B	; logicalIndex
+	dc.w $0011	; logicalIndex
+	dc.w $002D	; logicalIndex
+	dc.w $002E	; logicalIndex
+	dc.w $002F	; logicalIndex
+	dc.w $0030	; logicalIndex
+	dc.w $0031	; logicalIndex
+	dc.w $0033	; logicalIndex
+	dc.w $0027	; logicalIndex
+	dc.w $0034	; logicalIndex
+	dc.w $0035	; logicalIndex
+	dc.w $0036	; logicalIndex
+	dc.w $0037	; logicalIndex
+	dc.w $0038	; logicalIndex
+	dc.w $0039	; logicalIndex
+	dc.w $003A	; logicalIndex
+	dc.w $003B	; logicalIndex
+	dc.w $003C	; logicalIndex
+	dc.w $003D	; logicalIndex
+	dc.w $003E	; logicalIndex
+	dc.w $003F	; logicalIndex
+	dc.w $0040	; logicalIndex
+	dc.w $0041	; logicalIndex
+	dc.w $0042	; logicalIndex
+	dc.w $0043	; logicalIndex
+	dc.w $0044	; logicalIndex
+	dc.w $0045	; logicalIndex
+	dc.w $0046	; logicalIndex
+	dc.w $0047	; logicalIndex
+	dc.w $0048	; logicalIndex
+	dc.w $0049	; logicalIndex
+	dc.w $004A	; logicalIndex
+	dc.w $004B	; logicalIndex
+	dc.w $004C	; logicalIndex
+	dc.w $004D	; logicalIndex
+	dc.w $004E	; logicalIndex
+	dc.w $004F	; logicalIndex
+	dc.w $0050	; logicalIndex
+	dc.w $0051	; logicalIndex
+	dc.w $0052	; logicalIndex
+	dc.w $0053	; logicalIndex
+	dc.w $0054	; logicalIndex
+	dc.w $0055	; logicalIndex
+	dc.w $0056	; logicalIndex
+	dc.w $0057	; logicalIndex
+	dc.w $0058	; logicalIndex
+	dc.w $0059	; logicalIndex
+	dc.w $005A	; logicalIndex
+	dc.w $005B	; logicalIndex
+	dc.w $005C	; logicalIndex
+	dc.w $005D	; logicalIndex
+	dc.w $005E	; logicalIndex
+	dc.w $005F	; logicalIndex
+	dc.w $0060	; logicalIndex
+	dc.w $0061	; logicalIndex
+	dc.w $0062	; logicalIndex
+	dc.w $0063	; logicalIndex
+	dc.w $0064	; logicalIndex
+	dc.w $0065	; logicalIndex
+	dc.w $0066	; logicalIndex
+	dc.w $0067	; logicalIndex
+	dc.w $0068	; logicalIndex
+	dc.w $0069	; logicalIndex
+	dc.w $006A	; logicalIndex
+	dc.w $006B	; logicalIndex
+	dc.w $006C	; logicalIndex
+	dc.w $006D	; logicalIndex
+	dc.w $006E	; logicalIndex
+	dc.w $006F	; logicalIndex
+	dc.w $0070	; logicalIndex
+	dc.w $0071	; logicalIndex
+	dc.w $0072	; logicalIndex
+	dc.w $0073	; logicalIndex
+	dc.w $0074	; logicalIndex
+	dc.w $0075	; logicalIndex
+	dc.w $0076	; logicalIndex
+	dc.w $0077	; logicalIndex
+	dc.w $0078	; logicalIndex
+	dc.w $0079	; logicalIndex
+	dc.w $007A	; logicalIndex
+	dc.w $007B	; logicalIndex
+	dc.w $007C	; logicalIndex
+	dc.w $007D	; logicalIndex
+	dc.w $007E	; logicalIndex
+	dc.w $007F	; logicalIndex
 	dc.w $0080
 tableKeyboardEnglish:
-	dc.w $0000,$0001,$0002,$0003,$0004,$0005,$0006,$0007
-	dc.w $0008,$0009,$000A,$000B,$000C,$000D,$000E,$000F
-	dc.w $0010,$0011,$0012,$0013,$0014,$0015,$0016,$0017
-	dc.w $0018,$0019,$001A,$001B,$001C,$001D,$001E,$001F
-	dc.w $0020,$0021,$0022,$0023,$0024,$0025,$0026,$0027
-	dc.w $0028,$0029,$002A,$002B,$002C,$002D,$002E,$002F
-	dc.w $0030,$0031,$0032,$0033,$0034,$0035,$0036,$0037
-	dc.w $0038,$0039,$003A,$003B,$003C,$003D,$003E,$003F
-	dc.w $0040,$0041,$0042,$0043,$0044,$0045,$0046,$0047
-	dc.w $0048,$0049,$004A,$004B,$004C,$004D,$004E,$004F
-	dc.w $0050,$0051,$0052,$0053,$0054,$0055,$0056,$0057
-	dc.w $0058,$0059,$005A,$005B,$005C,$005D,$005E,$005F
-	dc.w $0060,$0061,$0062,$0063,$0064,$0065,$0066,$0067
-	dc.w $0068,$0069,$006A,$006B,$006C,$006D,$006E,$006F
-	dc.w $0070,$0071,$0072,$0073,$0074,$0075,$0076,$0077
-	dc.w $0078,$0079,$007A,$007B,$007C,$007D,$007E,$007F
+	dc.w $0000	; logicalIndex
+	dc.w $0001	; logicalIndex
+	dc.w $0002	; logicalIndex
+	dc.w $0003	; logicalIndex
+	dc.w $0004	; logicalIndex
+	dc.w $0005	; logicalIndex
+	dc.w $0006	; logicalIndex
+	dc.w $0007	; logicalIndex
+	dc.w $0008	; logicalIndex
+	dc.w $0009	; logicalIndex
+	dc.w $000A	; logicalIndex
+	dc.w $000B	; logicalIndex
+	dc.w $000C	; logicalIndex
+	dc.w $000D	; logicalIndex
+	dc.w $000E	; logicalIndex
+	dc.w $000F	; logicalIndex
+	dc.w $0010	; logicalIndex
+	dc.w $0011	; logicalIndex
+	dc.w $0012	; logicalIndex
+	dc.w $0013	; logicalIndex
+	dc.w $0014	; logicalIndex
+	dc.w $0015	; logicalIndex
+	dc.w $0016	; logicalIndex
+	dc.w $0017	; logicalIndex
+	dc.w $0018	; logicalIndex
+	dc.w $0019	; logicalIndex
+	dc.w $001A	; logicalIndex
+	dc.w $001B	; logicalIndex
+	dc.w $001C	; logicalIndex
+	dc.w $001D	; logicalIndex
+	dc.w $001E	; logicalIndex
+	dc.w $001F	; logicalIndex
+	dc.w $0020	; logicalIndex
+	dc.w $0021	; logicalIndex
+	dc.w $0022	; logicalIndex
+	dc.w $0023	; logicalIndex
+	dc.w $0024	; logicalIndex
+	dc.w $0025	; logicalIndex
+	dc.w $0026	; logicalIndex
+	dc.w $0027	; logicalIndex
+	dc.w $0028	; logicalIndex
+	dc.w $0029	; logicalIndex
+	dc.w $002A	; logicalIndex
+	dc.w $002B	; logicalIndex
+	dc.w $002C	; logicalIndex
+	dc.w $002D	; logicalIndex
+	dc.w $002E	; logicalIndex
+	dc.w $002F	; logicalIndex
+	dc.w $0030	; logicalIndex
+	dc.w $0031	; logicalIndex
+	dc.w $0032	; logicalIndex
+	dc.w $0033	; logicalIndex
+	dc.w $0034	; logicalIndex
+	dc.w $0035	; logicalIndex
+	dc.w $0036	; logicalIndex
+	dc.w $0037	; logicalIndex
+	dc.w $0038	; logicalIndex
+	dc.w $0039	; logicalIndex
+	dc.w $003A	; logicalIndex
+	dc.w $003B	; logicalIndex
+	dc.w $003C	; logicalIndex
+	dc.w $003D	; logicalIndex
+	dc.w $003E	; logicalIndex
+	dc.w $003F	; logicalIndex
+	dc.w $0040	; logicalIndex
+	dc.w $0041	; logicalIndex
+	dc.w $0042	; logicalIndex
+	dc.w $0043	; logicalIndex
+	dc.w $0044	; logicalIndex
+	dc.w $0045	; logicalIndex
+	dc.w $0046	; logicalIndex
+	dc.w $0047	; logicalIndex
+	dc.w $0048	; logicalIndex
+	dc.w $0049	; logicalIndex
+	dc.w $004A	; logicalIndex
+	dc.w $004B	; logicalIndex
+	dc.w $004C	; logicalIndex
+	dc.w $004D	; logicalIndex
+	dc.w $004E	; logicalIndex
+	dc.w $004F	; logicalIndex
+	dc.w $0050	; logicalIndex
+	dc.w $0051	; logicalIndex
+	dc.w $0052	; logicalIndex
+	dc.w $0053	; logicalIndex
+	dc.w $0054	; logicalIndex
+	dc.w $0055	; logicalIndex
+	dc.w $0056	; logicalIndex
+	dc.w $0057	; logicalIndex
+	dc.w $0058	; logicalIndex
+	dc.w $0059	; logicalIndex
+	dc.w $005A	; logicalIndex
+	dc.w $005B	; logicalIndex
+	dc.w $005C	; logicalIndex
+	dc.w $005D	; logicalIndex
+	dc.w $005E	; logicalIndex
+	dc.w $005F	; logicalIndex
+	dc.w $0060	; logicalIndex
+	dc.w $0061	; logicalIndex
+	dc.w $0062	; logicalIndex
+	dc.w $0063	; logicalIndex
+	dc.w $0064	; logicalIndex
+	dc.w $0065	; logicalIndex
+	dc.w $0066	; logicalIndex
+	dc.w $0067	; logicalIndex
+	dc.w $0068	; logicalIndex
+	dc.w $0069	; logicalIndex
+	dc.w $006A	; logicalIndex
+	dc.w $006B	; logicalIndex
+	dc.w $006C	; logicalIndex
+	dc.w $006D	; logicalIndex
+	dc.w $006E	; logicalIndex
+	dc.w $006F	; logicalIndex
+	dc.w $0070	; logicalIndex
+	dc.w $0071	; logicalIndex
+	dc.w $0072	; logicalIndex
+	dc.w $0073	; logicalIndex
+	dc.w $0074	; logicalIndex
+	dc.w $0075	; logicalIndex
+	dc.w $0076	; logicalIndex
+	dc.w $0077	; logicalIndex
+	dc.w $0078	; logicalIndex
+	dc.w $0079	; logicalIndex
+	dc.w $007A	; logicalIndex
+	dc.w $007B	; logicalIndex
+	dc.w $007C	; logicalIndex
+	dc.w $007D	; logicalIndex
+	dc.w $007E	; logicalIndex
+	dc.w $007F	; logicalIndex
 	dc.w $0080
 tableKeyboardGerman:
-	dc.w $0000,$0001,$0002,$0003,$0004,$0005,$0006,$0007
-	dc.w $0008,$0009,$000A,$000B,$000C,$000D,$000E,$000F
-	dc.w $0010,$0011,$0012,$0013,$0014,$002C,$0016,$0017
-	dc.w $0018,$0019,$001A,$001B,$001C,$001D,$001E,$001F
-	dc.w $0020,$0021,$0022,$0023,$0024,$0025,$0026,$0027
-	dc.w $0028,$0029,$002A,$002B,$0015,$002D,$002E,$002F
-	dc.w $0030,$0031,$0032,$0027,$0034,$0035,$0036,$0037
-	dc.w $0038,$0039,$003A,$003B,$003C,$003D,$003E,$003F
-	dc.w $0040,$0041,$0042,$0043,$0044,$0045,$0046,$0047
-	dc.w $0048,$0049,$004A,$004B,$004C,$004D,$004E,$004F
-	dc.w $0050,$0051,$0052,$0053,$0054,$0055,$0056,$0057
-	dc.w $0058,$0059,$005A,$005B,$005C,$005D,$005E,$005F
-	dc.w $0060,$0061,$0062,$0063,$0064,$0065,$0066,$0067
-	dc.w $0068,$0069,$006A,$006B,$006C,$006D,$006E,$006F
-	dc.w $0070,$0071,$0072,$0073,$0074,$0075,$0076,$0077
-	dc.w $0078,$0079,$007A,$007B,$007C,$007D,$007E,$007F
+	dc.w $0000	; logicalIndex
+	dc.w $0001	; logicalIndex
+	dc.w $0002	; logicalIndex
+	dc.w $0003	; logicalIndex
+	dc.w $0004	; logicalIndex
+	dc.w $0005	; logicalIndex
+	dc.w $0006	; logicalIndex
+	dc.w $0007	; logicalIndex
+	dc.w $0008	; logicalIndex
+	dc.w $0009	; logicalIndex
+	dc.w $000A	; logicalIndex
+	dc.w $000B	; logicalIndex
+	dc.w $000C	; logicalIndex
+	dc.w $000D	; logicalIndex
+	dc.w $000E	; logicalIndex
+	dc.w $000F	; logicalIndex
+	dc.w $0010	; logicalIndex
+	dc.w $0011	; logicalIndex
+	dc.w $0012	; logicalIndex
+	dc.w $0013	; logicalIndex
+	dc.w $0014	; logicalIndex
+	dc.w $002C	; logicalIndex
+	dc.w $0016	; logicalIndex
+	dc.w $0017	; logicalIndex
+	dc.w $0018	; logicalIndex
+	dc.w $0019	; logicalIndex
+	dc.w $001A	; logicalIndex
+	dc.w $001B	; logicalIndex
+	dc.w $001C	; logicalIndex
+	dc.w $001D	; logicalIndex
+	dc.w $001E	; logicalIndex
+	dc.w $001F	; logicalIndex
+	dc.w $0020	; logicalIndex
+	dc.w $0021	; logicalIndex
+	dc.w $0022	; logicalIndex
+	dc.w $0023	; logicalIndex
+	dc.w $0024	; logicalIndex
+	dc.w $0025	; logicalIndex
+	dc.w $0026	; logicalIndex
+	dc.w $0027	; logicalIndex
+	dc.w $0028	; logicalIndex
+	dc.w $0029	; logicalIndex
+	dc.w $002A	; logicalIndex
+	dc.w $002B	; logicalIndex
+	dc.w $0015	; logicalIndex
+	dc.w $002D	; logicalIndex
+	dc.w $002E	; logicalIndex
+	dc.w $002F	; logicalIndex
+	dc.w $0030	; logicalIndex
+	dc.w $0031	; logicalIndex
+	dc.w $0032	; logicalIndex
+	dc.w $0027	; logicalIndex
+	dc.w $0034	; logicalIndex
+	dc.w $0035	; logicalIndex
+	dc.w $0036	; logicalIndex
+	dc.w $0037	; logicalIndex
+	dc.w $0038	; logicalIndex
+	dc.w $0039	; logicalIndex
+	dc.w $003A	; logicalIndex
+	dc.w $003B	; logicalIndex
+	dc.w $003C	; logicalIndex
+	dc.w $003D	; logicalIndex
+	dc.w $003E	; logicalIndex
+	dc.w $003F	; logicalIndex
+	dc.w $0040	; logicalIndex
+	dc.w $0041	; logicalIndex
+	dc.w $0042	; logicalIndex
+	dc.w $0043	; logicalIndex
+	dc.w $0044	; logicalIndex
+	dc.w $0045	; logicalIndex
+	dc.w $0046	; logicalIndex
+	dc.w $0047	; logicalIndex
+	dc.w $0048	; logicalIndex
+	dc.w $0049	; logicalIndex
+	dc.w $004A	; logicalIndex
+	dc.w $004B	; logicalIndex
+	dc.w $004C	; logicalIndex
+	dc.w $004D	; logicalIndex
+	dc.w $004E	; logicalIndex
+	dc.w $004F	; logicalIndex
+	dc.w $0050	; logicalIndex
+	dc.w $0051	; logicalIndex
+	dc.w $0052	; logicalIndex
+	dc.w $0053	; logicalIndex
+	dc.w $0054	; logicalIndex
+	dc.w $0055	; logicalIndex
+	dc.w $0056	; logicalIndex
+	dc.w $0057	; logicalIndex
+	dc.w $0058	; logicalIndex
+	dc.w $0059	; logicalIndex
+	dc.w $005A	; logicalIndex
+	dc.w $005B	; logicalIndex
+	dc.w $005C	; logicalIndex
+	dc.w $005D	; logicalIndex
+	dc.w $005E	; logicalIndex
+	dc.w $005F	; logicalIndex
+	dc.w $0060	; logicalIndex
+	dc.w $0061	; logicalIndex
+	dc.w $0062	; logicalIndex
+	dc.w $0063	; logicalIndex
+	dc.w $0064	; logicalIndex
+	dc.w $0065	; logicalIndex
+	dc.w $0066	; logicalIndex
+	dc.w $0067	; logicalIndex
+	dc.w $0068	; logicalIndex
+	dc.w $0069	; logicalIndex
+	dc.w $006A	; logicalIndex
+	dc.w $006B	; logicalIndex
+	dc.w $006C	; logicalIndex
+	dc.w $006D	; logicalIndex
+	dc.w $006E	; logicalIndex
+	dc.w $006F	; logicalIndex
+	dc.w $0070	; logicalIndex
+	dc.w $0071	; logicalIndex
+	dc.w $0072	; logicalIndex
+	dc.w $0073	; logicalIndex
+	dc.w $0074	; logicalIndex
+	dc.w $0075	; logicalIndex
+	dc.w $0076	; logicalIndex
+	dc.w $0077	; logicalIndex
+	dc.w $0078	; logicalIndex
+	dc.w $0079	; logicalIndex
+	dc.w $007A	; logicalIndex
+	dc.w $007B	; logicalIndex
+	dc.w $007C	; logicalIndex
+	dc.w $007D	; logicalIndex
+	dc.w $007E	; logicalIndex
+	dc.w $007F	; logicalIndex
 	dc.w $0080
 tableActiveKeyboardLogicalIndices:
-	dcb.w $80,$0000
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
+	dc.w $0000	; logicalIndex
 	dc.w $4E75
     ; Original code writes choose BSET/BCLR by changing bit 6 of four instruction low bytes at caller A1 offsets 1/3/7/11. Reconstruct this self-write; do not infer arbitrary patch targets.
 SetFourPlaneBitOperationMask:
@@ -12516,7 +13249,7 @@ fShipsCommand:
 	jsr DrawTextLines.l
 	lea.l bufferKeyboardState.l,a0
     ; Logical Q WORD is active at zero. Exit clears scroll suppression and both text buffers, restores the saved offset, presents once more and returns to the EDI command loop.
-	tst.w $0020(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+16*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b .check_advance
 	clr.w gTextScrollSuppressed.l
 	jsr fClsCommand.l
@@ -12531,7 +13264,7 @@ fShipsCommand:
 	subq.w #1,gShipsMenuAdvanceCountdown.l
 	bpl.w .preview_frame
 .test_next_model:
-	tst.w $0038(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+28*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.w .preview_frame
 	addq.w #1,shipsMenuShipIndex.l
 	andi.w #31,shipsMenuShipIndex.l
@@ -20605,7 +21338,7 @@ abs_0_0001BDC2:
 abs_0_0001BDC6:
 	dbf.w d2,abs_0_0001BDC6
 	lea.l bufferKeyboardState.l,a0
-	tst.w $0072(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+57*KeyboardHeldStateWord_SIZEOF(a0)
 	beq.b abs_0_0001BDC2
 	bsr.w AddressOppositeDrawBankWord
 	moveq.l #20,d2
@@ -20669,7 +21402,7 @@ abs_0_0001BE84:
 	tst.w gIrqWaitPending.l
 	bne.b abs_0_0001BE84
 	lea.l bufferKeyboardState.l,a0
-	tst.w $0072(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+57*KeyboardHeldStateWord_SIZEOF(a0)
 	beq.b abs_0_0001BE7E
 	move.w #$60,d0
 	move.w #$18,d1
@@ -20715,7 +21448,7 @@ abs_0_0001BF0C:
 	tst.w gIrqWaitPending.l
 	bne.b abs_0_0001BF0C
 	lea.l bufferKeyboardState.l,a0
-	tst.w $0072(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+57*KeyboardHeldStateWord_SIZEOF(a0)
 	beq.b abs_0_0001BF06
 	moveq.l #32,d0
 	moveq.l #16,d1
@@ -21110,7 +21843,7 @@ abs_0_0001CBF4:
 	beq.b abs_0_0001CC3C
 	clr.w repairPanelSelectionWords_selectionChangedWord.l
 	lea.l bufferKeyboardState.l,a0
-	tst.w $0096(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+75*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b abs_0_0001CC24
 	move.w repairPanelSelectionWords_selectedRowIndex.l,d0
 	st.b repairPanelSelectionWords_selectionChangedWord.l
@@ -21118,7 +21851,7 @@ abs_0_0001CBF4:
 	bmi.b abs_0_0001CC24
 	move.w d0,repairPanelSelectionWords_selectedRowIndex.l
 abs_0_0001CC24:
-	tst.w $009A(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+77*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b abs_0_0001CC4A
 	move.w repairPanelSelectionWords_selectedRowIndex(pc),d0
 	addq.w #1,d0
@@ -21165,7 +21898,7 @@ abs_0_0001CC4A:
 	jsr SetVerticalFourPlaneSpan.l
 abs_0_0001CCB2:
 	lea.l bufferKeyboardState.l,a0
-	tst.w $0038(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+28*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b abs_0_0001CCC4
 	st.b repairPanelSelectionWords_selectionActiveWord.l
 abs_0_0001CCC4:
@@ -21273,14 +22006,14 @@ abs_0_0001CE22:
 	tst.w gRepairPanelRedrawRequestedWord.l
 	bne.w abs_0_0001C96A
 	lea.l bufferKeyboardState.l,a0
-	tst.w $0072(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+57*KeyboardHeldStateWord_SIZEOF(a0)
 	beq.w abs_0_0001CED2
 	clr.w repairPanelSelectionWords_recallRequestedWord.l
 	clr.w repairPanelSelectionWords_assignRowOrdinal.l
 	tst.w repairPanelSelectionWords_selectionActiveWord.l
 	beq.w abs_0_0001CBF4
 	lea.l bufferKeyboardState.l,a0
-	tst.w $0094(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+74*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b abs_0_0001CE90
 	move.w repairPanelSelectionWords_selectedRowIndex(pc),d0
 	sub.w gRepairPanelRowCountBaseline.l,d0
@@ -21292,7 +22025,7 @@ abs_0_0001CE22:
 	bra.w abs_0_0001C96A
     ; Assign rebuilds countdowns before redraw adds the matching allocation. Recall decrements allocation and then rebuilds. Requests use displayed ordinals, not D7 fixed storage offsets.
 abs_0_0001CE90:
-	tst.w $009C(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+78*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b abs_0_0001CEC4
 	tst.w gRepairDroidState_availableDroids.l
 	beq.b abs_0_0001CEC4
@@ -22764,7 +23497,7 @@ GalaxyMapFinishFrameAndReadKeys:
 	lea.l viewObjectRecords.l,a0
 	jsr UpdateViewStateAndDrawOverlays.l
 	lea.l bufferKeyboardState.l,a0
-	tst.w $004C(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+38*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b GalaxyMapCheckGalacticJumpKey
 	move.w gMissionCheckSystemIndex.l,d0
 	move.w d0,gGalaxyMapSelectedSystemIndex.l
@@ -22796,7 +23529,7 @@ abs_0_0001E080:
 	subi.w #8,gGalaxyMapCursorY.l
 	bra.w GalaxyMapCheckCloseKey
 GalaxyMapCheckGalacticJumpKey:
-	tst.w $0044(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+34*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.w GalaxyMapCheckCloseKey
 	cmpi.w #100,gDriveCourseRange.l
 	bge.w abs_0_0001E0BA
@@ -22821,7 +23554,7 @@ glyphMapGalaxyJumpLocked:
 	dc.w $0096,$006E,$007D,$00B4,$0069,$0078,$003C,$0064
 	dc.w $0046,$0041
 GalaxyMapCheckCloseKey:
-	tst.w $0072(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+57*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b GalaxyMapCheckCursorKeys
 	clr.w gGalaxyMapRequested.l
     ; Close restores the post-zoom snapshot to shared orientation only. The retained map matrix and derived basis/scale terms are not restored or rebuilt by this return path.
@@ -22838,7 +23571,7 @@ GalaxyMapCheckCloseKey:
 abs_0_0001E182:
 	rts
 GalaxyMapCheckCursorKeys:
-	tst.w $0096(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+75*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b abs_0_0001E1A2
 	subq.w #1,gGalaxyMapCursorX.l
 	move.w gGalaxyMapCursorX(pc),d0
@@ -22846,7 +23579,7 @@ GalaxyMapCheckCursorKeys:
 	bgt.b abs_0_0001E1A2
 	move.w #$23,gGalaxyMapCursorX.l
 abs_0_0001E1A2:
-	tst.w $009A(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+77*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b abs_0_0001E1C0
 	addq.w #1,gGalaxyMapCursorX.l
 	move.w gGalaxyMapCursorX(pc),d0
@@ -22854,7 +23587,7 @@ abs_0_0001E1A2:
 	blt.b abs_0_0001E1C0
 	move.w #$117,gGalaxyMapCursorX.l
 abs_0_0001E1C0:
-	tst.w $0090(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+72*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b abs_0_0001E1DE
 	subq.w #1,gGalaxyMapCursorY.l
 	move.w gGalaxyMapCursorY(pc),d0
@@ -22862,7 +23595,7 @@ abs_0_0001E1C0:
 	bge.b abs_0_0001E1DE
 	move.w #$19,gGalaxyMapCursorY.l
 abs_0_0001E1DE:
-	tst.w $00A0(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+80*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b GalaxyMapCheckZoomKeys
 	addq.w #1,gGalaxyMapCursorY.l
 	move.w gGalaxyMapCursorY(pc),d0
@@ -22871,7 +23604,7 @@ abs_0_0001E1DE:
 	move.w #$75,gGalaxyMapCursorY.l
 GalaxyMapCheckZoomKeys:
 	lea.l galaxyMapDepthOffsets(pc),a1
-	tst.w $00C4(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+98*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b abs_0_0001E220
 	move.w gGalaxyMapMagnificationIndex(pc),d0
 	addq.w #1,d0
@@ -22880,7 +23613,7 @@ GalaxyMapCheckZoomKeys:
 	add.w d0,d0
 	move.w $0(a1,d0.w),gGalaxyMapDepthOffset.l
 abs_0_0001E220:
-	tst.w $00C2(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+97*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b GalaxyMapCheckCourseLockKey
 	move.w gGalaxyMapMagnificationIndex(pc),d0
 	subq.w #1,d0
@@ -22890,7 +23623,7 @@ abs_0_0001E220:
 	move.w $0(a1,d0.w),gGalaxyMapDepthOffset.l
     ; Ordinary course lock: compare selected range to drive range and fuel, copy the selected three coordinate bytes, set course-locked, save system index and later fuel cost.
 GalaxyMapCheckCourseLockKey:
-	tst.w $0038(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+28*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b abs_0_0001E29A
 	move.w gGalaxyMapSelectedRange(pc),d0
 	cmp.w gDriveCourseRange.l,d0
@@ -22909,11 +23642,11 @@ GalaxyMapCheckCourseLockKey:
 	move.w gGalaxyMapSelectedSystemIndex(pc),gDestinationSystemIndex.l
 	move.w gGalaxyMapSelectedRange.l,gLockedCourseFuelCost.l
 abs_0_0001E29A:
-	tst.w $003E(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+31*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b abs_0_0001E2A4
 	bra.w ShowCurrentSystemBodyOverview
 abs_0_0001E2A4:
-	tst.w $0040(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+32*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.w abs_0_0001DA04
 	bra.w ShowSelectedSystemDetailView
 systemDetailOrientationWords:
@@ -23277,10 +24010,10 @@ SystemDetailOverlayInputLoop:
 	lea.l viewObjectRecords.l,a0
 	jsr UpdateViewStateAndDrawOverlays.l
 	lea.l bufferKeyboardState.l,a0
-	tst.w $0072(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+57*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b SystemDetailOverlayInputLoop
 SystemDetailWaitCloseKeyRelease:
-	tst.w $0072(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+57*KeyboardHeldStateWord_SIZEOF(a0)
 	beq.b SystemDetailWaitCloseKeyRelease
     ; Restore orientation 2, then 1, then 0 from the three saved WORDs before clearing turn suppression. The branch back to the map does not itself rebuild the prior matrix.
 	move.w (a7)+,sharedSpawnOrientationWords.l
@@ -23803,7 +24536,7 @@ BodyOverviewAdvanceDisplayRow:
 	andi.w #511,d0
 	move.w d0,gBodyOverviewModulo512Counter.l
 	lea.l bufferKeyboardState.l,a0
-	tst.w $0072(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+57*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.w ShowCurrentSystemBodyOverview
 	clr.w gViewTurnInputSuppressed.l
 	bra.w abs_0_0001DA04
@@ -39369,7 +40102,7 @@ RunTitlePresentationLoop:
 	st.b gTextAutoNewlineEnabled.l
 	st.b abs_0_0002CEAE.l
 	lea.l bufferKeyboardState.l,a0
-	tst.w $0072(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+57*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b TitleDispatchPresentationStage
 	clr.w abs_0_0002CEAE.l
 	jsr RebuildSystemCoordinateCatalogue.l
@@ -44278,6 +45011,7 @@ RefreshStandardMarketStock:
     ; Timer lies outside game-state copies. Reload 40 needs 41 undisturbed tick calls to refresh; market/GalNet polling drives it, not a frame counter.
 gMarketRefreshCountdown:
 	dc.w $0000
+    ; Input-only lines dispatch command prefixes. Ordinary handler RTS resumes this loop; QUIT discards that continuation and returns to the flight caller.
 EnterEDITerminal:
 	jsr fClsCommand.l
 	st.b gTextAutoNewlineEnabled.l
@@ -44294,6 +45028,7 @@ EnterEDITerminal:
 	bne.b .read_command
 	bsr.w InvokeEDICommand
 	bra.b .read_command
+    ; Match descriptor keyword prefixes, then JMP to the handler with input length still in D0. No delimiter test is added; ordinary RTS uses the caller BSR continuation.
 InvokeEDICommand:
 	lea.l tableEDICommands(pc),a0
 	lea.l bufferEDIInput(pc),a1
@@ -44439,7 +45174,7 @@ abs_0_0003019C:
 	tst.b flagKeyDownEvent.l
 	beq.b abs_0_0003019C
 	lea.l bufferKeyboardState.l,a0
-	tst.w $0020(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+16*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b abs_0_000301B6
 	movem.l (a7)+,d0-d7/a0-a6
 	rts
@@ -44680,7 +45415,7 @@ GalNetConfirmNewGame:
 GalNetPollNewGameChoice:
 	jsr DrawPlaneWordOccupancyGrid.l
 	lea.l bufferKeyboardState.l,a0
-	tst.w $002A(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+21*KeyboardHeldStateWord_SIZEOF(a0)
 	beq.b GalNetResetBeforeStoringIdentity
 	tst.w flagKeyDownEvent.l
 	beq.b GalNetPollNewGameChoice
@@ -44938,7 +45673,7 @@ abs_0_000309A8:
 abs_0_000309C4:
 	jsr DrawPlaneWordOccupancyGrid.l
 	lea.l bufferKeyboardState.l,a0
-	tst.w $0072(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+57*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b abs_0_000309C4
 	bsr.w fClsCommand
 	lea.l inventoryCargoPage1TextPointers(pc),a6
@@ -44964,7 +45699,7 @@ DrawInventoryCargoPageOneValues:
 abs_0_00030A30:
 	jsr DrawPlaneWordOccupancyGrid.l
 	lea.l bufferKeyboardState.l,a0
-	tst.w $0072(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+57*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b abs_0_00030A30
 	bsr.w fClsCommand
 	lea.l inventoryCargoPage2TextPointers(pc),a6
@@ -44990,7 +45725,7 @@ DrawInventoryCargoPageTwoValues:
 abs_0_00030AA0:
 	jsr DrawPlaneWordOccupancyGrid.l
 	lea.l bufferKeyboardState.l,a0
-	tst.w $0072(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+57*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b abs_0_00030AA0
 	bsr.w fClsCommand
 	lea.l inventoryCargoPage3TextPointers(pc),a6
@@ -45016,7 +45751,7 @@ DrawInventoryCargoPageThreeValues:
 abs_0_00030B10:
 	jsr DrawPlaneWordOccupancyGrid.l
 	lea.l bufferKeyboardState.l,a0
-	tst.w $0072(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+57*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b abs_0_00030B10
 	bsr.w fClsCommand
 	lea.l inventorySpecialGoodsTextPointers(pc),a6
@@ -46229,21 +46964,21 @@ PollStandardMarketMenu:
 	jsr DrawPlaneWordOccupancyGrid.l
 	jsr TickStandardMarketStock.l
 	lea.l bufferKeyboardState.l,a0
-	tst.w $0004(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+2*KeyboardHeldStateWord_SIZEOF(a0)
 	beq.w ShowMetalsMarketCategory
-	tst.w $0006(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+3*KeyboardHeldStateWord_SIZEOF(a0)
 	beq.w ShowArmsMarketCategory
-	tst.w $0008(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+4*KeyboardHeldStateWord_SIZEOF(a0)
 	beq.w ShowAgriculturalMarketCategory
-	tst.w $000A(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+5*KeyboardHeldStateWord_SIZEOF(a0)
 	beq.w ShowManufacturedMarketCategory
-	tst.w $000C(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+6*KeyboardHeldStateWord_SIZEOF(a0)
 	beq.w ShowDrugsMedicineMarketCategory
-	tst.w $000E(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+7*KeyboardHeldStateWord_SIZEOF(a0)
 	beq.w ShowLuxuryMarketCategory
-	tst.w $0010(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+8*KeyboardHeldStateWord_SIZEOF(a0)
 	beq.w ShowCentralStoresMenu
-	tst.w $0020(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+16*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b PollStandardMarketMenu
 	bsr.w fClsCommand
 	clr.w flagKeyDownEvent.l
@@ -46367,7 +47102,7 @@ abs_0_0003209A:
 	tst.w flagKeyDownEvent.l
 	beq.b abs_0_0003209A
 	lea.l bufferKeyboardState.l,a0
-	tst.w $0020(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+16*KeyboardHeldStateWord_SIZEOF(a0)
 	beq.w abs_0_000320F0
 	bsr.w MarketHandleBuySellKeys
 	bra.b abs_0_00032096
@@ -46394,7 +47129,7 @@ abs_0_00032104:
 	tst.w flagKeyDownEvent.l
 	beq.b abs_0_00032104
 	lea.l bufferKeyboardState.l,a0
-	tst.w $0020(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+16*KeyboardHeldStateWord_SIZEOF(a0)
 	beq.w abs_0_0003215A
 	bsr.w MarketHandleBuySellKeys
 	bra.b abs_0_00032100
@@ -46421,7 +47156,7 @@ abs_0_0003216E:
 	tst.w flagKeyDownEvent.l
 	beq.b abs_0_0003216E
 	lea.l bufferKeyboardState.l,a0
-	tst.w $0020(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+16*KeyboardHeldStateWord_SIZEOF(a0)
 	beq.w abs_0_000321C4
 	bsr.w MarketHandleBuySellKeys
 	bra.b abs_0_0003216A
@@ -46448,7 +47183,7 @@ abs_0_000321D8:
 	tst.w flagKeyDownEvent.l
 	beq.b abs_0_000321D8
 	lea.l bufferKeyboardState.l,a0
-	tst.w $0020(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+16*KeyboardHeldStateWord_SIZEOF(a0)
 	beq.w abs_0_0003222E
 	bsr.w MarketHandleBuySellKeys
 	bra.b abs_0_000321D4
@@ -46477,7 +47212,7 @@ SelectDrugsMedicineMarketItem:
 	tst.w flagKeyDownEvent.l
 	beq.b .refresh_values
 	lea.l bufferKeyboardState.l,a0
-	tst.w $0020(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+16*KeyboardHeldStateWord_SIZEOF(a0)
 	beq.w .return
 	bsr.w MarketHandleBuySellKeys
 	bra.b .redraw
@@ -46506,7 +47241,7 @@ SelectLuxuryGoodsMarketItem:
 	tst.w flagKeyDownEvent.l
 	beq.b .refresh_values
 	lea.l bufferKeyboardState.l,a0
-	tst.w $0020(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+16*KeyboardHeldStateWord_SIZEOF(a0)
 	beq.w .return
 	bsr.w MarketHandleBuySellKeys
 	bra.b .redraw
@@ -46523,13 +47258,13 @@ ShowCentralStoresMenu:
 	beq.b .wait_key
 .choose_category:
 	lea.l bufferKeyboardState.l,a0
-	tst.w $0004(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+2*KeyboardHeldStateWord_SIZEOF(a0)
 	beq.w ShowWeaponryStoreMenu
-	tst.w $0006(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+3*KeyboardHeldStateWord_SIZEOF(a0)
 	beq.w ShowDriveAndShieldStore
-	tst.w $0008(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+4*KeyboardHeldStateWord_SIZEOF(a0)
 	beq.w ShowGeneralStoresMenu
-	tst.w $0020(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+16*KeyboardHeldStateWord_SIZEOF(a0)
 	beq.w ShowStandardMarketMenu
 	bra.b .choose_category
 ShowWeaponryStoreMenu:
@@ -46543,21 +47278,21 @@ abs_0_0003235E:
 	tst.w flagKeyDownEvent.l
 	beq.b abs_0_0003235E
 	lea.l bufferKeyboardState.l,a0
-	tst.w $0004(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+2*KeyboardHeldStateWord_SIZEOF(a0)
 	beq.w ShowLaserUpgradeMenu
-	tst.w $0006(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+3*KeyboardHeldStateWord_SIZEOF(a0)
 	beq.w ShowMissileStoresMenu
-	tst.w $0008(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+4*KeyboardHeldStateWord_SIZEOF(a0)
 	beq.w ShowFusionGunPurchaseMenu
-	tst.w $000A(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+5*KeyboardHeldStateWord_SIZEOF(a0)
 	beq.w ShowPlasmaProjectorPurchaseMenu
-	tst.w $000C(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+6*KeyboardHeldStateWord_SIZEOF(a0)
 	beq.w ShowGaussGunPurchaseMenu
-	tst.w $000E(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+7*KeyboardHeldStateWord_SIZEOF(a0)
 	beq.w ShowSandDispenserPurchaseMenu
-	tst.w $0010(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+8*KeyboardHeldStateWord_SIZEOF(a0)
 	beq.w ShowDronePurchaseMenu
-	tst.w $0020(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+16*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b abs_0_00032358
 	clr.w flagKeyDownEvent.l
 	bra.w ShowCentralStoresMenu
@@ -46649,15 +47384,15 @@ ShowMissileStoresMenu:
 .wait_confirmation:
 	jsr DrawPlaneWordOccupancyGrid.l
 	lea.l bufferKeyboardState.l,a0
-	tst.w $0062(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+49*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b .check_confirmation
 .choose_new_model:
 	clr.w flagKeyDownEvent.l
 	bra.w ShowMissilePurchaseMenu
 .check_confirmation:
-	tst.w $0020(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+16*KeyboardHeldStateWord_SIZEOF(a0)
 	beq.b .choose_new_model
-	tst.w $002A(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+21*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b .wait_confirmation
 	lea.l tradeAccountBase.l,a0
 	move.l $0034(a0),d1
@@ -46727,7 +47462,7 @@ HandleMissilePurchase:
 .wait_slot:
 	jsr DrawPlaneWordOccupancyGrid.l
 	lea.l bufferKeyboardState.l,a0
-	tst.w $003E(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+31*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b .check_tertiary
 	lea.l gSecondarySystemType.l,a1
 	lea.l secondarySystemDisplayRecords.l,a0
@@ -46737,7 +47472,7 @@ HandleMissilePurchase:
 	bsr.w RefundRejectedSystemPurchase
 	bra.w ShowWeaponryStoreMenu
 .check_tertiary:
-	tst.w $0028(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+20*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b .wait_slot
 	lea.l gTertiarySystemType.l,a1
 	lea.l tertiarySystemDisplayRecords.l,a0
@@ -46874,7 +47609,7 @@ HandleFusionGunPurchase:
 .wait_slot:
 	jsr DrawPlaneWordOccupancyGrid.l
 	lea.l bufferKeyboardState.l,a0
-	tst.w $003E(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+31*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b .check_tertiary
 	lea.l gSecondarySystemType.l,a1
 	lea.l fusionSecondaryDisplayRecords.l,a0
@@ -46884,7 +47619,7 @@ HandleFusionGunPurchase:
 	bsr.w RefundRejectedSystemPurchase
 	bra.w ShowWeaponryStoreMenu
 .check_tertiary:
-	tst.w $0028(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+20*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b .wait_slot
 	lea.l gTertiarySystemType.l,a1
 	lea.l fusionTertiaryDisplayRecords.l,a0
@@ -47030,7 +47765,7 @@ HandlePlasmaProjectorPurchase:
 .wait_slot:
 	jsr DrawPlaneWordOccupancyGrid.l
 	lea.l bufferKeyboardState.l,a0
-	tst.w $003E(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+31*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b .check_tertiary
 	lea.l gSecondarySystemType.l,a1
 	lea.l plasmaSecondaryDisplayRecords.l,a0
@@ -47040,7 +47775,7 @@ HandlePlasmaProjectorPurchase:
 	bsr.w RefundRejectedSystemPurchase
 	bra.w ShowWeaponryStoreMenu
 .check_tertiary:
-	tst.w $0028(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+20*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b .wait_slot
 	lea.l gTertiarySystemType.l,a1
 	lea.l plasmaTertiaryDisplayRecords.l,a0
@@ -47175,7 +47910,7 @@ HandleGaussGunPurchase:
 .wait_slot:
 	jsr DrawPlaneWordOccupancyGrid.l
 	lea.l bufferKeyboardState.l,a0
-	tst.w $003E(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+31*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b .check_tertiary
 	lea.l gSecondarySystemType.l,a1
 	lea.l gaussSecondaryDisplayRecords.l,a0
@@ -47185,7 +47920,7 @@ HandleGaussGunPurchase:
 	bsr.w RefundRejectedSystemPurchase
 	bra.w ShowWeaponryStoreMenu
 .check_tertiary:
-	tst.w $0028(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+20*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b .wait_slot
 	lea.l gTertiarySystemType.l,a1
 	lea.l gaussTertiaryDisplayRecords.l,a0
@@ -47306,7 +48041,7 @@ abs_0_00032D74:
 abs_0_00032D7C:
 	jsr DrawPlaneWordOccupancyGrid.l
 	lea.l bufferKeyboardState.l,a0
-	tst.w $003E(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+31*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b abs_0_00032DB4
 	lea.l gSecondarySystemType.l,a1
 	lea.l sandSecondaryDisplayRecords.l,a0
@@ -47316,7 +48051,7 @@ abs_0_00032D7C:
 	bsr.w RefundRejectedSystemPurchase
 	bra.w ShowWeaponryStoreMenu
 abs_0_00032DB4:
-	tst.w $0028(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+20*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b abs_0_00032D7C
 	lea.l gTertiarySystemType.l,a1
 	lea.l sandTertiaryDisplayRecords.l,a0
@@ -47447,7 +48182,7 @@ abs_0_00032F52:
 abs_0_00032F5A:
 	jsr DrawPlaneWordOccupancyGrid.l
 	lea.l bufferKeyboardState.l,a0
-	tst.w $003E(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+31*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b abs_0_00032F92
 	lea.l gSecondarySystemType.l,a1
 	lea.l droneSecondaryDisplayStreams.l,a0
@@ -47457,7 +48192,7 @@ abs_0_00032F5A:
 	bsr.w RefundRejectedSystemPurchase
 	bra.w ShowWeaponryStoreMenu
 abs_0_00032F92:
-	tst.w $0028(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+20*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b abs_0_00032F5A
 	lea.l gTertiarySystemType.l,a1
 	lea.l droneTertiaryDisplayStreams.l,a0
@@ -47596,19 +48331,19 @@ ShowGeneralStoresMenu:
 .read_selection:
 	jsr DrawPlaneWordOccupancyGrid.l
 	lea.l bufferKeyboardState.l,a0
-	tst.w $0020(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+16*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b .check_pod
 	clr.w flagKeyDownEvent.l
 	bra.w ShowCentralStoresMenu
 .check_pod:
-	tst.w $000E(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+7*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.w .check_tank
 	moveq.l #1,d2
 	moveq.l #6,d0
 	move.l #$3E8,d1
 	bra.w PrepareGeneralStoreOrder
 .check_tank:
-	tst.w $000C(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+6*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.w .check_fuel
 	move.w #$190,d2
 	sub.w playerVarTankage.l,d2
@@ -47620,7 +48355,7 @@ abs_0_000331DA:
 	move.w #$12C,d1
 	bra.w PrepareGeneralStoreOrder
 ShowGeneralStoresMenu\.check_fuel:
-	tst.w $0004(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+2*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.w ShowGeneralStoresMenu\.check_sand
 	lea.l textUnusedFuelSpace(pc),a0
 	bsr.w DisplayText1
@@ -47636,7 +48371,7 @@ ShowGeneralStoresMenu\.check_fuel:
 	moveq.l #0,d0
 	bra.w PrepareGeneralStoreOrder
 ShowGeneralStoresMenu\.check_sand:
-	tst.w $0006(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+3*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.w ShowGeneralStoresMenu\.check_gauss_scrap
 	tst.w gSandRefillGateWord.l
 	bne.w abs_0_00033252
@@ -47655,7 +48390,7 @@ abs_0_00033252:
 	moveq.l #20,d1
 	bra.w PrepareGeneralStoreOrder
 ShowGeneralStoresMenu\.check_gauss_scrap:
-	tst.w $0008(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+4*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b ShowGeneralStoresMenu\.check_repair_droids
 	tst.w gGaussGunGrade.l
 	bne.b abs_0_00033290
@@ -47674,7 +48409,7 @@ abs_0_00033290:
 	moveq.l #100,d1
 	bra.w PrepareGeneralStoreOrder
 ShowGeneralStoresMenu\.check_repair_droids:
-	tst.w $000A(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+5*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b ShowGeneralStoresMenu\.check_return
 	moveq.l #9,d2
 	sub.w gRepairDroidState_totalDroids.l,d2
@@ -47682,7 +48417,7 @@ ShowGeneralStoresMenu\.check_repair_droids:
 	moveq.l #3,d0
 	bra.w PrepareGeneralStoreOrder
 ShowGeneralStoresMenu\.check_return:
-	tst.w $0020(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+16*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.w ShowGeneralStoresMenu\.read_selection
 	clr.w flagKeyDownEvent.l
 	bra.w ShowCentralStoresMenu
@@ -47913,7 +48648,7 @@ abs_0_000336AE:
 	addq.w #8,a1
 	dbf.w d7,abs_0_000336AE
 	lea.l bufferKeyboardState.l,a0
-	tst.w $0020(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+16*KeyboardHeldStateWord_SIZEOF(a0)
 	beq.b abs_0_000336CE
 	clr.w flagKeyDownEvent.l
 	bra.b abs_0_0003368C
@@ -47958,7 +48693,7 @@ abs_0_00033744:
 	addq.w #1,d6
 	dbf.w d7,abs_0_00033744
 	lea.l bufferKeyboardState.l,a0
-	tst.w $0020(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+16*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b WaitDriveClassSelectionEvent
 	clr.w flagKeyDownEvent.l
 	bra.w ShowDriveAndShieldStore
@@ -48961,7 +49696,7 @@ abs_0_0003483C:
 	beq.b abs_0_0003485A
 	dbf.w d7,abs_0_0003483C
 	lea.l bufferKeyboardState.l,a0
-	tst.w $0020(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+16*KeyboardHeldStateWord_SIZEOF(a0)
 	beq.w abs_0_00034862
 	clr.w flagKeyDownEvent.l
 abs_0_00034858:
@@ -48982,7 +49717,7 @@ abs_0_00034876:
 	beq.b abs_0_00034894
 	dbf.w d7,abs_0_00034876
 	lea.l bufferKeyboardState.l,a0
-	tst.w $0020(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+16*KeyboardHeldStateWord_SIZEOF(a0)
 	beq.w abs_0_0003489E
 	clr.w flagKeyDownEvent.l
 	rts
@@ -49103,9 +49838,9 @@ gMarketCategoryKeyLimit:
 	dc.w $0000
     ; Normal market keys select buy or sell. Selling reduces owned quantity, increases market stock, credits gross unit-price times quantity and releases cargo units.
 MarketHandleBuySellKeys:
-	tst.w $0060(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+48*KeyboardHeldStateWord_SIZEOF(a0)
 	beq.w MarketBeginBuy
-	tst.w $003E(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+31*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.w MarketTransactionReturn
 	lea.l cargoQuantityStorage.l,a1
 	adda.w gMarketSelectionOffset(pc),a1
@@ -50282,9 +51017,9 @@ fRunCommand:
 	movea.l (a7)+,a0
 .check_stop_keys:
 	lea.l bufferKeyboardState.l,a1
-	tst.w $003A(a1)
+	tst.w KeyboardHeldStateWord_activeLowWord+29*KeyboardHeldStateWord_SIZEOF(a1)
 	bne.b .advance_record
-	tst.w $005C(a1)
+	tst.w KeyboardHeldStateWord_activeLowWord+46*KeyboardHeldStateWord_SIZEOF(a1)
 	beq.b .wait_stop_key_release
     ; Advance the record before checking the stop/error WORDs. JUMP/CALL compensate by selecting target minus 16; ENDCALL restores the saved caller for this same outer advance.
 .advance_record:
@@ -50317,9 +51052,9 @@ fRunCommand:
 	bsr.w SCPNewLine
 .wait_stop_key_release:
 	lea.l bufferKeyboardState.l,a1
-	tst.w $003A(a1)
+	tst.w KeyboardHeldStateWord_activeLowWord+29*KeyboardHeldStateWord_SIZEOF(a1)
 	beq.b .wait_stop_key_release
-	tst.w $005C(a1)
+	tst.w KeyboardHeldStateWord_activeLowWord+46*KeyboardHeldStateWord_SIZEOF(a1)
 	beq.b .wait_stop_key_release
 	rts
 pSCPLastProgramRecord:
@@ -50848,7 +51583,7 @@ ReadSharedTextInputLine:
 	beq.b .poll_cursor_and_key
 	clr.w flagKeyDownEvent.l
 	lea.l bufferKeyboardState.l,a0
-	tst.w $0038(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+28*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.w .check_auxiliary_erase_word
     ; Append space/NUL through local A0 without updating the stored write cursor. Then display the live XY/glyph prefix and preserve the original line-advance call order.
 	movea.l pEDIInputWriteCursor(pc),a0
@@ -50886,7 +51621,7 @@ ReadSharedTextInputLine:
 .return_to_caller:
 	rts
 .check_auxiliary_erase_word:
-	tst.w $00A6(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+83*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b .check_backspace
     ; Draw space at the current cursor, restore XY, then test the left boundary. Input bytes are not deleted here; cursor/length are adjusted for later overwrite.
 .begin_erase_key:
@@ -50912,7 +51647,7 @@ ReadSharedTextInputLine:
 	subq.l #1,pEDIInputWriteCursor.l
 	bra.w .poll_cursor_and_key
 .check_backspace:
-	tst.w $001C(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+14*KeyboardHeldStateWord_SIZEOF(a0)
 	beq.b .begin_erase_key
 	movea.l pEDIInputWriteCursor.l,a1
     ; Scan 79 logical WORD states in descending even-offset order ($9C..0). First zero wins; use that same offset in the existing BYTE character table.
@@ -50927,23 +51662,172 @@ ReadSharedTextInputLine:
 .append_character:
 	cmpi.w #30,gEDIInputLength.l
 	beq.w .poll_cursor_and_key
-	move.b tableRawKeyCharacters(pc,d0.w),d0
+	move.b editorLogicalKeyCharacterPairs(pc,d0.w),d0
 	move.b d0,(a1)+
 	move.l a1,pEDIInputWriteCursor.l
 	addq.w #1,gEDIInputLength.l
 	bsr.w DrawCharacter
 	bra.w .poll_cursor_and_key
-tableRawKeyCharacters:
-	dc.b $20,$20,$20,$20,$31,$31,$32,$32,$33,$33,$34,$34,$35,$35,$36,$36
-	dc.b $37,$37,$38,$38,$39,$39,$30,$30,$2D,$2D,$3D,$3D,$20,$20,$20,$20
-	dc.b $71,$71,$77,$77,$65,$65,$72,$72,$74,$74,$79,$79,$75,$75,$69,$69
-	dc.b $6F,$6F,$70,$70,$5B,$5B,$5D,$5D,$00,$00,$00,$00,$61,$61,$73,$73
-	dc.b $64,$64,$66,$66,$67,$67,$68,$68,$6A,$6A,$6B,$6B,$6C,$6C,$3B,$3B
-	dc.b $60,$60,$20,$20,$20,$20,$23,$23,$7A,$7A,$78,$78,$63,$63,$76,$76
-	dc.b $62,$62,$6E,$6E,$6D,$6D,$2C,$2C,$2E,$2E,$2F,$2F
-	dcb.b $27,$20
-	dcb.b $A,$2D
-	dc.b $00
+    ; Editor reads the first BYTE of each logical-key pair. Companion bytes are not all duplicates; no odd-byte reader is established here. Decoded raw codes do not index this table.
+editorLogicalKeyCharacterPairs:
+	dc.b $20	; lookup_table
+	dc.b $20	; companionByte
+	dc.b $20	; characterByte
+	dc.b $20	; companionByte
+	dc.b $31	; characterByte
+	dc.b $31	; companionByte
+	dc.b $32	; characterByte
+	dc.b $32	; companionByte
+	dc.b $33	; characterByte
+	dc.b $33	; companionByte
+	dc.b $34	; characterByte
+	dc.b $34	; companionByte
+	dc.b $35	; characterByte
+	dc.b $35	; companionByte
+	dc.b $36	; characterByte
+	dc.b $36	; companionByte
+	dc.b $37	; characterByte
+	dc.b $37	; companionByte
+	dc.b $38	; characterByte
+	dc.b $38	; companionByte
+	dc.b $39	; characterByte
+	dc.b $39	; companionByte
+	dc.b $30	; characterByte
+	dc.b $30	; companionByte
+	dc.b $2D	; characterByte
+	dc.b $2D	; companionByte
+	dc.b $3D	; characterByte
+	dc.b $3D	; companionByte
+	dc.b $20	; characterByte
+	dc.b $20	; companionByte
+	dc.b $20	; characterByte
+	dc.b $20	; companionByte
+	dc.b $71	; characterByte
+	dc.b $71	; companionByte
+	dc.b $77	; characterByte
+	dc.b $77	; companionByte
+	dc.b $65	; characterByte
+	dc.b $65	; companionByte
+	dc.b $72	; characterByte
+	dc.b $72	; companionByte
+	dc.b $74	; characterByte
+	dc.b $74	; companionByte
+	dc.b $79	; characterByte
+	dc.b $79	; companionByte
+	dc.b $75	; characterByte
+	dc.b $75	; companionByte
+	dc.b $69	; characterByte
+	dc.b $69	; companionByte
+	dc.b $6F	; characterByte
+	dc.b $6F	; companionByte
+	dc.b $70	; characterByte
+	dc.b $70	; companionByte
+	dc.b $5B	; characterByte
+	dc.b $5B	; companionByte
+	dc.b $5D	; characterByte
+	dc.b $5D	; companionByte
+	dc.b $00	; characterByte
+	dc.b $00	; companionByte
+	dc.b $00	; characterByte
+	dc.b $00	; companionByte
+	dc.b $61	; characterByte
+	dc.b $61	; companionByte
+	dc.b $73	; characterByte
+	dc.b $73	; companionByte
+	dc.b $64	; characterByte
+	dc.b $64	; companionByte
+	dc.b $66	; characterByte
+	dc.b $66	; companionByte
+	dc.b $67	; characterByte
+	dc.b $67	; companionByte
+	dc.b $68	; characterByte
+	dc.b $68	; companionByte
+	dc.b $6A	; characterByte
+	dc.b $6A	; companionByte
+	dc.b $6B	; characterByte
+	dc.b $6B	; companionByte
+	dc.b $6C	; characterByte
+	dc.b $6C	; companionByte
+	dc.b $3B	; characterByte
+	dc.b $3B	; companionByte
+	dc.b $60	; characterByte
+	dc.b $60	; companionByte
+	dc.b $20	; characterByte
+	dc.b $20	; companionByte
+	dc.b $20	; characterByte
+	dc.b $20	; companionByte
+	dc.b $23	; characterByte
+	dc.b $23	; companionByte
+	dc.b $7A	; characterByte
+	dc.b $7A	; companionByte
+	dc.b $78	; characterByte
+	dc.b $78	; companionByte
+	dc.b $63	; characterByte
+	dc.b $63	; companionByte
+	dc.b $76	; characterByte
+	dc.b $76	; companionByte
+	dc.b $62	; characterByte
+	dc.b $62	; companionByte
+	dc.b $6E	; characterByte
+	dc.b $6E	; companionByte
+	dc.b $6D	; characterByte
+	dc.b $6D	; companionByte
+	dc.b $2C	; characterByte
+	dc.b $2C	; companionByte
+	dc.b $2E	; characterByte
+	dc.b $2E	; companionByte
+	dc.b $2F	; characterByte
+	dc.b $2F	; companionByte
+	dc.b $20	; characterByte
+	dc.b $20	; companionByte
+	dc.b $20	; characterByte
+	dc.b $20	; companionByte
+	dc.b $20	; characterByte
+	dc.b $20	; companionByte
+	dc.b $20	; characterByte
+	dc.b $20	; companionByte
+	dc.b $20	; characterByte
+	dc.b $20	; companionByte
+	dc.b $20	; characterByte
+	dc.b $20	; companionByte
+	dc.b $20	; characterByte
+	dc.b $20	; companionByte
+	dc.b $20	; characterByte
+	dc.b $20	; companionByte
+	dc.b $20	; characterByte
+	dc.b $20	; companionByte
+	dc.b $20	; characterByte
+	dc.b $20	; companionByte
+	dc.b $20	; characterByte
+	dc.b $20	; companionByte
+	dc.b $20	; characterByte
+	dc.b $20	; companionByte
+	dc.b $20	; characterByte
+	dc.b $20	; companionByte
+	dc.b $20	; characterByte
+	dc.b $20	; companionByte
+	dc.b $20	; characterByte
+	dc.b $20	; companionByte
+	dc.b $20	; characterByte
+	dc.b $20	; companionByte
+	dc.b $20	; characterByte
+	dc.b $20	; companionByte
+	dc.b $20	; characterByte
+	dc.b $20	; companionByte
+	dc.b $20	; characterByte
+	dc.b $20	; companionByte
+	dc.b $20	; characterByte
+	dc.b $2D	; companionByte
+	dc.b $2D	; characterByte
+	dc.b $2D	; companionByte
+	dc.b $2D	; characterByte
+	dc.b $2D	; companionByte
+	dc.b $2D	; characterByte
+	dc.b $2D	; companionByte
+	dc.b $2D	; characterByte
+	dc.b $2D	; companionByte
+	dc.b $2D	; characterByte
+	dc.b $00	; companionByte
 gEDIInputOnlyMode:
 	dc.w $0000	; inputOnlyMode
 gEDIInputEmpty:
@@ -56785,9 +57669,9 @@ ShowMusicLoadMenu:
 	jsr DisplayText1.l
 	lea.l bufferKeyboardState.l,a0
 .wait_insert_or_cancel:
-	tst.w $0072(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+57*KeyboardHeldStateWord_SIZEOF(a0)
 	beq.b .check_disk
-	tst.w $0020(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+16*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b .wait_insert_or_cancel
 	bra.w .cancel
 .check_disk:
@@ -56843,20 +57727,20 @@ MusicMenuSelectTrack:
 	move.b #$3E,d0
 	jsr DrawCharacter.l
 	lea.l bufferKeyboardState.l,a0
-	tst.w $00A0(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+80*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b .check_up
 	addq.w #1,gMusicMenuSelection.l
 	cmpi.w #19,gMusicMenuSelection.l
 	bne.b .check_up
 	move.w #$12,gMusicMenuSelection.l
 .check_up:
-	tst.w $0090(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+72*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.b .check_return
 	subq.w #1,gMusicMenuSelection.l
 	bpl.b .check_return
 	clr.w gMusicMenuSelection.l
 .check_return:
-	tst.w $0038(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+28*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.w .check_cancel
 	jsr ResetDiskMaybe.l
 	jsr WaitDisk0Ready.l
@@ -56878,7 +57762,7 @@ MusicMenuSelectTrack:
 	rts
 	dc.b $4E,$75
 .check_cancel:
-	tst.w $0072(a0)
+	tst.w KeyboardHeldStateWord_activeLowWord+57*KeyboardHeldStateWord_SIZEOF(a0)
 	bne.w MusicMenuSelectTrack
 	rts
 DrawMusicMenuNames:
