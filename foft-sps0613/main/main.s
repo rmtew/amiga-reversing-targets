@@ -45258,12 +45258,12 @@ UnknownEDICommand:
 	jsr PlaySoundN.l
 	movem.l (a7)+,d0-d7/a0-a6
 	lea.l textEDIUnknownCommand(pc),a0
-	move.l TextXCoord.l,(a0)
+	move.l TextXCoord.l,(a0)	; operand 2: PositionedTextCoordinates_x at (a0)
 	bsr.w DisplayText1
 	rts
 textEDIUnknownCommand:
-	dc.w $0000
-	dc.w $0000
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "Unknown Command",$00
     ; Offset of next entry.
 tableEDICommands:
@@ -45339,6 +45339,7 @@ tableEntryEDIShips:
 	dc.b $00	; opaque_data
 	dc.l fShipsCommand	; handler
 	dc.w $0000
+    ; ERASE uses input+6 and tests the disk-error WORD. Failure plays sound 6 and copies current XY into the shared File Not Found header. Unlike LOAD failure, it does not call NEW.
 fEraseCommand:
 	movem.l d0-d7/a0-a6,-(a7)
 	lea.l bufferEDIInput(pc),a6
@@ -45348,56 +45349,63 @@ fEraseCommand:
 	clr.b $1(a6,d0.w)
 	jsr EraseUserDiskFile.l
 	tst.w gDiskIoErrorWord.l
-	beq.b abs_0_0003016C
+	beq.b ReturnFromEraseUserDiskCommand
 	movem.l d0-d7/a0-a6,-(a7)
 	moveq.l #6,d0
 	jsr PlaySoundN.l
 	movem.l (a7)+,d0-d7/a0-a6
 	lea.l sFileNotFound1(pc),a0
-	move.l TextXCoord.l,(a0)
+	move.l TextXCoord.l,(a0)	; operand 2: PositionedTextCoordinates_x at (a0)
 	bsr.w DisplayText1
-abs_0_0003016C:
+ReturnFromEraseUserDiskCommand:
 	movem.l (a7)+,d0-d7/a0-a6
 	rts
 sFileNotFound1:
-	dc.w $0000
-	dc.w $0000
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "File Not Found",$00
 	dc.b $00	; opaque_data
+    ; Four literal-position warnings plus a peeked null. After a new key event, held Q cancels; another key formats. The event flag is cleared before waiting and before format, not on the Q return.
 fInitCommand:
 	movem.l d0-d7/a0-a6,-(a7)
 	bsr.w fClsCommand
-	lea.l tableFormatDiscTexts(pc),a6
+	lea.l ediFormatWarningTextPointers(pc),a6
 	bsr.w DrawTextLines
 	clr.w flagKeyDownEvent.l
-abs_0_0003019C:
+WaitForFormatUserDiskKeyEvent:
 	tst.b flagKeyDownEvent.l
-	beq.b abs_0_0003019C
+	beq.b WaitForFormatUserDiskKeyEvent
 	lea.l bufferKeyboardState.l,a0
 	tst.w KeyboardHeldStateWord_activeLowWord+16*KeyboardHeldStateWord_SIZEOF(a0)
-	bne.b abs_0_000301B6
+	bne.b ConfirmFormatUserDiskAfterKeyEvent
 	movem.l (a7)+,d0-d7/a0-a6
 	rts
-abs_0_000301B6:
+ConfirmFormatUserDiskAfterKeyEvent:
 	clr.w flagKeyDownEvent.l
 	jsr FormatUserDisk.l
 	movem.l (a7)+,d0-d7/a0-a6
 	rts
-tableFormatDiscTexts:
-	dc.l $000301DC
-	dc.b $00,$03,$01,$FC,$00,$03,$02,$18,$00,$03,$02,$34
+ediFormatWarningTextPointers:
+	dc.l textUserDiskFormatInsertPrompt	; textAddress
+	dc.l textUserDiskFormatAnyKeyPrompt
+	dc.l textUserDiskFormatCancelPrompt
+	dc.l textUserDiskFormatGameDiskWarning
 	dc.l $00000000
-	dc.w $0006
-	dc.w $001B
+textUserDiskFormatInsertPrompt:
+	dc.w $0006	; x
+	dc.w $001B	; y
 	dc.b "Insert Disc To be Formatted",$00
-	dc.w $0006
-	dc.w $002D
+textUserDiskFormatAnyKeyPrompt:
+	dc.w $0006	; x
+	dc.w $002D	; y
 	dc.b "   And then press a key",$00
-	dc.w $0006
-	dc.w $003F
+textUserDiskFormatCancelPrompt:
+	dc.w $0006	; x
+	dc.w $003F	; y
 	dc.b "   Or press Q to cancel",$00
-	dc.w $0006
-	dc.w $0051
+textUserDiskFormatGameDiskWarning:
+	dc.w $0006	; x
+	dc.w $0051	; y
 	dc.b "  DO NOT USE THE GAME DISC",$00
 	dc.b $00	; opaque_data
     ; CAT copies eight filename bytes per 14-byte entry using the stored count. It does not check the directory-read error flag before using that shared state.
@@ -45427,14 +45435,14 @@ ReturnFromUserDiskCatalogue:
 	rts
 ShowEmptyUserDiskCatalogueMessage:
 	lea.l textUserDiskEmptyOrUninitialized.l,a0
-	move.l TextXCoord.l,(a0)
+	move.l TextXCoord.l,(a0)	; operand 2: PositionedTextCoordinates_x at (a0)
 	bsr.w DisplayText1
 	bra.b ReturnFromUserDiskCatalogue
 textUserDiskEmptyOrUninitialized:
-	dc.w $0000
-	dc.w $0000
-	dc.b $44,$69,$73,$63,$20,$65,$6D,$70,$74,$79,$20,$6F,$72,$20,$75,$6E	; opaque_data
-	dc.b $20,$69,$6E,$69,$74,$69,$61,$6C,$69,$73,$65,$64,$00,$00
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b "Disc empty or un initialised",$00
+	dc.b $00	; opaque_data
     ; Only position WORDs and eight copied filename bytes are bound. The following 32 bytes remain separate; an initial zero there is not a global terminator or lifetime proof.
 userDiskCatalogueTextPrefix:
 	dc.w $0000	; x
@@ -50345,7 +50353,7 @@ StoreResponseWaitForIrqFlag:
 	dbf.w d0,StoreResponseRefreshIteration
 	clr.w flagKeyDownEvent.l
 	rts
-    ; Terminal HELP prints ten EDI command descriptions. Distinct from physical HELP (music) and GalNet help.
+    ; Ten straight-line draws rewrite shared XY prefixes, with nine grid refresh calls between them. HELP has no counted list or sentinel; the following spare XY/zero bytes are not read.
 fHelpCommand:
 	move.l TextXCoord.l,textEDIEditFile.l
 	lea.l textEDIEditFile.l,a0
@@ -50388,47 +50396,47 @@ fHelpCommand:
 	bsr.w DisplayText1
 	rts
 textEDIEditFile:
-	dc.w $0000
-	dc.w $0000
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "EDIT Edit the current file ",$00
 textEDIEraseFile:
-	dc.w $0000
-	dc.w $0000
-	dc.b $45,$52,$41,$53,$45,$20,$3C,$66,$69,$6C,$65,$3E,$20,$45,$72,$61	; opaque_data
-	dc.b $73,$65,$20,$64,$69,$73,$63,$20,$66,$69,$6C,$65,$00,$00
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b "ERASE <file> Erase disc file",$00
+	dc.b $00	; opaque_data
 textEDILoadFromDisc:
-	dc.w $0000
-	dc.w $0000
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "LOAD <file> Load from disc ",$00
 textEDISaveToDisc:
-	dc.w $0000
-	dc.w $0000
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "SAVE <file> Save to disc ",$00
     ; textEDIZ
 textEDIRunProgramme:
-	dc.w $0000
-	dc.w $0000
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "RUN  Run the programme ",$00
 textEDICatalogDisc:
-	dc.w $0000
-	dc.w $0000
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "CAT  catalog the disc ",$00
 	dc.b $00	; opaque_data
 textEDIClearBuffer:
-	dc.w $0000
-	dc.w $0000
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "NEW  Clear the buffer        ",$00
 textEDIInitialiseDisc:
-	dc.w $0000
-	dc.w $0000
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "INIT Initialise disc ",$00
 textEDINetConnect:
-	dc.w $0000
-	dc.w $0000
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "NET  Hook up to Galnet ",$00
 textEDIViewShipsLibrary:
-	dc.w $0000
-	dc.w $0000
+	dc.w $0000	; x
+	dc.w $0000	; y
 	dc.b "SHIPS View ship library",$00
 	dc.w $0004
 	dc.w $0063
@@ -50444,16 +50452,17 @@ fLoadCommand:
 	lea.l app_0005(a6),a6
 	jsr LoadUserDiskFile.l
 	tst.w gDiskIoErrorWord.l
-	beq.b abs_0_00034ED2
+	beq.b ReturnFromLoadUserDiskCommand
 	movem.l d0-d7/a0-a6,-(a7)
 	moveq.l #6,d0
 	jsr PlaySoundN.l
 	movem.l (a7)+,d0-d7/a0-a6
+    ; LOAD failure reuses the ERASE message header and current XY, then calls NEW before restoring registers. NEW clears labels/count/cursor, not all bytes loaded at the text-slot base.
 	lea.l sFileNotFound1(pc),a0
-	move.l TextXCoord.l,(a0)
+	move.l TextXCoord.l,(a0)	; operand 2: PositionedTextCoordinates_x at (a0)
 	bsr.w DisplayText1
 	bsr.w fNewCommand
-abs_0_00034ED2:
+ReturnFromLoadUserDiskCommand:
 	movem.l (a7)+,d0-d7/a0-a6
 	rts
 fEditCommand:
@@ -50491,8 +50500,8 @@ abs_0_00034F1E:
 	dc.b $00	; opaque_data
 	dc.b $00	; opaque_data
 textSCPEditorBanner:
-	dc.w $0004
-	dc.w $0012
+	dc.w $0004	; x
+	dc.w $0012	; y
 	dc.b "      SCP Editor V1.0",$00
 	dcb.b $1E,$00	; opaque_data
 tableSCPEditorKeyCommands:
@@ -51233,6 +51242,7 @@ abs_0_0003584A:
 	bsr.w DrawSignedWordDecimal
 	jsr AdvanceTerminalTextLine.l
 	rts
+    ; Redraw header/Ready and enable auto-newline, then discard one BSR continuation. RTS returns to terminal command polling, not the editor input loop. This does not reset the whole workspace.
 SCPEditorExit:
 	bsr.w fClsCommand
 	move.w #$4,TextXCoord.l
@@ -51300,17 +51310,19 @@ fSaveCommand:
 	jsr SaveUserDiskFile.l
 	tst.w gDiskIoErrorWord.l
 	beq.b .done
+    ; SAVE error draws this writable header at current XY, then calls NEW. The successful return bypasses that reset. This branch alone does not establish completed media writes.
 	lea.l textEDISaveDiskError(pc),a0
-	move.l TextXCoord.l,(a0)
+	move.l TextXCoord.l,(a0)	; operand 2: PositionedTextCoordinates_x at (a0)
 	bsr.w DisplayText1
 	bsr.b fNewCommand
 .done:
 	movem.l (a7)+,d0-d7/a0-a6
 	rts
 textEDISaveDiskError:
-	dc.w $0000
-	dc.w $0000
-	dc.b $44,$69,$73,$6B,$20,$45,$72,$72,$6F,$72,$00,$00	; opaque_data
+	dc.w $0000	; x
+	dc.w $0000	; y
+	dc.b "Disk Error",$00
+	dc.b $00	; opaque_data
     ; RUN sets countdown, stop/error and conditional-skip WORDs. It does not directly clear the TEST value or single CALL return cell at entry; wider alias and loaded-state validity remain open.
 fRunCommand:
 	move.w #$19,gSCPDisplayRefreshCountdown.l
@@ -51440,14 +51452,14 @@ ScrollTextRegionUnlessSuppressed:
 	dbf.w d7,.scroll_pass
 	rts
 sEDIHeader:
-	dc.w $0009
-	dc.w $0012
+	dc.w $0009	; x
+	dc.w $0012	; y
 	dc.b "EDI Fedcomp Series 472-39",$00
 	dc.b $00,$00	; opaque_data
 	dc.b $00,$00,$20,$00
 sEDIReady:
-	dc.w $0004
-	dc.w $001B
+	dc.w $0004	; x
+	dc.w $001B	; y
 	dc.b "Ready ",$00
 	dc.b $00	; opaque_data
 TextXCoord:	; ARRAY PositionedTextCoordinates[1]

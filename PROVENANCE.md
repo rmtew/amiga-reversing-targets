@@ -1718,3 +1718,23 @@ deterministic native/vasm, five placements, independently identical IPF and
 3,110 → 3,072;
 supported layout bytes: 60,855 → 61,071.
 The paired comparison uses the same analyzer and metric definitions.
+
+
+## FOFT EDI command presentation and file-error returns
+
+[Framework state 883615b63e70317be99e6ba604762d06aa0ad1be](https://github.com/rmtew/amiga-reversing2/commit/883615b63e70317be99e6ba604762d06aa0ad1be)
+structures 21 shared or literal-position coordinate prefixes and the four-warning
+pointer list with its tested null. Ten HELP descriptions are straight-line calls,
+not a counted list. Three exact ASCII bodies now render as readable text.
+The command paths distinguish format cancellation from confirmation, shared
+ERASE/LOAD error messages, error-only LOAD/SAVE calls to NEW, and the editor
+exit's discarded continuation back to terminal polling. Existing command and
+catalogue records, spare bytes, separate text terminators and the font asset are
+preserved. No guest execution, format/write completion, global alias guarantee
+or gameplay change is claimed.
+[Exact verification receipt](https://github.com/rmtew/amiga-reversing2/blob/883615b63e70317be99e6ba604762d06aa0ad1be/docs/validation/foft-edi-storage-command-presentation.json):
+deterministic native/vasm, five placements, independently identical IPF and
+37 unchanged assets. Main unknown bytes:
+3,072 → 3,060;
+supported layout bytes: 61,071 → 61,175.
+The paired comparison uses the same analyzer and metric definitions.
