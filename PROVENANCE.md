@@ -1819,3 +1819,22 @@ deterministic native/vasm, five placements, independently identical IPF and
 3,028 → 2,838;
 supported layout bytes: 62,025 → 62,215.
 The paired comparison uses the same analyzer and metric definitions.
+
+
+## FOFT active Boot loading lifecycle
+
+[Framework state 471cf29f2bfd54fdbef6423db4e4fb6954f324d4](https://github.com/rmtew/amiga-reversing2/commit/471cf29f2bfd54fdbef6423db4e4fb6954f324d4)
+connects Boot entry/resource selection, the immutable three-entry catalog and
+mutable work descriptor, track capture/recovery, chunk progress, failure returns
+and Main handoff. Catalog fields reuse the imported 16-byte descriptor format;
+the mutable work retains its original ten symbolic A3 field accesses. Existing
+comments and all 367 instructions remain intact. The software retry transitions
+have a finite 66-capture unsuccessful bound under the shown writers; hardware
+polls and live DMA/IRQ progress do not inherit that bound. Failure does not roll
+back copied chunks, and the recognized entry does not test the error flag.
+No new execution root, runtime observation or gameplay change is claimed.
+[Exact verification receipt](https://github.com/rmtew/amiga-reversing2/blob/471cf29f2bfd54fdbef6423db4e4fb6954f324d4/docs/validation/foft-boot-active-load-lifecycle.json):
+deterministic native/vasm, five placements, independently identical IPF and
+37 unchanged assets. Boot unknown bytes remain 763 across three ranges;
+the explicit catalog layout accounts for 48 already imported descriptor bytes,
+not newly discovered data. Main and music sources are unchanged.

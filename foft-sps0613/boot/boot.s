@@ -76,6 +76,7 @@ BootLoaderEntry:
 abs_0_00078000:
 	lea.l ConfigureBootTitleDisplay(pc),a0
 	move.l a0,m68k_vector_privilege_violation.w
+    ; On 68000, attempting SR=$2700 either falls through in supervisor mode or enters the installed privilege handler at the next label. The handler does not consume the exception frame.
 	move #$2700,sr
     ; Sets up four title planes and the fixed Copper list, loads resource 0, then deinterleaves its 32000 bytes and loads 16 colors. Main loads follow the sync-word check.
 ConfigureBootTitleDisplay:
@@ -128,10 +129,12 @@ RetryBootSyncWordCheck:
 	moveq.l #1,d0
 	jsr LoadBootResource(pc)
 	lea.l _custom.l,a6
+    ; Disable RASTER before resource 2 can overwrite the $70000..$77D00 title planes. Successful resource 1 loads replace the staged source at $58000; visibility is unproved.
 	move.w #DMAF_RASTER,dmacon(a6)
 	moveq.l #2,d0
 	jsr LoadBootResource(pc)
 	jsr StopBootDrive0Motor(pc)
+    ; At the recognized Main entry, a four-plane copy reuses $78000 and overwrites Boot storage. This jump does not test the error BYTE or prove active Copper/DMA order.
 	jmp $00000800.l
 ReadBootSyncPatternTrack:
 	jsr WaitBootIndexEvent(pc)
@@ -150,19 +153,19 @@ ReadBootSyncPatternTrack:
 CheckBootSyncWordSeparation:
 	move.w #$4124,d1
 	cmp.w (a0)+,d1
-	bne.w abs_0_0007815A
+	bne.w ReturnBootFirstSyncMismatch
 	moveq.l #-1,d0
-abs_0_00078144:
+CountBootSyncGapWords:
 	addq.w #1,d0
 	cmp.w (a0)+,d1
-	bne.b abs_0_00078144
+	bne.b CountBootSyncGapWords
 	subi.w #6400,d0
-	bpl.b abs_0_00078156
-	jmp abs_0_000788DA.l
-abs_0_00078156:
+	bpl.b ReturnBootSyncAccepted
+	jmp BootSyncSpacingFailure.l
+ReturnBootSyncAccepted:
 	clr.w d0
 	rts
-abs_0_0007815A:
+ReturnBootFirstSyncMismatch:
 	move.w #$FFFF,d0
 	rts
 InitializeBootFloppyReader:
@@ -196,6 +199,7 @@ ReadBootDecodedTrack:
 	move.l #$0,bootSectorSeenFlags.l
 	move.w #$5,gBootTrackReader.l
 	move.w #$A,gBootTrackReader_captureBudget.l
+    ; Without success, the shown budget transitions allow at most 66 captures. Hardware polls may never return; no wall-time bound or IRQ/alias preservation is implied.
 WaitBeforeBootTrackRetry:
 	jsr WaitBootIndexEvent(pc)
 RetryBootTrackCapture:
@@ -208,6 +212,7 @@ RetryBootTrackCapture:
 	bmi.w BootTrackReadFailed
 	jsr RecoverBootTrackPosition(pc)
 	bra.b RetryBootTrackCapture
+    ; Three encoded records per capture. Track-ID failures consume recovery budget; incomplete sectors consume capture budget, reloaded only after its own recovery path.
 BeginBootSectorScan:
 	move.w #$2,gBootTrackReader_sectorRecordsRemaining.l
 	lea.l absolute_slot_0007A4F8.l,a5
@@ -313,10 +318,10 @@ ReadBootRawTrack:
 	dc.b $70,$00,$4E,$75
 WaitBootDiskDma:
 	lea.l _custom.l,a6
-abs_0_000784E8:
+PollBootDiskBlockRequest:
 	move.w intreqr(a6),d0	; interrupt request state
 	andi.w #2,d0
-	beq.b abs_0_000784E8
+	beq.b PollBootDiskBlockRequest
 	move.w #INTF_DSKBLK,intreq(a6)
 	rts
     ; D0.W selects side by bit 0 and cylinder by shifting right. Signed values >=160 return after the side write; no global nonnegative track bound is established.
@@ -326,26 +331,26 @@ SeekBootLogicalTrack:
 	lea.l _ciab.l,a4
 	bclr.b #CIAB_DSKSIDE,ciaprb(a4)
 	btst #0,d1
-	beq.b abs_0_0007851A
+	beq.b CheckBootSeekTrackLimit
 	bset.b #CIAB_DSKSIDE,ciaprb(a4)
-abs_0_0007851A:
+CheckBootSeekTrackLimit:
 	cmpi.w #160,d1
-	bge.b abs_0_0007856E
+	bge.b ReturnFromBootLogicalSeek
 	move.w d1,d2
 	move.w gBootTrackReader_currentLogicalTrack(pc),d0
 	lsr.w #1,d0
 	lsr.w #1,d1
 	sub.w d0,d1
-	beq.b abs_0_00078568
-	bmi.b abs_0_00078538
+	beq.b StoreBootCurrentLogicalTrack
+	bmi.b SetBootSeekTowardTrackZero
 	bclr.b #CIAB_DSKDIREC,ciaprb(a4)
-	bra.b abs_0_00078540
-abs_0_00078538:
+	bra.b BeginBootSeekPulses
+SetBootSeekTowardTrackZero:
 	bset.b #CIAB_DSKDIREC,ciaprb(a4)
 	neg.w d1
-abs_0_00078540:
+BeginBootSeekPulses:
 	subq.w #1,d1
-abs_0_00078542:
+PulseBootSeekStep:
 	bset.b #CIAB_DSKSTEP,ciaprb(a4)
 	bclr.b #CIAB_DSKSTEP,ciaprb(a4)
 	nop
@@ -354,13 +359,13 @@ abs_0_00078542:
 	nop
 	bset.b #CIAB_DSKSTEP,ciaprb(a4)
 	move.w #$FA0,d0
-abs_0_00078560:
-	dbf.w d0,abs_0_00078560
-	dbf.w d1,abs_0_00078542
-abs_0_00078568:
+WaitBootSeekStepDelay:
+	dbf.w d0,WaitBootSeekStepDelay
+	dbf.w d1,PulseBootSeekStep
+StoreBootCurrentLogicalTrack:
 	lea.l gBootTrackReader_currentLogicalTrack(pc),a4
 	move.w d2,(a4)	; operand 2: BootTrackReadState_currentLogicalTrack at (a4)
-abs_0_0007856E:
+ReturnFromBootLogicalSeek:
 	rts
 AdvanceBootLogicalTrack:
 	lea.l _ciab.l,a4
@@ -368,15 +373,15 @@ AdvanceBootLogicalTrack:
 	move.w gBootTrackReader_currentLogicalTrack(pc),d0
 	addq.w #1,d0
 	cmpi.w #160,d0
-	beq.b abs_0_000785C2
+	beq.b ReturnFromBootTrackAdvance
 	lea.l gBootTrackReader_currentLogicalTrack(pc),a0
 	move.w d0,(a0)	; operand 2: BootTrackReadState_currentLogicalTrack at (a0)
 	bclr.b #CIAB_DSKSIDE,ciaprb(a4)
 	lsr.w #1,d0
-	bcc.b abs_0_000785A0
+	bcc.b PulseBootAdvanceCylinder
 	bset.b #CIAB_DSKSIDE,ciaprb(a4)
-	bra.b abs_0_000785C2
-abs_0_000785A0:
+	bra.b ReturnFromBootTrackAdvance
+PulseBootAdvanceCylinder:
 	bset.b #CIAB_DSKSTEP,ciaprb(a4)
 	bclr.b #CIAB_DSKSTEP,ciaprb(a4)
 	nop
@@ -385,18 +390,18 @@ abs_0_000785A0:
 	nop
 	bset.b #CIAB_DSKSTEP,ciaprb(a4)
 	move.w #$FA0,d0
-abs_0_000785BE:
-	dbf.w d0,abs_0_000785BE
-abs_0_000785C2:
+WaitBootAdvanceStepDelay:
+	dbf.w d0,WaitBootAdvanceStepDelay
+ReturnFromBootTrackAdvance:
 	rts
     ; After clearing current track, A4 still points at $7889C. BCLR at +$100 changes decoded BYTE +$5A ($7899C), not CIA storage. Recovery leaves sector-seen flags intact.
 RecalibrateBootDrive:
 	lea.l _ciaa.l,a5
 	lea.l _ciab.l,a4
 	bset.b #CIAB_DSKDIREC,ciaprb(a4)
-abs_0_000785D6:
+WaitForBootTrackZero:
 	btst.b #CIAB_DSKTRACK0,ciapra.w(a5)
-	beq.b abs_0_00078602
+	beq.b RecordBootTrackZero
 	bset.b #CIAB_DSKSTEP,ciaprb(a4)
 	bclr.b #CIAB_DSKSTEP,ciaprb(a4)
 	nop
@@ -405,10 +410,10 @@ abs_0_000785D6:
 	nop
 	bset.b #CIAB_DSKSTEP,ciaprb(a4)
 	move.w #$FA0,d0
-abs_0_000785FC:
-	dbf.w d0,abs_0_000785FC
-	bra.b abs_0_000785D6
-abs_0_00078602:
+WaitBootRecalibrateStepDelay:
+	dbf.w d0,WaitBootRecalibrateStepDelay
+	bra.b WaitForBootTrackZero
+RecordBootTrackZero:
 	lea.l gBootTrackReader_currentLogicalTrack(pc),a4
 	clr.w (a4)	; operand 1: BootTrackReadState_currentLogicalTrack at (a4)
 	bclr.b #2,$0100(a4)
@@ -437,41 +442,41 @@ StartBootDrive0Motor:
 	rts
 WaitBootDriveReady:
 	move.w #$BB8,d0
-abs_0_00078662:
-	dbf.w d0,abs_0_00078662
+BootDriveReadyDelayLoop:
+	dbf.w d0,BootDriveReadyDelayLoop
 	lea.l _ciaa.l,a4
-abs_0_0007866C:
+PollBootDriveReady:
 	btst.b #CIAB_DSKRDY,ciapra.w(a4)
-	bne.b abs_0_0007866C
+	bne.b PollBootDriveReady
 	rts
 WaitBootIndexEvent:
 	lea.l _ciab.l,a4
-abs_0_0007867C:
+WaitBootIndexFlagLow:
 	btst.b #CIAICRB_FLG,ciaicr(a4)
-	bne.b abs_0_0007867C
-abs_0_00078684:
+	bne.b WaitBootIndexFlagLow
+WaitBootIndexFlagHigh:
 	btst.b #CIAICRB_FLG,ciaicr(a4)
-	beq.b abs_0_00078684
+	beq.b WaitBootIndexFlagHigh
 	rts
     ; D0.W is byte count minus one. Each input WORD contributes eight data bits to one output BYTE; A1 advances two bytes and A0 one. Sector callers pass 1999.
 DecodeBootMfmBytes:
 	moveq.l #0,d1
 	moveq.l #7,d2
 	move.w (a1)+,d3
-abs_0_00078694:
+DecodeBootSectorByteBit:
 	lsl.w #1,d3
 	lsl.l #1,d3
-	dbf.w d2,abs_0_00078694
+	dbf.w d2,DecodeBootSectorByteBit
 	swap.w d3
 	move.b d3,(a0)+
 	dbf.w d0,DecodeBootMfmBytes
 	rts
 DecodeBootMfmByte:
 	moveq.l #7,d2
-abs_0_000786A8:
+DecodeBootHeaderByteBit:
 	lsl.w #1,d0
 	lsl.l #1,d0
-	dbf.w d2,abs_0_000786A8
+	dbf.w d2,DecodeBootHeaderByteBit
 	swap.w d0
 	andi.w #255,d0
 	rts
@@ -494,6 +499,7 @@ abs_0_000786A8:
 	dc.b $4E,$BA,$FE,$FE,$43,$F9,$00,$07,$A4,$F8,$33,$7C,$44,$89,$00,$1A
 	dc.b $33,$7C,$44,$89,$00,$1C,$33,$7C,$44,$89,$0F,$E2,$33,$7C,$44,$89
 	dc.b $0F,$E4,$33,$7C,$44,$89,$1F,$AA,$33,$7C,$44,$89,$1F,$AC,$4E,$75
+    ; Recovery keeps sector flags, but recalibration clears bit 2 at decoded byte +$5A. Sector 0 can remain marked seen after that byte changes; a natural occurrence is not established.
 RecoverBootTrackPosition:
 	move.w gBootTrackReader_currentLogicalTrack(pc),gBootTrackReader_savedTrackForRecovery.l
 	jsr RecalibrateBootDrive(pc)
@@ -506,12 +512,12 @@ ChecksumBootEncodedWords:
 	move.w d2,-(a7)
 	moveq.l #0,d1
 	move.w d1,d2
-abs_0_0007880C:
+XorBootEncodedWordPair:
 	move.w (a0)+,d2
 	eor.w d2,d1
 	move.w (a0)+,d2
 	eor.w d2,d1
-	dbf.w d0,abs_0_0007880C
+	dbf.w d0,XorBootEncodedWordPair
 	move.w (a7)+,d2
 	rts
     ; Original resource order 0: title, 1: $800/456000 bytes, 2: $6FD40/33472 bytes; main segments are adjacent.
@@ -523,38 +529,44 @@ LoadBootResource:
 	mulu.w #$10,d0
 	lea.l $0(a0,d0.w),a0
 	moveq.l #15,d1
-abs_0_00078830:
+    ; Only the recognized entry selectors 0,1,2 are proved here. Copy exactly sixteen catalog bytes into the separate work descriptor; the catalog is not advanced or updated.
+CopyBootResourceDescriptorByte:
 	move.b (a0)+,(a1)+
-	dbf.w d1,abs_0_00078830
+	dbf.w d1,CopyBootResourceDescriptorByte
 	move.l DiskResourceDescriptor_start_track(a3),d0
 	jsr SeekBootLogicalTrack(pc)
-abs_0_0007883E:
+    ; A3 retains the work descriptor across the recognized read/recovery callees. D0.L is zero or -1 from the track reader; its complete-seen result is not continuous decoded-data integrity.
+ReadNextBootResourceTrack:
 	jsr ReadBootDecodedTrack(pc)
 	tst.w d0
 	bmi.b MarkBootResourceReadError
 	move.l #$1770,d0
 	sub.l DiskResourceDescriptor_track_offset(a3),d0
 	cmp.l DiskResourceDescriptor_remaining_bytes(a3),d0
-	ble.b abs_0_0007885A
+	ble.b PrepareBootResourceChunkCopy
 	move.l DiskResourceDescriptor_remaining_bytes(a3),d0
-abs_0_0007885A:
+    ; For the entry-selected descriptors, offset starts at zero and is cleared after each chunk. Positive min(6000-offset,remaining) fits the low-WORD DBF byte-copy counter.
+PrepareBootResourceChunkCopy:
 	lea.l bootDecodedTrackMemberPrefix.l,a0
 	adda.l DiskResourceDescriptor_track_offset(a3),a0
 	move.l d0,d1
 	subq.w #1,d0
 	movea.l DiskResourceDescriptor_destination.w(a3),a1
-abs_0_0007886C:
+    ; D1.L retains the chunk length across AdvanceBootLogicalTrack, which preserves D1 while changing D0/A0/A4. Destination and remaining-byte progress use that same length.
+CopyBootResourcePayloadByte:
 	move.b (a0)+,(a1)+
-	dbf.w d0,abs_0_0007886C
+	dbf.w d0,CopyBootResourcePayloadByte
 	move.l a1,DiskResourceDescriptor_destination.w(a3)
 	jsr AdvanceBootLogicalTrack(pc)
 	addq.l #1,DiskResourceDescriptor_start_track(a3)
 	clr.l DiskResourceDescriptor_track_offset(a3)
 	sub.l d1,DiskResourceDescriptor_remaining_bytes(a3)
-	beq.b abs_0_0007888A
-	bpl.b abs_0_0007883E
-abs_0_0007888A:
+	beq.b ReturnFromBootResourceLoad
+	bpl.b ReadNextBootResourceTrack
+    ; For the three entry-selected descriptors, success leaves destination/track one past the last chunk, offset zero and bytes remaining zero. The final chunk still advances the drive.
+ReturnFromBootResourceLoad:
 	rts
+    ; A failed track read stops the motor and sets the error BYTE. The recognized caller continues without testing it; earlier copied chunks are not rolled back or validated here.
 MarkBootResourceReadError:
 	jsr StopBootDrive0Motor(pc)
 	st.b bootResourceReadError.l
@@ -569,6 +581,7 @@ gBootTrackReader_captureBudget:
 	dc.w $0000	; captureBudget
 gBootTrackReader_sectorRecordsRemaining:
 	dc.w $0000	; sectorRecordsRemaining
+    ; Mutable copy of one catalog descriptor. Destination, logical track and remaining bytes advance per successful chunk; no field here certifies untouched decoded-buffer data.
 bootResourceWork:
 	dc.l $00000000,$00000000,$00000000,$00000000
     ; Eight MOVE pairs set four plane pointers to $70000 + n*8000. Two following WAIT pairs retain their distinct format. Programming the list does not prove active Copper/DMA timing.
@@ -594,21 +607,33 @@ bootTitleCopperWaits:
 	dc.w $FFFE	; beamMask
 	dc.w $FFFF	; beamMatch
 	dc.w $FFFE	; beamMask
-abs_0_000788DA:
-	lea.l abs_0_000788DA(pc),a0
+    ; Short sync spacing branches here instead of returning failure. Clear LONGs downward from this entry and upward from entry+$14; the loop has no exit or bounds check.
+BootSyncSpacingFailure:
+	lea.l BootSyncSpacingFailure(pc),a0
 	lea.l $0014(a0),a1
 	moveq.l #0,d0
-abs_0_000788E4:
+ClearAwayFromBootSyncFailure:
 	move.l d0,-(a0)
 	move.l d0,(a1)+
-	bra.b abs_0_000788E4
-bootResourceCatalog:	; ARRAY DiskResourceDescriptor[3]
-	dc.l $00058000,$00000055,$00000000,$00007D00
-	dc.l $00000800,$00000003,$00000000,$0006F540
-	dc.l $0006FD40,$0000004F,$00000000,$000082C0
+	bra.b ClearAwayFromBootSyncFailure
+    ; Entry selects 0,1,2: title stages at $58000; the two Main segments join at $6FD40 and end at $78000. No dynamic selector guard or destination-allocation guarantee is added.
+bootResourceCatalog:
+	dc.l $00058000	; destination
+	dc.l $00000055	; start_track
+	dc.l $00000000	; track_offset
+	dc.l $00007D00	; remaining_bytes
+	dc.l $00000800	; destination
+	dc.l $00000003	; start_track
+	dc.l $00000000	; track_offset
+	dc.l $0006F540	; remaining_bytes
+	dc.l $0006FD40	; destination
+	dc.l $0000004F	; start_track
+	dc.l $00000000	; track_offset
+	dc.l $000082C0	; remaining_bytes
 bootTitlePalette:	; ARRAY BootPaletteColor[16]
 	dc.w $0000,$0C02,$0E22,$0E66,$0048,$026A,$0666,$0C00
 	dc.w $0A02,$0864,$0CA8,$0AEA,$0888,$0EE0,$0AAA,$0EEE
+    ; Set on failed resource reads; the recognized Boot path never clears or reads this BYTE. A later successful load does not make it a fresh per-call result.
 bootResourceReadError:	; ARRAY ByteValueCell[1]
 	dc.b $00
 	dc.b $00,$00,$00,$00,$00,$00,$00

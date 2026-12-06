@@ -4,7 +4,7 @@ Ranges are half-open decoded-member source offsets. Embedded views are not added
 
 ## boot
 
-Revision `101636de97bd7461df84536d8dcf927e89b0202e867d106471c7c0b15fd247ad`; payload SHA-256 `b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1`.
+Revision `436adbdfafbb9b7033967294a51f1c78b417077239a84d8f535b0151545ceed4`; payload SHA-256 `b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1`.
 
 | Start | End | Bytes | Evidence |
 |---:|---:|---:|---|
@@ -18,8 +18,8 @@ Revision `101636de97bd7461df84536d8dcf927e89b0202e867d106471c7c0b15fd247ad`; pay
 | `$898` | `$8A2` | 10 | Supported typed record layout |
 | `$8A2` | `$8B2` | 16 | Recognized; semantic completeness unmeasured |
 | `$8B2` | `$8DA` | 40 | Supported typed record layout |
-| `$8DA` | `$91A` | 64 | Recognized; semantic completeness unmeasured |
-| `$91A` | `$93B` | 33 | Supported typed record layout |
+| `$8DA` | `$8EA` | 16 | Recognized; semantic completeness unmeasured |
+| `$8EA` | `$93B` | 81 | Supported typed record layout |
 | `$93B` | `$942` | 7 | Unclassified by accepted ownership |
 | `$942` | `$FA0` | 1630 | Supported typed record layout |
 
@@ -27,7 +27,7 @@ No recorded synchronous inbound (not dead): .
 
 ## main
 
-Revision `101636de97bd7461df84536d8dcf927e89b0202e867d106471c7c0b15fd247ad`; payload SHA-256 `85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b`.
+Revision `436adbdfafbb9b7033967294a51f1c78b417077239a84d8f535b0151545ceed4`; payload SHA-256 `85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b`.
 
 | Start | End | Bytes | Evidence |
 |---:|---:|---:|---|
@@ -1360,7 +1360,7 @@ No recorded synchronous inbound (not dead): `$10080`, `$102E4`, `$18C18`, `$207F
 
 ## music-5
 
-Revision `101636de97bd7461df84536d8dcf927e89b0202e867d106471c7c0b15fd247ad`; payload SHA-256 `3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190`.
+Revision `436adbdfafbb9b7033967294a51f1c78b417077239a84d8f535b0151545ceed4`; payload SHA-256 `3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190`.
 
 | Start | End | Bytes | Evidence |
 |---:|---:|---:|---|
@@ -1825,7 +1825,7 @@ Source `$400..$800`: unclassified=530, recognized=494, structure=0, assets=0.
 
 ### boot tile 00000800
 
-Source `$800..$C00`: unclassified=7, recognized=232, structure=785, assets=0.
+Source `$800..$C00`: unclassified=7, recognized=184, structure=833, assets=0.
 
 ### main tile 0000C800
 
