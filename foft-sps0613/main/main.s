@@ -47,8 +47,21 @@
 ;     absolute[$00010880] refs=1 access=a
 ;     absolute[$00010A9A] refs=1 access=a
 ;     absolute[$00010AE4] refs=1 access=a
+;     absolute[$0002D772-$0002D776] refs=1 access=a
+;     absolute[$0002D99A-$0002D99E] refs=1 access=a
 ;     absolute[$0002DAD6-$0002DADA] refs=1 access=a
+;     absolute[$0002DB12-$0002DB16] refs=1 access=a
+;     absolute[$0002DCD8-$0002DCDC] refs=1 access=a
+;     absolute[$0002DD8A-$0002DD8E] refs=1 access=a
+;     absolute[$0002DE5E-$0002DE62] refs=1 access=a
+;     absolute[$0002DF94-$0002DF98] refs=1 access=a
+;     absolute[$0002E006-$0002E00A] refs=1 access=a
+;     absolute[$0002E2CE-$0002E2D2] refs=1 access=a
 ;     absolute[$0002E306-$0002E30A] refs=1 access=a
+;     absolute[$0002E61E-$0002E624] refs=2 access=a
+;     absolute[$0002E6FA-$0002E6FE] refs=1 access=a
+;     absolute[$0002E88C-$0002E890] refs=1 access=a
+;     absolute[$0002E9BE-$0002E9C2] refs=1 access=a
 ;     absolute[$000307A2-$000307A6] refs=1 access=a
 ;     absolute[$00030862-$00030866] refs=1 access=a
 ;     absolute[$00030C14-$00030C18] refs=1 access=a
@@ -2130,6 +2143,14 @@ PositionedTextRecord22_y RS.W 1
 PositionedTextRecord22_textBytes RS.B 22
 PositionedTextRecord22_SIZEOF EQU __RS
 
+; STRUCT MissileFlightStateRecord
+    RSRESET
+MissileFlightStateRecord_targetSelectedWord RS.W 1
+MissileFlightStateRecord_launchActiveWord RS.W 1
+MissileFlightStateRecord_stateByteOffset RS.W 1
+MissileFlightStateRecord_lifetimeCountdown RS.W 1
+MissileFlightStateRecord_SIZEOF EQU __RS
+
 ADKF_CLRALL	EQU	$7FFF
 INTF_CLRALL	EQU	$7FFF
 _ciaa	EQU	$BFE001
@@ -2210,8 +2231,8 @@ abs_0_000008B8:
 	bsr.w InitializeDestinationSystemState
 	jsr InitializeSystemEncounterObjects.l
 	st.b abs_0_0002CEAE.l
-	clr.w gMissileTargetSelectedWord.l
-	clr.w gMissileLaunchActiveWord.l
+	clr.w missileFlightState.l
+	clr.w missileFlightState_launchActiveWord.l
 	clr.w type6DeploymentState.l
 	clr.w gHyperspaceEffectActive.l
 	clr.w gHyperspaceEntryCountdown.l
@@ -2422,7 +2443,7 @@ ResetApproachMotionState:
 	clr.w gShipLossTransitionWord.l
 	clr.w abs_0_0000B41C.l
 	clr.w gCourseLocked.l
-	clr.w gMissileTargetSelectedWord.l
+	clr.w missileFlightState.l
 	bra.w MainFlightFrameLoop
 abs_0_00000CB2:
 	btst.b #5,gSceneControlWord.l
@@ -2501,14 +2522,15 @@ PrepareOrdinaryFlightScene:
 	jsr RotateClampAndBuildBodyViewBasis.l
 	jsr BuildBodyViewSignedScaleTable.l
 	clr.w gPanelOverlayViewModeWord.l
-	tst.w gMissileLifetimeCountdown.l
+    ; Tick nonzero lifetime on ordinary preparation, regardless of launch-active. Zero clears selection/active and decrements live count; no saved missile-row address is consulted.
+	tst.w missileFlightState_lifetimeCountdown.l
 	beq.b TickHyperspaceEntryCountdown
-	subq.w #1,gMissileLifetimeCountdown.l
+	subq.w #1,missileFlightState_lifetimeCountdown.l
 	bne.b TickHyperspaceEntryCountdown
     ; On countdown zero, decrement live object count and clear missile launch/selection WORDs. The code does not identify or mark a saved missile receiver here; retain this original order.
 	subq.w #1,gObjectStateCount.l
-	clr.w gMissileLaunchActiveWord.l
-	clr.w gMissileTargetSelectedWord.l
+	clr.w missileFlightState_launchActiveWord.l
+	clr.w missileFlightState.l
 	bra.b TickHyperspaceEntryCountdown
 abs_0_00000E12:
 	bsr.w DrawHyperspaceTransitionFill
@@ -2621,7 +2643,7 @@ textDistressCall2:
 	dc.b "  Received",$00
 	dc.b $00	; opaque_data
 ClearMissileSelectionWithoutFlightNotices:
-	clr.w gMissileTargetSelectedWord.l
+	clr.w missileFlightState.l
 abs_0_00000FDA:
 	move.w gViewObjectCount.l,d7
 CheckHyperspaceExitCountdown:
@@ -3016,7 +3038,7 @@ abs_0_00001628:
 	move.w d0,sharedSpawnOrientationWords.l
 	move.w d0,sharedSpawnOrientationWords_orientation1.l
 	move.w d0,sharedSpawnOrientationWords_orientation0.l
-	move.w d0,gMissileTargetSelectedWord.l
+	move.w d0,missileFlightState.l
     ; Clears escape state before loss, then performs two stateful overlay updates with bank XORs; stores state 4 afterward. No saved entry orientation is reloaded here.
 CheckEscapePodLossTransition:
 	tst.w KeyboardHeldStateWord_activeLowWord+KeyboardHeldStateWord_SIZEOF(a0)
@@ -3496,8 +3518,8 @@ gSelectedSystemActivationRequest:
 	dc.w $0000,$0000,$0000,$0000,$0032,$0069,$007D,$0055
 	dc.w $0032,$0000,$0000,$0000,$0037,$0046,$0091,$0032
 	dc.w $00B4,$0000,$0000,$0000
-abs_0_00001C08:
-	dc.w $0000
+gMissileCenterWindowFlagWord:
+	dc.w $0000	; value
     ; Take two procedural steps, then build N+1 triplets (N=101..255). Finish requests destination refresh and clears catalogue refresh. Reset, successful load and the main-loop refresh call this.
 RebuildSystemCoordinateCatalogue:
 	move.l gGalaxySeed.l,d0
@@ -14867,8 +14889,9 @@ ResetGameStateFromTemplate:
 	jsr InitializeDestinationSystemState.l
     ; Reset calls encounter setup after committing destination. It regenerates details for the new current index, not market vectors; selected zero can still retain prior diameter.
 	jsr InitializeSystemEncounterObjects.l
-	clr.w gMissileTargetSelectedWord.l
-	clr.w gMissileLaunchActiveWord.l
+    ; Reset copies all four missile WORDs, then explicitly clears selection/launch-active after encounter setup. Key and lifetime have no separate direct clear in this tail.
+	clr.w missileFlightState.l
+	clr.w missileFlightState_launchActiveWord.l
 	clr.w type6DeploymentState.l
 	move.w #$3,encounterIndicatorWords.l
 	move.w #$2,gEscapePodState.l
@@ -39442,7 +39465,8 @@ ObjectMotionReturn:
 	rts
 ObjectMotionSelectMissileTarget:
 	lea.l objectStateStorage.l,a5
-	move.w gMissileTargetViewKey.l,d5
+    ; The held view key is sign-extended by ADDA.W from the state-array base. The selected-state delta path uses that receiver; no alignment, category or range check occurs at this selector.
+	move.w missileFlightState_stateByteOffset.l,d5
 	adda.w d5,a5
 ObjectMotionSteerToSelectedState:
 	move.w $000A(a5),d1
@@ -39669,44 +39693,45 @@ abs_0_0002B226:
 	addi.w #800,$0004(a0)
 abs_0_0002B22C:
 	bra.w ObjectMotionWrapCoordinates
+    ; Signed negate/compare.L tests against 200 gate impact. Key is a signed state/action offset; damage uses low WORD of unsigned model*50. Keep $80000000 and receiver validity conditional.
 CheckMissileTargetImpact:
 	move.l objectMotionDelta.l,d0
 	bpl.b abs_0_0002B23A
 	neg.l d0
 abs_0_0002B23A:
 	cmp.l #$C8,d0
-	bgt.b abs_0_0002B2B2
+	bgt.b ReturnFromMissileImpactCheck
 	move.l objectMotionDelta_component1.l,d0
 	bpl.b abs_0_0002B24C
 	neg.l d0
 abs_0_0002B24C:
 	cmp.l #$C8,d0
-	bgt.b abs_0_0002B2B2
+	bgt.b ReturnFromMissileImpactCheck
 	move.l objectMotionDelta_component2.l,d0
 	bpl.b abs_0_0002B25E
 	neg.l d0
 abs_0_0002B25E:
 	cmp.l #$C8,d0
-	bgt.b abs_0_0002B2B2
-	move.w gMissileTargetViewKey.l,d0
+	bgt.b ReturnFromMissileImpactCheck
+	move.w missileFlightState_stateByteOffset.l,d0
 	lea.l objectActionStateStorage.l,a6
 	adda.w d0,a6
 	move.w gMissileModel.l,d0
 	mulu.w #$32,d0
 	sub.w d0,(a6)
-	bpl.b abs_0_0002B28A
-	move.w gMissileTargetViewKey.l,d0
+	bpl.b FinishMissileImpactState
+	move.w missileFlightState_stateByteOffset.l,d0
 	bsr.b MarkObjectForRemovalAndBookkeep
-abs_0_0002B28A:
-	clr.w gMissileLaunchActiveWord.l
+FinishMissileImpactState:
+	clr.w missileFlightState_launchActiveWord.l
 	move.w #$F0F0,$000C(a0)
 	st.b projectedBurstControl_activeWord.l
 	movem.l d0-d7/a0-a6,-(a7)
 	moveq.l #4,d0
 	jsr PlaySoundN.l
 	movem.l (a7)+,d0-d7/a0-a6
-	clr.w gMissileTargetSelectedWord.l
-abs_0_0002B2B2:
+	clr.w missileFlightState.l
+ReturnFromMissileImpactCheck:
 	rts
     ; Category 5 adds the first three orientation WORDs shifted by orientation +8 directly to local position. It bypasses the trigonometric branch and rejoins shared coordinate normalization.
 ObjectMotionAddShiftedOrientationWords:
@@ -41817,7 +41842,7 @@ UpdateSystemStatusOrContactDisplay:
 	lea.l absolute_slot_000007E2.l,a0
 	clr.w gStatusIconSelector.l
 	jsr DrawStatusIcon32x32.l
-	clr.w gMissileTargetSelectedWord.l
+	clr.w missileFlightState.l
 	move.w gViewObjectCount.l,d7
 	subq.w #1,d7
 	bmi.w SystemStatusOrContactDone
@@ -42025,14 +42050,14 @@ abs_0_0002D746:
 	bra.b abs_0_0002D740
     ; Eight activation LONGs. Type 6 needs inactive state and nonzero stock before its category-8/model-29B16 append. Retain the Plasma override; no selector or raw-target closure.
 systemActivationEntries:
-	dc.l $0002D99A
-	dc.l $0002D772
+	dc.l TryLaunchSelectedMissile
+	dc.l TryFireLaserAtProjectedObject
 	dc.l TryActivatePlasmaProjector
-	dc.l $0002DB12
-	dc.l $0002DCD8
-	dc.l $0002DD8A
-	dc.l $0002DE5E
-	dc.l $0002DF94
+	dc.l TryFireGaussAtProjectedObject
+	dc.l TryLaunchType4Projectile
+	dc.l TryLaunchFusionProjectile
+	dc.l TryDeploySystemType6
+	dc.l ReturnFromSystemType7Activation
     ; Normal laser fire tests charge and delay, scans existing view records, applies category and damage bookkeeping, draws feedback and two beam quads, then debits charge.
 TryFireLaserAtProjectedObject:
 	move.w gLaserCharge.l,d0
@@ -42215,35 +42240,35 @@ laserBeamScreenQuadB_y0:
     ; Require nonzero stock/selection and zero launch-active, arm countdown 200, clear one live glyph, debit stock and append category-4 state/orientation. No live-count capacity test is added.
 TryLaunchSelectedMissile:
 	tst.w liveGameState.l
-	bne.b abs_0_0002D9A4
-abs_0_0002D9A2:
+	bne.b CheckMissileLaunchState
+ReturnWithoutMissileLaunch:
 	rts
-abs_0_0002D9A4:
-	tst.w gMissileLaunchActiveWord.l
-	bne.b abs_0_0002D9A2
-	tst.w gMissileTargetSelectedWord.l
-	beq.b abs_0_0002D9A2
-	move.w #$C8,gMissileLifetimeCountdown.l
+CheckMissileLaunchState:
+	tst.w missileFlightState_launchActiveWord.l
+	bne.b ReturnWithoutMissileLaunch
+	tst.w missileFlightState.l
+	beq.b ReturnWithoutMissileLaunch
+	move.w #$C8,missileFlightState_lifetimeCountdown.l
 	move.w liveGameState.l,d0
 	cmp.w #$2,d0
 	bne.w abs_0_0002D9D0
 	clr.w d1
-	bra.w abs_0_0002D9D2
+	bra.w ChooseMissileStockDisplaySlot
 abs_0_0002D9D0:
 	moveq.l #14,d1
-abs_0_0002D9D2:
+ChooseMissileStockDisplaySlot:
 	tst.w gSecondarySystemType.l
-	bne.b abs_0_0002D9E4
+	bne.b SelectTertiaryMissileStockDisplay
 	lea.l secondarySystemDisplayRecords.l,a0
 	bra.w abs_0_0002D9EA
-abs_0_0002D9E4:
+SelectTertiaryMissileStockDisplay:
 	lea.l tertiarySystemDisplayRecords.l,a0
     ; Clear the selected live stream first glyph at +0 or +14, then decrement missile quantity. This suppresses drawing; it does not erase the remaining coordinate or glyph WORDs.
 abs_0_0002D9EA:
 	adda.w d1,a0
 	clr.w (a0)
 	subq.w #1,liveGameState.l
-	move.w #$FFFF,gMissileLaunchActiveWord.l
+	move.w #$FFFF,missileFlightState_launchActiveWord.l
 	moveq.l #4,d0
 	jsr PlaySoundN.l
 	lea.l objectStateStorage.l,a6
@@ -42271,28 +42296,28 @@ abs_0_0002D9EA:
 	move.w #$5,(a6)
 	lea.l objectStateStorage.l,a6
 	lea.l objectActionStateStorage.l,a5
-	adda.w gMissileTargetViewKey.l,a6
-	adda.w gMissileTargetViewKey.l,a5
+	adda.w missileFlightState_stateByteOffset.l,a6
+	adda.w missileFlightState_stateByteOffset.l,a5
 	move.w $000E(a6),d0
 	cmp.w #$7,d0
-	bne.b abs_0_0002DA9A
+	bne.b CheckMissileTargetStationTrigger
 	clr.w $000E(a6)
-abs_0_0002DA9A:
+CheckMissileTargetStationTrigger:
 	cmpi.w #10,$000E(a6)
-	bne.w abs_0_0002DAAE
+	bne.w CheckMissileTargetBaseTrigger
     ; Missile activation arms target action +12 for category 10; the sibling category-12 arm does likewise. The 5081 constructors can then pass that gate, conditional on valid target ownership.
 	move.w #$FFFF,$000C(a5)
-	bra.w abs_0_0002DAC2
-abs_0_0002DAAE:
+	bra.w CheckMissileTargetCategory1Turn
+CheckMissileTargetBaseTrigger:
 	cmpi.w #12,$000E(a6)
-	bne.b abs_0_0002DAC2
+	bne.b CheckMissileTargetCategory1Turn
 	move.w #$FFFF,$000C(a5)
 	st.b gDockingComputerRequestRefusedWord.l
-abs_0_0002DAC2:
+CheckMissileTargetCategory1Turn:
 	cmp.w #$1,d0
-	bne.b abs_0_0002DACE
+	bne.b FinishMissileActivation
 	move.w #$3,$000E(a6)
-abs_0_0002DACE:
+FinishMissileActivation:
 	clr.w gSelectedSystemActivationRequest.l
 	rts
     ; Type-2 activation entry: requires at least 20 charge and no active Plasma effect. Sets the effect flag, consumes 20 charge and clears the draw-frame WORD before returning.
@@ -42637,7 +42662,7 @@ abs_0_0002DF7A:
 Type6FinishActivation:
 	clr.w gSelectedSystemActivationRequest.l
 	rts
-abs_0_0002DF94:
+ReturnFromSystemType7Activation:
 	rts
     ; Calls each nonnegative stored type in primary/secondary/tertiary order. Unlike activation, primary uses its stored type here. No upper-bound or duplicate-type suppression test appears.
 UpdateInstalledShipSystems:
@@ -42670,87 +42695,89 @@ abs_0_0002DFCA:
 	jsr (a0)
 	bra.w SystemStatusOrContactDone
 systemUpdateEntries:
-	dc.l $0002E006
-	dc.l $0002E2CE
+	dc.l UpdateMissileTargetSelectionAndReticle
+	dc.l UpdateLaserCharge
 	dc.l UpdatePlasmaChargeAndEffect
-	dc.l $0002E61E
-	dc.l $0002E620
-	dc.l $0002E6FA
-	dc.l $0002E88C
-	dc.l $0002E9BE
+	dc.l ReturnFromSystemType3Update
+	dc.l UpdateType4Projectile
+	dc.l UpdateFusionChargeAndProjectile
+	dc.l UpdateSystemType6Deployment
+	dc.l ReturnFromSystemType7Update
     ; Select the first installed type-zero slot and test its mode bit before retaining or acquiring a view key. Caller frequency and same-frame freshness are not established by this update entry.
 UpdateMissileTargetSelectionAndReticle:
 	moveq.l #0,d0
 	tst.w gPrimarySystemType.l
-	beq.w abs_0_0002E02C
+	beq.w CheckSelectedMissileSlotModeBit
 	addq.w #1,d0
 	tst.w gSecondarySystemType.l
-	beq.w abs_0_0002E02C
+	beq.w CheckSelectedMissileSlotModeBit
 	addq.w #1,d0
 	tst.w gTertiarySystemType.l
-	beq.w abs_0_0002E02C
+	beq.w CheckSelectedMissileSlotModeBit
 	rts
-abs_0_0002E02C:
+CheckSelectedMissileSlotModeBit:
 	btst.b d0,gFlightModeFlagsWord.l
-	beq.w abs_0_0002E1C4
-	tst.w gMissileTargetSelectedWord.l
+	beq.w ReturnFromMissileTargetDisplay
+	tst.w missileFlightState.l
 	beq.w AcquireMissileTargetFromViews
-	move.w gMissileTargetViewKey.l,d0
+	move.w missileFlightState_stateByteOffset.l,d0
 	lea.l viewObjectRecords.l,a0
 	move.w gViewObjectCount.l,d1
 	subq.w #1,d1
 	bpl.w FindSelectedMissileTargetView
-	clr.w gMissileTargetSelectedWord.l
-	bra.w abs_0_0002E1C4
+	clr.w missileFlightState.l
+	bra.w ReturnFromMissileTargetDisplay
+    ; At 12-byte stride compare the held WORD with view+10. A match reloads XYZ; empty/no-match clears selection, retaining key, launch flag and lifetime. No live-count bound is inferred.
 FindSelectedMissileTargetView:
 	cmp.w $000A(a0),d0
 	beq.w ProjectSelectedMissileTargetView
 	lea.l $000C(a0),a0
 	dbf.w d1,FindSelectedMissileTargetView
-	clr.w gMissileTargetSelectedWord.l
-	bra.w abs_0_0002E1C4
+	clr.w missileFlightState.l
+	bra.w ReturnFromMissileTargetDisplay
+    ; Retained selection must match view+10, then have nonnegative depth. X147..173/Y59..85 sets the high BYTE of the center-window WORD and draws SHOOT; launch has no direct read of that WORD.
 ProjectSelectedMissileTargetView:
-	clr.w abs_0_00001C08.l
+	clr.w gMissileCenterWindowFlagWord.l
 	move.w (a0)+,gProjectionInputX.l
 	move.w (a0)+,gProjectionInputY.l
 	move.w (a0)+,gProjectionInputZ.l
 	tst.w gProjectionInputZ.l
-	bmi.w abs_0_0002E0F2
+	bmi.w CheckRetainedMissileTargetDepth
 	moveq.l #0,d0
 	jsr ProjectViewCoordinateRecords.l
 	move.w gProjectionScreenX.l,d0
 	cmp.w #$93,d0
-	blt.w abs_0_0002E0F2
+	blt.w CheckRetainedMissileTargetDepth
 	cmp.w #$AD,d0
-	bgt.w abs_0_0002E0F2
+	bgt.w CheckRetainedMissileTargetDepth
 	move.w gProjectionScreenY.l,d0
 	cmp.w #$3B,d0
-	blt.w abs_0_0002E0F2
+	blt.w CheckRetainedMissileTargetDepth
 	cmp.w #$55,d0
-	bgt.w abs_0_0002E0F2
-	st.b abs_0_00001C08.l
+	bgt.w CheckRetainedMissileTargetDepth
+	st.b gMissileCenterWindowFlagWord.l
 	lea.l missileShootGlyphOffsets(pc),a6
 	lea.l BasePlaneBuffer.l,a0
 	adda.l gDrawBankByteOffset.l,a0
 	lea.l $1142(a0),a0
 	jsr OrEightFiveRowGlyphs.l
-abs_0_0002E0F2:
+CheckRetainedMissileTargetDepth:
 	tst.w gProjectionInputZ.l
 	bpl.w CheckAndDrawMissileTargetReticle
-	clr.w gMissileTargetSelectedWord.l
-	bra.w abs_0_0002E1C4
-    ; Retained target uses its own outer screen bounds, then four clipped lines at plus/minus sixteen around projected XY. Acquisition and inner-center tests use different original windows.
+	clr.w missileFlightState.l
+	bra.w ReturnFromMissileTargetDisplay
+    ; Keep target inside X25..295/Y15..127 and draw four clipped lines at +/-16. Acquisition uses Y52..76, while SHOOT uses Y59..85. Keep these distinct original windows.
 CheckAndDrawMissileTargetReticle:
 	move.w gProjectionScreenX.l,d0
 	cmp.w #$19,d0
-	blt.w abs_0_0002E1C6
+	blt.w ClearMissileTargetOutsideReticleWindow
 	cmp.w #$127,d0
-	bgt.w abs_0_0002E1C6
+	bgt.w ClearMissileTargetOutsideReticleWindow
 	move.w gProjectionScreenY.l,d0
 	cmp.w #$F,d0
-	blt.w abs_0_0002E1C6
+	blt.w ClearMissileTargetOutsideReticleWindow
 	cmp.w #$7F,d0
-	bgt.w abs_0_0002E1C6
+	bgt.w ClearMissileTargetOutsideReticleWindow
 	move.w gProjectionScreenX.l,d0
 	move.w gProjectionScreenY.l,d1
 	move.w d0,d2
@@ -42784,21 +42811,22 @@ CheckAndDrawMissileTargetReticle:
 	adda.l gDrawBankByteOffset.l,a0
 	lea.l $0FB2(a0),a0
 	jsr OrEightFiveRowGlyphs.l
-abs_0_0002E1C4:
+ReturnFromMissileTargetDisplay:
 	rts
-abs_0_0002E1C6:
-	clr.w gMissileTargetSelectedWord.l
+ClearMissileTargetOutsideReticleWindow:
+	clr.w missileFlightState.l
 	rts
 	dc.w $0087
 	dc.w $002D
 	dc.w $0073
 	dc.w $0050
 	dc.w $0046
+    ; Scan views at stride 12; first candidate in X147..173/Y52..76 wins after the signed WORD max-component test against 25000. Acquisition has no explicit negative-Z rejection.
 AcquireMissileTargetFromViews:
 	lea.l viewObjectRecords.l,a6
 	move.w gViewObjectCount.l,d7
 	subq.w #1,d7
-	bmi.w abs_0_0002E2A6
+	bmi.w ClearMissileTargetAfterCandidateScan
 ScanMissileTargetCandidates:
 	move.w (a6),d1
 	bpl.b abs_0_0002E1F0
@@ -42817,9 +42845,9 @@ abs_0_0002E200:
 	neg.w d2
 abs_0_0002E208:
 	cmp.w d2,d1
-	bgt.w abs_0_0002E210
+	bgt.w CheckMissileCandidateMagnitudeLimit
 	move.w d2,d1
-abs_0_0002E210:
+CheckMissileCandidateMagnitudeLimit:
 	cmp.w #$61A8,d1
 	bgt.w AdvanceMissileTargetCandidate
 	move.w (a6),gProjectionInputX.l
@@ -42836,30 +42864,44 @@ abs_0_0002E210:
 	cmpi.w #52,gProjectionScreenY.l
 	blt.w AdvanceMissileTargetCandidate
     ; Copy view +10 into the held WORD key and later use it as signed state offset. That view field also has a separate F0F0 protocol; this copy is not an index or valid-receiver proof.
-	move.w #$FFFF,gMissileTargetSelectedWord.l
-	move.w $000A(a6),gMissileTargetViewKey.l
+	move.w #$FFFF,missileFlightState.l
+	move.w $000A(a6),missileFlightState_stateByteOffset.l
 	lea.l objectStateStorage.l,a0
-	adda.w gMissileTargetViewKey.l,a0
+	adda.w missileFlightState_stateByteOffset.l,a0
 	move.w $000E(a0),d0
 	cmp.w #$7,d0
-	bne.b abs_0_0002E290
+	bne.b CheckAcquiredMissileTargetCategory1
 	clr.w $000E(a0)
-abs_0_0002E290:
+CheckAcquiredMissileTargetCategory1:
 	cmp.w #$1,d0
-	bne.b abs_0_0002E29C
+	bne.b ReturnWithAcquiredMissileTarget
 	move.w #$3,$000E(a0)
-abs_0_0002E29C:
+ReturnWithAcquiredMissileTarget:
 	rts
 AdvanceMissileTargetCandidate:
 	lea.l $000C(a6),a6
 	dbf.w d7,ScanMissileTargetCandidates
-abs_0_0002E2A6:
-	clr.w gMissileTargetSelectedWord.l
+ClearMissileTargetAfterCandidateScan:
+	clr.w missileFlightState.l
 	rts
 missileLockOnGlyphOffsets:
-	dc.w $0069,$0078,$003C,$0064,$00B4,$00B4,$0078,$0073
+	dc.w $0069	; glyphWordOffset
+	dc.w $0078	; glyphWordOffset
+	dc.w $003C	; glyphWordOffset
+	dc.w $0064	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $0078	; glyphWordOffset
+	dc.w $0073	; glyphWordOffset
 missileShootGlyphOffsets:
-	dc.w $00B4,$008C,$0055,$0078,$0078,$0091,$00B4,$00B4
+	dc.w $00B4	; glyphWordOffset
+	dc.w $008C	; glyphWordOffset
+	dc.w $0055	; glyphWordOffset
+	dc.w $0078	; glyphWordOffset
+	dc.w $0078	; glyphWordOffset
+	dc.w $0091	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
+	dc.w $00B4	; glyphWordOffset
     ; Laser recharge reloads its countdown from 5-grade, increments charge and caps it at 100. This establishes static arithmetic, not a measured update or hardware rate.
 UpdateLaserCharge:
 	subq.w #1,gLaserRechargeCountdown.l
@@ -43171,7 +43213,7 @@ plasmaEffectScreenQuads:
 	dc.w $0040	; y3
 gPlasmaRechargeCountdown:
 	dc.w $0001
-abs_0_0002E61E:
+ReturnFromSystemType3Update:
 	rts
     ; Type 4 tests active before ticking. A negative lifetime marks the saved state and clears active, then still enters the original collision scan; preserve that fallthrough.
 UpdateType4Projectile:
@@ -43477,7 +43519,7 @@ abs_0_0002E9AA:
 	bpl.w Type6UpdateReturn
 	jsr MarkObjectForRemovalAndBookkeep.l
 	bra.w Type6UpdateReturn
-abs_0_0002E9BE:
+ReturnFromSystemType7Update:
 	rts
 flagPlasmaEffectActive:
 	dc.w $0000
@@ -64639,14 +64681,14 @@ gHyperspaceEffectActive:
 	dc.w $0000	; value
 gHyperspaceEntryCountdown:
 	dc.w $0000	; value
-gMissileTargetSelectedWord:
-	dc.w $0000
-gMissileLaunchActiveWord:
-	dc.w $0000
-gMissileTargetViewKey:
-	dc.w $0000
-gMissileLifetimeCountdown:
-	dc.w $0000
+missileFlightState:
+	dc.w $0000	; targetSelectedWord
+missileFlightState_launchActiveWord:
+	dc.w $0000	; launchActiveWord
+missileFlightState_stateByteOffset:
+	dc.w $0000	; stateByteOffset
+missileFlightState_lifetimeCountdown:
+	dc.w $0000	; lifetimeCountdown
 gSystemStatusPanelRequestedWord:
 	dc.w $0000	; value
 gViewObjectCount:

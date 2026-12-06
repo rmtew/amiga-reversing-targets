@@ -4,7 +4,7 @@ Ranges are half-open decoded-member source offsets. Embedded views are not added
 
 ## boot
 
-Revision `dde8afddcf95a1b5c1cf7c30baa89f4a5f20ecc2d74490d740a7f312df07e65f`; payload SHA-256 `b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1`.
+Revision `a5797da16fd20a4c302b94fcb2cec57f233d1561bae8e396962cb7750868f573`; payload SHA-256 `b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1`.
 
 | Start | End | Bytes | Evidence |
 |---:|---:|---:|---|
@@ -27,7 +27,7 @@ No recorded synchronous inbound (not dead): .
 
 ## main
 
-Revision `dde8afddcf95a1b5c1cf7c30baa89f4a5f20ecc2d74490d740a7f312df07e65f`; payload SHA-256 `85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b`.
+Revision `a5797da16fd20a4c302b94fcb2cec57f233d1561bae8e396962cb7750868f573`; payload SHA-256 `85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b`.
 
 | Start | End | Bytes | Evidence |
 |---:|---:|---:|---|
@@ -57,7 +57,9 @@ Revision `dde8afddcf95a1b5c1cf7c30baa89f4a5f20ecc2d74490d740a7f312df07e65f`; pay
 | `$1346` | `$13D8` | 146 | Supported typed record layout |
 | `$13D8` | `$13DE` | 6 | Recognized; semantic completeness unmeasured |
 | `$13DE` | `$13E0` | 2 | Supported typed record layout |
-| `$13E0` | `$151A` | 314 | Recognized; semantic completeness unmeasured |
+| `$13E0` | `$1408` | 40 | Recognized; semantic completeness unmeasured |
+| `$1408` | `$140A` | 2 | Supported typed record layout |
+| `$140A` | `$151A` | 272 | Recognized; semantic completeness unmeasured |
 | `$151A` | `$176C` | 594 | Supported typed record layout |
 | `$176C` | `$1ACE` | 866 | Recognized; semantic completeness unmeasured |
 | `$1ACE` | `$1B4E` | 128 | Supported typed record layout |
@@ -454,7 +456,9 @@ Revision `dde8afddcf95a1b5c1cf7c30baa89f4a5f20ecc2d74490d740a7f312df07e65f`; pay
 | `$2D582` | `$2D58A` | 8 | Supported typed record layout |
 | `$2D58A` | `$2D656` | 204 | Recognized; semantic completeness unmeasured |
 | `$2D656` | `$2D65E` | 8 | Supported typed record layout |
-| `$2D65E` | `$2DD1C` | 1726 | Recognized; semantic completeness unmeasured |
+| `$2D65E` | `$2DAAE` | 1104 | Recognized; semantic completeness unmeasured |
+| `$2DAAE` | `$2DACE` | 32 | Supported typed record layout |
+| `$2DACE` | `$2DD1C` | 590 | Recognized; semantic completeness unmeasured |
 | `$2DD1C` | `$2DE1C` | 256 | Supported typed record layout |
 | `$2DE1C` | `$2DEF8` | 220 | Recognized; semantic completeness unmeasured |
 | `$2DEF8` | `$2DEFA` | 2 | Unclassified by accepted ownership |
@@ -1274,9 +1278,7 @@ Revision `dde8afddcf95a1b5c1cf7c30baa89f4a5f20ecc2d74490d740a7f312df07e65f`; pay
 | `$4DF02` | `$4DF12` | 16 | Recognized; semantic completeness unmeasured |
 | `$4DF12` | `$4DF14` | 2 | Supported typed record layout |
 | `$4DF14` | `$4DF16` | 2 | Unclassified by accepted ownership |
-| `$4DF16` | `$4DF1C` | 6 | Supported typed record layout |
-| `$4DF1C` | `$4DF24` | 8 | Unclassified by accepted ownership |
-| `$4DF24` | `$4DF26` | 2 | Supported typed record layout |
+| `$4DF16` | `$4DF26` | 16 | Supported typed record layout |
 | `$4DF26` | `$4DF62` | 60 | Recognized; semantic completeness unmeasured |
 | `$4DF62` | `$4DF92` | 48 | Supported typed record layout |
 | `$4DF92` | `$4DF94` | 2 | Unclassified by accepted ownership |
@@ -1341,7 +1343,7 @@ No recorded synchronous inbound (not dead): `$10080`, `$102E4`, `$18C18`, `$207F
 
 ## music-5
 
-Revision `dde8afddcf95a1b5c1cf7c30baa89f4a5f20ecc2d74490d740a7f312df07e65f`; payload SHA-256 `3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190`.
+Revision `a5797da16fd20a4c302b94fcb2cec57f233d1561bae8e396962cb7750868f573`; payload SHA-256 `3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190`.
 
 | Start | End | Bytes | Evidence |
 |---:|---:|---:|---|
@@ -2022,7 +2024,7 @@ Source `$4D800..$4DC00`: unclassified=2, recognized=684, structure=338, assets=0
 
 ### main tile 0004DC00
 
-Source `$4DC00..$4E000`: unclassified=48, recognized=142, structure=834, assets=0.
+Source `$4DC00..$4E000`: unclassified=40, recognized=142, structure=842, assets=0.
 
 ### main tile 0004E800
 

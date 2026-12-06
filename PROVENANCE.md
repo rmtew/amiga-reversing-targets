@@ -1738,3 +1738,24 @@ deterministic native/vasm, five placements, independently identical IPF and
 3,072 → 3,060;
 supported layout bytes: 61,071 → 61,175.
 The paired comparison uses the same analyzer and metric definitions.
+
+
+## FOFT installed-system dispatch and missile lifetime
+
+[Framework state 8667ec25e268a838f26a882947f3a4a9729dfbf7](https://github.com/rmtew/amiga-reversing2/commit/8667ec25e268a838f26a882947f3a4a9729dfbf7)
+connects both eight-entry installed-system callback tables to all sixteen initial
+recognized code addresses, retaining the scalar owners and both Plasma references.
+The missile control record, center-window WORD and two eight-WORD glyph-offset
+arrays now have explicit layouts. The source separates held-input activation,
+acquisition/retention/SHOOT windows, launch and target steering, impact bookkeeping,
+count-only expiry, and copied/reset state. The center-window flag is not a direct
+launch guard. Physical table extents do not bound live selectors; view keys,
+receiver ownership, writable callbacks and IRQ aliases remain conditional.
+No new code is admitted, no raw data tail is forced into a type, and no gameplay
+or runtime outcome is changed or claimed. All original assets remain separate.
+[Exact verification receipt](https://github.com/rmtew/amiga-reversing2/blob/8667ec25e268a838f26a882947f3a4a9729dfbf7/docs/validation/foft-missile-lock-launch-lifecycle.json):
+deterministic native/vasm, five placements, independently identical IPF and
+37 unchanged assets. Main unknown bytes:
+3,060 → 3,052;
+supported layout bytes: 61,175 → 61,217.
+The paired comparison uses the same analyzer and metric definitions.
