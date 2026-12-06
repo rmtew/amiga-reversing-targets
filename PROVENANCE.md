@@ -1800,3 +1800,22 @@ deterministic native/vasm, five placements, independently identical IPF and
 3,030 → 3,028;
 supported layout bytes: 61,493 → 62,025.
 The paired comparison uses the same analyzer and metric definitions.
+
+
+## FOFT encounter orientation prefix
+
+[Framework state 5c8d3fd05bda69e77c7f24f63a541d0c1068a50c](https://github.com/rmtew/amiga-reversing2/commit/5c8d3fd05bda69e77c7f24f63a541d0c1068a50c)
+reconstructs 190 previously unclassified bytes as rows 5–23 of the existing
+ten-byte orientation layout, preserving the original five-row title owner.
+The random initializer writes 1–15 rows; an optional pending Drone advances
+one row, and the fixed meteorite loop writes eight. This supports a local
+24-row prefix, not a global count or allocation invariant. Motion consumes
+angles/turn/shift, while accepted packed views copy the orientation triple to shared model headers.
+The remaining 272 orientation bytes and larger count/IRQ/alias domains stay open.
+No callback target, runtime result or gameplay change is claimed.
+[Exact verification receipt](https://github.com/rmtew/amiga-reversing2/blob/5c8d3fd05bda69e77c7f24f63a541d0c1068a50c/docs/validation/foft-encounter-orientation-prefix.json):
+deterministic native/vasm, five placements, independently identical IPF and
+37 unchanged assets. Main unknown bytes:
+3,028 → 2,838;
+supported layout bytes: 62,025 → 62,215.
+The paired comparison uses the same analyzer and metric definitions.

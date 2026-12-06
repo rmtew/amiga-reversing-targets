@@ -664,10 +664,10 @@
 <rect x="285" y="134.00000" width="18" height="4.21875" fill="#547fbd"/>
 <rect x="285" y="138.21875" width="18" height="13.78125" fill="#14866f"/>
 <rect class="border" x="285" y="134" width="18" height="18" fill="none"/></g>
-<g><title>0002B000..0002B400: unclassified=532, recognized=40, structure=452, assets=0</title>
-<rect x="305" y="134.00000" width="18" height="9.35156" fill="#969ca8"/>
-<rect x="305" y="143.35156" width="18" height="0.70312" fill="#547fbd"/>
-<rect x="305" y="144.05469" width="18" height="7.94531" fill="#14866f"/>
+<g><title>0002B000..0002B400: unclassified=342, recognized=40, structure=642, assets=0</title>
+<rect x="305" y="134.00000" width="18" height="6.01172" fill="#969ca8"/>
+<rect x="305" y="140.01172" width="18" height="0.70312" fill="#547fbd"/>
+<rect x="305" y="140.71484" width="18" height="11.28516" fill="#14866f"/>
 <path d="M305,134h4v4z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>
 <rect class="border" x="305" y="134" width="18" height="18" fill="none"/></g>
 <g><title>0002B400..0002B800: unclassified=0, recognized=1024, structure=0, assets=0</title>

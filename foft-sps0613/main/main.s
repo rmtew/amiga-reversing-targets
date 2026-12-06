@@ -38648,13 +38648,14 @@ abs_0_00029EF8:
 	bne.b abs_0_00029F3A
     ; Default non-zero value.
 	moveq.l #3,d0
+    ; N = random WORD AND 15, replacing zero with three: 1..15 rows. Stack D5 before DBF, then restore it as active count. RandomWordMaybe changes D0/D1, not the record cursors.
 abs_0_00029F3A:
 	move.w d0,d5
 	move.w #$2,encounterIndicatorWords.l
 	move.w d5,-(a7)
 	subq.w #1,d5
     ; Mask random value to 0..31, double to a WORD byte offset, compare with the stored offset limit and replace an excessive offset with zero before reading the model-order table.
-abs_0_00029F48:
+InitializeRandomEncounterRow:
 	jsr RandomWordMaybe.l
 	andi.w #31,d0
 	add.w d0,d0
@@ -38713,20 +38714,21 @@ abs_0_00029F60:
 	clr.l $0000(a2)
 	clr.w $0004(a2)
 	tst.w encounterIndicatorWords.l
-	beq.b abs_0_0002A052
+	beq.b AdvanceRandomEncounterRow
 	cmpi.w #7,$000E(a0)
 	bne.b abs_0_0002A044
 	move.w #$1,encounterIndicatorWords.l
-	bra.w abs_0_0002A052
+	bra.w AdvanceRandomEncounterRow
 abs_0_0002A044:
 	tst.w $000E(a0)
-	bne.b abs_0_0002A052
+	bne.b AdvanceRandomEncounterRow
 	move.w #$1,encounterIndicatorWords.l
-abs_0_0002A052:
+    ; Advance state/action by 20 and orientation by 10. Clear the first three orientation WORDs; copy turnStep and movementShift from the selected model parameters.
+AdvanceRandomEncounterRow:
 	lea.l $000A(a2),a2
 	lea.l $0014(a0),a0
 	lea.l $0014(a6),a6
-	dbf.w d5,abs_0_00029F48
+	dbf.w d5,InitializeRandomEncounterRow
 	move.w (a7)+,d5
     ; Restore fresh random base 1..15 before optional deployment recreation. No equality between the prior saved deployment slot and this new base has been established.
 	move.w d5,gObjectStateCount.l
@@ -40521,7 +40523,7 @@ gObjectMotionScaledComponent2:
 	dc.w $0000
 gObjectMotionAngleScratch:
 	dc.w $0000
-    ; Five initialized 10-byte rows; active count is then set to four. Other callers gain no five-row count bound or larger allocation contract.
+    ; Title initializes five rows, then sets active count to four. Encounter writes support a 24-row physical prefix; larger counts/capacity and asynchronous ownership remain unproved.
 objectOrientationRecords:
 	dc.w $0000	; orientation0
 	dc.w $0000	; orientation1
@@ -40548,7 +40550,104 @@ objectOrientationRecords:
 	dc.w $0000	; orientation2
 	dc.w $0000	; turnStep
 	dc.w $0000	; movementShift
-	dcb.b $1CE,$00
+    ; Rows 5..23 continue the ten-byte layout. Random setup, optional Drone and eight meteorite writes bound this prefix locally; the remaining 272 bytes stay unclassified.
+additionalObjectOrientationRows:
+	dc.w $0000	; orientation0
+	dc.w $0000	; orientation1
+	dc.w $0000	; orientation2
+	dc.w $0000	; turnStep
+	dc.w $0000	; movementShift
+	dc.w $0000	; orientation0
+	dc.w $0000	; orientation1
+	dc.w $0000	; orientation2
+	dc.w $0000	; turnStep
+	dc.w $0000	; movementShift
+	dc.w $0000	; orientation0
+	dc.w $0000	; orientation1
+	dc.w $0000	; orientation2
+	dc.w $0000	; turnStep
+	dc.w $0000	; movementShift
+	dc.w $0000	; orientation0
+	dc.w $0000	; orientation1
+	dc.w $0000	; orientation2
+	dc.w $0000	; turnStep
+	dc.w $0000	; movementShift
+	dc.w $0000	; orientation0
+	dc.w $0000	; orientation1
+	dc.w $0000	; orientation2
+	dc.w $0000	; turnStep
+	dc.w $0000	; movementShift
+	dc.w $0000	; orientation0
+	dc.w $0000	; orientation1
+	dc.w $0000	; orientation2
+	dc.w $0000	; turnStep
+	dc.w $0000	; movementShift
+	dc.w $0000	; orientation0
+	dc.w $0000	; orientation1
+	dc.w $0000	; orientation2
+	dc.w $0000	; turnStep
+	dc.w $0000	; movementShift
+	dc.w $0000	; orientation0
+	dc.w $0000	; orientation1
+	dc.w $0000	; orientation2
+	dc.w $0000	; turnStep
+	dc.w $0000	; movementShift
+	dc.w $0000	; orientation0
+	dc.w $0000	; orientation1
+	dc.w $0000	; orientation2
+	dc.w $0000	; turnStep
+	dc.w $0000	; movementShift
+	dc.w $0000	; orientation0
+	dc.w $0000	; orientation1
+	dc.w $0000	; orientation2
+	dc.w $0000	; turnStep
+	dc.w $0000	; movementShift
+	dc.w $0000	; orientation0
+	dc.w $0000	; orientation1
+	dc.w $0000	; orientation2
+	dc.w $0000	; turnStep
+	dc.w $0000	; movementShift
+	dc.w $0000	; orientation0
+	dc.w $0000	; orientation1
+	dc.w $0000	; orientation2
+	dc.w $0000	; turnStep
+	dc.w $0000	; movementShift
+	dc.w $0000	; orientation0
+	dc.w $0000	; orientation1
+	dc.w $0000	; orientation2
+	dc.w $0000	; turnStep
+	dc.w $0000	; movementShift
+	dc.w $0000	; orientation0
+	dc.w $0000	; orientation1
+	dc.w $0000	; orientation2
+	dc.w $0000	; turnStep
+	dc.w $0000	; movementShift
+	dc.w $0000	; orientation0
+	dc.w $0000	; orientation1
+	dc.w $0000	; orientation2
+	dc.w $0000	; turnStep
+	dc.w $0000	; movementShift
+	dc.w $0000	; orientation0
+	dc.w $0000	; orientation1
+	dc.w $0000	; orientation2
+	dc.w $0000	; turnStep
+	dc.w $0000	; movementShift
+	dc.w $0000	; orientation0
+	dc.w $0000	; orientation1
+	dc.w $0000	; orientation2
+	dc.w $0000	; turnStep
+	dc.w $0000	; movementShift
+	dc.w $0000	; orientation0
+	dc.w $0000	; orientation1
+	dc.w $0000	; orientation2
+	dc.w $0000	; turnStep
+	dc.w $0000	; movementShift
+	dc.w $0000	; orientation0
+	dc.w $0000	; orientation1
+	dc.w $0000	; orientation2
+	dc.w $0000	; turnStep
+	dc.w $0000	; movementShift
+	dcb.b $110,$00
 objectMotionDelta:
 	dc.l $00000000	; component0
 objectMotionDelta_component1:
